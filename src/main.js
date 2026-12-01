@@ -29,6 +29,7 @@ app.append(h('header', { id: 'top' }, h('span', { class: 'brand' }, '♞ Chess S
 let current = null;
 export function navigate(tabId, params = {}) {
   const tab = TABS.find((t) => t.id === tabId) || TABS[0];
+  if (current && current.canLeave && !current.canLeave()) return;
   if (current && current.destroy) current.destroy();
   for (const b of nav.children) b.classList.toggle('active', b.dataset.tab === tab.id);
   clear(main);

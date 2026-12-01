@@ -1,6 +1,7 @@
 // Seeding bundled PGNs, chapter management, and the FEN index used by the deviation finder.
-import { parsePgnFile, splitGames, parseHeaders, parseGame, fenKey, walkTree, toPgn } from './pgn.js';
-import { allChapters, putChapter, chaptersBySet, getSetting, setSetting } from './db.js';
+import { Chess } from 'chess.js';
+import { parsePgnFile, splitGames, parseHeaders, parseGame, fenKey, walkTree, toPgn, mergeLine, START_FEN } from './pgn.js';
+import { allChapters, putChapter, chaptersBySet, getChapter, getSetting, setSetting } from './db.js';
 
 const BUNDLES = [
   { file: 'data/repertoire_white.pgn', set: 'white' },
@@ -89,3 +90,51 @@ export async function repertoireIndex(color) {
 }
 
 export { parsePgnFile };
+
+// A new, empty chapter in a set ('white' | 'black' | 'plans'), optionally from a set-up position.
+export async function createChapter(set, name, { fen = null } = {}) {
+  name = name.trim();
+  if (!name) throw new Error('Give the chapter a name');
+  const existing = await chaptersBySet(set);
+  if (existing.some((c) => c.name === name)) throw new Error(`A chapter called "${name}" already exists`);
+  const orientation = set === 'black' ? 'black' : 'white';
+  const headers = { Event: name, Result: '*', Orientation: orientation };
+  if (fen && fen !== START_FEN) { headers.SetUp = '1'; headers.FEN = fen; }
+  let id = `u-${set}-${slug(name)}`;
+  if (existing.some((c) => c.id === id)) id = `${id}-${Date.now().toString(36)}`;
+  const ch = {
+    id, set, name, orientation, kind: chapterKind(set, name),
+    pgn: toPgn(headers, parseGame(`${Object.entries(headers).map(([k, v]) => `[${k} "${v}"]`).join('\n')}\n\n*`).root),
+    order: existing.length, headers: { Event: name, Result: '*' }, updated: Date.now(),
+  };
+  await putChapter(ch);
+  return ch;
+}
+
+// Merge the moves of `lineRoot` into a chapter and save it.
+// Returns {added, endFen}, or null if the line starts somewhere the chapter never reaches.
+export async function addLineToChapter(chapterId, lineRoot) {
+  const ch = await getChapter(chapterId);
+  if (!ch) throw new Error('Chapter not found');
+  const { headers, root } = parseGame(ch.pgn);
+  const end = mergeLine(root, lineRoot);
+  if (!end) return null;
+  let added = 0;
+  walkTree(root, (n) => { if (n.added) added++; });
+  await saveChapterTree(ch, headers, root);
+  return { added, endFen: end.fen };
+}
+
+// Read pasted text as a FEN or as PGN movetext. Returns {root, headers}.
+export function readPosition(text) {
+  const t = text.trim();
+  if (/^[1-8pnbrqkPNBRQK]+(\/[1-8pnbrqkPNBRQK]+){7}\s+[wb]\b/.test(t)) {
+    const fields = t.split(/\s+/);
+    while (fields.length < 6) fields.push(['w', '-', '-', '0', '1'][fields.length - 1]);
+    const fen = new Chess(fields.slice(0, 6).join(' ')).fen(); // throws on an impossible position
+    return parseGame(`[SetUp "1"]\n[FEN "${fen}"]\n\n*`);
+  }
+  const g = parseGame(/(\*|1-0|0-1|1\/2-1\/2)\s*$/.test(t) ? t : `${t} *`);
+  if (!g.root.children.length && !g.headers.FEN) throw new Error('Paste a FEN or PGN moves');
+  return g;
+}

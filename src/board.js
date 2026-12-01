@@ -1,7 +1,10 @@
 // Reusable study board: chessground + move tree + notes + engine panel.
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { makeNode, pathTo, nagText, mainline } from './pgn.js';
+import {
+  makeNode, pathTo, nagText, mainline, parseGame, toPgn,
+  deleteNode, promoteVariation, makeMainline, toggleNag, nagSymbol, MOVE_NAGS,
+} from './pgn.js';
 import { legalDests } from './srs.js';
 import { engine } from './engine.js';
 import { getSetting, setSetting } from './db.js';
@@ -12,6 +15,16 @@ import { h, clear } from './ui.js';
 
 function turnColor(fen) { return fen.split(' ')[1] === 'w' ? 'white' : 'black'; }
 
+// Position judgements, from White winning to Black winning.
+const JUDGEMENTS = [18, 16, 14, 10, 13, 15, 17, 19];
+const NAG_TITLES = {
+  1: 'Good move', 2: 'Mistake', 3: 'Brilliant move', 4: 'Blunder', 5: 'Interesting move', 6: 'Dubious move',
+  10: 'Equal', 13: 'Unclear', 14: 'White is slightly better', 15: 'Black is slightly better',
+  16: 'White is better', 17: 'Black is better', 18: 'White is winning', 19: 'Black is winning',
+};
+const BRUSHES = ['green', 'red', 'blue', 'yellow'];
+const UNDO_LIMIT = 100;
+
 export class StudyBoard {
   // opts: {root, headers, title, orientation, startNode, editable, onSave, highlights: Map(nodeId -> cls), onNodeChange}
   constructor(container, opts) {
@@ -19,6 +32,7 @@ export class StudyBoard {
     this.root = opts.root;
     this.node = opts.startNode || this.root;
     this.dirty = false;
+    this.history = [];
     this.engineOn = false;
     this.engineLines = [];
     this.orientation = opts.orientation || 'white';
@@ -32,8 +46,12 @@ export class StudyBoard {
       if (e.key === 'ArrowUp') { this.goto(this.root); e.preventDefault(); }
       if (e.key === 'ArrowDown') { this.goto(mainline(this.node).at(-1)); e.preventDefault(); }
       if (e.key === 'f') this.flip();
+      if (e.key === 'z' && (e.ctrlKey || e.metaKey) && this.opts.editable) { this.undo(); e.preventDefault(); }
     };
     window.addEventListener('keydown', this.keyHandler);
+    // Closing or reloading the page with unsaved edits asks first.
+    this.unloadHandler = (e) => { if (this.dirty) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', this.unloadHandler);
     loadOpenings().then((idx) => { this.openings = idx; this.renderOpening(); });
     getSetting('explorerOn', true).then((on) => this.setExplorer(on));
   }
@@ -58,6 +76,7 @@ export class StudyBoard {
     this.engineToken = null;
     this.explorer.destroy();
     window.removeEventListener('keydown', this.keyHandler);
+    window.removeEventListener('beforeunload', this.unloadHandler);
     engine.stop();
     if (this.cg) this.cg.destroy();
   }
@@ -74,7 +93,8 @@ export class StudyBoard {
       onMove: (u) => this.userMove(u.slice(0, 2), u.slice(2, 4), u[4]),
       inTree: (u) => this.node.children.some((c) => c.uci === u && !c.added),
     });
-    this.saveBtn = h('button', { class: 'btn accent hidden', onclick: () => this.save() }, 'Save line to chapter');
+    this.saveBtn = h('button', { class: 'btn accent hidden', onclick: () => this.save() }, 'Save changes');
+    this.editEl = o.editable ? h('div', { class: 'edit-bar' }) : null;
     const nav = h('div', { class: 'nav' },
       h('button', { class: 'btn', title: 'Start', onclick: () => this.goto(this.root) }, '⏮'),
       h('button', { class: 'btn', title: 'Back', onclick: () => this.prev() }, '◀'),
@@ -89,7 +109,7 @@ export class StudyBoard {
       this.openingEl,
       h('div', { class: 'study-grid' },
         h('div', { class: 'board-col' }, h('div', { class: 'board-row' }, this.evalBar, this.boardEl), nav, this.saveBtn),
-        h('div', { class: 'side-col' }, this.engineEl, this.explorer.el, this.commentEl, this.treeEl, o.extra || ''),
+        h('div', { class: 'side-col' }, this.engineEl, this.explorer.el, this.commentEl, this.editEl || '', this.treeEl, o.extra || ''),
       ),
     );
     this.cg = Chessground(this.boardEl.firstChild, {
@@ -100,8 +120,14 @@ export class StudyBoard {
       movable: { free: false, showDests: true, events: { after: (from, to) => this.userMove(from, to) } },
       draggable: { showGhost: true },
       premovable: { enabled: false },
-      drawable: { enabled: true },
+      // Shapes drawn on an editable chapter belong to the position and are saved with it.
+      // Draw an arrow again to remove it; "Clear arrows" removes them all.
+      drawable: { enabled: true, eraseOnClick: !o.editable, onChange: (shapes) => this.recordShapes(shapes) },
     });
+    // chessground also clears drawings on a left click on an empty square, whatever eraseOnClick
+    // says. Remember which button started each action so recordShapes can tell the two apart.
+    this.boardEl.addEventListener('mousedown', (e) => { this.pointerButton = e.button; }, true);
+    this.boardEl.addEventListener('touchstart', () => { this.pointerButton = 0; }, { capture: true, passive: true });
     this.update();
   }
 
@@ -122,11 +148,19 @@ export class StudyBoard {
     const uci = mv.from + mv.to + (mv.promotion || '');
     let child = this.node.children.find((c) => c.uci === uci);
     if (!child) {
+      if (this.opts.editable) this.snapshot();
       child = makeNode(this.node, mv.san, uci, ch.fen(), { added: true });
       this.node.children.push(child);
-      if (this.opts.editable) { this.dirty = true; }
+      if (this.opts.editable) this.dirty = true;
     }
     this.goto(child);
+  }
+
+  // Go to the position reached by these moves (as far as the tree has them).
+  gotoPath(ucis) {
+    let n = this.root;
+    for (const u of ucis) { const c = n.children.find((x) => x.uci === u); if (!c) break; n = c; }
+    this.goto(n);
   }
 
   prev() { if (this.node.parent) this.goto(this.node.parent); }
@@ -149,14 +183,114 @@ export class StudyBoard {
       lastMove: n.uci ? [n.uci.slice(0, 2), n.uci.slice(2, 4)] : undefined,
       check: ch.inCheck() ? color : false,
       movable: { color, dests: legalDests(n.fen) },
-      drawable: { autoShapes: this.shapes() },
+      drawable: this.opts.editable
+        ? { shapes: n.shapes.map((x) => ({ ...x })), autoShapes: this.shapes() }
+        : { shapes: [], autoShapes: [...n.shapes, ...this.shapes()] },
     });
     this.renderTree();
+    this.renderEdit();
     this.renderOpening();
     this.explorer.show(n.fen);
     this.commentEl.classList.add('hidden');
     this.saveBtn.classList.toggle('hidden', !(this.opts.editable && this.dirty));
     if (this.engineOn) this.runEngine();
+  }
+
+  // ---- Editing (editable chapters only) ------------------------------------------------
+
+  snapshot() {
+    this.history.push(toPgn(this.opts.headers || {}, this.root));
+    if (this.history.length > UNDO_LIMIT) this.history.shift();
+  }
+
+  // Run an edit with undo support, then redraw.
+  edit(fn) {
+    this.snapshot();
+    const r = fn();
+    if (r === false) { this.history.pop(); return; }
+    this.dirty = true;
+    this.update();
+  }
+
+  undo() {
+    const pgn = this.history.pop();
+    if (!pgn) return;
+    // Rebuild the tree and walk back to the same position by its moves.
+    const path = pathTo(this.node).slice(1).map((n) => n.uci);
+    this.root = parseGame(pgn).root;
+    let n = this.root;
+    for (const u of path) { const c = n.children.find((x) => x.uci === u); if (!c) break; n = c; }
+    this.node = n;
+    this.dirty = true;
+    this.update();
+  }
+
+  recordShapes(shapes) {
+    if (!this.opts.editable || this.destroyed) return;
+    const clean = shapes.filter((x) => BRUSHES.includes(x.brush)).map((x) => (x.dest ? { orig: x.orig, dest: x.dest, brush: x.brush } : { orig: x.orig, brush: x.brush }));
+    if (JSON.stringify(clean) === JSON.stringify(this.node.shapes)) return;
+    if (this.pointerButton !== 2) {
+      // A clear caused by a left click or tap: put the saved shapes back.
+      this.cg.set({ drawable: { shapes: this.node.shapes.map((x) => ({ ...x })) } });
+      return;
+    }
+    this.snapshot();
+    this.node.shapes = clean;
+    this.dirty = true;
+    this.saveBtn.classList.remove('hidden');
+    this.renderEdit();
+  }
+
+  deleteHere() {
+    const n = this.node;
+    this.edit(() => {
+      const parent = deleteNode(n);
+      if (!parent) return false;
+      this.node = parent;
+      return true;
+    });
+  }
+
+  renderEdit() {
+    if (!this.editEl) return;
+    const n = this.node;
+    const isRoot = !n.parent;
+    const inMain = mainline(this.root).includes(n);
+    const nagBtn = (nag) => h('button', {
+      class: `nag-btn ${n.nags.includes(nag) ? 'on' : ''}`, title: NAG_TITLES[nag], disabled: isRoot,
+      onclick: () => this.edit(() => { toggleNag(n, nag); }),
+    }, nagSymbol(nag));
+    const tool = (label, title, fn, { disabled = false, cls = '' } = {}) => h('button', { class: `btn small ${cls}`, title, disabled, onclick: fn }, label);
+    clear(this.editEl).append(
+      h('div', { class: 'edit-row' }, ...MOVE_NAGS.map(nagBtn), h('span', { class: 'edit-sep' }), ...JUDGEMENTS.map(nagBtn)),
+      h('div', { class: 'edit-row' },
+        tool(n.comment ? '✎ Edit note' : '✎ Add note', isRoot ? 'Note for the start of the chapter' : 'Note after this move', () => this.editNote()),
+        tool('↑ Promote', 'Move this variation up one place', () => this.edit(() => promoteVariation(n)), { disabled: isRoot || n.parent.children[0] === n }),
+        tool('Main line', 'Make this the main line', () => this.edit(() => { makeMainline(n); }), { disabled: isRoot || inMain }),
+        tool('Delete', 'Delete this move and everything after it', () => this.deleteHere(), { disabled: isRoot, cls: 'danger' }),
+        tool('↶ Undo', 'Undo (Ctrl+Z)', () => this.undo(), { disabled: !this.history.length }),
+        n.shapes.length ? tool('Clear arrows', 'Remove the arrows and squares on this position', () => this.edit(() => { n.shapes = []; })) : ''),
+      h('div', { class: 'muted small edit-hint' }, 'Right-drag on the board to draw arrows and squares (Shift red, Alt blue, Shift+Alt yellow). They are saved with this position.'),
+    );
+  }
+
+  editNote() {
+    const n = this.node;
+    const ta = h('textarea', { class: 'input note-input', rows: 3, placeholder: n.parent ? `Note after ${n.san}` : 'Note for the start of the chapter' });
+    ta.value = n.comment || '';
+    const done = (keep) => {
+      if (keep && ta.value.trim() !== (n.comment || '')) this.edit(() => { n.comment = ta.value.replace(/\s+/g, ' ').trim(); });
+      else this.renderEdit();
+    };
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); done(true); }
+      if (e.key === 'Escape') { e.preventDefault(); done(false); }
+    });
+    clear(this.editEl).append(ta, h('div', { class: 'btnrow' },
+      h('button', { class: 'btn small accent', onclick: () => done(true) }, 'Save note'),
+      h('button', { class: 'btn small', onclick: () => done(false) }, 'Cancel'),
+      h('span', { class: 'muted small' }, 'Ctrl+Enter saves, Esc cancels')));
+    ta.focus();
   }
 
   shapes() {

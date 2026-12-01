@@ -21,9 +21,43 @@ export function makeNode(parent, san, uci, fen, extra = {}) {
     ply: parent ? parent.ply + 1 : 0,
     comment: '',
     nags: [],
+    shapes: [],
     children: [],
     ...extra,
   };
+}
+
+// Arrows ([%cal Ge2e4]) and highlighted squares ([%csl Rd5]) live inside comments,
+// as Lichess and ChessBase write them. Other tags ([%clk], [%eval]) are dropped.
+const BRUSH = { G: 'green', R: 'red', Y: 'yellow', B: 'blue' };
+const BRUSH_LETTER = { green: 'G', red: 'R', yellow: 'Y', blue: 'B' };
+
+export function splitCommentTags(raw) {
+  const shapes = [];
+  const text = raw.replace(/\[%(\w+)\s+([^\]]*)\]/g, (_, tag, body) => {
+    if (tag === 'cal' || tag === 'csl') {
+      for (const item of body.split(',').map((x) => x.trim())) {
+        const m = /^([GRYB])([a-h][1-8])([a-h][1-8])?$/.exec(item);
+        if (!m) continue;
+        shapes.push(m[3] ? { orig: m[2], dest: m[3], brush: BRUSH[m[1]] } : { orig: m[2], brush: BRUSH[m[1]] });
+      }
+    }
+    return ' ';
+  }).replace(/\s+/g, ' ').trim();
+  return { text, shapes };
+}
+
+function shapeTags(shapes) {
+  const letter = (s) => BRUSH_LETTER[s.brush] || 'G';
+  const squares = (shapes || []).filter((s) => !s.dest).map((s) => `${letter(s)}${s.orig}`);
+  const arrows = (shapes || []).filter((s) => s.dest).map((s) => `${letter(s)}${s.orig}${s.dest}`);
+  return [squares.length ? `[%csl ${squares.join(',')}]` : '', arrows.length ? `[%cal ${arrows.join(',')}]` : ''].filter(Boolean).join(' ');
+}
+
+// One PGN comment holding a node's shapes and text, or '' if it has neither.
+function commentPgn(node) {
+  const body = [shapeTags(node.shapes), node.comment ? escComment(node.comment) : ''].filter(Boolean).join(' ');
+  return body ? `{ ${body} }` : '';
 }
 
 // Split a multi-game PGN text into individual game strings.
@@ -111,7 +145,11 @@ export function parseGame(text) {
   const errors = [];
   for (const tok of tokens) {
     if (tok.t === 'comment') {
-      if (cur) cur.comment = cur.comment ? `${cur.comment} ${tok.v}` : tok.v;
+      if (cur) {
+        const { text, shapes } = splitCommentTags(tok.v);
+        if (text) cur.comment = cur.comment ? `${cur.comment} ${text}` : text;
+        cur.shapes.push(...shapes);
+      }
     } else if (tok.t === 'nag') {
       if (cur && cur !== root) cur.nags.push(tok.v);
     } else if (tok.t === '(') {
@@ -148,9 +186,92 @@ export function parsePgnFile(text) {
   return splitGames(text).map(parseGame);
 }
 
-const NAG_TEXT = { 1: '!', 2: '?', 3: '!!', 4: '??', 5: '!?', 6: '?!' };
+// Move marks (one per move) and position judgements (one per position).
+export const MOVE_NAGS = [1, 2, 3, 4, 5, 6];
+export const POSITION_NAGS = [10, 13, 14, 15, 16, 17, 18, 19];
+const NAG_TEXT = {
+  1: '!', 2: '?', 3: '!!', 4: '??', 5: '!?', 6: '?!',
+  10: '=', 13: '∞', 14: '+=', 15: '=+', 16: '±', 17: '∓', 18: '+−', 19: '−+',
+};
+// Display form: "e4!" or "e4! ±".
 export function nagText(nags) {
-  return (nags || []).map((n) => NAG_TEXT[n] || '').join('');
+  const marks = (nags || []).filter((n) => MOVE_NAGS.includes(n)).map((n) => NAG_TEXT[n]).join('');
+  const judgements = (nags || []).filter((n) => !MOVE_NAGS.includes(n)).map((n) => NAG_TEXT[n] || '').join(' ');
+  return marks + (judgements ? ` ${judgements}` : '');
+}
+export function nagSymbol(n) { return NAG_TEXT[n] || `$${n}`; }
+
+// PGN form: move marks as suffixes (e4!), everything else as $n after the move.
+function nagPgn(nags) {
+  const marks = (nags || []).filter((n) => MOVE_NAGS.includes(n)).map((n) => NAG_TEXT[n]).join('');
+  const rest = (nags || []).filter((n) => !MOVE_NAGS.includes(n)).map((n) => ` $${n}`).join('');
+  return marks + rest;
+}
+
+// Toggle a NAG; a move keeps at most one move mark and one position judgement.
+export function toggleNag(node, nag) {
+  const group = MOVE_NAGS.includes(nag) ? MOVE_NAGS : POSITION_NAGS;
+  const had = node.nags.includes(nag);
+  node.nags = node.nags.filter((n) => !group.includes(n));
+  if (!had) node.nags.push(nag);
+  return node;
+}
+
+// ---- Tree editing --------------------------------------------------------------------
+
+// Remove a move and everything after it. Returns the parent, or null for the start position.
+export function deleteNode(node) {
+  if (!node.parent) return null;
+  node.parent.children = node.parent.children.filter((c) => c !== node);
+  return node.parent;
+}
+
+// Move a variation one place up among its siblings (index 0 is the main move).
+export function promoteVariation(node) {
+  if (!node.parent) return false;
+  const sibs = node.parent.children;
+  const i = sibs.indexOf(node);
+  if (i <= 0) return false;
+  [sibs[i - 1], sibs[i]] = [sibs[i], sibs[i - 1]];
+  return true;
+}
+
+// Make the line through `node` the main line, all the way back to the start.
+export function makeMainline(node) {
+  for (let n = node; n.parent; n = n.parent) {
+    const sibs = n.parent.children;
+    sibs.splice(sibs.indexOf(n), 1);
+    sibs.unshift(n);
+  }
+}
+
+export function findByFen(root, fen) {
+  const k = fenKey(fen);
+  let hit = null;
+  walkTree(root, (n) => { if (!hit && fenKey(n.fen) === k) hit = n; });
+  return hit;
+}
+
+// Merge the moves of another tree (e.g. a free-board line) into `root`, starting where the
+// other tree's start position occurs. New moves are marked `added`. Returns the node at the
+// end of the merged main line, or null if the start position isn't in `root`.
+export function mergeLine(root, lineRoot) {
+  const start = findByFen(root, lineRoot.fen);
+  if (!start) return null;
+  const merge = (target, src) => {
+    for (const c of src.children) {
+      let t = target.children.find((x) => x.uci === c.uci);
+      if (!t) {
+        t = makeNode(target, c.san, c.uci, c.fen, { added: true, comment: c.comment, nags: [...c.nags], shapes: c.shapes ? [...c.shapes] : [] });
+        target.children.push(t);
+      }
+      merge(t, c);
+    }
+  };
+  merge(start, lineRoot);
+  let end = start;
+  for (let src = lineRoot; src.children.length; src = src.children[0]) end = end.children.find((x) => x.uci === src.children[0].uci);
+  return end;
 }
 
 function escComment(c) { return c.replace(/}/g, ')'); }
@@ -161,15 +282,15 @@ export function toPgn(headers, root) {
   const keys = [...tagOrder.filter((k) => k in headers), ...Object.keys(headers).filter((k) => !tagOrder.includes(k))];
   let out = keys.map((k) => `[${k} "${String(headers[k]).replace(/"/g, '\\"')}"]`).join('\n') + '\n\n';
   const parts = [];
-  if (root.comment) parts.push(`{ ${escComment(root.comment)} }`);
+  if (commentPgn(root)) parts.push(commentPgn(root));
   const moveStr = (node, forceNumber) => {
     const whiteMoved = node.parent ? new Chess(node.parent.fen).turn() === 'w' : true;
     const num = Number(node.parent.fen.split(' ')[5]);
     let s = '';
     if (whiteMoved) s = `${num}. `;
     else if (forceNumber) s = `${num}... `;
-    s += node.san + nagText(node.nags);
-    if (node.comment) s += ` { ${escComment(node.comment)} }`;
+    s += node.san + nagPgn(node.nags);
+    if (commentPgn(node)) s += ` ${commentPgn(node)}`;
     return s;
   };
   const walk = (node, forceNumber) => {
@@ -182,7 +303,7 @@ export function toPgn(headers, root) {
       walk(v, false);
       parts.push(')');
     }
-    walk(main, vars.length > 0 || !!main.comment);
+    walk(main, vars.length > 0 || !!commentPgn(main));
   };
   walk(root, true);
   parts.push(headers.Result || '*');

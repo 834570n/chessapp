@@ -6,7 +6,7 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 
 | Tab | What it does |
 | --- | --- |
-| Study | Repertoire (White, Black) and Plans chapters. Board with move tree, variations and notes. Play any move to explore; **Save line to chapter** keeps it. **Free board** for open analysis. Every position shows its opening name, and **Book** opens the opening explorer. **Find gaps** lists popular opponent replies your repertoire doesn't cover yet. |
+| Study | Repertoire (White, Black) and Plans chapters. Board with move tree, variations and notes. Play any move to add it, then edit the chapter: move marks (!, ?, …), position judgements (±, +=, …), notes, arrows and squares (right-drag), promote, make main line, delete, undo. **Save changes** keeps it. **Free board** explores from the start or a pasted FEN/PGN and saves into any chapter, or a new one. Every position shows its opening name, and **Book** opens the opening explorer. **Find gaps** lists popular opponent replies your repertoire doesn't cover yet. |
 | Drill | Spaced repetition over every repertoire position where it's your move (487 positions from the bundled files). **Lesson mode** plays through every line of one chapter. |
 | My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and runs a Stockfish 19 pass over your moves. **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
 | Library | Grandmaster games with search. Starter set: Immortal Game, Evergreen Game, Opera Game, Kasparov–Anand 1995. Import any PGN collection. |
@@ -70,7 +70,7 @@ Each device keeps its own local database. Settings > **Export backup** produces 
 
 ## Updating your repertoire
 
-Edit in the app (Save line to chapter), or import a PGN into any set (Study > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter.
+Edit in the app (Save changes), build lines on the free board and use **Save to chapter…**, start one with **New chapter**, or import a PGN into any set (Study > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter. Arrows and squares are stored as `[%cal …]` / `[%csl …]` in comments, the same as Lichess and ChessBase, so they survive export and import.
 
 ## Develop
 
