@@ -231,3 +231,47 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .menu-item:hover, .menu-item:focus-visible { background: var(--panel); outline: none; }
 .menu-item.danger { color: var(--bad); }
 .menu-list.align-left { right: auto; left: 0; }
+
+/* Opening Map */
+.focus-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.focus-card { background: linear-gradient(160deg, #22302a, var(--panel)); border: 1px solid #2f4a39; border-radius: var(--radius); padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.focus-card .fc-name { font-size: 18px; font-weight: 700; }
+.focus-card .btnrow { margin-top: 6px; }
+.map-search { margin-bottom: 10px; }
+.map-groups { display: flex; flex-direction: column; gap: 10px; }
+.map-group { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 6px 6px; }
+.map-group summary { display: flex; align-items: baseline; gap: 8px; padding: 8px 6px; cursor: pointer; list-style: none; }
+.map-group summary::-webkit-details-marker { display: none; }
+.map-group summary .mg-name { font-weight: 700; font-size: 15.5px; flex: 1; }
+.map-group summary::before { content: '▸'; color: var(--muted); margin-right: 4px; transition: transform .15s; }
+.map-group[open] summary::before { transform: rotate(90deg); }
+.map-row { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 6px; cursor: pointer; flex-wrap: wrap; }
+.map-row:hover { background: var(--panel2); }
+.map-row.d1 { padding-left: 24px; }
+.map-row.d2 { padding-left: 42px; }
+.map-row.d1 .mr-name, .map-row.d2 .mr-name { font-size: 14px; }
+.map-row.empty .mr-name { color: var(--muted); }
+.mr-name { flex: 1; min-width: 140px; }
+.mr-eco { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.sbadges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.sbadge { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.sbadge.w { color: #e8e8e8; }
+.sbadge.b { color: #c9ced6; }
+.sbadge.due { color: var(--warn); border-color: #5a4a1f; }
+/* Section page */
+.crumbs { margin: 2px 2px 6px; }
+.crumbs a { color: var(--muted); }
+.section-head { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+.section-head h2 { margin: 0; font-size: 21px; }
+.section-moves { font-size: 13.5px; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.section-idea { margin: 4px 0; line-height: 1.5; }
+.sub-sections { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.sub-chip { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; text-align: left; }
+.sub-chip:hover { border-color: var(--accent); }
+.block-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.row.slim { padding: 8px 10px; margin-top: 4px; background: var(--panel2); }
+/* Chapter lists grouped by section */
+.list-head { font-size: 13px; font-weight: 600; color: var(--accent2); margin: 14px 2px 2px; cursor: pointer; }
+.list-head:first-child { margin-top: 0; }
+.chapter-progress.d1 { padding-left: 18px; }
+.chapter-progress.d2 { padding-left: 32px; }

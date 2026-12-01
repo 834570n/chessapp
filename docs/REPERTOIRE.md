@@ -1,0 +1,135 @@
+# How the repertoire is organized
+
+Goals: master the **Evans Gambit** as White and the **King's Indian Defence** as Black, know the
+fundamentals of every common opening, and keep growing the collection with grandmaster games and
+your own games without it turning into a heap.
+
+## What was wrong with version 1
+
+- **The Black focus was missing.** Against 1.d4 the Black repertoire only covered systems *without*
+  c4 (London, Jobava, Barry, Trompowsky, Torre, Colle). The King's Indian itself
+  (1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6) was nowhere, nor any answer to 1.c4 or 1.Nf3. The gap
+  finder showed 1.d4 Nf6 2.c4 alone is about 26% of master games.
+- **Codes instead of openings.** W1…W7, B1…B9, P1…P8 said nothing about the opening, and the
+  order was arbitrary.
+- **Mixed chapters.** W3 held Petrov, Philidor, Latvian and Elephant; B4 held Vienna, King's
+  Gambit, Bishop's Opening, Center Game and 2.Qh5; B3 held Scotch, Four Knights and Ponziani.
+- **Plans and games apart from their openings.** The three Evans plans, the Evergreen model game
+  and the Kasparov–Anand Evans were in three different places.
+- **No place for fundamentals,** and nothing that would sort new games as the library grows.
+
+## About ECO codes
+
+There are 500 ECO codes (A00–E99). They are a catalogue for indexing games, not a curriculum:
+most codes are sub-variations nobody needs to know by number. They group into about 25 opening
+families that make up "the common openings", and those families are what the map is built on.
+The codes still appear on every section, so you can search by them.
+
+## The model: one Opening Map
+
+Everything hangs off one map, grouped the way players think about openings:
+
+| Group | ECO |
+| --- | --- |
+| 1.e4 e5 · Open Games | C20–C99 |
+| 1.e4 · Semi-Open Games | B00–B99, C00–C19 |
+| 1.d4 d5 · Closed Games | D00–D69 |
+| 1.d4 Nf6 · Indian Defences | A45–A79, D70–D99, E00–E99 |
+| Flank and other openings | A00–A44, A80–A99 |
+
+Each group holds **sections** (Italian Game → Giuoco Piano → Evans Gambit; King's Indian →
+Classical, Sämisch, Four Pawns, …), 61 in all (`src/openingMap.js`). A section is defined by
+one position, and each comes with its ECO range and a short statement of the key ideas. A test
+checks every section against the Lichess opening-name dataset.
+
+**Content is placed on the map automatically by its moves**, not filed by hand:
+
+- a chapter goes to the deepest section that all its lines share (a `[Section "id"]` tag
+  overrides this);
+- a game (library or Chess.com) goes to the deepest section it passes through;
+- positions reached by other move orders count (sections are matched by position).
+
+So an imported PGN collection, a newly synced Chess.com game or a line saved from the free board
+lands in the right section without any filing.
+
+What a section shows: your White and Black repertoire chapters, plans and ideas, model and
+annotated games, fundamentals, library games and your own games, plus drill progress. Each
+section's totals include its sub-sections.
+
+### Sets (what a chapter is for)
+
+| Set | Purpose | Drilled |
+| --- | --- | --- |
+| White, Black | Your repertoire: the moves you play | Yes |
+| Ideas | Plans, ideas and annotated model games: lessons to play through | No |
+| Basics | Fundamentals: main line and key ideas of each common opening | No |
+| Library | Grandmaster (and any imported) games | No |
+
+## Using it day to day
+
+- **Deciding what to study:** open Study → Map. Your focus openings (Evans, King's Indian) are
+  pinned at the top with their progress and due count. Every section shows badges (W/B chapters,
+  ideas, games, due count); search by name or ECO.
+- **A section page** has the key ideas, the defining moves, sub-sections, and every chapter, plan
+  and game filed there. **Explore** opens the position on the free board with the explorer.
+  **Drill** drills that opening and everything beneath it.
+- **Drill tab → By opening:** progress for every opening you have positions in.
+- **Growing:**
+  - import GM games into the Library (each lands in its section);
+  - sync Chess.com games (same);
+  - from any game, use *Open on free board* and *Save to chapter* (the chapter for that opening
+    is suggested);
+  - or use *New White/Black chapter here* in a section's ⋯ menu, which starts the chapter from
+    that section's moves.
+- **Pin more focus openings** from a section's ⋯ menu.
+
+## Fundamentals curriculum (the "core" sections)
+
+The sections marked core are the openings worth knowing in outline, whichever side you play:
+Italian (Giuoco Piano, Evans, Two Knights), Ruy Lopez, Scotch, Three/Four Knights, Petrov,
+Philidor, King's Gambit, Vienna; Sicilian (Alapin, Najdorf, Dragon, Sveshnikov), French
+(Advance, Winawer, Tarrasch), Caro-Kann (Advance, Classical), Scandinavian, Pirc, Alekhine;
+Queen's Gambit (Declined, Accepted, Slav), London; King's Indian (Classical, Sämisch,
+Fianchetto), London and Trompowsky against 1...Nf6, Grünfeld, Nimzo-Indian, Queen's Indian,
+Catalan, Benoni; English, Réti, Dutch.
+
+Your repertoire already covers many of them. The **Basics** set adds 18 chapters for the rest:
+Najdorf, Dragon, Sveshnikov, Winawer, Tarrasch, Caro-Kann Classical, QGD, QGA, Slav, London
+(vs 1...d5), Grünfeld, Nimzo-Indian, Queen's Indian, Catalan, Benoni/Benko, Dutch, English,
+Réti. Each has a main line, a key alternative or two, and the ideas in words.
+
+## Version 2 content changes
+
+| Version 1 | Version 2 |
+| --- | --- |
+| W1 Evans Gambit | Evans Gambit |
+| W1b Model game: The Evergreen Game | Ideas → Model game: The Evergreen Game (Evans Gambit) |
+| W2 Two Knights and other 3rd moves | Two Knights: 4.d3 · Italian: Black's rare 3rd moves |
+| W3 Black's other 2nd moves | Petrov: 3.Nxe5 · Philidor: 3.d4 · Latvian Gambit · Elephant Gambit |
+| W4–W7 | Sicilian: Alapin 2.c3 · Caro-Kann: Advance 3.e5 · French: Advance 3.e5 · Scandinavian: 2.exd5 |
+| — | **New:** Pirc: 150 Attack · Modern: 150 Attack setup · Alekhine: Modern Variation |
+| B1 Italian with 3...Bc5 | vs Italian: 3...Bc5 (and the Evans) |
+| B2 Ruy Lopez | vs Ruy Lopez: Closed |
+| B3 Scotch, Four Knights, Ponziani | vs Scotch · vs Three and Four Knights · vs Ponziani and 3.Be2 |
+| B4 White's other 2nd moves | vs Vienna · vs King's Gambit · vs Bishop's Opening · vs Center Game and Danish · vs 2.Qh5 |
+| — | **New King's Indian:** Classical 8.d5 (Mar del Plata, Bayonet, 9.Nd2) · Classical other 7th moves (Petrosian, Exchange, Gligoric) · Sämisch · Four Pawns · Averbakh · Makogonov · Fianchetto · vs 1.c4 and 1.Nf3 |
+| B5–B9 | vs London · vs Jobava London · vs Barry Attack · vs Trompowsky · vs Torre · vs Colle and Zukertort |
+| B6b Your game | Ideas → My game: Jobava London (annotated) |
+| P1–P8 | Same plans without codes (P7 renamed "KID plan vs the Colle") + **new** KID plan: the Mar del Plata attack |
+
+Nothing was lost: a test checks that every move and note of version 1 is in version 2, and
+that every drill position still exists, so review progress carries over. On a device with
+version 1, untouched bundled chapters are replaced; any you edited are kept as
+"<name> (my edits)".
+
+## Quality checks
+
+`node scripts/qa-lines.mjs <file.pgn>` checks every move against the Lichess masters database
+and flags moves masters rarely play there (under 3% and under 25 games).
+
+- All 876 moves of the new content pass, with no positions too thin to judge.
+- In the version 1 repertoire, 16 of 1,450 moves are flagged. Almost all are rare opponent moves,
+  which are worth preparing for: the Blackburne Shilling, the Stafford Gambit, odd London tries.
+- Two flagged moves are your own and worth a look:
+  - **vs Jobava London:** 12...Nfd7 after Ne5. Masters play 12...Nc6 63% of the time.
+  - **Italian plan (White):** a4 before Nbd2. Masters play Nbd2 88% of the time.

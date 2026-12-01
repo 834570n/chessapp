@@ -75,6 +75,6 @@ export function libraryView(root, params, navigate) {
     });
   }
 
-  home();
+  if (params && params.game) openGame(params.game); else home();
   return { destroy() { if (board) board.destroy(); } };
 }

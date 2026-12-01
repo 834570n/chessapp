@@ -102,3 +102,13 @@ describe('mergedRepertoire', () => {
     expect(root.children[0].children.map((c) => c.san)).toEqual(['e5', 'c5']);
   });
 });
+
+describe('createChapter from moves', () => {
+  it('starts the chapter with the given moves, so it lands in that section', async () => {
+    const ch = await createChapter('white', 'My Evans sidelines', { moves: '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4' });
+    const { root } = parse((await getChapter(ch.id)).pgn);
+    let n = root; const sans = [];
+    while (n.children.length) { n = n.children[0]; sans.push(n.san); }
+    expect(sans).toEqual(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4']);
+  });
+});

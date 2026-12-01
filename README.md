@@ -6,7 +6,7 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 
 | Tab | What it does |
 | --- | --- |
-| Study | Repertoire (White, Black) and Plans chapters. Board with move tree, variations and notes. Play any move to add it, then edit the chapter: move marks (!, ?, …), position judgements (±, +=, …), notes, arrows and squares (right-drag), promote, make main line, delete, undo. **Save changes** keeps it. On touch screens, **✏ Draw** turns taps into arrows. **Free board** explores from the start, a pasted FEN/PGN, or a position you set up piece by piece (**Set up position**), and saves into any chapter or a new one. Library and My Games positions open there with **Open on free board**. Every position shows its opening name, and **Book** opens the opening explorer. **Find gaps** lists popular opponent replies your repertoire doesn't cover yet. |
+| Study | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with your focus openings (Evans Gambit, King's Indian) pinned on top. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. Also lists by set: White, Black, Ideas (plans and annotated games), Basics (fundamentals of the common openings). Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
 | Drill | Spaced repetition over every repertoire position where it's your move (487 positions from the bundled files). Each position is played out from the moves that lead to it, and after a right answer the drill carries on along the same line. Daily goal and streak, progress per chapter, and **Trouble spots** (the positions you miss most). **Lesson mode** plays through every line of one chapter. |
 | My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and runs a Stockfish 19 pass over your moves. **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
 | Library | Grandmaster games with search. Starter set: Immortal Game, Evergreen Game, Opera Game, Kasparov–Anand 1995. Import any PGN collection. |
@@ -70,6 +70,9 @@ Each device keeps its own local database. Settings > **Export backup** produces 
 
 ## Updating your repertoire
 
+How the content is organized, and why: [docs/REPERTOIRE.md](docs/REPERTOIRE.md). `node scripts/qa-lines.mjs file.pgn` checks lines against the Lichess masters database.
+
+
 Edit in the app (Save changes), build lines on the free board and use **Save to chapter…**, start one with **New chapter**, or import a PGN into any set (Study > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter. Arrows and squares are stored as `[%cal …]` / `[%csl …]` in comments, the same as Lichess and ChessBase, so they survive export and import.
 
 ## Develop
@@ -82,7 +85,7 @@ npm run preview   # serve dist/ locally (offline mode works on localhost)
 npm test          # unit tests (Vitest); also run before every deploy
 ```
 
-Code map: `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine review), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
+Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine review), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
 
 ## Licenses
 

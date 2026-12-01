@@ -5,11 +5,21 @@ import { Chess } from 'chess.js';
 import { h, clear, toast } from '../ui.js';
 import {
   dueCards, grade, srsStats, legalDests, syncSrsFromChapters, drillPositions, cardMoves,
-  nextInLine, chapterProgress, troubleSpots, noteMistake, logReview, reviewsToday, streakDays,
+  nextInLine, troubleSpots, noteMistake, logReview, reviewsToday, streakDays,
 } from '../srs.js';
 import { getChapter, allChapters, allSrs, putSrs, getSetting, setSetting } from '../db.js';
 import { parseGame, walkTree } from '../pgn.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
+import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
+import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
+
+// Sections in map order with their depth (top-level sections first, then their sub-sections).
+function mapRows() {
+  const out = [];
+  const add = (s, depth) => { out.push({ s, depth }); for (const c of children(s.id)) add(c, depth + 1); };
+  for (const g of GROUPS) for (const s of SECTIONS.filter((x) => x.group === g.id && !x.parent)) add(s, 0);
+  return out;
+}
 
 const CONTEXT_PLIES = 6; // how many moves before the position are played out on the board
 
@@ -25,6 +35,9 @@ export function drillView(root, params, navigate) {
     const st = await srsStats();
     const cards = await allSrs();
     const chapters = (await allChapters()).filter((c) => c.kind === 'repertoire');
+    const idx = await loadSectionIndex();
+    // Sections that have drill positions, in map order.
+    const sectionRows = mapRows().filter(({ s }) => idx.total(s.id).cards > 0);
     const log = await getSetting('reviewLog', {});
     const goal = await getSetting('dailyGoal', 20);
     const today = reviewsToday(log);
@@ -38,8 +51,9 @@ export function drillView(root, params, navigate) {
       h('option', { value: '' }, 'All repertoire chapters'),
       h('option', { value: 'color:white' }, 'All White chapters'),
       h('option', { value: 'color:black' }, 'All Black chapters'),
-      ...chapters.map((c) => h('option', { value: c.id }, c.name)));
-    const progress = chapterProgress(cards, chapters);
+      h('optgroup', { label: 'Opening Map sections' }, ...sectionRows.map(({ s, depth }) => h('option', { value: `section:${s.id}` }, `${'  '.repeat(depth)}${s.name}`))),
+      h('optgroup', { label: 'Chapters' },
+      ...chapters.map((c) => h('option', { value: c.id }, c.name))));
     const trouble = troubleSpots(cards, 8);
 
     root.append(
@@ -66,11 +80,15 @@ export function drillView(root, params, navigate) {
           h('span', { class: 'muted small' }, `missed ${c.lapses}×${c.mistakes && c.mistakes.length ? ` · last tried ${c.mistakes.at(-1).san}` : ''} · answer ${cardMoves(c).map((m) => m.san).join(' / ')}`))),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => runSession(trouble, 'Trouble spots') }, `Drill ${trouble.length} trouble spots`))) : '',
       h('div', { class: 'card' },
-        h('h2', {}, 'Chapters'),
-        ...progress.filter((p) => p.total).map((p) => h('div', { class: 'chapter-progress', onclick: () => startSession(p.id) },
-          h('div', { class: 'cp-head' }, h('span', {}, p.name),
-            h('span', { class: 'muted small' }, `${p.learned}/${p.total}`, p.due ? h('span', { class: 'badge warn' }, `${p.due} due`) : '')),
-          h('div', { class: 'progress' }, h('div', { style: { width: `${(100 * p.learned) / p.total}%` } }))))),
+        h('h2', {}, 'By opening'),
+        h('p', { class: 'muted small' }, 'Each opening includes its sub-variations. Tap one to drill it.'),
+        ...sectionRows.map(({ s, depth }) => {
+          const t = idx.total(s.id);
+          return h('div', { class: `chapter-progress d${Math.min(depth, 2)}`, onclick: () => startSession(`section:${s.id}`) },
+            h('div', { class: 'cp-head' }, h('span', {}, s.focus && depth === 0 ? '★ ' : '', s.name),
+              h('span', { class: 'muted small' }, `${t.learned}/${t.cards}`, t.due ? h('span', { class: 'badge warn' }, `${t.due} due`) : '')),
+            h('div', { class: 'progress' }, h('div', { style: { width: `${(100 * t.learned) / t.cards}%` } })));
+        })),
       h('div', { class: 'card' },
         h('h2', {}, 'Lesson mode'),
         h('p', { class: 'muted' }, 'Play through every line of one chapter in order. Best for Plans chapters and new repertoire chapters.'),
@@ -128,11 +146,17 @@ export function drillView(root, params, navigate) {
 
   async function startSession(filter) {
     let opts = {};
+    let label = '';
     if (filter.startsWith('color:')) opts.color = filter.slice(6);
-    else if (filter) opts.chapterIds = [filter];
+    else if (filter.startsWith('section:')) {
+      const id = filter.slice(8);
+      opts.chapterIds = sectionChapterIds(await loadSectionIndex(), id);
+      label = section(id)?.name || '';
+      if (!opts.chapterIds.length) { toast(`No repertoire chapters in ${label} yet`); return; }
+    } else if (filter) opts.chapterIds = [filter];
     const cards = await dueCards({ ...opts, limit: 40, includeNew: 10 });
-    if (!cards.length) { toast('Nothing due. Come back later, or pick another chapter.'); return; }
-    runSession(cards, `${cards.length} positions`);
+    if (!cards.length) { toast('Nothing due here. Come back later, or pick another opening.'); return; }
+    runSession(cards, `${label ? `${label} · ` : ''}${cards.length} positions`);
   }
 
   async function runSession(cards, title) {
@@ -144,7 +168,10 @@ export function drillView(root, params, navigate) {
     const { info, controls } = boardShell(title);
 
     const finish = async () => {
-      const log = await getSetting('reviewLog', {});
+      const idx = await loadSectionIndex();
+    // Sections that have drill positions, in map order.
+    const sectionRows = mapRows().filter(({ s }) => idx.total(s.id).cards > 0);
+    const log = await getSetting('reviewLog', {});
       clear(info).append(h('h2', {}, 'Session done'),
         h('p', {}, `${right} / ${done} right first time${chained ? `; ${chained} played on along their line` : ''}.`),
         h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`));
@@ -317,7 +344,8 @@ export function drillView(root, params, navigate) {
     playLine();
   }
 
-  if (params.lessonChapter) lesson(params.lessonChapter);
+  if (params.section) syncSrsFromChapters().then(() => startSession(`section:${params.section}`)).then(() => { if (!cg) home(); });
+  else if (params.lessonChapter) lesson(params.lessonChapter);
   else home();
 
   return { destroy() { destroyed = true; for (const t of timers) clearTimeout(t); if (cg) cg.destroy(); } };
