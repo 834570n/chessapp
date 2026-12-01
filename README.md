@@ -6,11 +6,26 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 
 | Tab | What it does |
 | --- | --- |
-| Study | Repertoire (White, Black) and Plans chapters. Board with move tree, variations and notes. Play any move to explore; **Save line to chapter** keeps it. **Free board** for open analysis. |
+| Study | Repertoire (White, Black) and Plans chapters. Board with move tree, variations and notes. Play any move to explore; **Save line to chapter** keeps it. **Free board** for open analysis. Every position shows its opening name, and **Book** opens the opening explorer. **Find gaps** lists popular opponent replies your repertoire doesn't cover yet. |
 | Drill | Spaced repetition over every repertoire position where it's your move (487 positions from the bundled files). **Lesson mode** plays through every line of one chapter. |
 | My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and runs a Stockfish 19 pass over your moves. **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
 | Library | Grandmaster games with search. Starter set: Immortal Game, Evergreen Game, Opera Game, Kasparov–Anand 1995. Import any PGN collection. |
 | Settings | Chess.com username, engine choice, depth, backup export/import. |
+
+## Opening explorer
+
+The **Book** button on any board shows what is played from the current position, how often, and how it scores. A ✓ marks moves already in the chapter; tap a move to play it.
+
+| Source | Needs | Offline |
+| --- | --- | --- |
+| Masters | Nothing | Positions you've looked at are saved (30 days, then refreshed when online) |
+| Lichess | A free Lichess account and a personal API token, pasted into Settings > Opening explorer. Filter by time control and rating there. | Saved for 7 days |
+| Library | Your imported games | Always |
+| My games | Your synced Chess.com games | Always |
+
+**Find gaps** (on a repertoire chapter) asks the selected source about every position in the chapter where your opponent is to move. It lists the popular replies that no chapter of that colour covers, ranked by how often you'd meet them, and estimates how many games stay inside your repertoire. The first run sends one request per position; later runs use the saved answers. The Lichess token stays on the device and is left out of backups.
+
+Opening names come from the [Lichess chess-openings](https://github.com/lichess-org/chess-openings) dataset (CC0). To refresh it, download `a.tsv` … `e.tsv` from there into a folder and run `node scripts/build-openings.mjs <folder>`.
 
 ## Engines
 
@@ -67,7 +82,7 @@ npm run preview   # serve dist/ locally (offline mode works on localhost)
 npm test          # unit tests (Vitest); also run before every deploy
 ```
 
-Code map: `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/chesscom.js` (sync, deviation finder, engine review), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
+Code map: `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine review), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
 
 ## Licenses
 

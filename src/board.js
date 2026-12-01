@@ -4,8 +4,10 @@ import { Chess } from 'chess.js';
 import { makeNode, pathTo, nagText, mainline } from './pgn.js';
 import { legalDests } from './srs.js';
 import { engine } from './engine.js';
-import { getSetting } from './db.js';
+import { getSetting, setSetting } from './db.js';
 import { isPromotion, pickPromotion } from './promotion.js';
+import { ExplorerPanel } from './explorerPanel.js';
+import { loadOpenings, openingAt } from './openings.js';
 import { h, clear } from './ui.js';
 
 function turnColor(fen) { return fen.split(' ')[1] === 'w' ? 'white' : 'black'; }
@@ -32,11 +34,29 @@ export class StudyBoard {
       if (e.key === 'f') this.flip();
     };
     window.addEventListener('keydown', this.keyHandler);
+    loadOpenings().then((idx) => { this.openings = idx; this.renderOpening(); });
+    getSetting('explorerOn', true).then((on) => this.setExplorer(on));
+  }
+
+  setExplorer(on) {
+    this.explorerOn = on;
+    this.bookBtn.classList.toggle('on', on);
+    this.explorer.setVisible(on);
+    if (on) this.explorer.show(this.node.fen);
+  }
+
+  renderOpening() {
+    if (!this.openings || this.destroyed) return;
+    const o = openingAt(this.openings, pathTo(this.node));
+    clear(this.openingEl);
+    if (o) this.openingEl.append(h('b', {}, o.eco), ' ', o.name);
+    this.openingEl.classList.toggle('inexact', !!o && !o.exact);
   }
 
   destroy() {
     this.destroyed = true;
     this.engineToken = null;
+    this.explorer.destroy();
     window.removeEventListener('keydown', this.keyHandler);
     engine.stop();
     if (this.cg) this.cg.destroy();
@@ -49,6 +69,11 @@ export class StudyBoard {
     this.treeEl = h('div', { class: 'tree' });
     this.commentEl = h('div', { class: 'comment' });
     this.engineEl = h('div', { class: 'engine-panel hidden' });
+    this.openingEl = h('div', { class: 'opening-name' });
+    this.explorer = new ExplorerPanel({
+      onMove: (u) => this.userMove(u.slice(0, 2), u.slice(2, 4), u[4]),
+      inTree: (u) => this.node.children.some((c) => c.uci === u && !c.added),
+    });
     this.saveBtn = h('button', { class: 'btn accent hidden', onclick: () => this.save() }, 'Save line to chapter');
     const nav = h('div', { class: 'nav' },
       h('button', { class: 'btn', title: 'Start', onclick: () => this.goto(this.root) }, '⏮'),
@@ -56,13 +81,15 @@ export class StudyBoard {
       h('button', { class: 'btn', title: 'Forward', onclick: () => this.next() }, '▶'),
       h('button', { class: 'btn', title: 'End', onclick: () => this.goto(mainline(this.node).at(-1)) }, '⏭'),
       h('button', { class: 'btn', title: 'Flip board', onclick: () => this.flip() }, '⇅'),
+      this.bookBtn = h('button', { class: 'btn', title: 'Opening explorer', onclick: () => { setSetting('explorerOn', !this.explorerOn); this.setExplorer(!this.explorerOn); } }, 'Book'),
       this.engineBtn = h('button', { class: 'btn', title: 'Engine', onclick: () => this.toggleEngine() }, 'SF19'),
     );
     this.el.append(
       o.title ? h('div', { class: 'study-title' }, o.title) : '',
+      this.openingEl,
       h('div', { class: 'study-grid' },
         h('div', { class: 'board-col' }, h('div', { class: 'board-row' }, this.evalBar, this.boardEl), nav, this.saveBtn),
-        h('div', { class: 'side-col' }, this.engineEl, this.commentEl, this.treeEl, o.extra || ''),
+        h('div', { class: 'side-col' }, this.engineEl, this.explorer.el, this.commentEl, this.treeEl, o.extra || ''),
       ),
     );
     this.cg = Chessground(this.boardEl.firstChild, {
@@ -125,6 +152,8 @@ export class StudyBoard {
       drawable: { autoShapes: this.shapes() },
     });
     this.renderTree();
+    this.renderOpening();
+    this.explorer.show(n.fen);
     this.commentEl.classList.add('hidden');
     this.saveBtn.classList.toggle('hidden', !(this.opts.editable && this.dirty));
     if (this.engineOn) this.runEngine();

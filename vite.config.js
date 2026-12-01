@@ -26,7 +26,7 @@ export default defineConfig({
       },
       workbox: {
         // Precache the app shell, bundled PGNs and the lite engine (about 3 MB in all).
-        globPatterns: ['**/*.{js,css,html,png,svg,pgn,txt}', 'engine/stockfish-19-lite-single.wasm'],
+        globPatterns: ['**/*.{js,css,html,png,svg,pgn,txt,json}', 'engine/stockfish-19-lite-single.wasm'],
         globIgnores: ['engine/stockfish-19-single.*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',

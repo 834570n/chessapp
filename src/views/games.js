@@ -6,6 +6,7 @@ import { treeFromMoves, fenKey } from '../pgn.js';
 import { makeDueNow } from '../srs.js';
 import { engine } from '../engine.js';
 import { StudyBoard } from '../board.js';
+import { invalidateLocalExplorer } from '../explorer.js';
 
 export function gamesView(root, params, navigate) {
   let board = null;
@@ -28,6 +29,7 @@ export function gamesView(root, params, navigate) {
         const n = await syncChessCom(u, { months, onProgress: (m) => (status.textContent = m) });
         status.textContent = 'Comparing with your repertoire…';
         await analyzeDeviations();
+        invalidateLocalExplorer('mine');
         await setSetting('lastSync', Date.now());
         toast(`Synced: ${n} new game(s)`);
         home();

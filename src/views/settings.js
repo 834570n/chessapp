@@ -4,6 +4,7 @@ import { getSetting, setSetting, exportBackup, importBackup, wipeAll } from '../
 import { engine, fullEngineCached, downloadFullEngine } from '../engine.js';
 import { seedIfNeeded } from '../repertoire.js';
 import { syncSrsFromChapters } from '../srs.js';
+import { invalidateLocalExplorer } from '../explorer.js';
 
 export function settingsView(root) {
   async function render() {
@@ -18,6 +19,11 @@ export function settingsView(root) {
       gameDepth: await getSetting('gameDepth', 12),
     };
     const cached = await fullEngineCached();
+    const ex = {
+      token: await getSetting('lichessToken', ''),
+      speeds: await getSetting('explorerSpeeds', ['blitz', 'rapid', 'classical']),
+      ratings: await getSetting('explorerRatings', [1800, 2000, 2200]),
+    };
 
     const field = (label, input, help) => h('label', { class: 'field' }, h('span', {}, label), input, help ? h('small', { class: 'muted' }, help) : '');
     const num = (key, val, min, max) => { const i = h('input', { class: 'input', type: 'number', min, max, value: val }); i.addEventListener('change', () => setSetting(key, Number(i.value))); return i; };
@@ -61,7 +67,26 @@ export function settingsView(root) {
       testBtn.disabled = false;
     } }, 'Test engine');
 
+    const token = h('input', { class: 'input', type: 'password', value: ex.token, placeholder: 'lip_…', autocomplete: 'off' });
+    token.addEventListener('change', () => { setSetting('lichessToken', token.value.trim()); toast('Lichess token saved on this device'); });
+    const toggles = (key, all, chosen, label = (x) => String(x)) => h('div', { class: 'chips' }, ...all.map((v) => {
+      const b = h('button', { class: `chip small ${chosen.includes(v) ? 'active' : ''}`, onclick: async () => {
+        const cur = new Set(await getSetting(key, chosen));
+        if (cur.has(v)) cur.delete(v); else cur.add(v);
+        const next = all.filter((x) => cur.has(x));
+        if (!next.length) return toast('Keep at least one');
+        await setSetting(key, next);
+        b.classList.toggle('active', cur.has(v));
+      } }, label(v));
+      return b;
+    }));
+
     root.append(
+      h('div', { class: 'card' }, h('h2', {}, 'Opening explorer'),
+        h('p', { class: 'muted' }, 'The Masters database works without an account. The Lichess players database needs a free Lichess account and a personal API token. Positions you have looked at are saved for offline use.'),
+        field('Lichess API token', token, h('span', {}, 'Create one at ', h('a', { href: 'https://lichess.org/account/oauth/token/create?description=Chess+Study', target: '_blank', rel: 'noopener' }, 'lichess.org/account/oauth/token'), ' (no permission boxes need ticking) and paste it here. It stays on this device and is only sent to Lichess.')),
+        field('Lichess database: time controls', toggles('explorerSpeeds', ['bullet', 'blitz', 'rapid', 'classical', 'correspondence'], ex.speeds)),
+        field('Lichess database: player ratings', toggles('explorerRatings', [1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500], ex.ratings, (r) => `${r}+`))),
       h('div', { class: 'card' }, h('h2', {}, 'Chess.com'),
         field('Username', user),
         field('Months to sync', num('syncMonths', s.months, 1, 120), 'Older months are only fetched once; the current month is refreshed on every sync.')),
@@ -83,7 +108,7 @@ export function settingsView(root) {
           } }, 'Import backup'))),
       h('div', { class: 'card' }, h('h2', {}, 'Repertoire files'),
         h('p', { class: 'muted' }, 'Reload the bundled repertoire, plans and starter library. Your edits to bundled chapters are replaced; your own imported chapters, drill progress and games are kept.'),
-        h('button', { class: 'btn', onclick: async () => { await seedIfNeeded(true); await syncSrsFromChapters(); toast('Bundled files reloaded'); } }, 'Reload bundled files'),
+        h('button', { class: 'btn', onclick: async () => { await seedIfNeeded(true); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Bundled files reloaded'); } }, 'Reload bundled files'),
         h('button', { class: 'btn danger', onclick: async () => { if (confirm('Erase all data on this device?')) { await wipeAll(); location.reload(); } } }, 'Erase all data')),
       h('p', { class: 'muted small pad' }, 'Chess Study · offline-first · Stockfish 19 (GPL-3.0) via stockfish.js · board by chessground (GPL-3.0) · moves by chess.js'),
     );

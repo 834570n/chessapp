@@ -4,6 +4,7 @@ import { chaptersBySet, getChapter, deleteChapter } from '../db.js';
 import { parseGame } from '../pgn.js';
 import { importPgnText } from '../repertoire.js';
 import { StudyBoard } from '../board.js';
+import { invalidateLocalExplorer } from '../explorer.js';
 
 export function libraryView(root, params) {
   let board = null;
@@ -50,6 +51,7 @@ export function libraryView(root, params) {
     toast('Importing…');
     try {
       const n = await importPgnText(f.text, 'library', { prefix: `u${Date.now().toString(36)}` });
+      invalidateLocalExplorer('library');
       toast(`Imported ${n} game(s)`);
       home();
     } catch (e) { toast(`Import failed: ${e.message}`); }
@@ -63,7 +65,7 @@ export function libraryView(root, params) {
     root.append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', onclick: home }, '‹ Library'),
       h('div', { class: 'spacer' }),
-      h('button', { class: 'btn small danger', onclick: async () => { if (confirm('Remove this game from the library?')) { await deleteChapter(c.id); home(); } } }, 'Remove')));
+      h('button', { class: 'btn small danger', onclick: async () => { if (confirm('Remove this game from the library?')) { await deleteChapter(c.id); invalidateLocalExplorer('library'); home(); } } }, 'Remove')));
     const host = h('div');
     root.append(host);
     board = new StudyBoard(host, {
