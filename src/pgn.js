@@ -64,7 +64,8 @@ function tokenize(movetext) {
     if (c === '{') {
       const j = s.indexOf('}', i);
       const end = j === -1 ? s.length : j;
-      tokens.push({ t: 'comment', v: s.slice(i + 1, end).trim() });
+      // Line breaks inside a comment are just wrapping; keep comments on one line.
+      tokens.push({ t: 'comment', v: s.slice(i + 1, end).replace(/\s+/g, ' ').trim() });
       i = end + 1; continue;
     }
     if (c === ';') {
@@ -185,10 +186,13 @@ export function toPgn(headers, root) {
   };
   walk(root, true);
   parts.push(headers.Result || '*');
-  // wrap lines at ~80 chars
+  // Join with no space inside variation brackets (only the bracket tokens themselves,
+  // never text inside comments), then wrap lines at ~80 chars.
+  let text = '';
+  for (const p of parts) text = !text ? p : text.endsWith('(') || p === ')' ? text + p : `${text} ${p}`;
   let line = '';
   const lines = [];
-  for (const p of parts.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')').split(' ')) {
+  for (const p of text.split(' ')) {
     if ((line + ' ' + p).length > 80) { lines.push(line); line = p; } else line = line ? `${line} ${p}` : p;
   }
   if (line) lines.push(line);

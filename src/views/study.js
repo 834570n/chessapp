@@ -81,7 +81,13 @@ export function studyView(root, params, navigate) {
       h('button', { class: 'btn small', onclick: showList }, '‹ Chapters'),
       h('div', { class: 'spacer' }),
       ch.kind !== 'game' ? lessonBtn : '',
-      ch.id.startsWith('u-') ? h('button', { class: 'btn small danger', onclick: async () => { if (confirm('Delete this chapter?')) { await deleteChapter(ch.id); showList(); } } }, 'Delete') : ''));
+      h('button', { class: 'btn small danger', onclick: async () => {
+        const bundled = ch.id.startsWith('b-');
+        if (!confirm(`Delete this chapter?${bundled ? ' It is one of the bundled chapters; Settings > Reload bundled files brings it back.' : ''}`)) return;
+        await deleteChapter(ch.id);
+        await syncSrsFromChapters();
+        showList();
+      } }, 'Delete')));
     const host = h('div');
     root.append(host);
     board = new StudyBoard(host, {

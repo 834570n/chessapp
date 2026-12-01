@@ -55,7 +55,7 @@ Each device keeps its own local database. Settings > **Export backup** produces 
 
 ## Updating your repertoire
 
-Edit in the app (Save line to chapter), or import a PGN into any set (Study > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. `[Orientation "black"]` marks a Black chapter.
+Edit in the app (Save line to chapter), or import a PGN into any set (Study > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter.
 
 ## Develop
 
@@ -64,6 +64,7 @@ npm install
 npm run dev       # local dev server
 npm run build     # production build in dist/
 npm run preview   # serve dist/ locally (offline mode works on localhost)
+npm test          # unit tests (Vitest); also run before every deploy
 ```
 
 Code map: `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/chesscom.js` (sync, deviation finder, engine review), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).

@@ -3,9 +3,10 @@
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { h, clear, toast } from '../ui.js';
-import { dueCards, grade, srsStats, legalDests, syncSrsFromChapters, drillPositions } from '../srs.js';
+import { dueCards, grade, srsStats, legalDests, syncSrsFromChapters, drillPositions, cardMoves } from '../srs.js';
 import { getChapter, allChapters } from '../db.js';
 import { parseGame, walkTree } from '../pgn.js';
+import { isPromotion, pickPromotion } from '../promotion.js';
 
 export function drillView(root, params, navigate) {
   let cg = null;
@@ -38,6 +39,17 @@ export function drillView(root, params, navigate) {
         lessonPick(),
       ),
     );
+  }
+
+  // undefined: not a promotion; null: the player cancelled the piece choice.
+  async function promotionFor(fen, from, to) {
+    if (!isPromotion(fen, from, to)) return undefined;
+    return pickPromotion(fen.split(' ')[1] === 'w' ? 'white' : 'black');
+  }
+
+  function resetBoard(fen, lastUci, color) {
+    if (destroyed || !cg) return;
+    cg.set({ fen, lastMove: lastUci ? [lastUci.slice(0, 2), lastUci.slice(2, 4)] : undefined, movable: { color, dests: legalDests(fen) } });
   }
 
   function stat(n, label) { return h('div', { class: 'stat' }, h('b', {}, String(n)), h('span', {}, label)); }
@@ -76,14 +88,15 @@ export function drillView(root, params, navigate) {
       const card = cards[i];
       let wrongOnce = false;
       const color = card.color;
+      const moves = cardMoves(card);
       clear(info).append(h('div', { class: 'muted' }, `${i + 1} / ${cards.length} · ${card.chapterName}`),
         h('h3', {}, `${color === 'white' ? 'White' : 'Black'} to move: find your repertoire move`),
         card.prevSan ? h('div', { class: 'muted' }, `Opponent just played ${card.prevSan}`) : '');
       clear(controls).append(h('button', { class: 'btn', onclick: () => reveal() }, 'Show answer'));
       const reveal = () => {
-        cg.set({ drawable: { autoShapes: [{ orig: card.uci.slice(0, 2), dest: card.uci.slice(2, 4), brush: 'green' }] } });
+        cg.set({ drawable: { autoShapes: moves.map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: 'green' })) } });
         wrongOnce = true;
-        info.append(h('div', { class: 'answer' }, `Answer: ${card.san}`), card.comment ? h('div', { class: 'comment' }, card.comment) : '');
+        info.append(h('div', { class: 'answer' }, `Answer: ${moves.map((m) => m.san).join(' / ')}`), card.comment ? h('div', { class: 'comment' }, card.comment) : '');
       };
       cg.set({
         fen: card.fen, orientation: color, turnColor: color,
@@ -93,12 +106,15 @@ export function drillView(root, params, navigate) {
           color, dests: legalDests(card.fen),
           events: {
             after: async (from, to) => {
+              const promotion = await promotionFor(card.fen, from, to);
+              if (promotion === null) { resetBoard(card.fen, card.prevUci, color); return; }
               const ch = new Chess(card.fen);
-              const mv = ch.move({ from, to, promotion: 'q' });
+              const mv = ch.move({ from, to, promotion });
               const uci = mv.from + mv.to + (mv.promotion || '');
-              if (uci === card.uci) {
+              if (moves.some((m) => m.uci === uci)) {
                 if (!wrongOnce) right++;
-                info.append(h('div', { class: 'ok' }, `✓ ${card.san}`), card.comment ? h('div', { class: 'comment' }, card.comment) : '');
+                const others = moves.filter((m) => m.uci !== uci).map((m) => m.san);
+                info.append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`), card.comment ? h('div', { class: 'comment' }, card.comment) : '');
                 cg.set({ movable: { color: undefined } });
                 clear(controls).append(
                   ...(wrongOnce ? [['again', 'Again']] : [['hard', 'Hard'], ['good', 'Good'], ['easy', 'Easy']]).map(([g, label]) =>
@@ -156,9 +172,11 @@ export function drillView(root, params, navigate) {
           movable: {
             color, dests: legalDests(parentFen),
             events: {
-              after: (from, to) => {
+              after: async (from, to) => {
+                const promotion = await promotionFor(parentFen, from, to);
+                if (promotion === null) { resetBoard(parentFen, prev && prev.uci, color); return; }
                 const c = new Chess(parentFen);
-                const mv = c.move({ from, to, promotion: 'q' });
+                const mv = c.move({ from, to, promotion });
                 if (mv.from + mv.to + (mv.promotion || '') === node.uci) {
                   clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), h('div', { class: 'ok' }, `✓ ${node.san}`), node.comment ? h('div', { class: 'comment' }, node.comment) : '');
                   k++;

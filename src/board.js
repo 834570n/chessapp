@@ -5,6 +5,7 @@ import { makeNode, pathTo, nagText, mainline } from './pgn.js';
 import { legalDests } from './srs.js';
 import { engine } from './engine.js';
 import { getSetting } from './db.js';
+import { isPromotion, pickPromotion } from './promotion.js';
 import { h, clear } from './ui.js';
 
 function turnColor(fen) { return fen.split(' ')[1] === 'w' ? 'white' : 'black'; }
@@ -82,10 +83,15 @@ export class StudyBoard {
     this.cg.set({ orientation: this.orientation });
   }
 
-  userMove(from, to) {
+  async userMove(from, to, promotion) {
+    if (!promotion && isPromotion(this.node.fen, from, to)) {
+      promotion = await pickPromotion(turnColor(this.node.fen));
+      if (this.destroyed) return;
+      if (!promotion) { this.update(); return; }
+    }
     const ch = new Chess(this.node.fen);
     let mv;
-    try { mv = ch.move({ from, to, promotion: 'q' }); } catch (e) { this.update(); return; }
+    try { mv = ch.move({ from, to, promotion }); } catch (e) { this.update(); return; }
     const uci = mv.from + mv.to + (mv.promotion || '');
     let child = this.node.children.find((c) => c.uci === uci);
     if (!child) {
@@ -238,7 +244,7 @@ export class StudyBoard {
   // Click a PV line: add its first move as a branch and go there.
   playPv(line) {
     const u = line.pv[0];
-    this.userMove(u.slice(0, 2), u.slice(2, 4));
+    this.userMove(u.slice(0, 2), u.slice(2, 4), u[4]);
   }
 
   async save() {

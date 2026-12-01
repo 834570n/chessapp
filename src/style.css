@@ -131,3 +131,10 @@ main { flex: 1; padding: 12px 12px calc(84px + var(--safe-b)); max-width: 1180px
 /* Note for the current move, shown inside the notation right after it */
 .inline-comment { display: block; margin: 4px 0 6px; padding: 8px 10px; background: #1c2533; border: 1px solid #2c3a50; border-radius: 8px; font-size: 14px; line-height: 1.45; color: var(--text); white-space: pre-wrap; }
 .var .inline-comment { font-size: 13.5px; }
+.promo-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.promo-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; text-align: center; }
+.promo-row { display: flex; gap: 8px; margin-top: 8px; }
+.promo-btn { width: 60px; height: 60px; font-size: 40px; line-height: 1; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; }
+.promo-box.white .promo-btn { color: #f4f4f4; text-shadow: 0 0 2px #000, 0 0 1px #000; }
+.promo-box.black .promo-btn { color: #111; text-shadow: 0 0 2px #fff; }
+.promo-btn:hover, .promo-btn:focus-visible { border-color: var(--accent); outline: none; }

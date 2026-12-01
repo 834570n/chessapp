@@ -41,10 +41,11 @@ export async function importPgnText(text, set, { prefix = 'u' } = {}) {
     const name = headers.Event && headers.Event !== '?' ? headers.Event
       : `${headers.White || '?'} - ${headers.Black || '?'}${headers.Date ? ` (${headers.Date.slice(0, 4)})` : ''}`;
     const orientation = headers.Orientation || (set === 'black' ? 'black' : 'white');
-    const id = set === 'library'
-      ? `${prefix}-lib-${slug(`${headers.White}-${headers.Black}-${headers.Date}-${headers.Event}`)}-${n}`
-      : `${prefix}-${set}-${slug(name)}`;
-    const prev = existing.find((c) => c.id === id);
+    // Repertoire and plan chapters are matched by name, so re-importing a chapter replaces it
+    // whether it came from the bundled files or an earlier import.
+    const libId = `${prefix}-lib-${slug(`${headers.White}-${headers.Black}-${headers.Date}-${headers.Event}`)}-${n}`;
+    const prev = set === 'library' ? existing.find((c) => c.id === libId) : existing.find((c) => c.name === name);
+    const id = prev ? prev.id : set === 'library' ? libId : `${prefix}-${set}-${slug(name)}`;
     await putChapter({
       id, set, name, orientation, pgn: g.trim() + '\n',
       kind: chapterKind(set, name),

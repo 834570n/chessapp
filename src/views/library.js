@@ -63,7 +63,7 @@ export function libraryView(root, params) {
     root.append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', onclick: home }, '‹ Library'),
       h('div', { class: 'spacer' }),
-      c.id.startsWith('b-') ? '' : h('button', { class: 'btn small danger', onclick: async () => { await deleteChapter(c.id); home(); } }, 'Remove')));
+      h('button', { class: 'btn small danger', onclick: async () => { if (confirm('Remove this game from the library?')) { await deleteChapter(c.id); home(); } } }, 'Remove')));
     const host = h('div');
     root.append(host);
     board = new StudyBoard(host, {

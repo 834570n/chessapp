@@ -1,12 +1,13 @@
 // Spaced repetition for repertoire positions (SM-2 style).
 import { Chess } from 'chess.js';
 import { parseGame, fenKey, walkTree } from './pgn.js';
-import { allSrs, putSrs, allChapters } from './db.js';
+import { allSrs, putSrs, deleteSrs, allChapters } from './db.js';
 
 const DAY = 24 * 3600 * 1000;
 
 // Build the list of drillable positions from repertoire chapters:
 // every node where it's the repertoire side to move and a move is given.
+// `moves` lists every repertoire move there (mainline first); `uci`/`san` is the mainline one.
 export function drillPositions(chapter) {
   const { root } = parseGame(chapter.pgn);
   const color = chapter.orientation === 'black' ? 'b' : 'w';
@@ -21,6 +22,7 @@ export function drillPositions(chapter) {
       fen: n.fen,
       uci: main.uci,
       san: main.san,
+      moves: n.children.map((c) => ({ uci: c.uci, san: c.san })),
       comment: main.comment || '',
       prevSan: n.san,
       prevUci: n.uci,
@@ -33,30 +35,55 @@ export function drillPositions(chapter) {
   return out;
 }
 
-export async function syncSrsFromChapters() {
-  const chapters = (await allChapters()).filter((c) => c.kind === 'repertoire');
-  const existing = new Map((await allSrs()).map((r) => [r.key, r]));
-  let added = 0;
+// One card per position. A position reached in several places (transpositions, or several
+// chapters) gets one card that accepts all their moves and belongs to all those chapters.
+function wantedCards(chapters) {
+  const wanted = new Map();
   for (const ch of chapters) {
     for (const p of drillPositions(ch)) {
-      const ex = existing.get(p.key);
-      if (!ex) {
-        await putSrs({ ...p, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, seen: false });
-        existing.set(p.key, true);
-        added++;
-      } else if (ex.uci !== p.uci || ex.chapterId !== p.chapterId) {
-        // repertoire move changed: keep schedule, update the expected move
-        await putSrs({ ...ex, ...p });
-      }
+      const w = wanted.get(p.key);
+      if (!w) { wanted.set(p.key, { ...p, chapterIds: [p.chapterId] }); continue; }
+      for (const m of p.moves) if (!w.moves.some((x) => x.uci === m.uci)) w.moves.push(m);
+      if (!w.chapterIds.includes(p.chapterId)) w.chapterIds.push(p.chapterId);
+      if (!w.comment && p.comment) w.comment = p.comment;
     }
   }
+  return wanted;
+}
+
+const POSITION_FIELDS = ['fen', 'uci', 'san', 'moves', 'comment', 'prevSan', 'prevUci', 'ply', 'chapterId', 'chapterName', 'chapterIds', 'color'];
+function samePosition(a, b) {
+  return POSITION_FIELDS.every((f) => JSON.stringify(a[f]) === JSON.stringify(b[f]));
+}
+
+// Bring the drill cards in line with the repertoire chapters: add new positions, update
+// changed ones (keeping their schedule), and delete cards no chapter contains any more.
+export async function syncSrsFromChapters() {
+  const chapters = (await allChapters()).filter((c) => c.kind === 'repertoire');
+  const wanted = wantedCards(chapters);
+  const existing = new Map((await allSrs()).map((r) => [r.key, r]));
+  let added = 0;
+  for (const [key, pos] of wanted) {
+    const ex = existing.get(key);
+    if (!ex) {
+      await putSrs({ ...pos, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, seen: false });
+      added++;
+    } else if (!samePosition(ex, pos)) {
+      await putSrs({ ...ex, ...pos });
+    }
+  }
+  for (const key of existing.keys()) if (!wanted.has(key)) await deleteSrs(key);
   return added;
+}
+
+export function cardMoves(card) {
+  return card.moves && card.moves.length ? card.moves : [{ uci: card.uci, san: card.san }];
 }
 
 export async function dueCards({ chapterIds = null, color = null, limit = 30, includeNew = 10 } = {}) {
   const now = Date.now();
   let cards = await allSrs();
-  if (chapterIds && chapterIds.length) cards = cards.filter((c) => chapterIds.includes(c.chapterId));
+  if (chapterIds && chapterIds.length) cards = cards.filter((c) => (c.chapterIds || [c.chapterId]).some((id) => chapterIds.includes(id)));
   if (color) cards = cards.filter((c) => c.color === color);
   const due = cards.filter((c) => c.seen && c.due <= now).sort((a, b) => a.due - b.due);
   const fresh = cards.filter((c) => !c.seen).sort((a, b) => a.ply - b.ply).slice(0, includeNew);

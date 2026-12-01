@@ -47,6 +47,7 @@ export async function deleteChapter(id) { return (await db()).delete('chapters',
 export async function allSrs() { return (await db()).getAll('srs'); }
 export async function getSrs(key) { return (await db()).get('srs', key); }
 export async function putSrs(rec) { return (await db()).put('srs', rec); }
+export async function deleteSrs(key) { return (await db()).delete('srs', key); }
 
 export async function allGames() {
   const list = await (await db()).getAll('games');
