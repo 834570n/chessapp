@@ -89,3 +89,28 @@ describe('classifyTree', () => {
     expect(ids).toEqual(['italian', 'giuoco', 'evans']);
   });
 });
+
+describe('map display helpers', async () => {
+  const { displayName, movesParts, sectionsByMoves, section: sec, SECTIONS: ALL } = await import('../src/openingMap.js');
+  it('drops move hints from names but keeps descriptive brackets', () => {
+    expect(displayName(sec('closedsicilian'))).toBe('Closed Sicilian and Grand Prix');
+    expect(displayName(sec('kid-fianchetto'))).toBe('Fianchetto');
+    expect(displayName(sec('ruy'))).toBe('Ruy Lopez (Spanish)');
+    expect(displayName(sec('nimzowitsch'))).toBe('Rare replies (1...Nc6, 1...b6, 1...a6)');
+    expect(displayName(sec('jobava'))).toBe('Jobava London and Barry (Nc3 with Bf4)');
+  });
+  it('highlights the move that defines each opening', () => {
+    const key = (id) => movesParts(sec(id)).find((p) => p.part === 'key').text;
+    expect(key('evans')).toBe('4.b4');
+    expect(key('najdorf')).toBe('a6');
+    expect(key('sicilian-e6')).toBe('e6');
+    expect(key('pirc')).toBe('d6');
+    expect(movesParts(sec('evans')).filter((p) => p.part === 'parent').map((p) => p.text)).toEqual(['1.e4', 'e5', '2.Nf3', 'Nc6', '3.Bc4', 'Bc5']);
+    for (const s of ALL) expect(movesParts(s).filter((p) => p.part === 'key')).toHaveLength(1);
+  });
+  it('finds openings by the moves you type', () => {
+    expect([...sectionsByMoves('1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 Bxb4')]).toEqual(['italian', 'giuoco', 'evans']);
+    expect(sectionsByMoves('d4 Nf6 c4 g6').has('kid-classical')).toBe(true);
+    expect(sectionsByMoves('najdorf')).toBe(null);
+  });
+});

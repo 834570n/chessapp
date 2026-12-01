@@ -5,11 +5,11 @@ import { Chess } from 'chess.js';
 import { fenKey, mainline } from './pgn.js';
 
 export const GROUPS = [
-  { id: 'open', name: '1.e4 e5 · Open Games', eco: 'C20–C99' },
-  { id: 'semi', name: '1.e4 · Semi-Open Games', eco: 'B00–B99, C00–C19' },
-  { id: 'closed', name: '1.d4 d5 · Closed Games', eco: 'D00–D69' },
-  { id: 'indian', name: '1.d4 Nf6 · Indian Defences', eco: 'A45–A79, D70–D99, E00–E99' },
-  { id: 'flank', name: 'Flank and other openings', eco: 'A00–A44, A80–A99' },
+  { id: 'open', short: '1.e4 e5', name: '1.e4 e5 · Open Games', eco: 'C20–C99' },
+  { id: 'semi', short: '1.e4 other', name: '1.e4 · Semi-Open Games', eco: 'B00–B99, C00–C19' },
+  { id: 'closed', short: '1.d4 d5', name: '1.d4 d5 · Closed Games', eco: 'D00–D69' },
+  { id: 'indian', short: '1.d4 Nf6', name: '1.d4 Nf6 · Indian Defences', eco: 'A45–A79, D70–D99, E00–E99' },
+  { id: 'flank', short: 'Flank', name: 'Flank and other openings', eco: 'A00–A44, A80–A99' },
 ];
 
 // core: part of the "fundamentals of all common openings" curriculum.
@@ -64,7 +64,7 @@ export const SECTIONS = [
     idea: 'The fianchettoed bishop bites down the long diagonal. Against the Yugoslav Attack (Be3, f3, Qd2, O-O-O, h4) it is a race of opposite-side attacks; ...Rxc3 exchange sacrifices are typical.' },
   { id: 'sveshnikov', parent: 'sicilian', group: 'semi', name: 'Sveshnikov (5...e5)', moves: '1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5', eco: 'B33', core: true,
     idea: 'Black accepts a d5 hole and a backward d-pawn for activity and the bishop pair (after Bg5xf6). Key fights: the d5 square and ...f5.' },
-  { id: 'sicilian-e6', parent: 'sicilian', group: 'semi', name: 'Taimanov and Kan (2...e6)', moves: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4', eco: 'B40–B49',
+  { id: 'sicilian-e6', parent: 'sicilian', group: 'semi', name: 'Taimanov and Kan (2...e6)', moves: '1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4', key: 3, eco: 'B40–B49',
     idea: 'Flexible setups with ...e6, ...a6 and ...Qc7; Black delays ...d6 and keeps options for the pieces.' },
   { id: 'french', group: 'semi', name: 'French Defence', moves: '1. e4 e6', eco: 'C00–C19', core: true,
     idea: 'Black challenges e4 with ...d5 behind a solid chain. Plans revolve around the pawn chain: Black attacks its base with ...c5 and ...f6; the c8 bishop is Black\'s problem piece.' },
@@ -84,7 +84,7 @@ export const SECTIONS = [
     idea: 'Ng3 kicks the bishop; h4–h5 gains space. Black castles queenside or short behind a very solid structure.' },
   { id: 'scandinavian', group: 'semi', name: 'Scandinavian Defence', moves: '1. e4 d5', eco: 'B01', core: true,
     idea: 'Black takes on e4 at once. After 2.exd5 Qxd5 3.Nc3 the queen moves again (...Qa5, ...Qd6); Black aims for a Caro-Kann-like structure with fast development.' },
-  { id: 'pirc', group: 'semi', name: 'Pirc Defence', moves: '1. e4 d6 2. d4 Nf6 3. Nc3 g6', eco: 'B07–B09', core: true,
+  { id: 'pirc', group: 'semi', name: 'Pirc Defence', moves: '1. e4 d6 2. d4 Nf6 3. Nc3 g6', key: 1, eco: 'B07–B09', core: true,
     idea: 'A hypermodern defence: let White build a centre, then strike it with ...c5 or ...e5. White chooses the Austrian Attack (f4) or the 150 Attack (Be3, Qd2).' },
   { id: 'modern', group: 'semi', name: 'Modern Defence', moves: '1. e4 g6', eco: 'B06',
     idea: 'Like the Pirc with ...Nf6 delayed, keeping options of ...c6 and ...d5 or ...a6 and ...b5.' },
@@ -210,4 +210,44 @@ export function sectionsOnLine(root, maxPly = 30) {
   const out = [];
   for (const m of mainline(root).slice(0, maxPly + 1)) { const s = keys.get(fenKey(m.fen)); if (s) out.push(s); }
   return out;
+}
+
+// ---- Display helpers --------------------------------------------------------------------
+
+// The moves that define a section, as SAN.
+export function sectionSans(s) {
+  return s.moves.replace(/\d+\.(\.\.)?/g, ' ').trim().split(/\s+/);
+}
+
+// Names without a trailing move hint such as "(2.Nc3)" or "(g3)": the map shows the moves
+// on their own line. Descriptive brackets ("(Spanish)", lists with commas) stay.
+export function displayName(s) {
+  return s.name.replace(/\s*\(([^)]*)\)$/, (all, inner) => (/,/.test(inner) || !/^(\d|[a-hNBRQKO])/.test(inner) || /\b(with|and|other)\b/.test(inner) ? all : '')) || s.name;
+}
+
+// Moves split for display: [{text, part}] where part is 'parent' (the moves of the section
+// above), 'new' (the moves that lead here) or 'key' (the move that defines the opening: the
+// last one, unless the section says otherwise with `key`, an index into its moves).
+export function movesParts(s) {
+  const sans = sectionSans(s);
+  const parent = s.parent ? sectionSans(section(s.parent)) : [];
+  const shared = parent.length <= sans.length && parent.every((m, i) => sans[i] === m) ? parent.length : 0;
+  return sans.map((san, i) => ({
+    text: `${i % 2 === 0 ? `${i / 2 + 1}.` : ''}${san}`,
+    part: i === (s.key ?? sans.length - 1) ? 'key' : i < shared ? 'parent' : 'new',
+  }));
+}
+
+// Sections that match typed moves ("e4 c5 Nf3 d6", "1.d4 Nf6 2.c4"): those whose defining
+// moves start with what was typed, and those the typed line passes through.
+export function sectionsByMoves(query) {
+  const typed = query.replace(/\d+\.(\.\.)?/g, ' ').replace(/[+#!?]/g, '').trim().split(/\s+/).filter(Boolean);
+  if (!typed.length || !typed.every((t) => /^([NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](=[NBRQ])?|O-O(-O)?)$/.test(t))) return null;
+  const hits = new Set();
+  for (const s of SECTIONS) {
+    const sans = sectionSans(s);
+    const n = Math.min(sans.length, typed.length);
+    if (sans.slice(0, n).every((m, i) => m === typed[i])) hits.add(s.id);
+  }
+  return hits;
 }

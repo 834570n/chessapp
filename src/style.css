@@ -246,14 +246,45 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .map-group summary .mg-name { font-weight: 700; font-size: 15.5px; flex: 1; }
 .map-group summary::before { content: '▸'; color: var(--muted); margin-right: 4px; transition: transform .15s; }
 .map-group[open] summary::before { transform: rotate(90deg); }
-.map-row { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 6px; cursor: pointer; flex-wrap: wrap; }
+/* Map rows: name and ECO on top, the defining moves and badges below. Grid, so every row
+   lines up the same way however long its name is. */
+.map-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 6px; row-gap: 2px; align-items: baseline; padding: 7px 6px; border-radius: 6px; cursor: pointer; text-align: left; }
 .map-row:hover { background: var(--panel2); }
-.map-row.d1 { padding-left: 24px; }
-.map-row.d2 { padding-left: 42px; }
-.map-row.d1 .mr-name, .map-row.d2 .mr-name { font-size: 14px; }
-.map-row.empty .mr-name { color: var(--muted); }
-.mr-name { flex: 1; min-width: 140px; }
+.map-row > .mr-toggle { grid-row: 1 / span 2; align-self: start; }
+.map-row .mr-name { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+.map-row .mr-eco { grid-column: 3; text-align: right; white-space: nowrap; }
+.map-row .mr-sub { grid-column: 2 / 4; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.map-row .mr-sub .sbadges { margin-left: auto; }
+.map-row.d1 { padding-left: 20px; }
+.map-row.d2 { padding-left: 34px; }
+.map-row.d3 { padding-left: 48px; }
+.map-row.d1 .mr-name, .map-row.d2 .mr-name, .map-row.d3 .mr-name { font-size: 14.5px; }
+.map-row.d0 .mr-name { font-weight: 600; }
+.map-row.unused .mr-name { color: var(--muted); }
+.map-row.hit { background: #1f3326; }
+.mr-toggle { background: none; border: 0; color: var(--muted); font-size: 14px; width: 22px; height: 22px; padding: 0; cursor: pointer; border-radius: 4px; }
+.mr-toggle:hover { background: var(--panel2); color: var(--text); }
+.mr-toggle.none { cursor: default; }
+.mr-star { color: var(--warn); }
+.mr-kids { font-size: 12px; font-weight: 400; }
 .mr-eco { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.moves-line { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.moves-line .ml-new { color: #c9ced6; }
+.moves-line .ml-key { color: var(--accent2); font-weight: 700; }
+.map-filters { margin: 0 0 8px; }
+.map-jump { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; padding-bottom: 2px; scrollbar-width: none; }
+.map-jump .chip { white-space: nowrap; flex: none; }
+.map-group { scroll-margin-top: 64px; }
+.fc-moves .moves-line { font-size: 13px; }
+.section-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
+.section-top .section-head { flex: 1; min-width: 0; margin-bottom: 0; }
+.mini-board { width: 132px; height: 132px; flex: none; border-radius: 4px; overflow: hidden; cursor: pointer; }
+@media (min-width: 700px) { .mini-board { width: 200px; height: 200px; } }
+.sub-title { width: 100%; }
+.sub-chip { flex-direction: column; align-items: flex-start; gap: 3px; }
+.sub-chip .sc-name { font-weight: 600; }
+.sibling-nav { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
+.sibling-nav .btn { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
 .sbadges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .sbadge { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .sbadge.w { color: #e8e8e8; }
@@ -264,7 +295,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .crumbs a { color: var(--muted); }
 .section-head { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
 .section-head h2 { margin: 0; font-size: 21px; }
-.section-moves { font-size: 13.5px; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.section-moves .moves-line { font-size: 13.5px; }
 .section-idea { margin: 4px 0; line-height: 1.5; }
 .sub-sections { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .sub-chip { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; text-align: left; }

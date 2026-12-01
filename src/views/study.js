@@ -10,7 +10,8 @@ import { openPositionEditor } from '../positionEditor.js';
 import { findGaps } from '../gaps.js';
 import { explore, SOURCES, dataSource } from '../explorer.js';
 import { explorerOptions, levelText } from '../explorerPanel.js';
-import { GROUPS, SECTIONS, section, ancestors, children, sectionsOnLine } from '../openingMap.js';
+import { GROUPS, SECTIONS, section, ancestors, children, sectionsOnLine, sectionFen, displayName, movesParts, sectionsByMoves } from '../openingMap.js';
+import { Chessground } from 'chessground';
 import { loadSectionIndex } from '../sectionIndex.js';
 
 const SETS = [
@@ -65,39 +66,96 @@ export function studyView(root, params, navigate) {
 
   // ---- Map ---------------------------------------------------------------------------------
 
+  // The defining moves, with the move that makes this opening highlighted.
+  function movesLine(sec, { full = false } = {}) {
+    const parts = movesParts(sec);
+    const shown = full ? parts : parts.filter((p) => p.part !== 'parent');
+    return h('span', { class: 'moves-line' }, !full && shown.length < parts.length ? h('span', { class: 'ml-parent' }, '… ') : '',
+      ...shown.flatMap((p, i) => [i ? ' ' : '', h('span', { class: `ml-${p.part}` }, p.text)]));
+  }
+
+  // Which sub-variations are unfolded: what the player chose, else the ones with their own
+  // repertoire in them.
+  const OPEN_KEY = 'mapOpen';
+  const readOpen = () => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) || '{}'); } catch (e) { return {}; } };
+  const writeOpen = (o) => { try { localStorage.setItem(OPEN_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked */ } };
+  const FILTERS = [['all', 'All'], ['mine', 'My repertoire'], ['due', 'Due'], ['core', 'Core openings']];
+
   async function showMap() {
     const idx = await loadSectionIndex();
     const focus = await getSetting('focusSections', DEFAULT_FOCUS);
-    const search = h('input', { class: 'input', type: 'search', placeholder: 'Find an opening (name or ECO)' });
+    let filter = 'all';
+    try { filter = sessionStorage.getItem('mapFilter') || 'all'; } catch (e) { /* storage blocked */ }
+    const opened = readOpen();
+    const search = h('input', { class: 'input', type: 'search', placeholder: 'Opening name, ECO or moves (e4 c5)', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     const groupsEl = h('div', { class: 'map-groups' });
+    const filterEl = h('div', { class: 'chips map-filters' });
+    const has = (t) => t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames > 0;
+    const passes = (sec) => {
+      const t = idx.total(sec.id);
+      if (filter === 'mine') return t.white + t.black > 0;
+      if (filter === 'due') return t.due > 0;
+      if (filter === 'core') return !!sec.core || SECTIONS.some((x) => x.core && ancestors(x.id).some((a) => a.id === sec.id));
+      return true;
+    };
+    const isOpen = (sec) => (sec.id in opened ? opened[sec.id] : idx.total(sec.id).white + idx.total(sec.id).black > 0 || focus.some((f) => f === sec.id || ancestors(f).some((a) => a.id === sec.id)));
+
+    const renderFilters = () => clear(filterEl).append(...FILTERS.map(([id, label]) => h('button', {
+      class: `chip small ${filter === id ? 'active' : ''}`,
+      onclick: () => { filter = id; try { sessionStorage.setItem('mapFilter', id); } catch (e) { /* storage blocked */ } renderFilters(); render(); },
+    }, label)));
+
     const render = () => {
       const q = search.value.trim().toLowerCase();
+      const byMoves = q ? sectionsByMoves(search.value) : null;
+      const matches = (sec) => (byMoves ? byMoves.has(sec.id) : `${sec.name} ${sec.eco}`.toLowerCase().includes(q));
+      // With a search or a filter, show the matches and the openings above them.
+      const narrowed = !!q || filter !== 'all';
+      const visible = new Set();
+      if (narrowed) {
+        for (const sec of SECTIONS) if ((!q || matches(sec)) && passes(sec)) { visible.add(sec.id); for (const a of ancestors(sec.id)) visible.add(a.id); }
+      }
       clear(groupsEl);
       for (const g of GROUPS) {
-        const rows = mapOrder(g.id).filter(({ s }) => !q || `${s.name} ${s.eco}`.toLowerCase().includes(q));
-        if (!rows.length) continue;
-        const det = h('details', { class: 'map-group', open: true },
+        const det = h('details', { class: 'map-group', id: `group-${g.id}`, open: true },
           h('summary', {}, h('span', { class: 'mg-name' }, g.name), h('span', { class: 'muted small' }, g.eco)));
-        for (const { s, depth } of rows) {
-          const t = idx.total(s.id);
-          const has = t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames > 0;
-          det.append(h('div', { class: `map-row d${Math.min(depth, 2)} ${has ? '' : 'empty'}`, onclick: () => showSection(s.id) },
-            h('span', { class: 'mr-name' }, s.focus && focus.includes(s.id) ? '★ ' : '', s.name),
-            h('span', { class: 'mr-eco muted' }, s.eco.split(',')[0]),
-            badges(t, { compact: true })));
-        }
-        groupsEl.append(det);
+        let any = false;
+        const add = (sec, depth) => {
+          if (narrowed && !visible.has(sec.id)) return;
+          any = true;
+          const t = idx.total(sec.id);
+          const kids = children(sec.id).filter((c) => !narrowed || visible.has(c.id));
+          const open = narrowed || isOpen(sec);
+          const hit = q && matches(sec);
+          const toggle = kids.length ? h('button', {
+            class: 'mr-toggle', 'aria-expanded': String(open), title: open ? 'Hide variations' : 'Show variations',
+            onclick: (e) => { e.stopPropagation(); if (narrowed) return; opened[sec.id] = !open; writeOpen(opened); render(); },
+          }, open ? '▾' : '▸') : h('span', { class: 'mr-toggle none' });
+          det.append(h('div', { class: `map-row d${Math.min(depth, 3)} ${has(t) ? '' : 'unused'} ${hit ? 'hit' : ''}`, onclick: () => showSection(sec.id) },
+            toggle,
+            h('span', { class: 'mr-name' }, sec.focus && focus.includes(sec.id) ? h('span', { class: 'mr-star' }, '★ ') : '', displayName(sec),
+              kids.length && !open ? h('span', { class: 'mr-kids muted' }, ` · ${kids.length} variation${kids.length > 1 ? 's' : ''}`) : ''),
+            h('span', { class: 'mr-eco muted' }, sec.eco.split(',')[0]),
+            h('div', { class: 'mr-sub' }, movesLine(sec, { full: depth === 0 }), badges(t, { compact: true }))));
+          if (open) for (const c of kids) add(c, depth + 1);
+        };
+        for (const sec of SECTIONS.filter((x) => x.group === g.id && !x.parent)) add(sec, 0);
+        if (any) groupsEl.append(det);
       }
-      if (!groupsEl.children.length) groupsEl.append(h('div', { class: 'empty' }, 'No opening matches.'));
+      if (!groupsEl.children.length) {
+        groupsEl.append(h('div', { class: 'empty' }, byMoves ? 'Those moves don’t reach an opening on the map yet.' : filter === 'due' && !q ? 'Nothing due. Nice work.' : 'No opening matches.'));
+      }
     };
     search.addEventListener('input', render);
+    renderFilters();
     render();
 
     const focusCards = focus.map((id) => section(id)).filter(Boolean).map((s) => {
       const t = idx.total(s.id);
       return h('div', { class: 'focus-card', onclick: () => showSection(s.id) },
         h('div', { class: 'fc-side muted small' }, s.focus === 'black' ? 'Your Black focus' : s.focus === 'white' ? 'Your White focus' : 'Focus'),
-        h('div', { class: 'fc-name' }, s.name),
+        h('div', { class: 'fc-name' }, displayName(s)),
+        h('div', { class: 'fc-moves' }, movesLine(s, { full: true })),
         h('div', { class: 'muted small' }, `${t.cards} positions · ${t.learned} learned`),
         t.cards ? h('div', { class: 'progress' }, h('div', { style: { width: `${(100 * t.learned) / t.cards}%` } })) : '',
         h('div', { class: 'btnrow' },
@@ -105,21 +163,33 @@ export function studyView(root, params, navigate) {
           h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); showSection(s.id); } }, 'Open')));
     });
 
+    // Jump straight to a family of openings.
+    const jump = h('div', { class: 'map-jump' }, ...GROUPS.map((g) => h('button', {
+      class: 'chip small', onclick: () => {
+        const el = document.getElementById(`group-${g.id}`);
+        if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      },
+    }, g.short)));
+
     clear(root).append(
       h('div', { class: 'toolbar' }, setChips(), h('div', { class: 'spacer' }),
         h('button', { class: 'btn small', onclick: () => openExplore() }, 'Free board'),
         menu([
+          { label: 'Unfold all variations', onclick: () => { for (const x of SECTIONS) if (children(x.id).length) opened[x.id] = true; writeOpen(opened); render(); } },
+          { label: 'Fold all variations', onclick: () => { for (const x of SECTIONS) if (children(x.id).length) opened[x.id] = false; writeOpen(opened); render(); } },
           { label: 'Find gaps in all White chapters', onclick: () => runGapsAll('white', gapsEl, { disabled: false }) },
           { label: 'Find gaps in all Black chapters', onclick: () => runGapsAll('black', gapsEl, { disabled: false }) },
         ])),
       gapsEl,
       focusCards.length ? h('div', { class: 'focus-row' }, ...focusCards) : '',
       h('div', { class: 'map-search' }, search),
+      filterEl,
+      jump,
       groupsEl,
       idx.unplaced.length ? h('div', { class: 'card compact' }, h('b', {}, 'Not on the map yet'),
         h('div', { class: 'muted small' }, 'These chapters start from positions the map does not cover.'),
         ...idx.unplaced.map((c) => h('div', { class: 'row slim', onclick: () => openChapter(c.id, null, showMap) }, h('span', { class: 'row-title' }, c.name)))) : '',
-      h('p', { class: 'muted small pad' }, 'W / B: your White and Black repertoire chapters · ideas: plans and model games · games: library and your own games. Everything you add is placed on the map by its moves.'),
+      h('p', { class: 'muted small pad' }, 'The highlighted move is the one that defines each opening. W / B: your White and Black repertoire chapters · ideas: plans and model games · games: library and your own games. Everything you add is placed on the map by its moves.'),
     );
   }
   const gapsEl = h('div');
@@ -186,14 +256,18 @@ export function studyView(root, params, navigate) {
         ])),
       h('div', { class: 'crumbs muted small' },
         h('a', { href: '#', onclick: (e) => { e.preventDefault(); state.set = 'map'; showList(); } }, group.name),
-        ...ancestors(id).flatMap((a) => [' › ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); showSection(a.id); } }, a.name)])),
-      h('div', { class: 'section-head' },
-        h('h2', {}, isFocus ? '★ ' : '', s.name),
-        h('div', { class: 'muted small' }, `ECO ${s.eco}${s.core ? ' · a core opening' : ''}`),
-        h('div', { class: 'section-moves' }, s.moves),
-        h('p', { class: 'section-idea' }, s.idea),
-        badges(t)),
-      subs.length ? h('div', { class: 'sub-sections' }, ...subs.map((c) => h('button', { class: 'sub-chip', onclick: () => showSection(c.id) }, c.name, badges(idx.total(c.id), { compact: true })))) : '',
+        ...ancestors(id).flatMap((a) => [' › ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); showSection(a.id); } }, displayName(a))])),
+      h('div', { class: 'section-top' },
+        miniBoard(s, t),
+        h('div', { class: 'section-head' },
+          h('h2', {}, isFocus ? '★ ' : '', displayName(s)),
+          h('div', { class: 'muted small' }, `ECO ${s.eco}${s.core ? ' · a core opening' : ''}`),
+          h('div', { class: 'section-moves' }, movesLine(s, { full: true })),
+          badges(t))),
+      h('p', { class: 'section-idea' }, s.idea),
+      subs.length ? h('div', { class: 'sub-sections' }, h('div', { class: 'muted small sub-title' }, 'Variations'), ...subs.map((c) => h('button', { class: 'sub-chip', onclick: () => showSection(c.id) },
+        h('span', { class: 'sc-name' }, displayName(c)), h('span', { class: 'sc-moves' }, movesLine(c)), badges(idx.total(c.id), { compact: true })))) : '',
+      siblingNav(s),
       block('Your White repertoire', chapterRows('white')),
       block('Your Black repertoire', chapterRows('black')),
       block('Plans and ideas', chapterRows('plans')),
@@ -204,6 +278,33 @@ export function studyView(root, params, navigate) {
       t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames ? '' : h('div', { class: 'empty' },
         'Nothing here yet. Tap Explore to look at the position with the explorer, then save moves into a new chapter from the ⋯ menu.'),
     );
+  }
+
+  // A small picture of the opening position, from the side you play it (taps open Explore).
+  function miniBoard(s, t) {
+    const host = h('div', { class: 'mini-board', title: 'Explore this position' });
+    const orientation = s.focus === 'black' || (t.black > t.white) ? 'black' : 'white';
+    const sans = parseGame(`${s.moves} *`).root;
+    let last = sans; while (last.children.length) last = last.children[0];
+    queueMicrotask(() => {
+      if (!host.isConnected) return;
+      Chessground(host, { fen: sectionFen(s.id), orientation, viewOnly: true, coordinates: false,
+        lastMove: last.uci ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : undefined });
+    });
+    host.addEventListener('click', () => openExplore(parseGame(`${s.moves} *`).root, 'end', () => showSection(s.id)));
+    return host;
+  }
+
+  // Previous and next opening at the same level, so you can browse without going back.
+  function siblingNav(s) {
+    const sibs = s.parent ? children(s.parent) : SECTIONS.filter((x) => x.group === s.group && !x.parent);
+    const i = sibs.findIndex((x) => x.id === s.id);
+    const prev = sibs[i - 1];
+    const next = sibs[i + 1];
+    if (!prev && !next) return '';
+    return h('div', { class: 'sibling-nav' },
+      prev ? h('button', { class: 'btn small', onclick: () => showSection(prev.id) }, `‹ ${displayName(prev)}`) : h('span'),
+      next ? h('button', { class: 'btn small', onclick: () => showSection(next.id) }, `${displayName(next)} ›`) : h('span'));
   }
 
   // ---- Lists by set ---------------------------------------------------------------------------
