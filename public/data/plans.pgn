@@ -1,0 +1,81 @@
+[Event "P1 Evans plan: Ba3 and the uncastled king"]
+[Site "?"]
+[White "Plan"]
+[Black "?"]
+[Result "*"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O Nge7 8. cxd4 d5 9. exd5 Nxd5 { PLAN: Black has his pawn back but hasn't castled. Every White move should either stop him castling or punish the king in the center. } 10. Ba3 { Covers f8: Black can never castle kingside. This bishop is the soul of the Evans. } 10... Be6 11. Bb5 { Pin the c6 knight against the king. A pin works best against an uncastled king. } 11... Bb4 { Black blocks the a3 bishop's diagonal. } 12. Bxc6+ { Trade into the pin while the king is still on e8. } 12... bxc6 13. Bxb4 { Remove the blocker. } 13... Nxb4 14. Qa4 { Double attack: the b4 knight and the weak c6 pawn. } 14... Rb8 15. a3 { Kick the knight away from its defensive post. } 15... Nd5 16. Qxc6+ { You've regained the pawn with check, and Black's king still can't castle. Engine: equal, but Black's king is still in the center and you have the initiative. SUMMARY: Theme: Ba3, a pin, a double attack, then cash in. Don't hurry; the uncastled king isn't going anywhere. } *
+
+[Event "P2 Evans plan: the Qb3 line, winning e5 back"]
+[Site "?"]
+[White "Plan"]
+[Black "?"]
+[Result "*"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 d6 7. Qb3 Qd7 8. dxe5 Bb6 { PLAN: You're a pawn down, but Black's queen is tied to f7 and his e5 pawn is a target. Develop with threats and win e5 back. NOTE: the 'thematic' 11.Ba3?! here is inaccurate (engine about -0.4); it only works when the a3-f8 diagonal is open. } 9. Nbd2 { Heads for c4, where it hits b6 and e5. } 9... dxe5 10. a4 { Gain space and threaten a5 against the b6 bishop. } 10... Bc5 11. Bb5 { Pin c6 so that e5 loses a defender. } 11... Qe7 12. Nc4 { Another attacker on e5. } 12... Bd7 13. Bxc6 { Remove the e5 pawn's last defender. } 13... Bxc6 14. Ncxe5 { Material level, active knights, and Black's queen and bishops are still uncoordinated. SUMMARY: Theme: in the Evans you don't always attack the king. Sometimes the plan is just to win the gambit pawn back with better pieces. } *
+
+[Event "P3 Evans plan: the Normal Position, rook lift and e5 break"]
+[Site "?"]
+[White "Plan"]
+[Black "?"]
+[Result "*"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Bc5 6. d4 exd4 7. O-O d6 8. cxd4 Bb6 { PLAN: You have the ideal center (d4 + e4). Keep it safe from Black's pieces, then break with e5 or d5 at the right moment. } 9. Nc3 Na5 { Black hunts the c4 bishop. } 10. Bd3 { Keep the bishop; it will aim at Black's king after he castles. } 10... Ne7 11. h3 { Takes g4 from Black's knight and bishop. Your center is stable. } 11... O-O 12. Rb1 { The half-open b-file is your gambit dividend: pressure on b6 and b7. } 12... Ng6 13. Rb5 { A rook lift along the fifth rank, aimed at the a5 knight and the kingside. } 13... c5 14. e5 { The central break: open lines toward the castled king while your pieces are better placed. Engine about +0.4. SUMMARY: Theme: center first, then a break. A pawn break is the moment your better development turns into an attack. } *
+
+[Event "P4 Italian plan (White): bishop retreat, a4, Nbd2-f1-g3"]
+[Site "?"]
+[White "Plan"]
+[Black "?"]
+[Result "*"]
+[Orientation "white"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 { PLAN: The slow Italian. Keep the light-squared bishop, fight on the queenside with a4, and reroute the b1 knight to g3 for kingside play. NOTE: after 7...Na5, 8.Bb3?! just allows ...Nxb3 (engine about -0.4). } 7. c3 { Gives the bishop a retreat square on c2 and prepares d4. } 7... Na5 { Black chases the bishop at once. } 8. Bb5 { Make Black spend a move on ...a6 first. } 8... a6 9. Ba4 b5 10. Bc2 { Safe on c2, the bishop still aims at the kingside. } 10... c5 11. h3 { Takes g4 from Black's pieces before the knight leaves d2. } 11... Re8 12. a4 { Hit Black's queenside pawns. Opens the a-file for your rook. } 12... b4 13. Nbd2 { Next: Nf1-g3 and a d4 break. A slow plan, but every piece improves. SUMMARY: Theme: the slow Italian is a manoeuvring game. Improve your worst piece (the b1 knight) and keep your best one (the light-squared bishop). } *
+
+[Event "P4b Italian plan (Black): ...Ba7, ...h6, ...Re8, trade the bishops"]
+[Site "?"]
+[White "?"]
+[Black "Plan"]
+[Result "*"]
+[Orientation "black"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 a6 8. Bb3 { PLAN: The same structure from the Black side. Keep your bishop safe on a7, stop Bg5 and Ng5 ideas with ...h6, and neutralize White's light-squared bishop. } 8... Ba7 { Safe from d4 and Na4 tricks, and still on the a7-g1 diagonal. } 9. h3 h6 { Takes g5 from White's bishop and knight. } 10. Nbd2 Re8 { Supports e5 and prepares ...Be6. } 11. Nf1 { White's manoeuvre from P4. } 11... Be6 { Challenge White's best bishop. } 12. Be3 Bxe3 13. Nxe3 Bxb3 { Trade it off. The position is equal and easy to play. } 14. Qxb3 { SUMMARY: Theme: in symmetrical-ish structures, trade off your opponent's best piece. } *
+
+[Event "P5 KID plan vs London: ...c5, ...Qb6, the c-file"]
+[Site "?"]
+[White "?"]
+[Black "Plan"]
+[Result "*"]
+[Orientation "black"]
+
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 c5 7. O-O Qb6 8. Qc1 Nc6 9. c3 { PLAN: Against the London, the queenside is your battlefield. Pressure on b2, then open the c-file and put pieces on it. } 9... Bf5 { Develop with a hint of ...Ne4. Every piece is active. } 10. Nbd2 Rac8 { A rook onto the file that's about to open. } 11. Rd1 cxd4 { Open the c-file now. } 12. exd4 Nb4 { Jump into the holes White's c3 and d4 pawns left behind. } 13. Nc4 Qd8 14. Ne3 Be6 { Reroute the bishop. Equal. Ideas for next: ...Nbd5, ...Qa5, and doubling rooks on the c-file. SUMMARY: Theme: when White builds a pawn pyramid (c3, d4, e3), attack its base and open a file next to it. } *
+
+[Event "P6 KID plan vs London: the bishop pair after ...Nh5"]
+[Site "?"]
+[White "?"]
+[Black "Plan"]
+[Result "*"]
+[Orientation "black"]
+
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. O-O Nh5 7. Bg5 h6 8. Bh4 g5 9. Bg3 Nxg3 10. hxg3 { PLAN: You won the bishop pair. Now don't rush. The engine shows 13...c5 14.c3 Nc6?! 15.d5!, and then 15...e5?? 16.dxc6, so White's d5 push is the tactic to watch. Develop calmly and trade off White's good bishop. } 10... c5 11. c3 Bf5 { Not ...Nc6, which runs into d5. Offer the trade of light-squared bishops instead. } 12. Bd3 Bxd3 13. Qxd3 Qb6 { Pressure on b2 again. } 14. Na3 Nd7 { Now the knight develops safely, via d7. } 15. Nc4 Qa6 { Pins c4 against d3. Equal; your dark-squared bishop is the best minor piece on the board. SUMMARY: Theme: the bishop pair is a long-term edge. Open the position slowly and never allow a fork for free. } *
+
+[Event "P7 KID plan: the closed center, ...Nd7 and ...f5"]
+[Site "?"]
+[White "?"]
+[Black "Plan"]
+[Result "*"]
+[Orientation "black"]
+
+1. d4 Nf6 2. Nf3 g6 3. e3 Bg7 4. Bd3 O-O 5. O-O d6 6. c3 Nc6 7. e4 e5 8. d5 { PLAN: The classic King's Indian. With the center closed (d5 vs e5), you attack on the kingside with ...f5 and White attacks on the queenside with c4, b4 and c5. Speed matters more than material. } 8... Ne7 { Retreat toward the kingside, where your attack will be. } 9. c4 Nd7 { Clears the f-pawn's path. Also covers c5 and frees the g7 bishop. } 10. Nc3 f5 { The King's Indian lever: strike at e4. Next ideas: ...f4, ...g5-g4, ...Nf6, ...Rf7 and ...Bf8. } 11. b4 { White's queenside race. } 11... h6 { Prepares ...g5 without allowing Ng5. } 12. Nd2 a5 { Slow White's queenside play before going all-in on the kingside. } 13. bxa5 Rxa5 14. a4 { Equal. Each side has its plan; the game is a race. SUMMARY: Theme: with a closed center, attack where your pawns point. Your e5 and f5 pawns point at the kingside. } *
+
+[Event "P8 KID plan vs Torre: ...a5-a4 space, ...g5, ...Nh5-f4"]
+[Site "?"]
+[White "?"]
+[Black "Plan"]
+[Result "*"]
+[Orientation "black"]
+
+1. d4 Nf6 2. Nf3 g6 3. Bg5 Bg7 4. Nbd2 O-O 5. e3 d6 6. c3 Nbd7 7. Be2 e5 8. O-O h6 9. Bh4 { PLAN: Against the slow Torre, grab space on both wings and plant a knight on f4. } 9... a5 { Queenside space. ...a4 next stops b4 and fixes White's queenside. } 10. h3 a4 11. Qc2 Qe7 { Connect the rooks, support e5, and keep an eye on the e-file. } 12. e4 g5 { Gain time on the h4 bishop. } 13. Bg3 Nh5 { Heading for f4. } 14. Bh2 Nf4 { A dream outpost: White has to give up a bishop to remove it. } 15. Bxf4 { Equal, and you have the bishop pair. SUMMARY: Theme: an outpost on f4, supported by the e5 and g5 pawns, is a classic King's Indian asset. } *
+

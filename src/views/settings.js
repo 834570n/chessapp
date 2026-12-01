@@ -1,0 +1,92 @@
+// Settings: Chess.com account, engine selection (lite / full download / desktop bridge), backups.
+import { h, clear, toast, download, pickFile } from '../ui.js';
+import { getSetting, setSetting, exportBackup, importBackup, wipeAll } from '../db.js';
+import { engine, fullEngineCached, downloadFullEngine } from '../engine.js';
+import { seedIfNeeded } from '../repertoire.js';
+import { syncSrsFromChapters } from '../srs.js';
+
+export function settingsView(root) {
+  async function render() {
+    clear(root);
+    const s = {
+      user: await getSetting('chesscomUser', ''),
+      months: await getSetting('syncMonths', 6),
+      kind: await getSetting('engineKind', 'lite'),
+      bridge: await getSetting('bridgeUrl', 'ws://localhost:8765'),
+      depth: await getSetting('engineDepth', 20),
+      multipv: await getSetting('engineMultiPv', 3),
+      gameDepth: await getSetting('gameDepth', 12),
+    };
+    const cached = await fullEngineCached();
+
+    const field = (label, input, help) => h('label', { class: 'field' }, h('span', {}, label), input, help ? h('small', { class: 'muted' }, help) : '');
+    const num = (key, val, min, max) => { const i = h('input', { class: 'input', type: 'number', min, max, value: val }); i.addEventListener('change', () => setSetting(key, Number(i.value))); return i; };
+
+    const user = h('input', { class: 'input', value: s.user, placeholder: 'username' });
+    user.addEventListener('change', () => setSetting('chesscomUser', user.value.trim()));
+
+    const kind = h('select', { class: 'select' },
+      h('option', { value: 'lite' }, 'Stockfish 19 lite: built in, 1.8 MB, fastest'),
+      h('option', { value: 'full' }, `Stockfish 19 full network: 94 MB${cached ? ' (downloaded)' : ' (download needed)'}`),
+      h('option', { value: 'bridge' }, 'Native Stockfish 19 on this desktop (bridge)'));
+    kind.value = s.kind;
+    kind.addEventListener('change', async () => {
+      let justDownloaded = false;
+      if (kind.value === 'full' && !(await fullEngineCached())) {
+        if (!navigator.onLine) { toast('Connect once to download the full engine'); kind.value = s.kind; return; }
+        if (!confirm('Download the full Stockfish 19 network (about 94 MB)? It is stored for offline use.')) { kind.value = s.kind; return; }
+        const bar = h('div', { class: 'progress' }, h('div'));
+        kind.after(bar);
+        try { await downloadFullEngine((p) => (bar.firstChild.style.width = `${Math.round(p * 100)}%`)); }
+        catch (e) { toast(`Download failed: ${e.message}`); kind.value = s.kind; return; }
+        justDownloaded = true;
+      }
+      await setSetting('engineKind', kind.value);
+      engine.stopTransport();
+      toast(justDownloaded ? 'Full Stockfish 19 downloaded and selected; it now works offline' : 'Engine setting saved');
+      render();
+    });
+    const bridge = h('input', { class: 'input', value: s.bridge });
+    bridge.addEventListener('change', () => setSetting('bridgeUrl', bridge.value.trim()));
+    const testBtn = h('button', { class: 'btn small', onclick: async () => {
+      testBtn.disabled = true;
+      try {
+        engine.stopTransport();
+        await engine.start(await getSetting('engineKind', 'lite'), await getSetting('bridgeUrl', 'ws://localhost:8765'));
+        const t0 = performance.now();
+        const lines = await engine.analyse('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', { depth: 16 });
+        const ms = Math.round(performance.now() - t0);
+        toast(`${engine.name} (${engine.kind}${engine.fallbackReason ? ', fell back' : ''}): depth 16 in ${ms} ms, ${lines[0]?.nps ? Math.round(lines[0].nps / 1000) + ' kn/s' : ''}`, 5000);
+      } catch (e) { toast(e.message); }
+      testBtn.disabled = false;
+    } }, 'Test engine');
+
+    root.append(
+      h('div', { class: 'card' }, h('h2', {}, 'Chess.com'),
+        field('Username', user),
+        field('Months to sync', num('syncMonths', s.months, 1, 120), 'Older months are only fetched once; the current month is refreshed on every sync.')),
+      h('div', { class: 'card' }, h('h2', {}, 'Engine'),
+        field('Engine', kind, 'Lite and full both run offline inside the app. The bridge uses native Stockfish 19 for maximum speed (desktop only; see README).'),
+        s.kind === 'bridge' ? field('Bridge address', bridge) : '',
+        field('Analysis depth', num('engineDepth', s.depth, 8, 40)),
+        field('Lines shown (MultiPV)', num('engineMultiPv', s.multipv, 1, 5)),
+        field('Depth for game reviews', num('gameDepth', s.gameDepth, 8, 24), 'Per move. 12 is quick on a phone; raise it on desktop.'),
+        testBtn),
+      h('div', { class: 'card' }, h('h2', {}, 'Backup and devices'),
+        h('p', { class: 'muted' }, 'Each device keeps its own data. Export a backup on one device and import it on the other to carry over drill progress, edited chapters and imported games.'),
+        h('div', { class: 'btnrow' },
+          h('button', { class: 'btn', onclick: async () => download(`chess-study-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportBackup())) }, 'Export backup'),
+          h('button', { class: 'btn', onclick: async () => {
+            const f = await pickFile('.json,application/json');
+            if (!f) return;
+            try { await importBackup(JSON.parse(f.text)); toast('Backup imported'); render(); } catch (e) { toast(e.message); }
+          } }, 'Import backup'))),
+      h('div', { class: 'card' }, h('h2', {}, 'Repertoire files'),
+        h('p', { class: 'muted' }, 'Reload the bundled repertoire, plans and starter library. Your edits to bundled chapters are replaced; your own imported chapters, drill progress and games are kept.'),
+        h('button', { class: 'btn', onclick: async () => { await seedIfNeeded(true); await syncSrsFromChapters(); toast('Bundled files reloaded'); } }, 'Reload bundled files'),
+        h('button', { class: 'btn danger', onclick: async () => { if (confirm('Erase all data on this device?')) { await wipeAll(); location.reload(); } } }, 'Erase all data')),
+      h('p', { class: 'muted small pad' }, 'Chess Study · offline-first · Stockfish 19 (GPL-3.0) via stockfish.js · board by chessground (GPL-3.0) · moves by chess.js'),
+    );
+  }
+  render();
+}

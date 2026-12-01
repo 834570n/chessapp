@@ -1,0 +1,68 @@
+import 'chessground/assets/chessground.base.css';
+import 'chessground/assets/chessground.brown.css';
+import 'chessground/assets/chessground.cburnett.css';
+import './style.css';
+import { registerSW } from 'virtual:pwa-register';
+import { h, clear, toast } from './ui.js';
+import { seedIfNeeded } from './repertoire.js';
+import { syncSrsFromChapters } from './srs.js';
+import { studyView } from './views/study.js';
+import { drillView } from './views/drill.js';
+import { gamesView } from './views/games.js';
+import { libraryView } from './views/library.js';
+import { settingsView } from './views/settings.js';
+
+const TABS = [
+  { id: 'study', label: 'Study', icon: '♞', view: studyView },
+  { id: 'drill', label: 'Drill', icon: '⟳', view: drillView },
+  { id: 'games', label: 'My Games', icon: '♟', view: gamesView },
+  { id: 'library', label: 'Library', icon: '♛', view: libraryView },
+  { id: 'settings', label: 'Settings', icon: '⚙', view: settingsView },
+];
+
+const app = document.getElementById('app');
+const main = h('main', { id: 'main' });
+const nav = h('nav', { id: 'tabs' });
+const status = h('div', { id: 'netstatus' });
+app.append(h('header', { id: 'top' }, h('span', { class: 'brand' }, '♞ Chess Study'), status), main, nav);
+
+let current = null;
+export function navigate(tabId, params = {}) {
+  const tab = TABS.find((t) => t.id === tabId) || TABS[0];
+  if (current && current.destroy) current.destroy();
+  for (const b of nav.children) b.classList.toggle('active', b.dataset.tab === tab.id);
+  clear(main);
+  current = tab.view(main, params, navigate) || null;
+  const hash = `#${tab.id}`;
+  if (location.hash !== hash) history.replaceState(null, '', hash);
+}
+
+for (const t of TABS) {
+  nav.append(h('button', { 'data-tab': t.id, onclick: () => navigate(t.id) }, h('span', { class: 'ti' }, t.icon), h('span', { class: 'tl' }, t.label)));
+}
+
+function updateNet() {
+  status.textContent = navigator.onLine ? '' : 'Offline';
+  status.classList.toggle('off', !navigator.onLine);
+}
+window.addEventListener('online', updateNet);
+window.addEventListener('offline', updateNet);
+updateNet();
+
+registerSW({
+  immediate: true,
+  onOfflineReady() { toast('Ready to work offline'); },
+  onNeedRefresh() { toast('Update available: reopen the app to load it', 5000); },
+});
+
+(async () => {
+  main.append(h('div', { class: 'loading' }, 'Loading your repertoire…'));
+  try {
+    const seeded = await seedIfNeeded();
+    if (seeded) await syncSrsFromChapters();
+  } catch (e) {
+    toast(`Setup error: ${e.message}`, 6000);
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  navigate((location.hash || '#study').slice(1));
+})();

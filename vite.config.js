@@ -1,0 +1,47 @@
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// base './' so the build works from any sub-path (e.g. GitHub Pages /chess-study/).
+export default defineConfig({
+  base: './',
+  build: { target: 'es2020', chunkSizeWarningLimit: 1200 },
+  plugins: [
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: false,
+      manifest: {
+        name: 'Chess Study',
+        short_name: 'Chess Study',
+        description: 'Offline repertoire, drills, game review and Stockfish 19',
+        theme_color: '#1b1d22',
+        background_color: '#16181d',
+        display: 'standalone',
+        start_url: './',
+        scope: './',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Precache the app shell, bundled PGNs and the lite engine (about 3 MB in all).
+        globPatterns: ['**/*.{js,css,html,png,svg,pgn,txt}', 'engine/stockfish-19-lite-single.wasm'],
+        globIgnores: ['engine/stockfish-19-single.*'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        navigateFallback: 'index.html',
+        clientsClaim: true,
+        skipWaiting: true,
+        cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            // The full 94 MB engine is cached on first use (Settings > Engine > download).
+            urlPattern: /engine\/stockfish-19-single\.(js|wasm)$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'engine-full', expiration: { maxEntries: 4 }, rangeRequests: false },
+          },
+        ],
+      },
+    }),
+  ],
+});
