@@ -37,7 +37,19 @@ export async function getSetting(key, fallback = null) {
   const v = await (await db()).get('settings', key);
   return v === undefined ? fallback : v;
 }
+// Settings that follow you between devices (device sync). Each change is timestamped in
+// 'settingTimes' so the newer one wins.
+export const SYNCED_SETTINGS = ['reviewLog', 'dailyGoal', 'focusSections', 'chesscomUser', 'lichessUser', 'syncMonths',
+  'explorerSpeeds', 'explorerRatings', 'explorerSource', 'drillContext', 'drillFlow'];
+// Credentials and per-device bookkeeping never leave the device (backups or sync).
+const DEVICE_ONLY = new Set(['lichessToken', 'githubToken', 'gistId', 'lastDeviceSync']);
+
 export async function setSetting(key, value) {
+  if (SYNCED_SETTINGS.includes(key)) {
+    const d = await db();
+    const times = (await d.get('settings', 'settingTimes')) || {};
+    await d.put('settings', { ...times, [key]: Date.now() }, 'settingTimes');
+  }
   return (await db()).put('settings', value, key);
 }
 
@@ -51,7 +63,13 @@ export async function chaptersBySet(set) {
 }
 export async function getChapter(id) { return (await db()).get('chapters', id); }
 export async function putChapter(ch) { return (await db()).put('chapters', ch); }
-export async function deleteChapter(id) { return (await db()).delete('chapters', id); }
+// Deletions are remembered (tombstones) so device sync doesn't bring the chapter back.
+export async function deleteChapter(id) {
+  const d = await db();
+  await d.delete('chapters', id);
+  const t = (await d.get('settings', 'tombstones')) || {};
+  await d.put('settings', { ...t, [id]: Date.now() }, 'tombstones');
+}
 
 export async function allSrs() { return (await db()).getAll('srs'); }
 export async function getSrs(key) { return (await db()).get('srs', key); }
@@ -71,8 +89,8 @@ export async function exportBackup() {
   for (const store of ['chapters', 'srs', 'games']) data[store] = await d.getAll(store);
   const settings = {};
   let cursor = await d.transaction('settings').store.openCursor();
-  // The Lichess token is a credential: it stays on the device it was entered on.
-  while (cursor) { if (cursor.key !== 'lichessToken') settings[cursor.key] = cursor.value; cursor = await cursor.continue(); }
+  // Tokens are credentials: they stay on the device they were entered on.
+  while (cursor) { if (!DEVICE_ONLY.has(cursor.key)) settings[cursor.key] = cursor.value; cursor = await cursor.continue(); }
   data.settings = settings;
   return data;
 }
@@ -84,6 +102,19 @@ export async function importBackup(data, { merge = true } = {}) {
   if (!merge) for (const s of ['chapters', 'srs', 'games', 'settings']) await tx.objectStore(s).clear();
   for (const s of ['chapters', 'srs', 'games']) for (const rec of data[s] || []) await tx.objectStore(s).put(rec);
   for (const [k, v] of Object.entries(data.settings || {})) await tx.objectStore('settings').put(v, k);
+  await tx.done;
+}
+
+// Device sync: replace chapters, drill cards and games with the merged set, and write the
+// synced settings. Other settings (engine, tokens, bundle version) are left alone.
+export async function applySynced(data, settingKeys) {
+  const d = await db();
+  const tx = d.transaction(['chapters', 'srs', 'games', 'settings'], 'readwrite');
+  for (const s of ['chapters', 'srs', 'games']) {
+    await tx.objectStore(s).clear();
+    for (const rec of data[s] || []) await tx.objectStore(s).put(rec);
+  }
+  for (const k of settingKeys) if (data.settings && k in data.settings) await tx.objectStore('settings').put(data.settings[k], k);
   await tx.done;
 }
 

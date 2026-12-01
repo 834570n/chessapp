@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { seedIfNeeded, importPgnText, chapterKind } from '../src/repertoire.js';
+import { seedIfNeeded, importPgnText, chapterKind, BUNDLE_VERSION } from '../src/repertoire.js';
 import { allChapters, getSetting, setSetting, putChapter, getChapter, allSrs } from '../src/db.js';
 import { syncSrsFromChapters, grade } from '../src/srs.js';
 
@@ -24,7 +24,7 @@ describe('upgrading the bundle from version 1 to 2', () => {
     expect(names).toContain('Evans Gambit');
     expect(names).toContain('KID: Sämisch (5.f3)');
     expect(names).toContain('Sicilian: Najdorf');
-    expect(await getSetting('bundleVersion')).toBe(2);
+    expect(await getSetting('bundleVersion')).toBe(BUNDLE_VERSION);
   });
 
   it('keeps an edited version 1 chapter as the player\'s own copy', async () => {
@@ -93,5 +93,81 @@ describe('upgrading the bundle from version 1 to 2', () => {
     expect(chapterKind('fundamentals', 'Sicilian: Najdorf')).toBe('fundamental');
     expect(chapterKind('plans', 'My game: Jobava London (annotated)')).toBe('game');
     expect(chapterKind('plans', 'KID plan vs Torre')).toBe('plan');
+  });
+});
+
+// Version 2 files as released (commit 913c9cf).
+const fromGit = (file) => readFileSync(`test/fixtures/bundle-v2/${file.replace('data/', '')}`, 'utf8');
+async function installV2() {
+  for (const [f, set] of [['repertoire_white', 'white'], ['repertoire_black', 'black'], ['plans', 'plans'], ['fundamentals', 'fundamentals'], ['gm_starter', 'library']]) {
+    await importPgnText(fromGit(`data/${f}.pgn`), set, { prefix: 'b' });
+  }
+  await setSetting('bundleVersion', 2);
+  await syncSrsFromChapters();
+}
+const JOBAVA = 'b-black-vs-jobava-london-nc3-and-bf4';
+const EVANS = 'b-white-evans-gambit';
+
+describe('upgrading the bundle from version 2 to 3', () => {
+  it('updates untouched chapters, renames the Italian plan and adds the King\'s Indian games', async () => {
+    await installV2();
+    await seedIfNeeded(false, { fetchText: fromDisk });
+    const all = await allChapters();
+    expect((await getChapter(JOBAVA)).pgn).toContain('7. Ne5 Nc6');
+    const names = all.map((c) => c.name);
+    expect(names).toContain('Italian plan (White): bishop to c2, Nbd2-f1-g3, then d4');
+    expect(names).not.toContain('Italian plan (White): bishop retreat, a4, Nbd2-f1-g3');
+    expect(names.filter((n) => /my edits/.test(n))).toEqual([]);
+    expect(all.filter((c) => c.set === 'library' && /King's Indian/.test(c.pgn)).length).toBeGreaterThanOrEqual(15);
+    expect(await getSetting('bundleVersion')).toBe(BUNDLE_VERSION);
+  });
+
+  it('leaves an edited chapter alone when the new bundle did not change it', async () => {
+    await installV2();
+    const evans = await getChapter(EVANS);
+    await putChapter({ ...evans, pgn: evans.pgn.replace(/\*\s*$/, '{ my Evans note } *') });
+    await seedIfNeeded(false, { fetchText: fromDisk });
+    expect((await getChapter(EVANS)).pgn).toContain('my Evans note');
+    expect((await allChapters()).some((c) => /Evans Gambit \(my edits\)/.test(c.name))).toBe(false);
+  });
+
+  it('keeps an edited chapter as a copy when the new bundle changed it', async () => {
+    await installV2();
+    const j = await getChapter(JOBAVA);
+    await putChapter({ ...j, pgn: j.pgn.replace(/\*\s*$/, '{ my Jobava note } *') });
+    await seedIfNeeded(false, { fetchText: fromDisk });
+    expect((await getChapter(JOBAVA)).pgn).toContain('7. Ne5 Nc6');
+    const mine = (await allChapters()).find((c) => c.name === 'vs Jobava London (Nc3 and Bf4) (my edits)');
+    expect(mine.pgn).toContain('my Jobava note');
+  });
+
+  it('changes nothing when an old copy of a file arrives', async () => {
+    await installV2();
+    const stale = async (file) => (file === 'data/plans.pgn' ? fromGit(file) : fromDisk(file));
+    await expect(seedIfNeeded(false, { fetchText: stale })).rejects.toThrow(/outdated/i);
+    expect(await getSetting('bundleVersion')).toBe(2);
+    expect((await getChapter(JOBAVA)).pgn).toContain('Nfd7');
+  });
+
+  it('Reload bundled files restores the bundled text and keeps edits as a copy', async () => {
+    await seedIfNeeded(false, { fetchText: fromDisk });
+    const evans = await getChapter(EVANS);
+    await putChapter({ ...evans, pgn: evans.pgn.replace(/\*\s*$/, '{ mine } *') });
+    await seedIfNeeded(true, { fetchText: fromDisk });
+    expect((await getChapter(EVANS)).pgn).not.toContain('{ mine }');
+    expect((await allChapters()).find((c) => c.name === 'Evans Gambit (my edits)').pgn).toContain('{ mine }');
+  });
+});
+
+describe('upgrading after device sync already brought the new chapters', () => {
+  it('does not mistake the new bundled text for an edit', async () => {
+    await installV2();
+    // Another device on version 3 synced the new Jobava chapter over.
+    const v3 = (await import('node:fs')).readFileSync('public/data/repertoire_black.pgn', 'utf8');
+    const { bundleEntries } = await import('../src/repertoire.js');
+    const fresh = bundleEntries(v3, 'black').find((e) => e.id === JOBAVA);
+    await putChapter({ ...(await getChapter(JOBAVA)), pgn: fresh.pgn });
+    await seedIfNeeded(false, { fetchText: fromDisk });
+    expect((await allChapters()).some((c) => /my edits/.test(c.name))).toBe(false);
   });
 });

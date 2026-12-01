@@ -120,7 +120,7 @@ export const SECTIONS = [
     idea: 'Bg5 hinders ...e5. Black answers 6...c5 (or ...Na6, ...h6) and fights on the dark squares.' },
   { id: 'kid-h3', parent: 'kid', group: 'indian', name: 'Makogonov (5.h3)', moves: '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3', eco: 'E71', focus: 'black',
     idea: 'h3 stops ...Ng4 and prepares Be3 and g4. Black plays ...O-O and ...e5 or ...c5, or ...Na6.' },
-  { id: 'kid-fianchetto', parent: 'kid', group: 'indian', name: 'Fianchetto (g3)', moves: '1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3', eco: 'E60–E69', core: true, focus: 'black',
+  { id: 'kid-fianchetto', parent: 'kid', group: 'indian', name: 'Fianchetto (g3)', moves: '1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3', also: ['1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 O-O 5. Bg2 d6 6. O-O'], eco: 'E60–E69', core: true, focus: 'black',
     idea: 'White fianchettoes too and keeps the centre fluid. Black plays ...d6, ...Nbd7 (or ...Nc6) and ...e5, with ...c6 and ...Qb6 or ...a5 ideas.' },
   { id: 'kid-english', parent: 'kid', group: 'indian', name: 'King\'s Indian vs 1.c4 and 1.Nf3', moves: '1. c4 Nf6 2. Nc3 g6', eco: 'A15–A16', focus: 'black',
     idea: 'The same setup against the English and Réti: ...g6, ...Bg7, ...O-O, ...d6 and ...e5. Watch for White\'s Botvinnik setup (e4, Nge2) and for transpositions into the main lines.' },
@@ -170,11 +170,17 @@ let keyIndex = null;
 function sectionKeys() {
   if (keyIndex) return keyIndex;
   keyIndex = new Map();
-  for (const s of SECTIONS) {
+  const play = (moves) => {
     const ch = new Chess();
-    for (const san of s.moves.replace(/\d+\.(\.\.)?/g, ' ').trim().split(/\s+/)) ch.move(san);
-    s.fen = ch.fen();
+    for (const san of moves.replace(/\d+\.(\.\.)?/g, ' ').trim().split(/\s+/)) ch.move(san);
+    return ch.fen();
+  };
+  for (const s of SECTIONS) {
+    s.fen = play(s.moves);
     keyIndex.set(fenKey(s.fen), s);
+    // `also`: a later position most move orders reach (the tabiya), so transpositions that
+    // skip the defining position are still placed here.
+    for (const m of s.also || []) keyIndex.set(fenKey(play(m)), s);
   }
   return keyIndex;
 }

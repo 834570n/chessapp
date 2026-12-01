@@ -1,6 +1,7 @@
 // My Games tab: Chess.com sync, per-game deviation + engine review, and the "where I go wrong" report.
 import { h, clear, toast, fmtDate } from '../ui.js';
 import { allGames, getGame, getSetting, setSetting } from '../db.js';
+import { syncLichess } from '../lichess.js';
 import { syncChessCom, analyzeDeviations, analyzeGameMoves, deviationReport, gameNodes } from '../chesscom.js';
 import { treeFromMoves, fenKey } from '../pgn.js';
 import { makeDueNow } from '../srs.js';
@@ -16,17 +17,22 @@ export function gamesView(root, params, navigate) {
     if (board) { board.destroy(); board = null; }
     clear(root);
     const user = await getSetting('chesscomUser', '');
-    const userInput = h('input', { class: 'input', placeholder: 'Chess.com username', value: user });
+    const userInput = h('input', { class: 'input', placeholder: 'Chess.com username', value: user, autocapitalize: 'off', autocorrect: 'off' });
+    const liInput = h('input', { class: 'input', placeholder: 'Lichess username (optional)', value: await getSetting('lichessUser', ''), autocapitalize: 'off', autocorrect: 'off' });
     const status = h('span', { class: 'muted' });
     const syncBtn = h('button', { class: 'btn accent', onclick: async () => {
       const u = userInput.value.trim();
-      if (!u) return toast('Enter your Chess.com username');
+      const li = liInput.value.trim();
+      if (!u && !li) return toast('Enter your Chess.com or Lichess username');
       await setSetting('chesscomUser', u);
+      if (li !== await getSetting('lichessUser', '')) { await setSetting('lichessUser', li); await setSetting('lichessSince', 0); }
       if (!navigator.onLine) return toast('Sync needs a connection; your saved games still work offline');
       syncBtn.disabled = true;
       try {
         const months = await getSetting('syncMonths', 6);
-        const n = await syncChessCom(u, { months, onProgress: (m) => (status.textContent = m) });
+        let n = 0;
+        if (u) n += await syncChessCom(u, { months, onProgress: (m) => (status.textContent = m) });
+        if (li) n += await syncLichess(li, { token: await getSetting('lichessToken', ''), onProgress: (m) => (status.textContent = m) });
         status.textContent = 'Comparing with your repertoire…';
         await analyzeDeviations();
         invalidateLocalExplorer('mine');
@@ -40,13 +46,13 @@ export function gamesView(root, params, navigate) {
     } }, 'Sync games');
     const last = await getSetting('lastSync', 0);
     root.append(
-      h('div', { class: 'card compact' }, h('div', { class: 'syncrow' }, userInput, syncBtn), h('div', { class: 'muted small' }, last ? `Last sync ${fmtDate(last)}. ` : '', status)),
+      h('div', { class: 'card compact' }, h('div', { class: 'syncrow' }, userInput, liInput, syncBtn), h('div', { class: 'muted small' }, last ? `Last sync ${fmtDate(last)}. ` : '', status)),
       h('div', { class: 'chips' },
         h('button', { class: `chip ${tab === 'games' ? 'active' : ''}`, onclick: () => { tab = 'games'; home(); } }, 'Games'),
         h('button', { class: `chip ${tab === 'report' ? 'active' : ''}`, onclick: () => { tab = 'report'; home(); } }, 'Where I go wrong')),
     );
     const games = await allGames();
-    if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your username and tap Sync games (needs a connection once).')); return; }
+    if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
     if (tab === 'report') return report(games);
     const list = h('div', { class: 'list' });
     for (const g of games.slice(0, 300)) {
@@ -94,7 +100,7 @@ export function gamesView(root, params, navigate) {
     );
   }
 
-  async function openGame(id) {
+  async function openGame(id, fen = null) {
     const g = await getGame(id);
     if (board) board.destroy();
     clear(root);
@@ -133,17 +139,19 @@ export function gamesView(root, params, navigate) {
       h('div', { class: 'spacer' }),
       analyzeBtn,
       h('button', { class: 'btn small', title: 'Take the moves up to this position to the free board, to explore and save into a chapter', onclick: () => navigate('study', { freePgn: board.linePgn() }) }, 'Open on free board'),
-      h('a', { class: 'btn small', href: g.id, target: '_blank', rel: 'noopener' }, 'Chess.com')));
+      h('a', { class: 'btn small', href: g.id, target: '_blank', rel: 'noopener' }, g.source === 'lichess' ? 'Lichess' : 'Chess.com')));
     const host = h('div');
     root.append(host);
-    const start = (d.type === 'me' || d.type === 'opponent') ? byPly[d.ply + 1] : null;
+    const at = fen ? byPly.find((x) => fenKey(x.fen) === fenKey(fen)) : null;
+    const start = at || ((d.type === 'me' || d.type === 'opponent') ? byPly[d.ply + 1] : null);
     board = new StudyBoard(host, {
       root: tree, title: `${g.white} (${g.whiteRating}) – ${g.black} (${g.blackRating}) · ${g.myResult}`,
       orientation: g.myColor, startNode: start, highlights, extra: flagList,
+      onTransposition: (e, fen) => navigate('study', { chapter: e.id, fen }),
     });
   }
 
-  if (params.game) openGame(params.game); else home();
+  if (params.game) openGame(params.game, params.fen); else home();
   return { destroy() { if (board) board.destroy(); } };
 }
 

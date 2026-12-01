@@ -8,8 +8,8 @@ import { syncSrsFromChapters } from '../srs.js';
 import { StudyBoard, pathTo } from '../board.js';
 import { openPositionEditor } from '../positionEditor.js';
 import { findGaps } from '../gaps.js';
-import { explore, SOURCES } from '../explorer.js';
-import { explorerOptions } from '../explorerPanel.js';
+import { explore, SOURCES, dataSource } from '../explorer.js';
+import { explorerOptions, levelText } from '../explorerPanel.js';
 import { GROUPS, SECTIONS, section, ancestors, children, sectionsOnLine } from '../openingMap.js';
 import { loadSectionIndex } from '../sectionIndex.js';
 
@@ -288,7 +288,10 @@ export function studyView(root, params, navigate) {
       ])), panel);
     const host = h('div');
     root.append(host);
-    board = new StudyBoard(host, { root: tree, startNode, title: 'Free board: move pieces to explore, then save the moves into a chapter' });
+    board = new StudyBoard(host, {
+      root: tree, startNode, title: 'Free board: move pieces to explore, then save the moves into a chapter',
+      onTransposition: (e, fen) => openChapter(e.id, fen, () => openExplore(tree, startNode, back)),
+    });
   }
 
   function openSetup(fen) {
@@ -400,6 +403,8 @@ export function studyView(root, params, navigate) {
     board = new StudyBoard(host, {
       root: tree, headers, title: ch.name, orientation: ch.orientation, startNode: start,
       editable: ch.kind !== 'game',
+      chapterId: ch.id,
+      onTransposition: (e, fen) => openChapter(e.id, fen, () => openChapter(ch.id, fen, back)),
       extra: gapsEl,
       onSave: async (r) => {
         await saveChapterTree(ch, headers, r);
@@ -439,10 +444,11 @@ export function studyView(root, params, navigate) {
     });
   }
 
-  async function showGaps({ el, btn, tree, color, scope, coveredElsewhere, onPick }) {
-    const source = await getSetting('explorerSource', 'masters');
-    const label = SOURCES.find((s) => s.id === source)?.label || source;
+  async function showGaps(args) {
+    const { el, btn, tree, color, scope, coveredElsewhere, onPick } = args;
     const opts = await explorerOptions();
+    const source = args.source || dataSource(await getSetting('explorerSource', 'masters'), opts.token);
+    const label = source === 'lichess' ? `club players rated ${levelText(opts.ratings)}` : SOURCES.find((s) => s.id === source)?.label || source;
     const status = h('div', { class: 'muted small' }, `Checking positions against ${label}…`);
     clear(el).append(h('div', { class: 'card compact gaps' }, h('b', {}, 'Repertoire gaps'), status));
     btn.disabled = true;
@@ -471,6 +477,12 @@ export function studyView(root, params, navigate) {
         h('span', { class: 'muted small' }, `${Math.round(g.share * 100)}% here · ${(g.importance * 100).toFixed(1)}% of games`)));
     }
     if (result.gaps.length) box.append(h('div', { class: 'muted small' }, 'Tap a gap to go there; the explorer shows the reply. Play it, add your answer, then Save changes.'));
+    // Club players and masters leave different holes: offer the other database.
+    const other = source === 'lichess' ? 'masters' : 'lichess';
+    box.append(h('button', { class: 'btn small', onclick: () => {
+      if (other === 'lichess' && !opts.token) return toast('Club statistics need a free Lichess token (Settings > Opening explorer)', 5000);
+      showGaps({ ...args, source: other });
+    } }, other === 'lichess' ? 'Check at club level' : 'Check against masters'));
     clear(el).append(box);
   }
 

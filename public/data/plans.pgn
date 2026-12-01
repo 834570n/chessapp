@@ -87,7 +87,7 @@ king onto the d-file. } 21... Kxd7 22. Bf5+ { Double check, from the bishop and
 the d1 rook. } 22... Ke8 23. Bd7+ Kf8 24. Bxe7# { Mate by the Ba3, the piece
 that kept the king in the center all game. } 1-0
 
-[Event "Italian plan (White): bishop retreat, a4, Nbd2-f1-g3"]
+[Event "Italian plan (White): bishop to c2, Nbd2-f1-g3, then d4"]
 [Site "?"]
 [White "Plan"]
 [Black "?"]
@@ -95,15 +95,19 @@ that kept the king in the center all game. } 1-0
 [Orientation "white"]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 { PLAN: The slow
-Italian. Keep the light-squared bishop, fight on the queenside with a4, and
-reroute the b1 knight to g3 for kingside play. NOTE: after 7...Na5, 8.Bb3?! just
+Italian. Keep the light-squared bishop, reroute the b1 knight to g3 for
+kingside play, and only then break with d4. NOTE: after 7...Na5, 8.Bb3?! just
 allows ...Nxb3 (engine about -0.4). } 7. c3 { Gives the bishop a retreat square
 on c2 and prepares d4. } 7... Na5 { Black chases the bishop at once. } 8. Bb5 {
 Make Black spend a move on ...a6 first. } 8... a6 9. Ba4 b5 10. Bc2 { Safe on
 c2, the bishop still aims at the kingside. } 10... c5 11. h3 { Takes g4 from
-Black's pieces before the knight leaves d2. } 11... Re8 12. a4 { Hit Black's
-queenside pawns. Opens the a-file for your rook. } 12... b4 13. Nbd2 { Next:
-Nf1-g3 and a d4 break. A slow plan, but every piece improves. SUMMARY: Theme:
+Black's pieces before the knight leaves d2. } 11... Re8 12. Nbd2 { The knight
+starts its trip d2-f1-g3. Masters play this 88% of the time; a4 can wait until
+your pieces are ready. } 12... Bf8 13. Nf1 h6 { Takes g5 from your knight and
+bishop. } 14. Ng3 { From g3 the knight eyes f5 and h5. } 14... Nc6 (14... g6 15.
+d4 { Same break: everything is in place. }) 15. d4 { Now the central break. In
+master games White scores well here (45% wins, 11% losses). A slow plan, but
+every piece improved first. SUMMARY: Theme:
 the slow Italian is a manoeuvring game. Improve your worst piece (the b1 knight)
 and keep your best one (the light-squared bishop). } *
 

@@ -39,6 +39,9 @@ export function navigate(tabId, params = {}) {
   if (location.hash !== hash) history.replaceState(null, '', hash);
 }
 
+// Panels deep inside a view (the explorer's game lists) open other tabs through this event.
+window.addEventListener('app:navigate', (e) => navigate(e.detail.tab, e.detail.params || {}));
+
 for (const t of TABS) {
   nav.append(h('button', { 'data-tab': t.id, onclick: () => navigate(t.id) }, h('span', { class: 'ti' }, t.icon), h('span', { class: 'tl' }, t.label)));
 }

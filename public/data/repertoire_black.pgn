@@ -123,28 +123,95 @@ down Scholar's Mate. Then develop with tempo on the queen. } 4. Qf3 Nf6 5. Ne2
 Bg7 *
 
 [Event "KID: Classical, 8.d5 (Mar del Plata, Bayonet)"]
-[Orientation "black"]
 [Result "*"]
+[Orientation "black"]
 
-{ The King's Indian main line. Black gives White the centre, then fights it with ...e5. After 8.d5 the centre is closed: Black attacks on the kingside with ...f5, ...f4 and ...g5-g4, White attacks on the queenside with c5. Speed matters more than material. } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 { 7...Nc6 asks White to decide about the centre at once. } 8. d5 Ne7 9. Ne1 { The classical Mar del Plata: the knight heads for d3 to support c5, and f3 will blunt Black's attack. } ( 9. b4 { The Bayonet: White starts the queenside attack at once. } 9... Nh5 { Black reroutes the knight to prepare ...f5 and eyes f4. } 10. Re1 f5 11. Ng5 Nf6 12. f3 Kh8 { Black keeps the tension; ...Nh5 and ...f4 or ...c6 ideas follow. } ) ( 9. Nd2 { Supports c5 and b4 and keeps f3 free. } 9... a5 { Slows down b4. } 10. a3 Nd7 11. Rb1 f5 12. b4 Kh8 { Both sides go for their breaks: White b4xa5 and c5, Black ...f4 and ...g5. } ) 9... Nd7 { Frees the f-pawn. 9...Ne8 is the other main move. } 10. Be3 ( 10. Nd3 f5 11. Bd2 Nf6 12. f3 f4 { The pawn on f4 cramps White's kingside; ...g5-g4 comes next. } ) 10... f5 11. f3 f4 { Gains kingside space and shuts in the e3 bishop. } 12. Bf2 g5 { The pawn storm begins: ...Ng6, ...Rf7, ...Bf8, ...h5 and ...g4. } 13. Rc1 Ng6 14. c5 Nxc5 { Black takes the pawn and lets White open the c-file; the kingside attack is worth more. } *
+{ The King's Indian main line. Black gives White the centre, then fights it with
+...e5. After 8.d5 the centre is closed: Black attacks on the kingside with
+...f5, ...f4 and ...g5-g4, White attacks on the queenside with c5. Speed matters
+more than material. } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2
+e5 7. O-O Nc6 { 7...Nc6 asks White to decide about the centre at once. } 8. d5
+(8. Be3 { The Gligoric idea, with castling first. } Ng4 { Hit the bishop at
+once. } 9. Bg5 f6 10. Bc1 (10. Bh4 g5 { Masters' main move: chase the bishop
+again. }) 10... f5 { The most popular reply: hit e4 straight away. }) 8... Ne7
+9. Ne1 { The classical Mar del Plata: the knight heads for d3 to support c5, and
+f3 will blunt Black's attack. } (9. b4 { The Bayonet: White starts the queenside
+attack at once. } Nh5 { Black reroutes the knight to prepare ...f5 and eyes f4.
+} 10. Re1 f5 11. Ng5 (11. a4 a5 { Stops a5 and makes b4 a target. }) 11... Nf6
+12. f3 (12. Bf3 c6 { The main line: Black hits d5, so White's queenside play
+does not have the c-file to itself. }) 12... Kh8 { Black keeps the tension;
+...Nh5 and ...f4 or ...c6 ideas follow. }) (9. Nd2 { Supports c5 and b4 and
+keeps f3 free. } a5 { Slows down b4. } 10. a3 Nd7 11. Rb1 f5 12. b4 Kh8 { Both
+sides go for their breaks: White b4xa5 and c5, Black ...f4 and ...g5. }) 9...
+Nd7 { Frees the f-pawn. 9...Ne8 is the other main move. } 10. Be3 (10. Nd3 f5
+11. Bd2 Nf6 12. f3 f4 { The pawn on f4 cramps White's kingside; ...g5-g4 comes
+next. }) (10. f3 { White props up e4 first; Nd3 or Be3 comes next. } f5 { Same
+plan as against 10.Nd3: the f-pawn goes first. } 11. Be3 (11. g4 { White tries
+to block the kingside. } Kh8 { The usual answer: the king tucks into the corner
+before lines open, and g8 is free for a knight or rook. }) 11... f4 { Gains
+space and shuts in the e3 bishop. } 12. Bf2 g5 { The Mar del Plata storm: ...h5
+and ...g4 follow. }) 10... f5 11. f3 f4 { Gains kingside space and shuts in the
+e3 bishop. } 12. Bf2 g5 { The pawn storm begins: ...Ng6, ...Rf7, ...Bf8, ...h5
+and ...g4. } 13. Rc1 Ng6 14. c5 Nxc5 { Black takes the pawn and lets White open
+the c-file; the kingside attack is worth more. } *
 
 [Event "KID: Classical, other 7th moves"]
-[Orientation "black"]
 [Result "*"]
+[Orientation "black"]
 
-{ White can also close the centre a move earlier (Petrosian 7.d5), trade queens (Exchange 7.dxe5) or play the Gligoric 7.Be3. } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 { Petrosian: White keeps castling options and pins with Bg5. } ( 7. dxe5 { The Exchange: White hopes for a slightly better endgame thanks to the d5 square. } 7... dxe5 8. Qxd8 Rxd8 9. Bg5 Re8 { Black guards e5 with the rook and plays ...c6, ...Na6-c5 or ...h6. The endgame is fully equal if Black is careful about d5. } 10. Nd5 Nxd5 11. cxd5 c6 { Black breaks up the d5 pawn at once. } ) ( 7. Be3 { The Gligoric: White keeps the tension and waits to see where Black's knight goes. } 7... Ng4 { Hits the bishop: the main answer. } 8. Bg5 f6 9. Bh4 Nc6 10. d5 Ne7 { Black has gained ...f6 for free and plans ...Nh6, ...f5. } ) 7... a5 { Secures c5 for a knight and stops b4. } 8. Bg5 h6 9. Bh4 Na6 { Heading for c5; the queen often comes to e8 to unpin. } 10. Nd2 Qe8 { Unpins the knight on f6 and prepares ...Nh7 and ...f5. } *
+{ White can also close the centre a move earlier (Petrosian 7.d5), trade queens
+(Exchange 7.dxe5) or play the Gligoric 7.Be3. } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4.
+e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 { Petrosian: White keeps castling options and
+pins with Bg5. } (7. dxe5 { The Exchange: White hopes for a slightly better
+endgame thanks to the d5 square. } dxe5 8. Qxd8 Rxd8 9. Bg5 Re8 { Black guards
+e5 with the rook and plays ...c6, ...Na6-c5 or ...h6. The endgame is fully equal
+if Black is careful about d5. } 10. Nd5 Nxd5 11. cxd5 c6 { Black breaks up the
+d5 pawn at once. }) (7. Be3 { The Gligoric: White keeps the tension and waits to
+see where Black's knight goes. } Ng4 { Hits the bishop: the main answer. } 8.
+Bg5 f6 9. Bh4 (9. Bc1 { The bishop goes home, so ...f6 has weakened Black a
+little for nothing. } Nc6 { Most played: pressure on d4. } 10. d5 Ne7 { A Mar
+del Plata structure, but White's bishop has gone back to c1. }) 9... Nc6 10. d5
+Ne7 { Black has gained ...f6 for free and plans ...Nh6, ...f5. }) 7... a5 {
+Secures c5 for a knight and stops b4. } 8. Bg5 (8. h3 Na6 { ...Na6-c5 is the
+standard plan against the Petrosian. }) (8. O-O Na6) (8. Be3 Ng4 { Hit the
+bishop at once. } 9. Bg5 f6 { The same trick as against 7.Be3. }) 8... h6 9. Bh4
+Na6 { Heading for c5; the queen often comes to e8 to unpin. } 10. Nd2 Qe8 {
+Unpins the knight on f6 and prepares ...Nh7 and ...f5. } *
 
 [Event "KID: Sämisch (5.f3)"]
-[Orientation "black"]
 [Result "*"]
+[Orientation "black"]
 
-{ White supports e4 with f3 and prepares Be3, Qd2 and often O-O-O with g4 and h4. Black must hit back in the centre before White's attack starts. } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 { The direct central answer. 6...c5 is a pawn sacrifice for long-term dark-square pressure; 6...Nc6 aims for ...a6 and ...Rb8. } ( 6... c5 7. dxc5 dxc5 8. Qxd8 Rxd8 9. Bxc5 Nc6 { A gambit: Black has fast development, pressure on d4 and the dark squares for the pawn. } ) 7. d5 ( 7. Nge2 c6 8. Qd2 Nbd7 { Black keeps the centre fluid and prepares ...exd4 or ...b5. } ) 7... Nh5 { Prepares ...f5 at once. } 8. Qd2 f5 9. O-O-O Nd7 { Black develops and keeps ...f4 or ...Nc5 in reserve; White's king on the queenside becomes a target for ...a6 and ...b5 too. } *
+{ White supports e4 with f3 and prepares Be3, Qd2 and often O-O-O with g4 and
+h4. Black must hit back in the centre before White's attack starts. } 1. d4 Nf6
+2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 (6. Bg5 c5 7. d5 e6 8. Qd2 exd5 9.
+cxd5 a6 { The same Benoni plan: ...b5. }) (6. Nge2 c5 7. d5 e6 8. Ng3 exd5 9.
+cxd5 a6 { The same Benoni plan: ...b5. }) 6... e5 { The direct central answer.
+6...c5 is a pawn sacrifice for long-term dark-square pressure; 6...Nc6 aims for
+...a6 and ...Rb8. } (6... c5 7. dxc5 (7. Nge2 { The most common reply: White
+keeps d4 protected. } Nc6 8. d5 Ne5 { The knight is strong on e5 and eyes c4. }
+9. Ng3 h5 { Threatens ...h4, chasing the g3 knight. }) (7. d5 e6 8. Qd2 exd5 9.
+cxd5 a6 { A Benoni structure: ...b5 and the queenside majority are Black's play.
+}) 7... dxc5 8. Qxd8 Rxd8 9. Bxc5 Nc6 { A gambit: Black has fast development,
+pressure on d4 and the dark squares for the pawn. }) 7. d5 (7. Nge2 c6 8. Qd2
+Nbd7 { Black keeps the centre fluid and prepares ...exd4 or ...b5. }) 7... Nh5 {
+Prepares ...f5 at once. } 8. Qd2 f5 9. O-O-O Nd7 { Black develops and keeps
+...f4 or ...Nc5 in reserve; White's king on the queenside becomes a target for
+...a6 and ...b5 too. } *
 
 [Event "KID: Four Pawns (5.f4)"]
-[Orientation "black"]
 [Result "*"]
+[Orientation "black"]
 
-{ The biggest centre White can build. Black attacks it at once with ...c5 and ...e6, reaching Benoni structures where White's pawns can become targets. } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O 6. Nf3 c5 7. d5 e6 8. Be2 exd5 9. cxd5 Re8 { Pressure on e4. 9...Bg4 is the other main move. } 10. e5 { The critical try: White uses the centre at once. } ( 10. Nd2 { Defends e4 and prepares Bf3 or O-O. } 10... Na6 11. O-O Nc7 { Black prepares ...b5 on the queenside. } ) 10... dxe5 11. fxe5 Ng4 12. Bg5 Qb6 { Black attacks e5 and b2; the d5 pawn and e5 pawn are under fire. } *
+{ The biggest centre White can build. Black attacks it at once with ...c5 and
+...e6, reaching Benoni structures where White's pawns can become targets. } 1.
+d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O 6. Nf3 c5 7. d5 (7. dxc5 Qa5 {
+Wins the pawn back with ...Qxc5. } 8. Bd3 Qxc5 9. Qe2 Nc6 { Develops and eyes d4
+and b4. }) 7... e6 8. Be2 exd5 9. cxd5 Re8 { Pressure on e4. 9...Bg4 is the
+other main move. } 10. e5 { The critical try: White uses the centre at once. }
+(10. Nd2 { Defends e4 and prepares Bf3 or O-O. } Na6 11. O-O Nc7 { Black
+prepares ...b5 on the queenside. }) 10... dxe5 11. fxe5 Ng4 12. Bg5 Qb6 { Black
+attacks e5 and b2; the d5 pawn and e5 pawn are under fire. } *
 
 [Event "KID: Averbakh (5.Be2 O-O 6.Bg5)"]
 [Orientation "black"]
@@ -153,10 +220,17 @@ Bg7 *
 { The bishop on g5 makes ...e5 awkward (the f6 knight is pinned). Black answers with ...c5 and plays on the dark squares. } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Bg5 c5 7. d5 e6 { Opens the e-file and the long diagonal. 7...h6 first is also good. } 8. Qd2 exd5 9. exd5 Re8 10. Nf3 Bg4 { Black develops with tempo and prepares ...Nbd7 and ...a6/...b5. } *
 
 [Event "KID: Makogonov (5.h3)"]
-[Orientation "black"]
 [Result "*"]
+[Orientation "black"]
 
-{ 5.h3 stops ...Ng4 and ...Bg4 and prepares Be3 and sometimes g4. Black plays ...e5 and meets d5 with ...Na6 and ...Nc5, or ...a5. } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O 6. Be3 e5 7. d5 a5 { Secures c5 for the knight. } 8. g4 Na6 9. Nge2 Nc5 { The knight on c5 is a monster; Black follows with ...Bd7, ...Ne8 and ...f5 at the right moment. } *
+{ 5.h3 stops ...Ng4 and ...Bg4 and prepares Be3 and sometimes g4. Black plays
+...e5 and meets d5 with ...Na6 and ...Nc5, or ...a5. } 1. d4 Nf6 2. c4 g6 3. Nc3
+Bg7 4. e4 d6 5. h3 O-O 6. Be3 (6. Bg5 c5 { Hit d4 at once, as against the
+Averbakh. } 7. d5 e6 8. Bd3 exd5 { Open the e-file: a Benoni structure where
+...Re8 and ...b5 are Black's plans. }) (6. Nf3 e5 7. d5 a5 { Transposes to the
+Classical with 6.h3: ...Na6-c5 next. }) 6... e5 7. d5 a5 { Secures c5 for the
+knight. } 8. g4 Na6 9. Nge2 Nc5 { The knight on c5 is a monster; Black follows
+with ...Bd7, ...Ne8 and ...f5 at the right moment. } *
 
 [Event "KID: Fianchetto (g3)"]
 [Orientation "black"]
@@ -164,12 +238,47 @@ Bg7 *
 
 { White fianchettoes too and keeps the centre fluid, so there is no fast kingside attack. Black plays ...d6, ...Nbd7 and ...e5 with ...c6 and ...Qb6 or ...exd4 and ...Re8 pressure on e4. } 1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 O-O 5. Bg2 d6 6. O-O Nbd7 ( 6... Nc6 { The Panno: ...a6, ...Rb8 and ...b5 against White's queenside. } 7. Nc3 a6 8. d5 Na5 9. Nd2 c5 { The knight on a5 looks odd but supports ...b5. } ) 7. Nc3 e5 8. e4 c6 { Prepares ...Qb6 and ...exd4, and keeps d5 under control. } 9. h3 Qb6 { Pressure on d4 and b2. } 10. Re1 exd4 11. Nxd4 Re8 { Black presses e4; ...Nc5 and ...a5 come next. } *
 
-[Event "KID vs 1.c4 and 1.Nf3"]
+[Event "KID: move orders, 6.h3 and Be2-Be3"]
 [Orientation "black"]
-[Section "kid-english"]
+[Section "kid"]
 [Result "*"]
 
-{ The same setup works against the English and the Réti. Watch for transpositions into the main lines when White plays d4 and e4. } 1. c4 ( 1. Nf3 Nf6 2. c4 ( 2. g3 g6 3. Bg2 Bg7 4. O-O O-O 5. d3 d6 { A King's Indian Attack mirror: Black plays ...e5 and ...Nc6 or ...c5. } ) 2... g6 3. Nc3 Bg7 4. e4 d6 5. d4 O-O { Back in the main lines. } ) 1... Nf6 2. Nc3 g6 3. g3 ( 3. e4 d6 4. d4 Bg7 { The King's Indian proper. } ) 3... Bg7 4. Bg2 O-O 5. e4 { The Botvinnik setup: e4, Nge2 and a quiet build-up. } ( 5. Nf3 d6 6. O-O e5 7. d3 Nc6 { A reversed Closed Sicilian: Black aims for ...h6, ...Be6 and ...Qd7 or ...Nh5 and ...f5. } ) 5... d6 6. Nge2 e5 7. O-O c6 { Prepares ...a6 and ...b5, or ...Be6 and ...d5. } *
+1. d4 Nf6 { Move orders that reach your King's Indian chapters by another road, and the
+two most common sidelines after 4.e4 d6. Found with the gap finder: together they come up
+in about a quarter of master games. } 2. c4 g6 3. Nc3 (3. g3 Bg7 4. Bg2 O-O 5. Nf3
+(5. Nc3 d6 6. Nf3 Nbd7 { Transposes to the Fianchetto chapter (7.O-O e5). }) 5... d6
+6. O-O { The Fianchetto main position: see that chapter. }) (3. Nf3 Bg7 4. Nc3 O-O
+5. e4 d6 { The Classical: see those chapters. }) 3... Bg7 4. e4 (4. Nf3 O-O 5. e4
+(5. Bg5 d6 6. e3 Nbd7 { The most common setup here. }) (5. g3 d6 6. Bg2 Nc6 { The
+Fianchetto with Nc3: 7.O-O transposes to the Fianchetto chapter. }) 5... d6 { The
+Classical: see those chapters. }) 4... d6 5. Nf3 (5. Be2 O-O 6. Be3 { Be2 and Be3
+without Nf3, keeping g4 in reserve. } (6. Nf3 e5 { The Classical. }) 6... e5 7. d5
+Na6 { Heads for c5. } 8. g4 Nc5) 5... O-O 6. h3 { Stops ...Ng4 and
+...Bg4, and keeps Be3 and g4 in reserve. } 6... e5 7. d5 a5 { Stops b4; ...Na6-c5
+follows. } 8. Bg5 (8. Be3 Na6) 8... Na6 *
+
+[Event "KID vs 1.c4 and 1.Nf3"]
+[Result "*"]
+[Orientation "black"]
+[Section "kid-english"]
+
+{ The same setup works against the English and the Réti. Watch for
+transpositions into the main lines when White plays d4 and e4. } 1. c4 (1. Nf3
+Nf6 2. c4 (2. g3 g6 3. Bg2 (3. b3 Bg7 4. Bb2 O-O 5. Bg2 d6 6. d4 (6. O-O e5 {
+Take the centre. }) 6... Nbd7 { Prepares ...e5. }) 3... Bg7 4. O-O O-O 5. d3 (5.
+d4 d6 6. c4 Nbd7 { The Fianchetto King's Indian: see that chapter. }) 5... d6 {
+A King's Indian Attack mirror: Black plays ...e5 and ...Nc6 or ...c5. }) (2. d4
+g6 { After 3.c4 Bg7 the main lines follow. }) 2... g6 3. Nc3 (3. g3 Bg7 4. Bg2
+O-O 5. O-O d6 6. d4 Nbd7 { The Fianchetto King's Indian: see that chapter. })
+3... Bg7 4. e4 d6 5. d4 O-O { Back in the main lines. }) 1... Nf6 2. Nc3 (2. Nf3
+g6 3. g3 Bg7 4. Bg2 O-O 5. O-O d6 6. d4 (6. Nc3 e5 { The usual English setup:
+...e5, then ...Nc6 or ...c6. }) 6... Nbd7 { The Fianchetto King's Indian: see
+that chapter. }) (2. g3 g6 3. Bg2 Bg7 4. Nc3 O-O 5. e4 d6 { The same position as
+the main line after 3.g3. }) 2... g6 3. g3 (3. e4 d6 4. d4 Bg7 { The King's
+Indian proper. }) 3... Bg7 4. Bg2 O-O 5. e4 { The Botvinnik setup: e4, Nge2 and
+a quiet build-up. } (5. Nf3 d6 6. O-O e5 7. d3 Nc6 { A reversed Closed Sicilian:
+Black aims for ...h6, ...Be6 and ...Qd7 or ...Nh5 and ...f5. }) 5... d6 6. Nge2
+e5 7. O-O c6 { Prepares ...a6 and ...b5, or ...Be6 and ...d5. } *
 
 [Event "vs London (2.Bf4)"]
 [Result "*"]
@@ -224,7 +333,13 @@ O-O { Now castling is safe, because ...h5 killed White's h-pawn attack (engine
 0.00; 6...c5 drops to about -0.6). ...c5 comes next. } 7. Nb5 Na6 8. Nc3) 5...
 O-O 6. Be2 c5 { ...c5: same break as against the London. Your game shows why:
 after 8...e6? the c8 bishop was locked in, and ...c5 was best on moves 8 and 9.
-} 7. Ne5 Nfd7 8. Nxd7 Bxd7 *
+} 7. Ne5 Nc6 { Develop with a threat: the knight hits d4 and challenges e5. Masters
+play this 63% of the time; 7...Nfd7 is rare and passive. } 8. O-O (8. Nxc6 bxc6 {
+The b-file opens for your rook and the c6-d5 pawns hold the centre. }) (8. h4
+cxd4 9. exd4 Qb6 { Same answer as the main line: hit b2 and d4 before the h-pawn
+attack gets going. }) 8... cxd4 9. exd4 Qb6 { Hits b2 and d4 at once. } 10. Nxc6
+Qxc6 { Solid and comfortable. Next: ...Bf5 and ...Rac8, pressure down the open
+c-file. } *
 
 [Event "vs Barry Attack"]
 [Result "*"]

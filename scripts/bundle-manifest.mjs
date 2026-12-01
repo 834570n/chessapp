@@ -1,19 +1,27 @@
-// Writes the fingerprints of the current bundled chapters (as the app stores them) to
-// public/data/bundle-v<version>.json, so a later bundle can replace untouched chapters and
-// keep edited ones.  Usage: node scripts/bundle-manifest.mjs <version>
+// Fingerprints the bundled chapters (as the app stores them), so an upgrade can tell which
+// chapters the player edited and keep those.
+//
+//   node scripts/bundle-manifest.mjs                    writes public/data/bundle.json (the current bundle)
+//   node scripts/bundle-manifest.mjs --archive 2 <rev>  writes public/data/bundle-v2.json from the
+//                                                       bundled files as they were at git <rev>
+//
+// Run the first after every change to a bundled file (a test checks it); before bumping
+// BUNDLE_VERSION, archive the outgoing version with the second.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { splitGames, parseHeaders } from '../src/pgn.js';
-import { textHash } from '../src/repertoire.js';
+import { execFileSync } from 'node:child_process';
+import { BUNDLES, BUNDLE_VERSION, bundleEntries, textHash } from '../src/repertoire.js';
 
-const version = process.argv[2];
-const BUNDLES = [['repertoire_white', 'white'], ['repertoire_black', 'black'], ['plans', 'plans']];
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
-const out = {};
-for (const [file, set] of BUNDLES) {
-  for (const g of splitGames(readFileSync(`public/data/${file}.pgn`, 'utf8'))) {
-    const h = parseHeaders(g);
-    out[`b-${set}-${slug(h.Event)}`] = textHash(g.trim() + '\n');
-  }
+const [flag, version, rev] = process.argv.slice(2);
+const read = (file) => {
+  if (flag !== '--archive') return readFileSync(`public/${file}`, 'utf8');
+  try { return execFileSync('git', ['show', `${rev}:public/${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
+};
+const chapters = {};
+for (const b of BUNDLES) {
+  const text = read(b.file);
+  if (text === null) continue; // the file was not bundled at that revision
+  for (const e of bundleEntries(text, b.set)) chapters[e.id] = textHash(e.pgn);
 }
-writeFileSync(`public/data/bundle-v${version}.json`, JSON.stringify(out, null, 1) + '\n');
-console.log(`${Object.keys(out).length} chapters fingerprinted`);
+const out = flag === '--archive' ? `public/data/bundle-v${version}.json` : 'public/data/bundle.json';
+writeFileSync(out, `${JSON.stringify(flag === '--archive' ? chapters : { version: BUNDLE_VERSION, chapters }, null, 1)}\n`);
+console.log(`${Object.keys(chapters).length} chapters fingerprinted into ${out}`);

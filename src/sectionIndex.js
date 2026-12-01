@@ -6,6 +6,9 @@ import { SECTIONS, section, classifyTree, sectionsOnLine } from './openingMap.js
 import { textHash } from './repertoire.js';
 import { allChapters, allGames, allSrs, putChapter, putGame } from './db.js';
 
+// Bump when the map's sections or their positions change, so saved classifications are redone.
+export const MAP_VERSION = 2;
+
 const HEADER_SECTION = /^\s*\[Section\s+"([^"]+)"\]/m;
 
 export function chapterSection(ch) {
@@ -85,7 +88,7 @@ export async function loadSectionIndex() {
   const chapters = await allChapters();
   const games = await allGames();
   for (const ch of chapters) {
-    const hash = textHash(ch.pgn);
+    const hash = `${MAP_VERSION}:${textHash(ch.pgn)}`;
     if (ch.section === undefined || ch.sectionHash !== hash) {
       ch.section = chapterSection(ch);
       ch.sectionHash = hash;
@@ -93,7 +96,7 @@ export async function loadSectionIndex() {
     }
   }
   for (const g of games) {
-    if (g.section === undefined) { g.section = gameSection(g); await putGame(g); }
+    if (g.section === undefined || g.sectionMap !== MAP_VERSION) { g.section = gameSection(g); g.sectionMap = MAP_VERSION; await putGame(g); }
   }
   return buildSectionIndex({ chapters, games, cards: await allSrs() });
 }

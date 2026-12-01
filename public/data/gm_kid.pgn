@@ -1,0 +1,299 @@
+[Event "31st ECC Open 2015"]
+[Site "Skopje MKD"]
+[Date "2015.10.19"]
+[Round "2.2"]
+[White "Ragger, M."]
+[Black "Grischuk, A."]
+[Result "0-1"]
+[WhiteElo "2698"]
+[BlackElo "2774"]
+[LichessId "622JLhlJ"]
+[ECO "E98"]
+[Opening "King's Indian Defense: Orthodox Variation, Classical System"]
+
+{ King's Indian Defense: Orthodox Variation, Classical System. White's pawn breaks: d5 (move 8), c5 (move 13), a4 (move 21), g4 (move 25). Black's: ...f5 (move 10), ...f4 (move 11), ...g5 (move 13), ...a5 (move 19), ...g4 (move 22). } 1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. d4 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. Nd3 f5 11. f3 f4 12. Bd2 Nf6 13. c5 g5 14. Rc1 Ng6 15. Nb5 Rf7 16. Ba5 b6 17. cxd6 cxd6 18. Be1 a6 19. Nc3 a5 20. Bf2 Rb8 21. a4 Bf8 22. Nb5 g4 23. Rc6 Rg7 24. Qc2 Bd7 25. fxg4 Nxg4 26. Bxg4 Bxg4 27. Ne1 Nh8 28. Kh1 Nf7 29. h3 Bd7 30. Nf3 Ng5 31. Bh4 h6 32. Nxd6 Bxc6 33. Nf5 Be8 34. Nxh6+ Kh8 35. Nf5 Rc8 36. Qd3 Rg8 37. Nxe5 Qf6 38. Nf3 Bd7 39. Qd2 Bxf5 40. Qxf4 Bh6 41. exf5 Rcd8 42. Ne5 Rxd5 43. Ng4 Qd6 44. Qxd6 Rxd6 45. Bg3 Rc6 46. Be5+ Kh7 47. Nf6+ Rxf6 48. Bxf6 Ne4 49. Be5 Bg7 50. f6 Re8 51. fxg7 Rxe5 52. Rf3 Nc5 53. Rf6 Re6 54. Rf4 Re4 55. Rf6 Re6 56. Rf4 Kxg7 57. Rg4+ Kf7 58. Rf4+ Ke7 59. Kh2 Re4 0-1
+
+[Event "Amber-blindfold 20th"]
+[Site "Monte Carlo"]
+[Date "2011.03.19"]
+[Round "7"]
+[White "Giri, Anish"]
+[Black "Topalov, Veselin"]
+[Result "0-1"]
+[WhiteElo "2690"]
+[BlackElo "2775"]
+[LichessId "6NTHee5W"]
+[ECO "E98"]
+[Opening "King's Indian Defense: Orthodox Variation, Classical System"]
+
+{ King's Indian Defense: Orthodox Variation, Classical System. White's pawn breaks: d5 (move 8), f5 (move 17), f4 (move 23), g4 (move 32). Black's: ...f5 (move 10), ...c6 (move 12), ...a5 (move 15), ...c5 (move 16), ...e4 (move 23), ...d5 (move 28). } 1. c4 Nf6 2. Nc3 g6 3. e4 d6 4. d4 Bg7 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. Nd3 f5 11. Bd2 Nf6 12. f3 c6 13. dxc6 bxc6 14. Be3 Be6 15. b3 a5 16. Bf2 c5 17. exf5 gxf5 18. Qd2 Nc6 19. Rae1 Ra7 20. Bd1 Re7 21. Kh1 Kh8 22. Bh4 Qe8 23. f4 e4 24. Nf2 Nd4 25. h3 Rd7 26. Na4 Ra7 27. Qe3 Qc6 28. Nc3 d5 29. Bxf6 Bxf6 30. cxd5 Bxd5 31. Rg1 Bg8 32. g4 Re7 33. Kh2 Nf3+ 34. Bxf3 exf3 35. Qd2 Rd7 36. Qc2 Qd6 37. Qc1 Qd2 38. Qxd2 Rxd2 39. Nd1 Bh4 40. Rgf1 Rxa2 41. Re3 c4 42. Rxf3 cxb3 43. Nc3 Rc2 44. Kg1 Bc4 0-1
+
+[Event "Chess Stars 4.0 Rapid"]
+[Site "Moscow RUS"]
+[Date "2024.06.27"]
+[Round "2.5"]
+[White "Sadhwani, Raunak"]
+[Black "Radjabov, T."]
+[Result "0-1"]
+[WhiteElo "2641"]
+[BlackElo "2704"]
+[LichessId "Z4OEnMxn"]
+[ECO "E98"]
+[Opening "King's Indian Defense: Orthodox Variation, Classical System"]
+
+{ King's Indian Defense: Orthodox Variation, Classical System. White's pawn breaks: d5 (move 8), b4 (move 12), a4 (move 13), c5 (move 14). Black's: ...f5 (move 10), ...f4 (move 11), ...g5 (move 12), ...g4 (move 16), ...a5 (move 39). } 1. c4 Nf6 2. Nc3 g6 3. e4 d6 4. d4 Bg7 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. Nd3 f5 11. f3 f4 12. b4 g5 13. a4 Rf6 14. c5 Rg6 15. Bd2 Nf6 16. Be1 g4 17. Bh4 gxf3 18. Bxf3 Ng4 19. Qe2 a6 20. Rfc1 Qe8 21. Qe1 Ne3 22. Ra2 Bg4 23. Bxg4 Rxg4 24. h3 Rg6 25. Nd1 Bh6 26. Nxe3 fxe3 27. cxd6 cxd6 28. Rc7 Rg7 29. Bf6 Rf7 30. Rxe7 Rxe7 31. Qh4 Rg7 32. Qxh6 Rg6 33. Qh4 Qf7 34. Bd8 Rc8 35. Bb6 Qf3 36. Kh2 Qd1 37. Ne1 Qd2 38. Ra1 Rf8 39. b5 a5 40. Ra3 Rf2 41. Qd8+ Kg7 42. Qe7+ Rf7 43. Qh4 Qf2 44. Qxf2 exf2 45. Bxf2 Rxf2 46. Rc3 Re2 47. Rc1 Rxe4 48. Nf3 Rxa4 49. Rc7+ Kh6 50. Rxb7 Ra2 51. Nh4 Rf6 52. b6 Rb2 53. Rb8 a4 54. b7 e4 55. Ra8 Rxb7 56. Rxa4 Re7 57. Ra1 Kg5 58. Kg3 Kh5 0-1
+
+[Event "3rd Sinquefield Cup 2015"]
+[Site "Saint Louis USA"]
+[Date "2015.08.29"]
+[Round "6.4"]
+[White "So, W."]
+[Black "Nakamura, Hi"]
+[Result "0-1"]
+[WhiteElo "2779"]
+[BlackElo "2814"]
+[LichessId "uoBA8u3I"]
+[ECO "E99"]
+[Opening "King's Indian Defense: Orthodox Variation, Classical System, Traditional Line"]
+
+{ King's Indian Defense: Orthodox Variation, Classical System, Traditional Line. White's pawn breaks: d5 (move 8), c5 (move 14), g4 (move 25). Black's: ...f5 (move 10), ...f4 (move 11), ...g5 (move 12), ...h5 (move 16), ...b5 (move 19), ...g4 (move 20). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. f3 f5 11. Be3 f4 12. Bf2 g5 13. Nd3 Ng6 14. c5 Nf6 15. Rc1 Rf7 16. Kh1 h5 17. cxd6 cxd6 18. Nb5 a6 19. Na3 b5 20. Rc6 g4 21. Qc2 Qf8 22. Rc1 Bd7 23. Rc7 Bh6 24. Be1 h4 25. fxg4 f3 26. gxf3 Nxe4 27. Rd1 Rxf3 28. Rxd7 Rf1+ 29. Kg2 Be3 30. Bg3 hxg3 31. Rxf1 Nh4+ 32. Kh3 Qh6 33. g5 Nxg5+ 34. Kg4 Nhf3 35. Nf2 Qh4+ 36. Kf5 Rf8+ 37. Kg6 Rf6+ 38. Kxf6 Ne4+ 39. Kg6 Qg5# 0-1
+
+[Event "Elista FIDE GP"]
+[Site "Elista"]
+[Date "2008.12.23"]
+[Round "9"]
+[White "Eljanov, Pavel"]
+[Black "Radjabov, Teimour"]
+[Result "0-1"]
+[WhiteElo "2720"]
+[BlackElo "2751"]
+[LichessId "fPtO5daO"]
+[ECO "E99"]
+[Opening "King's Indian Defense: Orthodox Variation, Classical System, Benko Attack"]
+
+{ King's Indian Defense: Orthodox Variation, Classical System, Benko Attack. White's pawn breaks: d5 (move 8), g4 (move 11), h4 (move 12), c5 (move 33). Black's: ...f5 (move 10), ...c6 (move 12), ...b5 (move 14), ...d5 (move 19), ...h5 (move 24), ...e4 (move 26). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. f3 f5 11. g4 Kh8 12. h4 c6 13. Kg2 Nf6 14. Nd3 b5 15. b3 Rb8 16. Nf2 b4 17. Na4 Bb7 18. Bg5 Qd7 19. Qd2 cxd5 20. cxd5 Neg8 21. Rac1 Ba8 22. Qc2 Rf7 23. Qd3 Ne7 24. Kg1 h5 25. Bxf6 Rxf6 26. g5 fxe4 27. fxe4 Rf4 28. Rc4 Rxh4 29. Qg3 Rf4 30. Nd3 Bxd5 31. exd5 Rxc4 32. bxc4 Qxa4 33. c5 Qxa2 34. cxd6 Nf5 35. Rxf5 Qxe2 36. Rf2 Qe4 37. d7 Qxd5 38. Kh2 Kh7 39. Rf6 Qxd7 40. Nxe5 Qd2+ 0-1
+
+[Event "Saint Louis Rapid 2018"]
+[Site "Saint Louis USA"]
+[Date "2018.08.13"]
+[Round "8.5"]
+[White "So, W."]
+[Black "Grischuk, A."]
+[Result "1-0"]
+[WhiteElo "2780"]
+[BlackElo "2766"]
+[LichessId "ebU4nZvM"]
+[ECO "E98"]
+[Opening "King's Indian Defense: Orthodox Variation, Classical System"]
+
+{ King's Indian Defense: Orthodox Variation, Classical System. White's pawn breaks: d5 (move 8), c5 (move 14), f4 (move 19). Black's: ...f5 (move 10), ...f4 (move 12), ...g5 (move 13). } 1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. d4 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. Nd3 f5 11. Bd2 Nf6 12. f3 f4 13. Rc1 g5 14. c5 Ng6 15. Kh1 Rf7 16. Rg1 Bf8 17. g3 Rg7 18. cxd6 cxd6 19. gxf4 gxf4 20. Bf1 Bd7 21. Be1 Kh8 22. Qb3 Nh5 23. Nb5 Nh4 24. Rxg7 Nxg7 25. Nf2 Qb6 26. Nh3 Be7 27. Bf2 Qd8 28. Bxh4 Bxh4 29. Nxd6 Qe7 30. Qxb7 Rg8 31. Rc7 Qxd6 32. Rxd7 Qc5 33. Rc7 Qe3 34. Qb3 Qe1 35. Qd3 Ne8 36. Rc6 Bf2 37. Qe2 Qxe2 38. Bxe2 Bd4 39. d6 Nf6 40. Bc4 Rb8 41. b3 h6 42. Be6 Kg7 43. Rc7+ Kg6 44. Bf7+ Kg7 45. Be6+ Kg6 46. Bf5+ Kh5 47. d7 Rd8 48. Rc8 Bb6 49. b4 Ng8 50. a4 a5 51. Rc6 Bd4 52. bxa5 Rb8 53. Rc8 Rb1+ 54. Kg2 1-0
+
+[Event "Amber-rapid 20th"]
+[Site "Monte Carlo"]
+[Date "2011.03.24"]
+[Round "11"]
+[White "Kramnik, Vladimir"]
+[Black "Nakamura, Hikaru"]
+[Result "0-1"]
+[WhiteElo "2785"]
+[BlackElo "2774"]
+[LichessId "rzz7hZtn"]
+[ECO "E97"]
+[Opening "King's Indian Defense: Orthodox Variation, Modern System"]
+
+{ King's Indian Defense: Orthodox Variation, Modern System. White's pawn breaks: d5 (move 8), b4 (move 12), g4 (move 17), c5 (move 23), h4 (move 30). Black's: ...a5 (move 9), ...f5 (move 12), ...f4 (move 13), ...g5 (move 16), ...h5 (move 17), ...c5 (move 23), ...g4 (move 30). } 1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. d4 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Nd2 a5 10. a3 Kh8 11. Rb1 Nd7 12. b4 f5 13. f3 f4 14. Nb5 b6 15. Qc2 a4 16. Rd1 g5 17. g4 h5 18. h3 Rf6 19. Bb2 Rh6 20. Kg2 Ng6 21. Rh1 Bf8 22. Kf2 Nf6 23. c5 dxc5 24. Nc4 Bd6 25. Bc3 Kg7 26. Qb2 cxb4 27. axb4 Qe7 28. Rbg1 Bd7 29. Nbxd6 cxd6 30. h4 hxg4 31. hxg5 Nxe4+ 32. fxe4 Rxh1 33. Rxh1 f3 34. Nxb6 g3+ 35. Kxf3 Rf8+ 36. Ke3 Qxg5+ 37. Kd3 Bb5+ 38. Kc2 Rf2 39. Bd2 Rxe2 40. Qc3 g2 41. Rg1 a3 42. Kc1 Rxd2 43. Qxd2 a2 44. Kc2 Qxd2+ 45. Kxd2 Bf1 0-1
+
+[Event "Linares 11th"]
+[Site "Linares"]
+[Date "1993.??.??"]
+[Round "1"]
+[White "Ljubojevic, Ljubomir"]
+[Black "Kasparov, Garry"]
+[Result "0-1"]
+[WhiteElo "2605"]
+[BlackElo "2805"]
+[LichessId "38Qig0tL"]
+[ECO "E97"]
+[Opening "King's Indian Defense: Orthodox Variation, Modern System"]
+
+{ King's Indian Defense: Orthodox Variation, Modern System. White's pawn breaks: d5 (move 8), b4 (move 12), g4 (move 20). Black's: ...a5 (move 9), ...f5 (move 11), ...f4 (move 13), ...g5 (move 15), ...g4 (move 19). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Nf3 e5 7. O-O Nc6 8. d5 Ne7 9. Nd2 a5 10. Rb1 Nd7 11. a3 f5 12. b4 Kh8 13. f3 f4 14. Nb3 axb4 15. axb4 g5 16. Bd2 Ng6 17. Ra1 Rxa1 18. Qxa1 Nf6 19. Qa7 g4 20. fxg4 Nxg4 21. h3 Nh6 22. Be1 Rg8 23. Nd2 Bf6 24. Kh1 Bh4 25. Nf3 Bxe1 26. Nxe1 Nh4 27. Rf2 Qg5 28. Nf3 Nxf3 29. Bxf3 Bxh3 0-1
+
+[Event "PCA/Intel-GP"]
+[Site "New York"]
+[Date "1994.??.??"]
+[Round "1"]
+[White "Kamsky, Gata"]
+[Black "Kasparov, Garry"]
+[Result "0-1"]
+[WhiteElo "2695"]
+[BlackElo "2815"]
+[LichessId "gm9vH43D"]
+[ECO "E97"]
+[Opening "King's Indian Defense: Orthodox Variation, Bayonet Attack"]
+
+{ King's Indian Defense: Orthodox Variation, Bayonet Attack. White's pawn breaks: d5 (move 8), b4 (move 9), c5 (move 10), h4 (move 24), f4 (move 39). Black's: ...f4 (move 11), ...a5 (move 12), ...g5 (move 23), ...h5 (move 33). } 1. d4 Nf6 2. Nf3 g6 3. c4 Bg7 4. Nc3 O-O 5. e4 d6 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. b4 Nh5 10. c5 Nf4 11. Bxf4 exf4 12. Rc1 a5 13. cxd6 cxd6 14. Nb5 Bg4 15. Rc7 axb4 16. Qd2 Bxf3 17. Bxf3 Be5 18. Rxb7 Qa5 19. Nd4 Qxa2 20. Qxa2 Rxa2 21. Rxb4 Rfa8 22. Bg4 Bxd4 23. Rxd4 g5 24. h4 gxh4 25. Kh2 Ng6 26. Kh3 Rb2 27. Bf5 Ne5 28. Kxh4 h6 29. Bh3 Kg7 30. Rdd1 Raa2 31. f3 Ng6+ 32. Kg4 Kf6 33. Rb1 h5+ 34. Kxh5 Ra8 35. Kg4 Rh8 36. g3 Rh2 37. Rh1 R8xh3 38. Rxh2 Rxh2 39. gxf4 Rg2+ 40. Kh3 Nxf4+ 41. Kh4 Ke5 42. Rb7 Kd4 43. Rxf7 Ke3 0-1
+
+[Event "Kosmos m 5'"]
+[Site "Moscow"]
+[Date "1998.11.27"]
+[Round "6"]
+[White "Kramnik, Vladimir"]
+[Black "Kasparov, Garry"]
+[Result "1-0"]
+[WhiteElo "2780"]
+[BlackElo "2815"]
+[LichessId "KShxgyrN"]
+[ECO "E97"]
+[Opening "King's Indian Defense: Orthodox Variation, Bayonet Attack"]
+
+{ King's Indian Defense: Orthodox Variation, Bayonet Attack. White's pawn breaks: d5 (move 8), b4 (move 9), a4 (move 12), h4 (move 25). Black's: ...a5 (move 9), ...f5 (move 12), ...c5 (move 14), ...f4 (move 18), ...h5 (move 40). } 1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. d4 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. b4 a5 10. Ba3 axb4 11. Bxb4 Nd7 12. a4 f5 13. Ng5 Nc5 14. Bxc5 dxc5 15. Bf3 Ra6 16. a5 Kh8 17. Ne6 Bxe6 18. dxe6 f4 19. Qxd8 Rxd8 20. Rfb1 Rb8 21. Nd5 Nxd5 22. cxd5 Bf8 23. Be2 Ra7 24. a6 Bd6 25. h4 Kg7 26. Bc4 b6 27. Bb5 h6 28. Kf1 Rf8 29. Ke2 Rf6 30. Rb3 Kf8 31. Rh3 Ke7 32. Kd3 Kf8 33. Kc4 Kg7 34. Bc6 Kf8 35. Kb5 Kg7 36. Bb7 Kf8 37. Rg1 Ke7 38. g3 f3 39. Rc1 Kd8 40. Rc3 h5 41. Rh1 Ke7 42. Rd1 1-0
+
+[Event "Munich Intel Express blitz '5"]
+[Site "Munich"]
+[Date "1994.??.??"]
+[Round "?"]
+[White "Kramnik, Vladimir"]
+[Black "Kasparov, Garry"]
+[Result "0-1"]
+[WhiteElo "2710"]
+[BlackElo "2815"]
+[LichessId "vCWbaKm4"]
+[ECO "E92"]
+[Opening "King's Indian Defense: Petrosian Variation, Stein Defense"]
+
+{ King's Indian Defense: Petrosian Variation, Stein Defense. White's pawn breaks: d5 (move 7), h4 (move 20), f4 (move 24), e5 (move 32). Black's: ...a5 (move 7), ...e4 (move 17), ...f5 (move 19), ...f4 (move 23), ...g5 (move 25), ...g4 (move 34). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 a5 8. Bg5 h6 9. Bh4 Na6 10. O-O Bd7 11. Nd2 Nc5 12. b3 Nfxe4 13. Bxd8 Nxc3 14. Qe1 Rfxd8 15. Rc1 Nxa2 16. Ra1 Nb4 17. Bd1 e4 18. Rb1 Re8 19. Qe3 f5 20. h4 Rf8 21. g3 Rae8 22. Kg2 Nbd3 23. Rg1 f4 24. gxf4 Rxf4 25. h5 g5 26. Rf1 Rh4 27. Rh1 Rf4 28. Rf1 Ref8 29. f3 Rh4 30. fxe4 Nf4+ 31. Kg1 Ncd3 32. e5 Nxe5 33. Rc1 Rh3 34. Nf3 g4 35. Nxe5 Rxe3 36. Nxd7 Nh3+ 37. Kg2 Rxf1 38. Kxf1 g3 39. Kg2 Nf4+ 0-1
+
+[Event "Amber-rapid 19th"]
+[Site "Nice"]
+[Date "2010.03.19"]
+[Round "6"]
+[White "Gelfand, Boris"]
+[Black "Carlsen, Magnus"]
+[Result "0-1"]
+[WhiteElo "2750"]
+[BlackElo "2813"]
+[LichessId "xsl88G3w"]
+[ECO "E92"]
+[Opening "King's Indian Defense: Orthodox Variation, Gligoric-Taimanov System"]
+
+{ King's Indian Defense: Orthodox Variation, Gligoric-Taimanov System. White's pawn breaks: d5 (move 8), f4 (move 16), h4 (move 20), b4 (move 22), c5 (move 23), a4 (move 25). Black's: ...c6 (move 7), ...c5 (move 11), ...h5 (move 12), ...g5 (move 16), ...g4 (move 19). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 c6 8. d5 Na6 9. O-O Ng4 10. Bg5 f6 11. Bh4 c5 12. Ne1 h5 13. a3 Qe7 14. Nd3 b6 15. h3 Nh6 16. f4 g5 17. fxg5 fxg5 18. Rxf8+ Bxf8 19. Bf2 g4 20. h4 Nf7 21. g3 Bh6 22. b4 Bd7 23. bxc5 Nxc5 24. Nxc5 dxc5 25. a4 Rf8 26. a5 Qf6 27. Qe1 Nd6 28. Ra2 Bc1 29. axb6 axb6 30. Bxc5 bxc5 31. Qxc1 Qf2+ 32. Kh1 Qxg3 33. Qg5+ Kf7 34. Ra7 Qh3+ 35. Kg1 Qg3+ 36. Kh1 Ke8 37. Qg6+ Rf7 38. Qg8+ Ke7 39. Qg5+ Kf8 40. Ra8+ Nc8 41. Rxc8+ Bxc8 42. Qd8+ Kg7 43. Qg5+ Kh7 44. Qxh5+ Kg8 45. Qg5+ Rg7 46. Qd8+ Kh7 47. Qxc8 Rf7 48. Qxg4 Rf1+ 49. Bxf1 Qxg4 50. d6 Qf3+ 0-1
+
+[Event "Linares 11th"]
+[Site "Linares"]
+[Date "1993.??.??"]
+[Round "10"]
+[White "Karpov, Anatoly"]
+[Black "Kasparov, Garry"]
+[Result "0-1"]
+[WhiteElo "2725"]
+[BlackElo "2805"]
+[LichessId "fRHt3SqF"]
+[ECO "E86"]
+[Opening "King's Indian Defense: Sämisch Variation"]
+
+{ King's Indian Defense: Sämisch Variation. White's pawn breaks: e5 (move 10), f4 (move 14), h4 (move 21). Black's: ...c6 (move 7), ...b5 (move 11), ...c5 (move 18). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. Nge2 c6 8. Qd2 Nbd7 9. Rd1 a6 10. dxe5 Nxe5 11. b3 b5 12. cxb5 axb5 13. Qxd6 Nfd7 14. f4 b4 15. Nb1 Ng4 16. Bd4 Bxd4 17. Qxd4 Rxa2 18. h3 c5 19. Qg1 Ngf6 20. e5 Ne4 21. h4 c4 22. Nc1 c3 23. Nxa2 c2 24. Qd4 cxd1=Q+ 25. Kxd1 Ndc5 26. Qxd8 Rxd8+ 27. Kc2 Nf2 0-1
+
+[Event "PCA/Intel-GP"]
+[Site "Paris"]
+[Date "1994.??.??"]
+[Round "1.8"]
+[White "Arbakov, Valentin"]
+[Black "Kasparov, Garry"]
+[Result "0-1"]
+[WhiteElo "2570"]
+[BlackElo "2810"]
+[LichessId "FvmmYkIk"]
+[ECO "E86"]
+[Opening "King's Indian Defense: Sämisch Variation"]
+
+{ King's Indian Defense: Sämisch Variation. White's pawn breaks: d5 (move 9), a4 (move 15). Black's: ...c6 (move 7), ...d5 (move 9), ...h5 (move 11), ...b5 (move 12), ...a5 (move 17), ...c5 (move 18). } 1. d4 Nf6 2. c4 g6 3. f3 Bg7 4. e4 d6 5. Nc3 O-O 6. Be3 e5 7. Nge2 c6 8. Qd2 Nbd7 9. d5 cxd5 10. cxd5 a6 11. Ng3 h5 12. Bd3 b5 13. O-O h4 14. Nge2 Nh5 15. a4 b4 16. Na2 Nc5 17. Bc4 a5 18. Bxc5 dxc5 19. Nac1 Kh7 20. Nb3 Bh6 21. Qd3 Qd6 22. Bb5 c4 23. Bxc4 Kg7 24. Bb5 Qb6+ 25. Kh1 Rh8 26. d6 Be6 27. Bc4 Bxc4 28. Qxc4 Qxd6 29. Rad1 Qe7 30. Qb5 Be3 31. Rd7 Ng3+ 32. Nxg3 hxg3 33. h3 Qe6 0-1
+
+[Event "6th Norway Blitz 2018"]
+[Site "Stavanger NOR"]
+[Date "2018.05.27"]
+[Round "3.4"]
+[White "Ding Liren"]
+[Black "Caruana, F."]
+[Result "0-1"]
+[WhiteElo "2791"]
+[BlackElo "2822"]
+[LichessId "m3Bo7j6Y"]
+[ECO "E62"]
+[Opening "King's Indian Defense: Fianchetto Variation, Larsen Defense"]
+
+{ King's Indian Defense: Fianchetto Variation, Larsen Defense. White's pawn breaks: d5 (move 9), a4 (move 13), f5 (move 23), f4 (move 24). Black's: ...c6 (move 6), ...a5 (move 12), ...f5 (move 21), ...e4 (move 24), ...h5 (move 28). } 1. d4 d6 2. Nf3 Nf6 3. c4 g6 4. g3 Bg7 5. Bg2 O-O 6. O-O c6 7. Nc3 Bf5 8. Nd2 e5 9. d5 Qc8 10. e4 Bg4 11. f3 Bd7 12. Nb3 a5 13. a4 Na6 14. Be3 Nb4 15. Rf2 Qd8 16. dxc6 Bxc6 17. Nc1 Qe7 18. Nd3 Nd7 19. b3 Nxd3 20. Qxd3 Nc5 21. Qc2 f5 22. Rd1 Ne6 23. exf5 gxf5 24. f4 e4 25. Rfd2 Rad8 26. Nd5 Qf7 27. Bb6 Rd7 28. Bxa5 h5 29. Bc3 h4 30. Ne3 hxg3 31. hxg3 Qg6 32. Kf2 Bxc3 33. Qxc3 Rg7 34. Nf1 Nxf4 35. Rxd6 Qg4 36. gxf4 Qxg2+ 37. Ke1 Qg4 38. Qe3 Qh4+ 39. Qf2 Qh3 40. Ne3 Rg3 0-1
+
+[Event "Linares 08th"]
+[Site "Linares"]
+[Date "1990.??.??"]
+[Round "5"]
+[White "Jussupow, Artur"]
+[Black "Kasparov, Garry"]
+[Result "0-1"]
+[WhiteElo "2615"]
+[BlackElo "2800"]
+[LichessId "BWcwaZyi"]
+[ECO "E69"]
+[Opening "King's Indian Defense: Fianchetto Variation, Classical Main Line"]
+
+{ King's Indian Defense: Fianchetto Variation, Classical Main Line. White's pawn breaks: c5 (move 10), e5 (move 11), b4 (move 22), f4 (move 36). Black's: ...c6 (move 8), ...c5 (move 10), ...b5 (move 20). } 1. Nf3 Nf6 2. c4 g6 3. g3 Bg7 4. Bg2 O-O 5. d4 d6 6. O-O Nbd7 7. Nc3 e5 8. h3 c6 9. e4 Qb6 10. c5 dxc5 11. dxe5 Ne8 12. Na4 Qa6 13. Bf4 Nc7 14. Qc2 Ne6 15. Rfd1 Re8 16. Rd6 Qa5 17. Rad1 Nb6 18. Nxb6 axb6 19. a3 Qa4 20. Qe2 b5 21. Qe3 b4 22. axb4 Qxb4 23. R6d2 Ra2 24. Rb1 c4 25. Rc2 b5 26. Bh6 Qc5 27. Qc1 Nd4 28. Bxg7 Kxg7 29. Nxd4 Qxd4 30. b3 Rxc2 31. Qxc2 c3 32. Rd1 Qc5 33. b4 Qxb4 34. Rd3 c5 35. Rxc3 c4 36. f4 Qc5+ 37. Kh2 Qd4 38. Rf3 b4 39. Qa4 c3 40. Rxc3 Bd7 41. Rc4 Bxa4 42. Rxd4 Rb8 43. Bf1 Bc2 44. Bc4 b3 45. Bxb3 Rxb3 46. g4 Re3 47. f5 gxf5 48. exf5 Rxe5 49. Rd2 Ba4 50. Kg3 Re3+ 51. Kh4 Bb5 52. Rd5 Bd3 53. Rc5 h6 54. Rc3 Rf3 55. Rb3 Be2 56. Rb2 Bf1 57. Rh2 Kf6 58. Rh1 Ke5 59. Rh2 f6 60. Rh1 Ke4 61. Rh2 Kf4 62. Rh1 Bg2 63. Rh2 Rg3 0-1
+
+[Event "CHN-ch"]
+[Site "Xinghua Jiangsu"]
+[Date "2011.04.07"]
+[Round "8"]
+[White "Li, Chao B"]
+[Black "Zhao, Jun"]
+[Result "0-1"]
+[WhiteElo "2646"]
+[BlackElo "2580"]
+[LichessId "XjQRpyad"]
+[ECO "E76"]
+[Opening "King's Indian Defense: Four Pawns Attack, Dynamic Attack"]
+
+{ King's Indian Defense: Four Pawns Attack, Dynamic Attack. White's pawn breaks: f4 (move 5), d5 (move 7), a4 (move 13), h4 (move 16), g4 (move 20), f5 (move 35). Black's: ...c5 (move 6), ...d5 (move 8), ...b5 (move 23), ...f5 (move 33). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O 6. Nf3 c5 7. d5 e6 8. Bd3 exd5 9. cxd5 Bg4 10. O-O Nbd7 11. h3 Bxf3 12. Qxf3 a6 13. a4 Rb8 14. Be3 Qe7 15. Rae1 Ne8 16. h4 Qxh4 17. Bf2 Qe7 18. Be3 Qh4 19. Bf2 Qe7 20. g4 Bxc3 21. bxc3 f6 22. Kg2 Rf7 23. Rh1 b5 24. axb5 axb5 25. Rh6 Nf8 26. Qg3 b4 27. c4 Ra8 28. Bb1 Ra3 29. Qh2 Rb3 30. Bc2 Rc3 31. Ba4 Rxc4 32. Rh3 Rxe4 33. Rhe3 f5 34. Qg3 Nf6 35. gxf5 Rxe3 36. Rxe3 Ne4 37. f6 Qa7 38. Rxe4 Qxa4 39. Qg5 Qd7 40. Bh4 b3 41. Re7 b2 0-1
+
+[Event "chess.com Speed 2019"]
+[Site "chess.com INT"]
+[Date "2019.11.19"]
+[Round "2.24"]
+[White "So, W."]
+[Black "Vachier Lagrave, M."]
+[Result "0-1"]
+[WhiteElo "2767"]
+[BlackElo "2774"]
+[LichessId "Q2EZ94Hq"]
+[ECO "E92"]
+[Opening "King's Indian Defense: Exchange Variation"]
+
+{ King's Indian Defense: Exchange Variation. White's pawn breaks: e5 (move 7), f4 (move 11), g4 (move 24), b4 (move 29). Black's: ...c6 (move 9), ...f5 (move 19), ...h5 (move 35), ...b5 (move 39). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. dxe5 dxe5 8. Qxd8 Rxd8 9. Bg5 c6 10. Nxe5 Re8 11. f4 Na6 12. O-O-O Nc5 13. Bf3 Ne6 14. Bxf6 Bxf6 15. Nd3 Nd4 16. e5 Be7 17. Be4 Bg4 18. Rd2 Rad8 19. b3 f5 20. exf6 Bxf6 21. h3 Nxb3+ 22. axb3 Bxc3 23. Rc2 Bd4 24. hxg4 Be3+ 25. Kb1 Rxe4 26. Rd1 Red4 27. Rc3 Bxf4 28. Kc2 Bg5 29. b4 b6 30. Kb3 Rxg4 31. Ne5 Rxd1 32. Nxg4 Rb1+ 33. Kc2 Rc1+ 34. Kb3 Rxc3+ 35. Kxc3 h5 36. Nf2 Kf7 37. Ne4 Bf6+ 38. Kd3 Ke6 39. b5 cxb5 40. cxb5 Bg7 41. Kc4 Ke5 42. Ng5 Bf6 43. Nf3+ Ke6 44. Nd2 g5 45. Ne4 g4 46. Nf2 Bh4 47. Nd3 Bg3 48. Kd4 Kf5 49. Ke3 h4 50. Nb4 Bd6 51. Nc6 Bc5+ 52. Ke2 Kf4 53. Nxa7 h3 54. gxh3 gxh3 55. Kf1 Kg3 56. Ke2 h2 0-1
+
+[Event "10th London Classic 2018"]
+[Site "London ENG"]
+[Date "2018.12.13"]
+[Round "1.8"]
+[White "Caruana, F."]
+[Black "Nakamura, Hi"]
+[Result "0-1"]
+[WhiteElo "2832"]
+[BlackElo "2746"]
+[LichessId "wSEoCLJs"]
+[ECO "E71"]
+[Opening "King's Indian Defense: Karpov System"]
+
+{ King's Indian Defense: Karpov System. White's pawn breaks: d5 (move 7), g4 (move 8), h4 (move 14). Black's: ...a5 (move 7), ...c6 (move 11), ...d5 (move 12), ...b5 (move 29), ...g5 (move 30), ...f4 (move 31). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O 6. Be3 e5 7. d5 a5 8. g4 Na6 9. Nge2 Nd7 10. Qd2 Ndc5 11. Ng3 c6 12. Be2 cxd5 13. cxd5 a4 14. h4 Bd7 15. h5 Rc8 16. Kf1 a3 17. b3 Qa5 18. Rc1 f6 19. Kg2 Nb4 20. hxg6 hxg6 21. Bh6 Rf7 22. Rh2 Bxh6 23. Qxh6 Rg7 24. Rch1 Rf8 25. Qc1 Nbd3 26. Qd2 Nf4+ 27. Kg1 Kf7 28. Rh7 Rc8 29. Bc4 b5 30. Nge2 g5 31. Nxf4 gxf4 32. g5 Rg8 33. Be2 Kf8 34. Kf1 fxg5 35. f3 b4 36. Nd1 Nxb3 37. Qc2 Nd4 38. Qc1 b3 39. axb3 a2 0-1
+
+[Event "PRO League Group Stage"]
+[Site "chess.com INT"]
+[Date "2019.02.27"]
+[Round "8"]
+[White "Le Quang Liem"]
+[Black "Guseinov, G."]
+[Result "0-1"]
+[WhiteElo "2714"]
+[BlackElo "2664"]
+[LichessId "8PzIoIX5"]
+[ECO "E73"]
+[Opening "King's Indian Defense: Averbakh Variation, Modern Defense"]
+
+{ King's Indian Defense: Averbakh Variation, Modern Defense. White's pawn breaks: d5 (move 8), b4 (move 14), a4 (move 17), f5 (move 23), f4 (move 26), e5 (move 34). Black's: ...c6 (move 8), ...d5 (move 9), ...f5 (move 14). } 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Bg5 Na6 7. Qd2 e5 8. d5 c6 9. f3 cxd5 10. cxd5 Bd7 11. Rc1 Qa5 12. Nb5 Qxd2+ 13. Bxd2 Ne8 14. b4 f5 15. Nh3 Bf6 16. Nf2 Bd8 17. a4 Bb6 18. Rf1 Nac7 19. Nxc7 Nxc7 20. a5 Bxf2+ 21. Rxf2 Nb5 22. Bg5 Rac8 23. exf5 Rxc1+ 24. Bxc1 Rc8 25. Be3 gxf5 26. f4 Nc3 27. Bxa7 Ne4 28. Rf3 Rc1+ 29. Bd1 Ba4 30. Rd3 Bc2 31. Rd2 Nxd2 32. Kxd2 Rxd1+ 33. Kxc2 Rxd5 34. fxe5 dxe5 35. Kc3 Kf7 36. g3 Ke6 37. Be3 Rd1 38. b5 Ra1 39. Kb4 Kd5 40. Bb6 Rb1+ 0-1

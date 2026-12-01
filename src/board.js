@@ -12,6 +12,7 @@ import { isPromotion, pickPromotion } from './promotion.js';
 import { ExplorerPanel, explorerOptions } from './explorerPanel.js';
 import { peekExplorer, warmExplorer } from './explorer.js';
 import { loadOpenings, openingAt } from './openings.js';
+import { loadPositionIndex, alsoIn } from './positionIndex.js';
 import { h, clear } from './ui.js';
 import { ICONS } from './icons.js';
 
@@ -70,13 +71,15 @@ export class StudyBoard {
     this.unloadHandler = (e) => { if (this.dirty) { e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('beforeunload', this.unloadHandler);
     loadOpenings().then((idx) => { this.openings = idx; this.renderOpening(); });
+    // "Also in": other chapters with this position (opts.onTransposition opens one).
+    if (opts.onTransposition) loadPositionIndex().then((idx) => { this.positions = idx; this.renderAlso(); });
     getSetting('explorerOn', true).then((on) => this.setExplorer(on));
   }
 
   // Popularity of the opponent's moves, shown in the notation while the explorer is on.
   // Uses only answers already fetched or saved (Find gaps fills them for a whole chapter).
   async refreshShares() {
-    if (!this.explorerOn || this.destroyed || !this.explorer.source) return;
+    if (!this.explorerOn || this.destroyed || !this.explorer.dataSource()) return;
     const mine = (this.opts.orientation || 'white')[0];
     const fens = [];
     const stack = [this.root];
@@ -86,14 +89,14 @@ export class StudyBoard {
       stack.push(...n.children);
     }
     const token = (this.sharesToken = Symbol('shares'));
-    await warmExplorer(this.explorer.source, fens, await explorerOptions());
+    await warmExplorer(this.explorer.dataSource(), fens, await explorerOptions());
     if (this.sharesToken === token && !this.destroyed) this.renderTree();
   }
 
   shareOf(node) {
-    if (!this.explorerOn || !this.explorer.source || !node.parent) return null;
+    if (!this.explorerOn || !this.explorer.dataSource() || !node.parent) return null;
     if (node.parent.fen.split(' ')[1] === (this.opts.orientation || 'white')[0]) return null;
-    const data = peekExplorer(this.explorer.source, node.parent.fen);
+    const data = peekExplorer(this.explorer.dataSource(), node.parent.fen);
     if (!data || !data.total) return null;
     const m = data.moves.find((x) => x.uci === node.uci);
     return m ? m.share : 0;
@@ -142,6 +145,24 @@ export class StudyBoard {
     this.openingEl.classList.toggle('inexact', !!o && !o.exact);
   }
 
+  renderAlso() {
+    if (!this.positions || this.destroyed) return;
+    const path = pathTo(this.node).slice(1).map((n) => n.uci).join(' ');
+    const list = alsoIn(this.positions, this.node.fen, path, this.opts.chapterId)
+      .sort((a, b) => Number(b.transposition) - Number(a.transposition));
+    clear(this.alsoEl);
+    this.alsoEl.classList.toggle('hidden', !list.length);
+    if (!list.length) return;
+    const chip = (e) => h('button', {
+      class: `also-chip ${e.transposition ? 'transposed' : ''}`,
+      title: e.transposition ? 'Same position, reached by a different move order' : 'Same position, same moves',
+      onclick: () => { if (!this.dirty || confirm('Leave without saving your changes?')) { this.dirty = false; this.opts.onTransposition(e, this.node.fen); } },
+    }, e.transposition ? '⇄ ' : '', e.name);
+    const shown = this.alsoOpen ? list : list.slice(0, 3);
+    this.alsoEl.append(h('span', { class: 'muted small' }, 'Also in '), ...shown.map(chip),
+      list.length > shown.length ? h('button', { class: 'also-chip more', onclick: () => { this.alsoOpen = true; this.renderAlso(); } }, `+${list.length - shown.length}`) : '');
+  }
+
   destroy() {
     this.destroyed = true;
     liveBoards.delete(this);
@@ -161,6 +182,7 @@ export class StudyBoard {
     this.commentEl = h('div', { class: 'comment' });
     this.engineEl = h('div', { class: 'engine-panel hidden' });
     this.openingEl = h('div', { class: 'opening-name' });
+    this.alsoEl = h('div', { class: 'also-in hidden' });
     this.explorer = new ExplorerPanel({
       onMove: (u) => this.userMove(u.slice(0, 2), u.slice(2, 4), u[4]),
       inTree: (u) => this.node.children.some((c) => c.uci === u && !c.added),
@@ -187,6 +209,7 @@ export class StudyBoard {
     this.el.append(
       o.title ? h('div', { class: 'study-title' }, o.title) : '',
       this.openingEl,
+      this.alsoEl,
       h('div', { class: 'study-grid' },
         h('div', { class: 'board-col' }, h('div', { class: 'board-row' }, this.evalBar, this.boardEl), nav, this.saveBtn),
         this.sideEl = h('div', { class: 'side-col' }, this.panelTabs(), this.engineEl, this.explorer.el, this.commentEl, this.editEl || '', this.treeEl, o.extra ? h('div', { class: 'side-extra' }, o.extra) : ''),
@@ -279,6 +302,7 @@ export class StudyBoard {
     this.renderTree();
     this.renderEdit();
     this.renderOpening();
+    this.renderAlso();
     this.explorer.show(n.fen);
     this.commentEl.classList.add('hidden');
     this.saveBtn.classList.toggle('hidden', !(this.opts.editable && this.dirty));

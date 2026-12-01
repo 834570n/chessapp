@@ -1,7 +1,7 @@
 // GM Library tab: play through master games; import PGN collections; search.
 import { h, clear, toast, pickFile, menu } from '../ui.js';
 import { chaptersBySet, getChapter, deleteChapter } from '../db.js';
-import { parseGame } from '../pgn.js';
+import { parseGame, mainline, fenKey } from '../pgn.js';
 import { importPgnText } from '../repertoire.js';
 import { StudyBoard } from '../board.js';
 import { invalidateLocalExplorer } from '../explorer.js';
@@ -57,11 +57,13 @@ export function libraryView(root, params, navigate) {
     } catch (e) { toast(`Import failed: ${e.message}`); }
   }
 
-  async function openGame(id) {
+  async function openGame(id, fen = null) {
     const c = await getChapter(id);
     if (board) board.destroy();
     clear(root);
     const { headers, root: tree } = parseGame(c.pgn);
+    // Opened from "games that reached this position": start there.
+    const at = fen ? mainline(tree).find((n) => fenKey(n.fen) === fenKey(fen)) : null;
     root.append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', onclick: home }, '‹ Library'),
       h('div', { class: 'spacer' }),
@@ -70,11 +72,12 @@ export function libraryView(root, params, navigate) {
     const host = h('div');
     root.append(host);
     board = new StudyBoard(host, {
-      root: tree, headers,
+      root: tree, headers, startNode: at || undefined,
+      onTransposition: (e, fen) => navigate('study', { chapter: e.id, fen }),
       title: `${headers.White || '?'} – ${headers.Black || '?'} · ${[headers.Event, headers.Date].filter(Boolean).join(', ')} · ${headers.Result || ''}`,
     });
   }
 
-  if (params && params.game) openGame(params.game); else home();
+  if (params && params.game) openGame(params.game, params.fen); else home();
   return { destroy() { if (board) board.destroy(); } };
 }

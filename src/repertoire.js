@@ -5,15 +5,17 @@ import { allChapters, putChapter, chaptersBySet, getChapter, getSetting, setSett
 
 // Sets: 'white' and 'black' (your repertoire, drilled), 'plans' (ideas, plans and annotated
 // games), 'fundamentals' (main lines and ideas of the common openings) and 'library' (games).
-const BUNDLES = [
+export const BUNDLES = [
   { file: 'data/repertoire_white.pgn', set: 'white' },
   { file: 'data/repertoire_black.pgn', set: 'black' },
   { file: 'data/plans.pgn', set: 'plans' },
   { file: 'data/fundamentals.pgn', set: 'fundamentals' },
   { file: 'data/gm_starter.pgn', set: 'library' },
+  { file: 'data/gm_kid.pgn', set: 'library' },
 ];
 // 2: reorganized by the Opening Map; King's Indian repertoire and fundamentals added.
-export const BUNDLE_VERSION = 2;
+// 3: masters' moves in the Jobava and Italian plan lines; King's Indian master games.
+export const BUNDLE_VERSION = 3;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';
@@ -33,55 +35,82 @@ const fetchBundleText = async (file) => {
   return res.text();
 };
 
-const bundleId = (set, event) => `b-${set}-${slug(event)}`;
+const chapterName = (headers) => (headers.Event && headers.Event !== '?' ? headers.Event
+  : `${headers.White || '?'} - ${headers.Black || '?'}${headers.Date ? ` (${headers.Date.slice(0, 4)})` : ''}`);
+const libraryId = (prefix, headers, n) => `${prefix}-lib-${slug(`${headers.White}-${headers.Black}-${headers.Date}-${headers.Event}`)}-${n}`;
 
+// The chapters a bundled file installs: [{id, pgn}], with the ids and stored text the app uses.
+export function bundleEntries(text, set) {
+  return splitGames(text).map((g, n) => {
+    const headers = parseHeaders(g);
+    return { id: set === 'library' ? libraryId('b', headers, n) : `b-${set}-${slug(chapterName(headers))}`, pgn: g.trim() + '\n' };
+  });
+}
+
+// Bundled chapters change between versions. data/bundle.json fingerprints the current
+// bundle, and data/bundle-v<N>.json each earlier one, so an upgrade can tell which chapters
+// the player edited:
+//  - edited, and the bundle left it alone: kept exactly as the player has it;
+//  - edited, and the bundle changed or removed it: the player's version is kept as
+//    "<name> (my edits)" next to the new one;
+//  - not edited: replaced (or removed, if the bundle dropped it).
+// Drill progress is stored per position, so it carries over either way.
 export async function seedIfNeeded(force = false, { fetchText = fetchBundleText } = {}) {
   const seeded = await getSetting('bundleVersion', 0);
   if (seeded >= BUNDLE_VERSION && !force) return false;
   // Fetch everything first, so nothing is changed unless all files arrived.
   const texts = [];
   for (const b of BUNDLES) texts.push(await fetchText(b.file));
-  if (seeded === 1) {
-    const manifest = JSON.parse(await fetchText('data/bundle-v1.json'));
-    // An old copy of a bundled file would bring the version 1 chapters straight back.
-    const stale = BUNDLES.some((b, i) => splitGames(texts[i]).some((g) => bundleId(b.set, parseHeaders(g).Event || '') in manifest));
-    if (stale) throw new Error('The app received an outdated copy of its repertoire files. Reopen it while online to finish the update.');
-    await retireV1Chapters(manifest);
+  const current = JSON.parse(await fetchText('data/bundle.json'));
+  const entries = BUNDLES.flatMap((b, i) => bundleEntries(texts[i], b.set));
+  // An old copy of any file would quietly bring old chapters back.
+  if (current.version !== BUNDLE_VERSION || entries.some((e) => current.chapters[e.id] !== textHash(e.pgn))) {
+    throw new Error('The app received an outdated copy of its repertoire files. Reopen it while online to finish the update.');
   }
-  for (let i = 0; i < BUNDLES.length; i++) await importPgnText(texts[i], BUNDLES[i].set, { prefix: 'b' });
+  let keep = new Set();
+  if (seeded) {
+    const old = seeded >= BUNDLE_VERSION ? current.chapters : JSON.parse(await fetchText(`data/bundle-v${seeded}.json`));
+    keep = await retireOldChapters(old, new Map(entries.map((e) => [e.id, e.pgn])), { restore: force });
+  }
+  for (let i = 0; i < BUNDLES.length; i++) await importPgnText(texts[i], BUNDLES[i].set, { prefix: 'b', skip: keep });
   await setSetting('bundleVersion', BUNDLE_VERSION);
   return true;
 }
 
-// Version 1 chapters were reorganized in version 2 (split, renamed, moved). Untouched ones are
-// removed (every move and note is in the new chapters); edited ones become the player's own
-// chapters so no edit is lost. Drill progress is stored per position, so it carries over.
-async function retireV1Chapters(manifest) {
+// Returns the ids of edited chapters to leave as they are. `restore` (Settings > Reload
+// bundled files) puts the bundled text back everywhere, still keeping edits as copies.
+async function retireOldChapters(old, next, { restore = false } = {}) {
+  const keep = new Set();
   for (const ch of await allChapters()) {
-    if (!(ch.id in manifest)) continue;
-    if (textHash(ch.pgn) !== manifest[ch.id]) {
-      await putChapter({ ...ch, id: `u-${ch.id.slice(2)}`, name: `${ch.name} (my edits)`, updated: Date.now() });
-    }
-    await deleteChapter(ch.id);
+    if (!(ch.id in old)) continue;
+    const nextText = next.get(ch.id);
+    const hash = textHash(ch.pgn);
+    // Already the new text (device sync can bring it before this device upgrades): not an edit.
+    const edited = hash !== old[ch.id] && !(nextText !== undefined && hash === textHash(nextText));
+    const changed = nextText === undefined || textHash(nextText) !== old[ch.id];
+    if (edited && !changed && !restore) { keep.add(ch.id); continue; }
+    if (edited) await putChapter({ ...ch, id: `u-${ch.id.slice(2)}`, name: `${ch.name} (my edits)`, updated: Date.now() });
+    if (nextText === undefined || edited) await deleteChapter(ch.id);
   }
+  return keep;
 }
 
 // Import PGN text as chapters into a set. Returns number of chapters added/updated.
-export async function importPgnText(text, set, { prefix = 'u' } = {}) {
+export async function importPgnText(text, set, { prefix = 'u', skip = new Set() } = {}) {
   const games = splitGames(text);
   const existing = await chaptersBySet(set);
   let order = existing.length;
   let n = 0;
   for (const g of games) {
     const headers = parseHeaders(g);
-    const name = headers.Event && headers.Event !== '?' ? headers.Event
-      : `${headers.White || '?'} - ${headers.Black || '?'}${headers.Date ? ` (${headers.Date.slice(0, 4)})` : ''}`;
+    const name = chapterName(headers);
     const orientation = headers.Orientation || (set === 'black' ? 'black' : 'white');
     // Repertoire and plan chapters are matched by name, so re-importing a chapter replaces it
     // whether it came from the bundled files or an earlier import.
-    const libId = `${prefix}-lib-${slug(`${headers.White}-${headers.Black}-${headers.Date}-${headers.Event}`)}-${n}`;
+    const libId = libraryId(prefix, headers, n);
     const prev = set === 'library' ? existing.find((c) => c.id === libId) : existing.find((c) => c.name === name);
     const id = prev ? prev.id : set === 'library' ? libId : `${prefix}-${set}-${slug(name)}`;
+    if (skip.has(id)) { n++; continue; }
     await putChapter({
       id, set, name, orientation, pgn: g.trim() + '\n',
       kind: chapterKind(set, name),

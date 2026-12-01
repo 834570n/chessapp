@@ -135,7 +135,7 @@ export async function makeDueNow(key) {
   const cards = await allSrs();
   const c = cards.find((x) => x.key === key);
   if (!c) return false;
-  await putSrs({ ...c, due: Date.now(), seen: true, interval: 0, reps: 0 });
+  await putSrs({ ...c, due: Date.now(), seen: true, interval: 0, reps: 0, edited: Date.now() });
   return true;
 }
 

@@ -15,10 +15,49 @@ const LOCAL_MAX_PLY = 40;
 
 export const SOURCES = [
   { id: 'masters', label: 'Masters' },
-  { id: 'lichess', label: 'Lichess' },
+  { id: 'lichess', label: 'Club', title: 'Lichess players at the ratings chosen in Settings' },
+  { id: 'compare', label: 'Masters vs club', title: 'What masters play next to what players at your level play' },
   { id: 'library', label: 'Library' },
   { id: 'mine', label: 'My games' },
 ];
+
+// 'compare' shows two databases; anything that needs one answer per position (move shares in
+// the notation, the gap finder) uses the club one, or the masters one without a token.
+export const dataSource = (source, token) => (source === 'compare' ? (token ? 'lichess' : 'masters') : source);
+
+// Share of the points the side to move scores after this move.
+export function moverScore(m, whiteToMove) {
+  if (!m || !m.total) return null;
+  return ((whiteToMove ? m.white : m.black) + m.draws / 2) / m.total;
+}
+
+// Masters and club answers for one position, move by move, sorted by what club players play
+// (that is what you will meet). Tags:
+//  'club'    – club players choose it far more often than masters (prepare for it);
+//  'masters' – masters' choice that club players rarely find;
+//  trap      – a popular club move that scores badly for the player who makes it.
+export function compareMoves(masters, club, whiteToMove) {
+  const rows = new Map();
+  for (const m of (masters && masters.moves) || []) rows.set(m.uci, { uci: m.uci, san: m.san, masters: m, club: null });
+  for (const m of (club && club.moves) || []) {
+    const r = rows.get(m.uci) || { uci: m.uci, san: m.san, masters: null, club: null };
+    r.club = m;
+    rows.set(m.uci, r);
+  }
+  const share = (m) => (m ? m.share : 0);
+  const haveClub = !!(club && club.total);
+  const haveMasters = !!(masters && masters.total);
+  for (const r of rows.values()) {
+    r.tag = null;
+    if (haveClub && haveMasters) {
+      if (share(r.club) >= 0.05 && share(r.club) >= 2 * share(r.masters)) r.tag = 'club';
+      else if (share(r.masters) >= 0.05 && share(r.masters) >= 2 * share(r.club)) r.tag = 'masters';
+    }
+    const score = moverScore(r.club, whiteToMove);
+    r.trap = !!(r.club && r.club.total >= 50 && r.club.share >= 0.05 && score !== null && score <= 0.4);
+  }
+  return [...rows.values()].sort((a, b) => (haveClub ? share(b.club) - share(a.club) : 0) || share(b.masters) - share(a.masters));
+}
 
 export function explorerUrl(source, fen, { speeds, ratings } = {}) {
   const u = new URL(`${API}/${source}`);
@@ -144,15 +183,19 @@ export function invalidateLocalExplorer(source = null) {
   for (const k of [...memo.keys()]) if (!source || k.startsWith(`${source}|`)) if (k.startsWith('library|') || k.startsWith('mine|')) memo.delete(k);
 }
 
+const POSITION_GAMES = 200;
 function addGame(idx, nodes, result, gameId) {
   const w = result === '1-0' ? 1 : 0;
   const b = result === '0-1' ? 1 : 0;
   const d = result === '1/2-1/2' ? 1 : 0;
   if (!w && !b && !d) return; // unfinished or unknown result
-  for (let i = 0; i < nodes.length - 1 && i < LOCAL_MAX_PLY; i++) {
+  for (let i = 0; i < nodes.length && i <= LOCAL_MAX_PLY; i++) {
     const k = fenKey(nodes[i].fen);
     let pos = idx.get(k);
-    if (!pos) { pos = { white: 0, draws: 0, black: 0, moves: new Map() }; idx.set(k, pos); }
+    if (!pos) { pos = { white: 0, draws: 0, black: 0, moves: new Map(), games: [] }; idx.set(k, pos); }
+    // Every game that reaches the position, for "games with this position".
+    if (pos.games.length < POSITION_GAMES && !pos.games.includes(gameId)) pos.games.push(gameId);
+    if (i === nodes.length - 1 || i === LOCAL_MAX_PLY) continue; // the game ends here: no next move
     pos.white += w; pos.draws += d; pos.black += b;
     const next = nodes[i + 1];
     let m = pos.moves.get(next.uci);
@@ -162,28 +205,38 @@ function addGame(idx, nodes, result, gameId) {
   }
 }
 
+// The index maps positions to results and games; `about` describes each game for listing.
 async function buildIndex(source) {
   const idx = new Map();
+  const about = new Map();
+  const year = (d) => (d && /^\d{4}/.test(d) ? d.slice(0, 4) : '');
   if (source === 'library') {
     for (const c of await chaptersBySet('library')) {
       const { headers, root } = parseGame(c.pgn);
+      about.set(c.id, { id: c.id, white: headers.White || '?', black: headers.Black || '?', year: year(headers.Date), result: headers.Result || '*' });
       addGame(idx, mainline(root), headers.Result, c.id);
     }
   } else if (source === 'mine') {
     for (const g of await allGames()) {
       const { root } = parseGame(g.pgn.replace(/\{[^}]*\}/g, ''));
       const whiteScore = g.myColor === 'white' ? g.score : 1 - g.score;
-      addGame(idx, mainline(root), whiteScore === 1 ? '1-0' : whiteScore === 0 ? '0-1' : '1/2-1/2', g.id);
+      const result = whiteScore === 1 ? '1-0' : whiteScore === 0 ? '0-1' : '1/2-1/2';
+      about.set(g.id, { id: g.id, white: g.white, black: g.black, year: g.endTime ? String(new Date(g.endTime).getFullYear()) : '', result });
+      addGame(idx, mainline(root), result, g.id);
     }
   }
-  return idx;
+  return { idx, about };
 }
 
 export async function localExplorer(source, fen) {
   if (!localIndex.has(source)) localIndex.set(source, buildIndex(source));
-  const pos = (await localIndex.get(source)).get(fenKey(fen));
-  if (!pos) return remember(source, fen, withShares(0, 0, 0, []));
-  return remember(source, fen, withShares(pos.white, pos.draws, pos.black, [...pos.moves.values()]));
+  const { idx, about } = await localIndex.get(source);
+  const pos = idx.get(fenKey(fen));
+  if (!pos) return remember(source, fen, { ...withShares(0, 0, 0, []), games: [] });
+  return remember(source, fen, {
+    ...withShares(pos.white, pos.draws, pos.black, [...pos.moves.values()]),
+    games: pos.games.map((id) => about.get(id)).filter(Boolean),
+  });
 }
 
 export function explore(source, fen, opts = {}) {
