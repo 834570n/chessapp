@@ -113,7 +113,8 @@ export function settingsView(root) {
         h('p', { class: 'muted' }, 'Reload the bundled repertoire, plans and starter library. Your edits to bundled chapters are replaced; your own imported chapters, drill progress and games are kept.'),
         h('button', { class: 'btn', onclick: async () => { await seedIfNeeded(true); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Bundled files reloaded'); } }, 'Reload bundled files'),
         h('button', { class: 'btn danger', onclick: async () => { if (confirm('Erase all data on this device?')) { await wipeAll(); location.reload(); } } }, 'Erase all data')),
-      h('p', { class: 'muted small pad' }, 'Chess Study · offline-first · Stockfish 19 (GPL-3.0) via stockfish.js · board by chessground (GPL-3.0) · moves by chess.js'),
+      h('p', { class: 'muted small pad' }, `Version ${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'}`, h('br'),
+        'Chess Study · offline-first · Stockfish 19 (GPL-3.0) via stockfish.js · board by chessground (GPL-3.0) · moves by chess.js · opening names: Lichess chess-openings (CC0)'),
     );
   }
   render();

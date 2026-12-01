@@ -34,6 +34,11 @@ function shareBadge(share) {
   return h('sup', { class: `share ${share < 0.05 ? 'rare' : ''}`, title: 'How often this reply is played (explorer)' }, pct);
 }
 
+// Boards on screen, so the app can tell whether there are unsaved edits (it holds back
+// updates while there are).
+const liveBoards = new Set();
+export function hasUnsavedWork() { return [...liveBoards].some((b) => b.dirty); }
+
 export class StudyBoard {
   // opts: {root, headers, title, orientation, startNode, editable, onSave, highlights: Map(nodeId -> cls), onNodeChange}
   constructor(container, opts) {
@@ -48,6 +53,7 @@ export class StudyBoard {
     this.engineLines = [];
     this.orientation = opts.orientation || 'white';
     this.el = h('div', { class: 'study' });
+    liveBoards.add(this);
     clear(container).append(this.el);
     this.render();
     this.keyHandler = (e) => {
@@ -138,6 +144,7 @@ export class StudyBoard {
 
   destroy() {
     this.destroyed = true;
+    liveBoards.delete(this);
     this.engineToken = null;
     this.explorer.destroy();
     window.removeEventListener('keydown', this.keyHandler);

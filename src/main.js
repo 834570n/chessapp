@@ -11,6 +11,7 @@ import { drillView } from './views/drill.js';
 import { gamesView } from './views/games.js';
 import { libraryView } from './views/library.js';
 import { settingsView } from './views/settings.js';
+import { hasUnsavedWork } from './board.js';
 
 const TABS = [
   { id: 'study', label: 'Study', icon: '♞', view: studyView },
@@ -50,10 +51,19 @@ window.addEventListener('online', updateNet);
 window.addEventListener('offline', updateNet);
 updateNet();
 
+// A home-screen app on iPhone is resumed from the background rather than relaunched, so it
+// would only notice a new version on a cold start. Check whenever the app comes back to the
+// foreground (and hourly), unless there are unsaved edits: an update reloads the page.
 registerSW({
   immediate: true,
   onOfflineReady() { toast('Ready to work offline'); },
   onNeedRefresh() { toast('Update available: reopen the app to load it', 5000); },
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    const check = () => { if (navigator.onLine && !hasUnsavedWork()) reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 60 * 60 * 1000);
+  },
 });
 
 (async () => {

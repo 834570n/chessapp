@@ -1,9 +1,18 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
+
+// Shown in Settings so it's easy to check which version a device is running.
+function appVersion() {
+  let sha = (process.env.GITHUB_SHA || '').slice(0, 7);
+  try { if (!sha) sha = execSync('git rev-parse --short HEAD').toString().trim(); } catch (e) { sha = 'dev'; }
+  return `${sha} · built ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+}
 
 // base './' so the build works from any sub-path (e.g. GitHub Pages /chess-study/).
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   build: { target: 'es2020', chunkSizeWarningLimit: 1200 },
   plugins: [
     VitePWA({

@@ -184,10 +184,16 @@ export function drillView(root, params, navigate) {
         });
       };
 
+      let revealed = false;
       const reveal = () => {
+        // Show the answer once; the move can then be played on the board as usual.
+        if (revealed) return;
+        revealed = true;
         cg.set({ drawable: { autoShapes: moves.map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: 'green' })) } });
         wrongOnce = true;
-        info.append(h('div', { class: 'answer' }, `Answer: ${moves.map((m) => m.san).join(' / ')}`), card.comment ? h('div', { class: 'comment' }, card.comment) : '');
+        info.append(h('div', { class: 'answer' }, `Answer: ${moves.map((m) => m.san).join(' / ')} (play it on the board)`), card.comment ? h('div', { class: 'comment' }, card.comment) : '');
+        const b = controls.querySelector('button');
+        if (b) { b.disabled = true; b.textContent = 'Answer shown'; }
       };
 
       const onMove = async (from, to) => {
