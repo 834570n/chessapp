@@ -119,9 +119,7 @@ export class StudyBoard {
       drawable: { autoShapes: this.shapes() },
     });
     this.renderTree();
-    const showComment = n !== this.root && n.comment;
-    this.commentEl.textContent = showComment ? n.comment : '';
-    this.commentEl.classList.toggle('hidden', !showComment);
+    this.commentEl.classList.add('hidden');
     this.saveBtn.classList.toggle('hidden', !(this.opts.editable && this.dirty));
     if (this.engineOn) this.runEngine();
   }
@@ -141,24 +139,30 @@ export class StudyBoard {
     const moveEl = (node, withNum) => {
       const whiteMoved = node.parent.fen.split(' ')[1] === 'w';
       const num = node.parent.fen.split(' ')[5];
-      const label = (whiteMoved ? `${num}. ` : withNum ? `${num}… ` : '') + node.san + nagText(node.nags);
+      const numText = whiteMoved ? `${num}.` : withNum ? `${num}…` : '';
       const cls = ['mv', node === cur ? 'cur' : '', node.added ? 'added' : '', node.comment ? 'has-c' : '', hl.get(node.id) || ''].join(' ');
-      return h('span', { class: cls, onclick: () => this.goto(node) }, label);
+      return h('span', { class: cls, onclick: () => this.goto(node) },
+        numText ? h('span', { class: 'num' }, numText) : '', node.san + nagText(node.nags));
     };
     // Writes `start` and its mainline; variations are nested after the move they replace.
+    // The current move's note is shown right under it, inside the notation.
+    const add = (container, node, withNum) => {
+      container.append(moveEl(node, withNum));
+      if (node === cur && node.comment) container.append(h('div', { class: 'inline-comment' }, node.comment));
+      return node === cur && !!node.comment;
+    };
     const line = (start, container, depth) => {
-      container.append(moveEl(start, true));
+      let numberNext = add(container, start, true);
       let node = start;
-      let numberNext = false;
       while (node.children.length) {
         const [main, ...vars] = node.children;
-        container.append(moveEl(main, numberNext));
+        const noted = add(container, main, numberNext);
         for (const v of vars) {
           const vEl = h('span', { class: `var d${Math.min(depth + 1, 3)}` });
           line(v, vEl, depth + 1);
           container.append(vEl);
         }
-        numberNext = vars.length > 0;
+        numberNext = vars.length > 0 || noted;
         node = main;
       }
     };
@@ -172,7 +176,9 @@ export class StudyBoard {
       this.treeEl.append(wrap);
     }
     const curEl = this.treeEl.querySelector('.mv.cur');
-    if (curEl) curEl.scrollIntoView({ block: 'nearest' });
+    // Keep the current move visible on desktop (board is sticky there). On phones the
+    // board sits above the list, so scrolling the page would push the board off screen.
+    if (curEl && window.matchMedia('(min-width: 900px)').matches) curEl.scrollIntoView({ block: 'nearest' });
   }
 
   async toggleEngine() {
@@ -224,7 +230,7 @@ export class StudyBoard {
       h('div', { class: 'engine-head' }, `${name} · ${kindLabel} · depth ${depth}`,
         engine.fallbackReason ? h('span', { class: 'warn' }, ` (fell back to lite: ${engine.fallbackReason})`) : ''),
       ...lines.map((l) => h('div', { class: 'pv', onclick: () => this.playPv(l) },
-        h('b', {}, l.label), ' ', l.san.slice(0, 8).join(' '))),
+        h('b', {}, l.label), h('span', {}, l.san.slice(0, 10).join(' ')))),
     );
     this.cg.set({ drawable: { autoShapes: this.shapes() } });
   }

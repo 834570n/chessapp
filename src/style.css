@@ -60,7 +60,7 @@ main { flex: 1; padding: 12px 12px calc(84px + var(--safe-b)); max-width: 1180px
 .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 
 /* Study board layout */
-.study-title { font-weight: 600; margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.study-title { font-weight: 600; margin: 0 0 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 900px) { .study-grid { grid-template-columns: minmax(360px, 560px) 1fr; align-items: start; } }
 .board-row { display: flex; gap: 6px; }
@@ -74,10 +74,11 @@ main { flex: 1; padding: 12px 12px calc(84px + var(--safe-b)); max-width: 1180px
 .nav { display: flex; gap: 6px; margin-top: 8px; }
 .nav .btn { flex: 1; justify-content: center; }
 .side-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.tree { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; max-height: 46vh; overflow-y: auto; line-height: 1.9; }
-@media (min-width: 900px) { .tree { max-height: 62vh; } }
+.tree { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; line-height: 1.75; overflow-wrap: anywhere; }
 .root-comment { color: var(--muted); font-size: 13.5px; margin-bottom: 6px; }
-.mv { cursor: pointer; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+.mv { display: inline-block; cursor: pointer; padding: 1px 5px; margin: 1px 0; border-radius: 4px; white-space: nowrap; }
+.mv .num { color: var(--muted); margin-right: 3px; font-weight: 400; }
+.mv.cur .num { color: #0d1a10; }
 .mv:hover { background: var(--panel2); }
 .mv.cur { background: var(--accent); color: #0d1a10; font-weight: 600; }
 .mv.has-c::after { content: '•'; color: var(--blue); margin-left: 2px; font-size: 11px; vertical-align: super; }
@@ -86,15 +87,16 @@ main { flex: 1; padding: 12px 12px calc(84px + var(--safe-b)); max-width: 1180px
 .mv.hl-warn { outline: 1.5px solid var(--warn); }
 .mv.hl-blunder { color: var(--bad); font-weight: 700; }
 .mv.hl-mistake { color: var(--warn); }
-.var { display: block; margin-left: 14px; padding-left: 8px; border-left: 2px solid var(--line); font-size: 13.5px; color: #c9ced6; }
+.var { display: block; margin: 2px 0 2px 10px; padding-left: 8px; border-left: 2px solid var(--line); font-size: 13.5px; color: #c9ced6; }
 .var.d2, .var.d3 { font-size: 13px; color: var(--muted); }
 .comment { background: #1c2533; border: 1px solid #2c3a50; border-radius: var(--radius); padding: 10px 12px; font-size: 14px; white-space: pre-wrap; }
 .engine-panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; font-size: 13.5px; }
 .engine-head { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .engine-head .warn { color: var(--warn); }
-.pv { cursor: pointer; padding: 3px 4px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv { cursor: pointer; padding: 4px 6px; border-radius: 4px; display: flex; gap: 8px; align-items: baseline; }
 .pv:hover { background: var(--panel2); }
-.pv b { display: inline-block; min-width: 52px; }
+.pv b { flex: 0 0 52px; }
+.pv span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .hidden { display: none !important; }
 .drill-info { display: flex; flex-direction: column; gap: 6px; }
 .drill-info h3 { margin: 4px 0; font-size: 16px; }
@@ -105,3 +107,27 @@ main { flex: 1; padding: 12px 12px calc(84px + var(--safe-b)); max-width: 1180px
 .flag:hover { color: var(--accent2); }
 #toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-b)); transform: translateX(-50%) translateY(20px); background: #2d3340; color: var(--text); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: all .25s; z-index: 50; max-width: 90vw; box-shadow: 0 6px 20px rgba(0,0,0,.35); pointer-events: none; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Desktop: keep the board in view while the notation grows down the page */
+@media (min-width: 900px) {
+  .board-col { position: sticky; top: 60px; }
+}
+/* Phones: board edge to edge, tighter chrome */
+@media (max-width: 520px) {
+  main { padding-left: 8px; padding-right: 8px; }
+  .nav .btn { padding: 10px 0; }
+  .tree { font-size: 15px; }
+  .comment { font-size: 14.5px; }
+}
+/* Board coordinates: keep file letters inside the board (library default hangs them 24px off the right edge) */
+.cg-wrap coords { font-size: 10px; font-weight: 600; }
+.cg-wrap coords.files { left: 0; bottom: 1px; text-transform: lowercase; }
+.cg-wrap coords.files coord { text-align: right; padding-right: 3px; }
+/* Phones with enough height: pin the board + controls at the top so the notation scrolls beneath it */
+@media (max-width: 899px) and (min-height: 700px) {
+  .board-col { position: sticky; top: calc(43px + env(safe-area-inset-top, 0px)); z-index: 3; background: var(--bg); padding-bottom: 8px; box-shadow: 0 8px 12px -10px rgba(0,0,0,.7); }
+}
+
+/* Note for the current move, shown inside the notation right after it */
+.inline-comment { display: block; margin: 4px 0 6px; padding: 8px 10px; background: #1c2533; border: 1px solid #2c3a50; border-radius: 8px; font-size: 14px; line-height: 1.45; color: var(--text); white-space: pre-wrap; }
+.var .inline-comment { font-size: 13.5px; }
