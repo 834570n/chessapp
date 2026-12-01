@@ -16,22 +16,24 @@ export async function explorerOptions() {
 
 export class ExplorerPanel {
   // onMove(uci): play a move on the board. inTree(uci): is that move already in the chapter?
-  constructor({ onMove, inTree }) {
+  // onChange(): an answer arrived or the source changed (the board refreshes move shares).
+  constructor({ onMove, inTree, onChange = () => {} }) {
     this.onMove = onMove;
     this.inTree = inTree;
+    this.onChange = onChange;
     this.el = h('div', { class: 'explorer hidden' });
     this.chips = h('div', { class: 'ex-sources' });
     this.body = h('div', { class: 'ex-body' });
     this.el.append(this.chips, this.body);
     this.fen = null;
     this.timer = null;
-    getSetting('explorerSource', 'masters').then((s) => { this.source = s; this.renderChips(); });
+    getSetting('explorerSource', 'masters').then((s) => { this.source = s; this.renderChips(); this.onChange(); });
   }
 
   renderChips() {
     clear(this.chips).append(...SOURCES.map((s) => h('button', {
       class: `chip small ${this.source === s.id ? 'active' : ''}`,
-      onclick: () => { this.source = s.id; setSetting('explorerSource', s.id); this.renderChips(); if (this.fen) this.load(this.fen); },
+      onclick: () => { this.source = s.id; setSetting('explorerSource', s.id); this.renderChips(); this.onChange(); if (this.fen) this.load(this.fen); },
     }, s.label)));
   }
 
@@ -67,6 +69,7 @@ export class ExplorerPanel {
     if (this.token !== token || this.destroyed) return;
     this.body.classList.remove('loading-dim');
     this.render(data, source);
+    this.onChange();
   }
 
   render(data, source) {

@@ -28,14 +28,16 @@ export function makeNode(parent, san, uci, fen, extra = {}) {
 }
 
 // Arrows ([%cal Ge2e4]) and highlighted squares ([%csl Rd5]) live inside comments,
-// as Lichess and ChessBase write them. Other tags ([%clk], [%eval]) are dropped.
+// as Lichess and ChessBase write them. Other tags ([%clk], [%eval], …) are kept as they are.
 const BRUSH = { G: 'green', R: 'red', Y: 'yellow', B: 'blue' };
 const BRUSH_LETTER = { green: 'G', red: 'R', yellow: 'Y', blue: 'B' };
 
 export function splitCommentTags(raw) {
   const shapes = [];
-  const text = raw.replace(/\[%(\w+)\s+([^\]]*)\]/g, (_, tag, body) => {
-    if (tag === 'cal' || tag === 'csl') {
+  const tags = [];
+  const text = raw.replace(/\[%(\w+)\s+([^\]]*)\]/g, (all, tag, body) => {
+    if (tag !== 'cal' && tag !== 'csl') tags.push(all.trim());
+    else {
       for (const item of body.split(',').map((x) => x.trim())) {
         const m = /^([GRYB])([a-h][1-8])([a-h][1-8])?$/.exec(item);
         if (!m) continue;
@@ -44,7 +46,7 @@ export function splitCommentTags(raw) {
     }
     return ' ';
   }).replace(/\s+/g, ' ').trim();
-  return { text, shapes };
+  return { text, shapes, tags };
 }
 
 function shapeTags(shapes) {
@@ -56,7 +58,7 @@ function shapeTags(shapes) {
 
 // One PGN comment holding a node's shapes and text, or '' if it has neither.
 function commentPgn(node) {
-  const body = [shapeTags(node.shapes), node.comment ? escComment(node.comment) : ''].filter(Boolean).join(' ');
+  const body = [shapeTags(node.shapes), ...(node.tags || []), node.comment ? escComment(node.comment) : ''].filter(Boolean).join(' ');
   return body ? `{ ${body} }` : '';
 }
 
@@ -142,13 +144,18 @@ export function parseGame(text) {
   let cur = root;      // node after last move
   let prev = null;     // node before last move (for variation starts)
   let broken = false;
+  let atVarStart = false; // just after '(' with no move yet: a comment here introduces the variation
+  let preComment = '';
   const errors = [];
   for (const tok of tokens) {
     if (tok.t === 'comment') {
-      if (cur) {
-        const { text, shapes } = splitCommentTags(tok.v);
+      if (atVarStart) {
+        preComment = preComment ? `${preComment} ${tok.v}` : tok.v;
+      } else if (cur) {
+        const { text, shapes, tags } = splitCommentTags(tok.v);
         if (text) cur.comment = cur.comment ? `${cur.comment} ${text}` : text;
         cur.shapes.push(...shapes);
+        if (tags.length) cur.tags = [...(cur.tags || []), ...tags];
       }
     } else if (tok.t === 'nag') {
       if (cur && cur !== root) cur.nags.push(tok.v);
@@ -156,9 +163,12 @@ export function parseGame(text) {
       stack.push({ cur, prev, broken });
       cur = prev;
       prev = cur ? cur.parent : null;
+      atVarStart = true;
+      preComment = '';
     } else if (tok.t === ')') {
       const st = stack.pop();
       if (st) ({ cur, prev, broken } = st);
+      atVarStart = false;
     } else if (tok.t === 'move') {
       if (broken || !cur) continue;
       try {
@@ -171,6 +181,9 @@ export function parseGame(text) {
           cur.children.push(child);
         }
         if (tok.suffix && SUFFIX_NAG[tok.suffix]) child.nags.push(SUFFIX_NAG[tok.suffix]);
+        if (atVarStart && preComment) child.preComment = splitCommentTags(preComment).text;
+        atVarStart = false;
+        preComment = '';
         prev = cur;
         cur = child;
       } catch (e) {
@@ -262,7 +275,7 @@ export function mergeLine(root, lineRoot) {
     for (const c of src.children) {
       let t = target.children.find((x) => x.uci === c.uci);
       if (!t) {
-        t = makeNode(target, c.san, c.uci, c.fen, { added: true, comment: c.comment, nags: [...c.nags], shapes: c.shapes ? [...c.shapes] : [] });
+        t = makeNode(target, c.san, c.uci, c.fen, { added: true, comment: c.comment, preComment: c.preComment, nags: [...c.nags], shapes: c.shapes ? [...c.shapes] : [], tags: c.tags });
         target.children.push(t);
       }
       merge(t, c);
@@ -286,9 +299,9 @@ export function toPgn(headers, root) {
   const moveStr = (node, forceNumber) => {
     const whiteMoved = node.parent ? new Chess(node.parent.fen).turn() === 'w' : true;
     const num = Number(node.parent.fen.split(' ')[5]);
-    let s = '';
-    if (whiteMoved) s = `${num}. `;
-    else if (forceNumber) s = `${num}... `;
+    let s = node.preComment ? `{ ${escComment(node.preComment)} } ` : '';
+    if (whiteMoved) s += `${num}. `;
+    else if (forceNumber || node.preComment) s += `${num}... `;
     s += node.san + nagPgn(node.nags);
     if (commentPgn(node)) s += ` ${commentPgn(node)}`;
     return s;

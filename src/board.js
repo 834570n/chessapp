@@ -2,16 +2,18 @@
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import {
-  makeNode, pathTo, nagText, mainline, parseGame, toPgn,
+  makeNode, pathTo, nagText, mainline, parseGame, toPgn, treeFromMoves, START_FEN,
   deleteNode, promoteVariation, makeMainline, toggleNag, nagSymbol, MOVE_NAGS,
 } from './pgn.js';
 import { legalDests } from './srs.js';
 import { engine } from './engine.js';
 import { getSetting, setSetting } from './db.js';
 import { isPromotion, pickPromotion } from './promotion.js';
-import { ExplorerPanel } from './explorerPanel.js';
+import { ExplorerPanel, explorerOptions } from './explorerPanel.js';
+import { peekExplorer, warmExplorer } from './explorer.js';
 import { loadOpenings, openingAt } from './openings.js';
 import { h, clear } from './ui.js';
+import { ICONS } from './icons.js';
 
 function turnColor(fen) { return fen.split(' ')[1] === 'w' ? 'white' : 'black'; }
 
@@ -25,6 +27,13 @@ const NAG_TITLES = {
 const BRUSHES = ['green', 'red', 'blue', 'yellow'];
 const UNDO_LIMIT = 100;
 
+// Small popularity badge after an opponent move; rare replies (under 5%) are flagged.
+function shareBadge(share) {
+  if (share === null || share === undefined) return '';
+  const pct = share < 0.01 ? '<1%' : `${Math.round(share * 100)}%`;
+  return h('sup', { class: `share ${share < 0.05 ? 'rare' : ''}`, title: 'How often this reply is played (explorer)' }, pct);
+}
+
 export class StudyBoard {
   // opts: {root, headers, title, orientation, startNode, editable, onSave, highlights: Map(nodeId -> cls), onNodeChange}
   constructor(container, opts) {
@@ -33,6 +42,8 @@ export class StudyBoard {
     this.node = opts.startNode || this.root;
     this.dirty = false;
     this.history = [];
+    this.drawMode = false;
+    this.drawBrush = 'green';
     this.engineOn = false;
     this.engineLines = [];
     this.orientation = opts.orientation || 'white';
@@ -56,11 +67,65 @@ export class StudyBoard {
     getSetting('explorerOn', true).then((on) => this.setExplorer(on));
   }
 
+  // Popularity of the opponent's moves, shown in the notation while the explorer is on.
+  // Uses only answers already fetched or saved (Find gaps fills them for a whole chapter).
+  async refreshShares() {
+    if (!this.explorerOn || this.destroyed || !this.explorer.source) return;
+    const mine = (this.opts.orientation || 'white')[0];
+    const fens = [];
+    const stack = [this.root];
+    while (stack.length) {
+      const n = stack.pop();
+      if (n.children.length && n.fen.split(' ')[1] !== mine) fens.push(n.fen);
+      stack.push(...n.children);
+    }
+    const token = (this.sharesToken = Symbol('shares'));
+    await warmExplorer(this.explorer.source, fens, await explorerOptions());
+    if (this.sharesToken === token && !this.destroyed) this.renderTree();
+  }
+
+  shareOf(node) {
+    if (!this.explorerOn || !this.explorer.source || !node.parent) return null;
+    if (node.parent.fen.split(' ')[1] === (this.opts.orientation || 'white')[0]) return null;
+    const data = peekExplorer(this.explorer.source, node.parent.fen);
+    if (!data || !data.total) return null;
+    const m = data.moves.find((x) => x.uci === node.uci);
+    return m ? m.share : 0;
+  }
+
+  // Phones: the side column shows one panel at a time (Moves, Book, Edit) so the move list
+  // sits right under the board. Wide screens show everything side by side and hide the tabs.
+  panelTabs() {
+    const panels = [['moves', 'Moves'], ['book', 'Book'], ...(this.opts.editable ? [['edit', 'Edit']] : [])];
+    this.panelBtns = new Map();
+    const bar = h('div', { class: 'panel-tabs', role: 'tablist' }, ...panels.map(([id, label]) => {
+      const b = h('button', { class: 'panel-tab', role: 'tab', onclick: () => this.setPanel(id) }, label);
+      this.panelBtns.set(id, b);
+      return b;
+    }));
+    let saved = 'moves';
+    try { saved = sessionStorage.getItem('boardPanel') || 'moves'; } catch (e) { /* storage blocked */ }
+    queueMicrotask(() => this.setPanel(this.panelBtns.has(saved) ? saved : 'moves', { remember: false }));
+    return bar;
+  }
+
+  setPanel(id, { remember = true } = {}) {
+    this.panel = id;
+    this.sideEl.dataset.panel = id;
+    for (const [k, b] of this.panelBtns) { b.classList.toggle('active', k === id); b.setAttribute('aria-selected', String(k === id)); }
+    if (remember) { try { sessionStorage.setItem('boardPanel', id); } catch (e) { /* storage blocked */ } }
+    // The Book panel is the explorer: opening it turns the explorer on.
+    if (id === 'book' && !this.explorerOn) { setSetting('explorerOn', true); this.setExplorer(true); }
+  }
+
+  isNarrow() { return window.matchMedia('(max-width: 899px)').matches; }
+
   setExplorer(on) {
     this.explorerOn = on;
     this.bookBtn.classList.toggle('on', on);
     this.explorer.setVisible(on);
     if (on) this.explorer.show(this.node.fen);
+    if (on) this.refreshShares(); else this.renderTree();
   }
 
   renderOpening() {
@@ -92,16 +157,24 @@ export class StudyBoard {
     this.explorer = new ExplorerPanel({
       onMove: (u) => this.userMove(u.slice(0, 2), u.slice(2, 4), u[4]),
       inTree: (u) => this.node.children.some((c) => c.uci === u && !c.added),
+      onChange: () => this.refreshShares(),
     });
     this.saveBtn = h('button', { class: 'btn accent hidden', onclick: () => this.save() }, 'Save changes');
     this.editEl = o.editable ? h('div', { class: 'edit-bar' }) : null;
     const nav = h('div', { class: 'nav' },
-      h('button', { class: 'btn', title: 'Start', onclick: () => this.goto(this.root) }, '⏮'),
-      h('button', { class: 'btn', title: 'Back', onclick: () => this.prev() }, '◀'),
-      h('button', { class: 'btn', title: 'Forward', onclick: () => this.next() }, '▶'),
-      h('button', { class: 'btn', title: 'End', onclick: () => this.goto(mainline(this.node).at(-1)) }, '⏭'),
-      h('button', { class: 'btn', title: 'Flip board', onclick: () => this.flip() }, '⇅'),
-      this.bookBtn = h('button', { class: 'btn', title: 'Opening explorer', onclick: () => { setSetting('explorerOn', !this.explorerOn); this.setExplorer(!this.explorerOn); } }, 'Book'),
+      h('button', { class: 'btn icon', title: 'Start', 'aria-label': 'Start', onclick: () => this.goto(this.root), html: ICONS.first }),
+      h('button', { class: 'btn icon', title: 'Back', 'aria-label': 'Back', onclick: () => this.prev(), html: ICONS.prev }),
+      h('button', { class: 'btn icon', title: 'Forward', 'aria-label': 'Forward', onclick: () => this.next(), html: ICONS.next }),
+      h('button', { class: 'btn icon', title: 'End of line', 'aria-label': 'End of line', onclick: () => this.goto(mainline(this.node).at(-1)), html: ICONS.last }),
+      h('button', { class: 'btn icon', title: 'Flip board', 'aria-label': 'Flip board', onclick: () => this.flip(), html: ICONS.flip }),
+      this.bookBtn = h('button', { class: 'btn', title: 'Opening explorer', onclick: () => {
+        // On phones the Book button opens the Book panel; tapping it there turns the explorer off.
+        if (this.isNarrow() && this.panel !== 'book') { this.setPanel('book'); return; }
+        const on = !this.explorerOn;
+        setSetting('explorerOn', on);
+        this.setExplorer(on);
+        if (!on && this.isNarrow()) this.setPanel('moves');
+      } }, 'Book'),
       this.engineBtn = h('button', { class: 'btn', title: 'Engine', onclick: () => this.toggleEngine() }, 'SF19'),
     );
     this.el.append(
@@ -109,7 +182,7 @@ export class StudyBoard {
       this.openingEl,
       h('div', { class: 'study-grid' },
         h('div', { class: 'board-col' }, h('div', { class: 'board-row' }, this.evalBar, this.boardEl), nav, this.saveBtn),
-        h('div', { class: 'side-col' }, this.engineEl, this.explorer.el, this.commentEl, this.editEl || '', this.treeEl, o.extra || ''),
+        this.sideEl = h('div', { class: 'side-col' }, this.panelTabs(), this.engineEl, this.explorer.el, this.commentEl, this.editEl || '', this.treeEl, o.extra ? h('div', { class: 'side-extra' }, o.extra) : ''),
       ),
     );
     this.cg = Chessground(this.boardEl.firstChild, {
@@ -123,6 +196,7 @@ export class StudyBoard {
       // Shapes drawn on an editable chapter belong to the position and are saved with it.
       // Draw an arrow again to remove it; "Clear arrows" removes them all.
       drawable: { enabled: true, eraseOnClick: !o.editable, onChange: (shapes) => this.recordShapes(shapes) },
+      events: { select: (key) => this.drawTap(key) },
     });
     // chessground also clears drawings on a left click on an empty square, whatever eraseOnClick
     // says. Remember which button started each action so recordShapes can tell the two apart.
@@ -156,6 +230,13 @@ export class StudyBoard {
     this.goto(child);
   }
 
+  // PGN of the moves from the start to the current position (no variations, no notes).
+  linePgn() {
+    const sans = pathTo(this.node).slice(1).map((n) => n.san);
+    const headers = this.root.fen === START_FEN ? {} : { SetUp: '1', FEN: this.root.fen };
+    return toPgn(headers, treeFromMoves(sans, this.root.fen));
+  }
+
   // Go to the position reached by these moves (as far as the tree has them).
   gotoPath(ucis) {
     let n = this.root;
@@ -182,10 +263,11 @@ export class StudyBoard {
       turnColor: color,
       lastMove: n.uci ? [n.uci.slice(0, 2), n.uci.slice(2, 4)] : undefined,
       check: ch.inCheck() ? color : false,
-      movable: { color, dests: legalDests(n.fen) },
+      movable: { color: this.drawMode ? undefined : color, dests: legalDests(n.fen) },
       drawable: this.opts.editable
         ? { shapes: n.shapes.map((x) => ({ ...x })), autoShapes: this.shapes() }
         : { shapes: [], autoShapes: [...n.shapes, ...this.shapes()] },
+      selected: undefined,
     });
     this.renderTree();
     this.renderEdit();
@@ -241,6 +323,32 @@ export class StudyBoard {
     this.renderEdit();
   }
 
+  // Draw mode (for touch screens): tap a square, then another for an arrow, or the same
+  // square again for a circle. Tapping an existing shape removes it.
+  setDrawMode(on) {
+    this.drawMode = on;
+    this.drawFrom = null;
+    this.update();
+  }
+
+  drawTap(key) {
+    if (!this.drawMode || !this.opts.editable) return;
+    if (!this.drawFrom) {
+      this.drawFrom = key;
+      this.cg.set({ drawable: { autoShapes: [...this.shapes(), { orig: key, brush: 'paleGrey' }] } });
+      return;
+    }
+    const shape = key === this.drawFrom ? { orig: key, brush: this.drawBrush } : { orig: this.drawFrom, dest: key, brush: this.drawBrush };
+    this.drawFrom = null;
+    const n = this.node;
+    const same = (x) => x.orig === shape.orig && x.dest === shape.dest;
+    this.edit(() => {
+      const existing = n.shapes.find(same);
+      n.shapes = n.shapes.filter((x) => !same(x));
+      if (!existing || existing.brush !== shape.brush) n.shapes.push(shape);
+    });
+  }
+
   deleteHere() {
     const n = this.node;
     this.edit(() => {
@@ -270,7 +378,10 @@ export class StudyBoard {
         tool('Delete', 'Delete this move and everything after it', () => this.deleteHere(), { disabled: isRoot, cls: 'danger' }),
         tool('↶ Undo', 'Undo (Ctrl+Z)', () => this.undo(), { disabled: !this.history.length }),
         n.shapes.length ? tool('Clear arrows', 'Remove the arrows and squares on this position', () => this.edit(() => { n.shapes = []; })) : ''),
-      h('div', { class: 'muted small edit-hint' }, 'Right-drag on the board to draw arrows and squares (Shift red, Alt blue, Shift+Alt yellow). They are saved with this position.'),
+      h('div', { class: 'edit-row' },
+        tool(this.drawMode ? '✏ Drawing: tap two squares' : '✏ Draw', 'Draw arrows and circles by tapping squares (moves are paused while drawing)', () => this.setDrawMode(!this.drawMode), { cls: this.drawMode ? 'on' : '' }),
+        ...(this.drawMode ? BRUSHES.map((b) => h('button', { class: `brush-dot ${b} ${this.drawBrush === b ? 'on' : ''}`, title: b, onclick: () => { this.drawBrush = b; this.renderEdit(); } })) : [])),
+      h('div', { class: 'muted small edit-hint' }, 'Or right-drag on the board (Shift red, Alt blue, Shift+Alt yellow). Arrows are saved with this position.'),
     );
   }
 
@@ -310,8 +421,10 @@ export class StudyBoard {
       const num = node.parent.fen.split(' ')[5];
       const numText = whiteMoved ? `${num}.` : withNum ? `${num}…` : '';
       const cls = ['mv', node === cur ? 'cur' : '', node.added ? 'added' : '', node.comment ? 'has-c' : '', hl.get(node.id) || ''].join(' ');
-      return h('span', { class: cls, onclick: () => this.goto(node) },
-        numText ? h('span', { class: 'num' }, numText) : '', node.san + nagText(node.nags));
+      const pre = node.preComment ? h('span', { class: 'pre-comment' }, node.preComment) : '';
+      return h('span', { class: 'mv-wrap' }, pre, h('span', { class: cls, onclick: () => this.goto(node) },
+        numText ? h('span', { class: 'num' }, numText) : '', node.san + nagText(node.nags),
+        shareBadge(this.shareOf(node))));
     };
     // Writes `start` and its mainline; variations are nested after the move they replace.
     // The current move's note is shown right under it, inside the notation.

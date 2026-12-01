@@ -1,10 +1,11 @@
 // Study tab: chapter browser for repertoire / plans, and the study board.
-import { h, clear, toast, pickFile, download } from '../ui.js';
-import { chaptersBySet, getChapter, deleteChapter, getSetting, allChapters } from '../db.js';
+import { h, clear, toast, pickFile, download, menu } from '../ui.js';
+import { chaptersBySet, getChapter, deleteChapter, getSetting, setSetting, allChapters } from '../db.js';
 import { parseGame, toPgn, walkTree, fenKey } from '../pgn.js';
-import { importPgnText, saveChapterTree, repertoireIndex, createChapter, addLineToChapter, readPosition } from '../repertoire.js';
+import { importPgnText, saveChapterTree, repertoireIndex, createChapter, addLineToChapter, readPosition, mergedRepertoire } from '../repertoire.js';
 import { syncSrsFromChapters } from '../srs.js';
 import { StudyBoard, pathTo } from '../board.js';
+import { openPositionEditor } from '../positionEditor.js';
 import { findGaps } from '../gaps.js';
 import { explore, SOURCES } from '../explorer.js';
 import { explorerOptions } from '../explorerPanel.js';
@@ -35,13 +36,20 @@ export function studyView(root, params, navigate) {
         h('span', { class: 'chev' }, '›')));
     }
     if (!chapters.length) list.append(h('div', { class: 'empty' }, 'No chapters yet.'));
+    const gapsEl = h('div');
+    const running = { disabled: false };
+    const colour = state.set === 'white' ? 'White' : 'Black';
     root.append(
       h('div', { class: 'toolbar' }, chips,
         h('div', { class: 'spacer' }),
+        h('button', { class: 'btn small', onclick: () => openExplore() }, 'Free board'),
         h('button', { class: 'btn small', onclick: () => newChapterForm(list) }, 'New chapter'),
-        h('button', { class: 'btn small', onclick: importChapters }, 'Import PGN'),
-        h('button', { class: 'btn small', onclick: exportSet }, 'Export'),
-        h('button', { class: 'btn small', onclick: () => openExplore() }, 'Free board')),
+        menu([
+          { label: `Find gaps in all ${colour} chapters`, hidden: state.set === 'plans', onclick: () => { if (!running.disabled) runGapsAll(state.set, gapsEl, running); } },
+          { label: 'Import PGN…', onclick: importChapters },
+          { label: `Export ${SETS.find((s) => s.id === state.set).label} chapters as PGN`, onclick: exportSet },
+        ])),
+      gapsEl,
       list,
     );
   }
@@ -64,18 +72,33 @@ export function studyView(root, params, navigate) {
 
   // Free board: explore from the start, a pasted FEN or pasted PGN, then keep what you
   // found by saving it into a chapter.
-  function openExplore(tree = parseGame('*').root) {
+  function openExplore(tree = parseGame('*').root, startNode = null) {
     if (board) board.destroy();
     clear(root);
     const panel = h('div');
     root.append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', onclick: showList }, '‹ Chapters'),
       h('div', { class: 'spacer' }),
-      h('button', { class: 'btn small', onclick: () => pastePanel(panel) }, 'Paste FEN / PGN'),
-      h('button', { class: 'btn small accent', onclick: () => saveToChapterPanel(panel) }, 'Save to chapter…')), panel);
+      h('button', { class: 'btn small accent', onclick: () => saveToChapterPanel(panel) }, 'Save to chapter…'),
+      menu([
+        { label: 'Set up a position…', onclick: () => openSetup(board.node.fen) },
+        { label: 'Paste FEN or PGN…', onclick: () => pastePanel(panel) },
+      ])), panel);
     const host = h('div');
     root.append(host);
-    board = new StudyBoard(host, { root: tree, title: 'Free board: move pieces to explore, then save the moves into a chapter' });
+    board = new StudyBoard(host, { root: tree, startNode, title: 'Free board: move pieces to explore, then save the moves into a chapter' });
+  }
+
+  function openSetup(fen) {
+    if (board) { board.destroy(); board = null; }
+    clear(root);
+    const host = h('div');
+    root.append(host);
+    const editor = openPositionEditor(host, {
+      fen,
+      onDone: (f) => { editor.destroy(); openExplore(readPosition(f).root); },
+      onCancel: () => { editor.destroy(); openExplore(); },
+    });
   }
 
   function pastePanel(panel) {
@@ -147,19 +170,23 @@ export function studyView(root, params, navigate) {
     if (startFen) walkTree(tree, (n) => { if (!start && fenKey(n.fen) === fenKey(startFen)) start = n; });
     const gapsEl = h('div');
     const gapsBtn = h('button', { class: 'btn small', onclick: () => runGaps(ch, gapsEl, gapsBtn) }, 'Find gaps');
-    const lessonBtn = h('button', { class: 'btn small', onclick: () => navigate('drill', { lessonChapter: ch.id }) }, ch.kind === 'plan' ? 'Play as lesson' : 'Drill this chapter');
+    const lessonBtn = h('button', { class: 'btn small', onclick: () => navigate('drill', { lessonChapter: ch.id }) }, ch.kind === 'plan' ? 'Lesson' : 'Drill');
     root.append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', onclick: () => { if (canLeave()) showList(); } }, '‹ Chapters'),
       h('div', { class: 'spacer' }),
       ch.kind === 'repertoire' ? gapsBtn : '',
       ch.kind !== 'game' ? lessonBtn : '',
-      h('button', { class: 'btn small danger', onclick: async () => {
-        const bundled = ch.id.startsWith('b-');
-        if (!confirm(`Delete this chapter?${bundled ? ' It is one of the bundled chapters; Settings > Reload bundled files brings it back.' : ''}`)) return;
-        await deleteChapter(ch.id);
-        await syncSrsFromChapters();
-        showList();
-      } }, 'Delete')));
+      menu([
+        { label: 'Export chapter as PGN', onclick: () => download(`${ch.name.replace(/[^\w.-]+/g, '_')}.pgn`, board.dirty ? toPgn(headers, board.root) : ch.pgn, 'application/x-chess-pgn') },
+        { label: 'Delete chapter…', danger: true, onclick: async () => {
+          const bundled = ch.id.startsWith('b-');
+          if (!confirm(`Delete "${ch.name}"?${bundled ? ' It is one of the bundled chapters; Settings > Reload bundled files brings it back.' : ''}`)) return;
+          await deleteChapter(ch.id);
+          board.dirty = false;
+          await syncSrsFromChapters();
+          showList();
+        } },
+      ])));
     const host = h('div');
     root.append(host);
     board = new StudyBoard(host, {
@@ -177,20 +204,47 @@ export function studyView(root, params, navigate) {
   // Ask the explorer about every position where the opponent is to move, and list the
   // popular replies this chapter does not cover yet.
   async function runGaps(ch, el, btn) {
+    if (board.isNarrow()) board.setPanel('moves'); // results appear under the move list
+    // Replies covered by another chapter of the same colour are not gaps.
+    const idx = await repertoireIndex(ch.orientation);
+    await showGaps({
+      el, btn, tree: board.root, color: ch.orientation, scope: "this chapter's lines",
+      coveredElsewhere: (node, uci) => !!idx.get(fenKey(node.fen))?.moves.has(uci),
+      onPick: (g) => {
+        board.gotoPath(pathTo(g.node).slice(1).map((n) => n.uci));
+        if (board.isNarrow()) board.setPanel('book'); else board.setExplorer(true);
+      },
+    });
+  }
+
+  // Gaps across every chapter of one colour; a tap opens the chapter that holds the position.
+  async function runGapsAll(color, el, btn) {
+    const idx = await repertoireIndex(color);
+    await showGaps({
+      el, btn, tree: await mergedRepertoire(color), color, scope: `your whole ${color === 'white' ? 'White' : 'Black'} repertoire`,
+      onPick: async (g) => {
+        const e = idx.get(fenKey(g.node.fen));
+        if (!e) return toast('Position not found in a chapter');
+        await setSetting('explorerOn', true);
+        openChapter(e.chapterId, g.node.fen);
+      },
+    });
+  }
+
+  async function showGaps({ el, btn, tree, color, scope, coveredElsewhere, onPick }) {
     const source = await getSetting('explorerSource', 'masters');
     const label = SOURCES.find((s) => s.id === source)?.label || source;
     const opts = await explorerOptions();
     const status = h('div', { class: 'muted small' }, `Checking positions against ${label}…`);
     clear(el).append(h('div', { class: 'card compact gaps' }, h('b', {}, 'Repertoire gaps'), status));
     btn.disabled = true;
-    // Replies covered by another chapter of the same colour are not gaps.
-    const idx = await repertoireIndex(ch.orientation);
-    const coveredElsewhere = (node, uci) => !!idx.get(fenKey(node.fen))?.moves.has(uci);
     let result;
     try {
-      result = await findGaps(board.root, ch.orientation, (fen) => explore(source, fen, opts), {
+      let checked = 0;
+      const onWait = () => { status.textContent = `Lichess is limiting requests; waiting a minute before carrying on (${checked} checked)…`; };
+      result = await findGaps(tree, color, (fen) => explore(source, fen, { ...opts, retryWait: 60000, onWait }), {
         coveredElsewhere,
-        onProgress: (n) => { status.textContent = `Checking positions against ${label}… ${n}`; },
+        onProgress: (n) => { checked = n; status.textContent = `Checking positions against ${label}… ${n}`; },
       });
     } catch (e) {
       status.textContent = e.message;
@@ -201,15 +255,14 @@ export function studyView(root, params, navigate) {
     if (destroyedBoard(el)) return;
     const box = h('div', { class: 'card compact gaps' },
       h('div', { class: 'gaps-head' }, h('b', {}, 'Repertoire gaps'), h('span', { class: 'muted small' }, `${label} · ${result.checked} positions`)),
-      h('div', { class: 'small' }, `Along this chapter's lines, about ${Math.round(result.coverage * 100)}% of games stay inside your ${ch.orientation === 'white' ? 'White' : 'Black'} repertoire.`));
+      h('div', { class: 'small' }, `Along ${scope}, about ${Math.round(result.coverage * 100)}% of games stay inside your ${color === 'white' ? 'White' : 'Black'} repertoire.`));
     if (!result.gaps.length) box.append(h('div', { class: 'muted small' }, 'No popular replies are missing. Nice.'));
-    for (const g of result.gaps.slice(0, 15)) {
-      const path = pathTo(g.node).slice(1).map((n) => n.uci);
-      box.append(h('div', { class: 'gap', onclick: () => { board.gotoPath(path); board.setExplorer(true); } },
+    for (const g of result.gaps.slice(0, 20)) {
+      box.append(h('div', { class: 'gap', onclick: () => onPick(g) },
         h('span', { class: 'gap-line' }, lineText(g.node), ' ', h('b', {}, moveLabel(g.node, g.san))),
         h('span', { class: 'muted small' }, `${Math.round(g.share * 100)}% here · ${(g.importance * 100).toFixed(1)}% of games`)));
     }
-    if (result.gaps.length) box.append(h('div', { class: 'muted small' }, 'Tap a gap to go there; the explorer shows the reply. Play it, add your answer, then Save line to chapter.'));
+    if (result.gaps.length) box.append(h('div', { class: 'muted small' }, 'Tap a gap to go there; the explorer shows the reply. Play it, add your answer, then Save changes.'));
     clear(el).append(box);
   }
 
@@ -227,7 +280,12 @@ export function studyView(root, params, navigate) {
     }).join(' ') || 'Start';
   }
 
-  if (params.chapter) openChapter(params.chapter, params.fen);
+  if (params.freePgn) {
+    const tree = parseGame(params.freePgn).root;
+    let end = tree;
+    while (end.children.length) end = end.children[0];
+    openExplore(tree, end);
+  } else if (params.chapter) openChapter(params.chapter, params.fen);
   else showList();
 
   return { canLeave, destroy() { if (board) board.destroy(); } };

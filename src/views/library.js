@@ -1,12 +1,12 @@
 // GM Library tab: play through master games; import PGN collections; search.
-import { h, clear, toast, pickFile } from '../ui.js';
+import { h, clear, toast, pickFile, menu } from '../ui.js';
 import { chaptersBySet, getChapter, deleteChapter } from '../db.js';
 import { parseGame } from '../pgn.js';
 import { importPgnText } from '../repertoire.js';
 import { StudyBoard } from '../board.js';
 import { invalidateLocalExplorer } from '../explorer.js';
 
-export function libraryView(root, params) {
+export function libraryView(root, params, navigate) {
   let board = null;
   let query = sessionStorage.getItem('libQuery') || '';
 
@@ -65,7 +65,8 @@ export function libraryView(root, params) {
     root.append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', onclick: home }, '‹ Library'),
       h('div', { class: 'spacer' }),
-      h('button', { class: 'btn small danger', onclick: async () => { if (confirm('Remove this game from the library?')) { await deleteChapter(c.id); invalidateLocalExplorer('library'); home(); } } }, 'Remove')));
+      h('button', { class: 'btn small', title: 'Take the moves up to this position to the free board, to explore and save into a chapter', onclick: () => navigate('study', { freePgn: board.linePgn() }) }, 'Open on free board'),
+      menu([{ label: 'Remove from library…', danger: true, onclick: async () => { if (confirm('Remove this game from the library?')) { await deleteChapter(c.id); invalidateLocalExplorer('library'); home(); } } }])));
     const host = h('div');
     root.append(host);
     board = new StudyBoard(host, {

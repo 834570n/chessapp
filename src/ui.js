@@ -53,3 +53,40 @@ export function pickFile(accept) {
     input.click();
   });
 }
+
+// "⋯" overflow menu. items: [{label, onclick, danger?, hidden?}]
+export function menu(items, { label = 'More actions' } = {}) {
+  const list = h('div', { class: 'menu-list hidden', role: 'menu' });
+  const btn = h('button', { class: 'btn small icon', title: label, 'aria-label': label, 'aria-haspopup': 'menu', 'aria-expanded': 'false' });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
+  const close = () => {
+    list.classList.add('hidden');
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', onKey);
+  };
+  // A tap outside only closes the menu; it must not also press whatever is underneath.
+  const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
+  const outside = (e) => {
+    if (wrap.contains(e.target)) return;
+    close();
+    document.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 600);
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  btn.addEventListener('click', () => {
+    if (!list.classList.contains('hidden')) return close();
+    list.classList.remove('hidden');
+    // Open toward the side with room: right-aligned by default, left-aligned near the left edge.
+    const r = btn.getBoundingClientRect();
+    list.classList.toggle('align-left', r.right - list.offsetWidth < 8);
+    btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', onKey);
+  });
+  for (const it of items.filter((x) => x && !x.hidden)) {
+    list.append(h('button', { class: `menu-item ${it.danger ? 'danger' : ''}`, role: 'menuitem', onclick: () => { close(); it.onclick(); } }, it.label));
+  }
+  const wrap = h('div', { class: 'menu' }, btn, list);
+  return wrap;
+}

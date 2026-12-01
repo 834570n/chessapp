@@ -87,3 +87,18 @@ describe('readPosition', () => {
     expect(() => readPosition('8/8/8/8/8/8/8/8 w - - 0 1')).toThrow();
   });
 });
+
+import { mergedRepertoire } from '../src/repertoire.js';
+import { putChapter as put } from '../src/db.js';
+
+describe('mergedRepertoire', () => {
+  it('combines every chapter of one colour into one tree', async () => {
+    await put({ id: 'a', set: 'white', name: 'A', kind: 'repertoire', orientation: 'white', pgn: '1. e4 e5 2. Nf3 *' });
+    await put({ id: 'b', set: 'white', name: 'B', kind: 'repertoire', orientation: 'white', pgn: '1. e4 c5 2. Nf3 *' });
+    await put({ id: 'c', set: 'black', name: 'C', kind: 'repertoire', orientation: 'black', pgn: '1. d4 d5 *' });
+    await put({ id: 'd', set: 'white', name: 'D model game', kind: 'game', orientation: 'white', pgn: '1. d4 d5 *' });
+    const root = await mergedRepertoire('white');
+    expect(root.children.map((c) => c.san)).toEqual(['e4']);
+    expect(root.children[0].children.map((c) => c.san)).toEqual(['e5', 'c5']);
+  });
+});

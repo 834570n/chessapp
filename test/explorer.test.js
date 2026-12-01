@@ -119,3 +119,63 @@ describe('formatCount', () => {
   it('shows one decimal under ten thousand', () => expect(formatCount(1250)).toBe('1.3k'));
   it('shortens millions', () => expect(formatCount(1234567)).toBe('1.2M'));
 });
+
+import { peekExplorer, warmExplorer, clearExplorerMemo } from '../src/explorer.js';
+describe('peekExplorer and warmExplorer', () => {
+  it('remembers answers already fetched this session', async () => {
+    clearExplorerMemo();
+    const f = fakeFetch([{ status: 200, body: MASTERS }]);
+    expect(peekExplorer('masters', AFTER_E4)).toBeNull();
+    await remoteExplorer('masters', AFTER_E4, { fetchFn: f });
+    expect(peekExplorer('masters', AFTER_E4).moves[0].san).toBe('c5');
+  });
+
+  it('loads saved answers without touching the network', async () => {
+    const f = fakeFetch([{ status: 200, body: MASTERS }]);
+    await remoteExplorer('masters', AFTER_E4, { fetchFn: f });
+    clearExplorerMemo();
+    const offline = async () => { throw new Error('should not fetch'); };
+    await warmExplorer('masters', [AFTER_E4, START_FEN], { fetchFn: offline });
+    expect(peekExplorer('masters', AFTER_E4).total).toBe(100);
+    expect(peekExplorer('masters', START_FEN)).toBeNull();
+  });
+});
+
+describe('waiting out a rate limit during long runs', () => {
+  it('waits and retries when a request fails while online', async () => {
+    let calls = 0;
+    const flaky = async () => {
+      calls++;
+      if (calls === 1) throw new TypeError('Failed to fetch');
+      return { ok: true, status: 200, json: async () => MASTERS };
+    };
+    const waits = [];
+    const r = await remoteExplorer('masters', AFTER_E4, { fetchFn: flaky, retryWait: 5, onWait: (ms) => waits.push(ms) });
+    expect(r.total).toBe(100);
+    expect(waits).toEqual([5]);
+  });
+
+  it('waits and retries on a 429', async () => {
+    const f = fakeFetch([{ status: 429, body: null }, { status: 200, body: MASTERS }]);
+    const r = await remoteExplorer('masters', AFTER_E4, { fetchFn: f, retryWait: 5 });
+    expect(r.total).toBe(100);
+  });
+
+  it('gives up after one retry', async () => {
+    const down = async () => { throw new TypeError('Failed to fetch'); };
+    await expect(remoteExplorer('masters', AFTER_E4, { fetchFn: down, retryWait: 5 })).rejects.toThrow();
+  });
+});
+
+describe('castling from the Lichess explorer', () => {
+  it('uses the king-to-square form the rest of the app uses', async () => {
+    const body = { white: 1, draws: 1, black: 1, moves: [
+      { uci: 'e8h8', san: 'O-O', white: 1, draws: 0, black: 0 },
+      { uci: 'e1a1', san: 'O-O-O', white: 0, draws: 1, black: 0 },
+      { uci: 'e1h1', san: 'Kxh1', white: 0, draws: 0, black: 1 },
+    ] };
+    const f = fakeFetch([{ status: 200, body }]);
+    const r = await remoteExplorer('masters', START_FEN, { fetchFn: f });
+    expect(r.moves.map((m) => m.uci).sort()).toEqual(['e1c1', 'e1h1', 'e8g8']);
+  });
+});

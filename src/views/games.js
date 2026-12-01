@@ -132,6 +132,7 @@ export function gamesView(root, params, navigate) {
       h('button', { class: 'btn small', onclick: home }, '‹ Games'),
       h('div', { class: 'spacer' }),
       analyzeBtn,
+      h('button', { class: 'btn small', title: 'Take the moves up to this position to the free board, to explore and save into a chapter', onclick: () => navigate('study', { freePgn: board.linePgn() }) }, 'Open on free board'),
       h('a', { class: 'btn small', href: g.id, target: '_blank', rel: 'noopener' }, 'Chess.com')));
     const host = h('div');
     root.append(host);

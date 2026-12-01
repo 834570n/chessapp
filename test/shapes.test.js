@@ -37,3 +37,31 @@ describe('arrows and highlights in comments', () => {
     expect(parseGame('1. e4 *').root.children[0].shapes).toEqual([]);
   });
 });
+
+describe('comments at the start of a variation', () => {
+  it('belong to the first move of the variation, not the move before it', () => {
+    const { root } = parseGame('1. e4 e5 ( { The Sicilian: } 1... c5 2. Nf3 ) 2. Nf3 *');
+    const e4 = root.children[0];
+    expect(e4.comment).toBe('');
+    const c5 = e4.children.find((c) => c.san === 'c5');
+    expect(c5.preComment).toBe('The Sicilian:');
+  });
+
+  it('survive a round trip', () => {
+    const { root } = parseGame('1. e4 e5 ( { The Sicilian: } 1... c5 ) *');
+    const pgn = toPgn({}, root);
+    expect(pgn).toContain('({ The Sicilian: } 1... c5)');
+    const again = parseGame(pgn).root;
+    expect(again.children[0].children[1].preComment).toBe('The Sicilian:');
+  });
+});
+
+describe('clock and eval tags', () => {
+  it('are kept through a save', () => {
+    const { root } = parseGame('1. e4 { [%clk 0:09:58] [%eval 0.3] Good. } *');
+    const again = parseGame(toPgn({}, root)).root;
+    expect(again.children[0].comment).toBe('Good.');
+    expect(toPgn({}, again)).toContain('[%clk 0:09:58]');
+    expect(toPgn({}, again)).toContain('[%eval 0.3]');
+  });
+});

@@ -17,6 +17,7 @@ export function settingsView(root) {
       depth: await getSetting('engineDepth', 20),
       multipv: await getSetting('engineMultiPv', 3),
       gameDepth: await getSetting('gameDepth', 12),
+      goal: await getSetting('dailyGoal', 20),
     };
     const cached = await fullEngineCached();
     const ex = {
@@ -87,6 +88,8 @@ export function settingsView(root) {
         field('Lichess API token', token, h('span', {}, 'Create one at ', h('a', { href: 'https://lichess.org/account/oauth/token/create?description=Chess+Study', target: '_blank', rel: 'noopener' }, 'lichess.org/account/oauth/token'), ' (no permission boxes need ticking) and paste it here. It stays on this device and is only sent to Lichess.')),
         field('Lichess database: time controls', toggles('explorerSpeeds', ['bullet', 'blitz', 'rapid', 'classical', 'correspondence'], ex.speeds)),
         field('Lichess database: player ratings', toggles('explorerRatings', [1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500], ex.ratings, (r) => `${r}+`))),
+      h('div', { class: 'card' }, h('h2', {}, 'Drill'),
+        field('Daily goal (reviews)', num('dailyGoal', s.goal, 1, 500), 'Shown on the Drill tab with your streak: days in a row with at least one review.')),
       h('div', { class: 'card' }, h('h2', {}, 'Chess.com'),
         field('Username', user),
         field('Months to sync', num('syncMonths', s.months, 1, 120), 'Older months are only fetched once; the current month is refreshed on every sync.')),

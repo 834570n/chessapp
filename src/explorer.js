@@ -47,6 +47,15 @@ function withShares(white, draws, black, moves) {
   };
 }
 
+// The Lichess explorer writes castling as king-takes-rook (e1h1); chess.js and the move
+// trees use the king's destination square (e1g1).
+const CASTLE = { e1h1: 'e1g1', e1a1: 'e1c1', e8h8: 'e8g8', e8a8: 'e8c8' };
+const castleUci = (m) => (/^O-O/.test(m.san) && CASTLE[m.uci] ? CASTLE[m.uci] : m.uci);
+function fixCastling(data) {
+  if (!data.moves.some((m) => castleUci(m) !== m.uci)) return data;
+  return { ...data, moves: data.moves.map((m) => ({ ...m, uci: castleUci(m) })) };
+}
+
 function normalize(body) {
   const r = withShares(body.white, body.draws, body.black, (body.moves || []).map((m) => ({
     uci: m.uci, san: m.san, white: m.white, draws: m.draws, black: m.black, averageRating: m.averageRating,
@@ -67,30 +76,64 @@ function serial(fn) {
   return p;
 }
 
+function cacheKey(source, fen, { speeds, ratings } = {}) {
+  const filters = source === 'lichess' ? `${(speeds || []).join(',')}/${(ratings || []).join(',')}` : '';
+  return `${source}|${filters}|${fenKey(fen)}`;
+}
+
+// Answers seen this session, for showing move popularity in the move tree without asking again.
+const memo = new Map();
+const memoKey = (source, fen) => `${source}|${fenKey(fen)}`;
+// Every answer passes through here, cached ones included (saved before the castling fix).
+function remember(source, fen, data) { data = fixCastling(data); memo.set(memoKey(source, fen), data); return data; }
+export function peekExplorer(source, fen) { return memo.get(memoKey(source, fen)) || null; }
+export function clearExplorerMemo() { memo.clear(); }
+
+// Fill the session memo from saved answers (never the network) for these positions.
+export async function warmExplorer(source, fens, opts = {}) {
+  for (const fen of fens) {
+    if (memo.has(memoKey(source, fen))) continue;
+    if (source === 'library' || source === 'mine') { remember(source, fen, await localExplorer(source, fen)); continue; }
+    const hit = await getCached(cacheKey(source, fen, opts));
+    if (hit) remember(source, fen, hit.data);
+  }
+}
+
 export async function remoteExplorer(source, fen, opts = {}) {
   const { fetchFn = fetch, token = '', now = Date.now(), speeds, ratings } = opts;
-  const filters = source === 'lichess' ? `${(speeds || []).join(',')}/${(ratings || []).join(',')}` : '';
-  const key = `${source}|${filters}|${fenKey(fen)}`;
+  const key = cacheKey(source, fen, opts);
   const hit = await getCached(key);
-  if (hit && now - hit.at < TTL[source]) return { ...hit.data, cached: true };
+  if (hit && now - hit.at < TTL[source]) return remember(source, fen, { ...hit.data, cached: true });
   const stale = (err) => {
-    if (hit) return { ...hit.data, cached: true, stale: true };
+    if (hit) return remember(source, fen, { ...hit.data, cached: true, stale: true });
     throw err;
   };
+  // A 429 from Lichess often arrives without CORS headers, so the browser reports it as a
+  // network failure. Long runs (retryWait > 0) treat a failure while online as a rate limit:
+  // wait as Lichess asks (a minute), then try once more.
+  const { retryWait = 0, onWait } = opts;
+  const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+  const request = () => serial(() => fetchFn(explorerUrl(source, fen, { speeds, ratings }), {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  }));
+  const pause = async () => { if (onWait) onWait(retryWait); await new Promise((r) => setTimeout(r, retryWait)); };
   let res;
   try {
-    res = await serial(() => fetchFn(explorerUrl(source, fen, { speeds, ratings }), {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    }));
+    res = await request();
   } catch (e) {
-    return stale(new Error('Explorer needs a connection for positions you have not looked at before'));
+    if (!retryWait || offline()) return stale(new Error('Explorer needs a connection for positions you have not looked at before'));
+    await pause();
+    try { res = await request(); } catch (e2) {
+      return stale(new Error('Lichess is not answering (probably limiting requests); try again in a few minutes'));
+    }
   }
+  if (res.status === 429 && retryWait) { await pause(); res = await request(); }
   if (res.status === 401) throw new Error('The Lichess database needs a Lichess API token (Settings > Explorer)');
   if (res.status === 429) return stale(new Error('Lichess rate limit hit; wait a minute and try again'));
   if (!res.ok) return stale(new Error(`Explorer error ${res.status}`));
   const data = normalize(await res.json());
   await putCached(key, { at: now, data });
-  return data;
+  return remember(source, fen, data);
 }
 
 // ---- Local explorer over your own games ----------------------------------------------
@@ -98,6 +141,7 @@ export async function remoteExplorer(source, fen, opts = {}) {
 const localIndex = new Map(); // source -> Promise<Map(fenKey -> {white, draws, black, moves: Map(uci -> move)})>
 export function invalidateLocalExplorer(source = null) {
   if (source) localIndex.delete(source); else localIndex.clear();
+  for (const k of [...memo.keys()]) if (!source || k.startsWith(`${source}|`)) if (k.startsWith('library|') || k.startsWith('mine|')) memo.delete(k);
 }
 
 function addGame(idx, nodes, result, gameId) {
@@ -138,8 +182,8 @@ async function buildIndex(source) {
 export async function localExplorer(source, fen) {
   if (!localIndex.has(source)) localIndex.set(source, buildIndex(source));
   const pos = (await localIndex.get(source)).get(fenKey(fen));
-  if (!pos) return withShares(0, 0, 0, []);
-  return withShares(pos.white, pos.draws, pos.black, [...pos.moves.values()]);
+  if (!pos) return remember(source, fen, withShares(0, 0, 0, []));
+  return remember(source, fen, withShares(pos.white, pos.draws, pos.black, [...pos.moves.values()]));
 }
 
 export function explore(source, fen, opts = {}) {

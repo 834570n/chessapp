@@ -1,6 +1,6 @@
 // Spaced repetition for repertoire positions (SM-2 style).
 import { Chess } from 'chess.js';
-import { parseGame, fenKey, walkTree } from './pgn.js';
+import { parseGame, fenKey, walkTree, pathTo } from './pgn.js';
 import { allSrs, putSrs, deleteSrs, allChapters } from './db.js';
 
 const DAY = 24 * 3600 * 1000;
@@ -17,9 +17,15 @@ export function drillPositions(chapter) {
     const stm = n.fen.split(' ')[1];
     if (stm !== color) return;
     const main = n.children[0];
+    // My previous decision point is two plies back: there I played n.parent.uci.
+    const myPrev = n.parent && n.parent.parent;
     out.push({
       key: fenKey(n.fen),
       fen: n.fen,
+      startFen: root.fen,
+      line: pathTo(n).slice(1).map((x) => ({ uci: x.uci, san: x.san })),
+      parentKey: myPrev ? fenKey(myPrev.fen) : null,
+      viaUci: myPrev ? n.parent.uci : null,
       uci: main.uci,
       san: main.san,
       moves: n.children.map((c) => ({ uci: c.uci, san: c.san })),
@@ -51,7 +57,7 @@ function wantedCards(chapters) {
   return wanted;
 }
 
-const POSITION_FIELDS = ['fen', 'uci', 'san', 'moves', 'comment', 'prevSan', 'prevUci', 'ply', 'chapterId', 'chapterName', 'chapterIds', 'color'];
+const POSITION_FIELDS = ['fen', 'uci', 'san', 'moves', 'comment', 'prevSan', 'prevUci', 'ply', 'chapterId', 'chapterName', 'chapterIds', 'color', 'startFen', 'line', 'parentKey', 'viaUci'];
 function samePosition(a, b) {
   return POSITION_FIELDS.every((f) => JSON.stringify(a[f]) === JSON.stringify(b[f]));
 }
@@ -141,4 +147,60 @@ export function legalDests(fen) {
     dests.get(m.from).push(m.to);
   }
   return dests;
+}
+
+// ---- Line flow, progress, trouble spots, streaks ---------------------------------------
+
+// After I play `playedUci` in `card`'s position, the next position of mine along that line
+// (after one opponent reply) that is waiting in `queue`; the most overdue one if several.
+export function nextInLine(queue, card, playedUci) {
+  const next = queue.filter((c) => c.parentKey === card.key && c.viaUci === playedUci);
+  if (!next.length) return null;
+  return next.reduce((a, b) => ((b.due ?? 0) < (a.due ?? 0) ? b : a));
+}
+
+export function chapterProgress(cards, chapters, now = Date.now()) {
+  return chapters.map((ch) => {
+    const mine = cards.filter((c) => (c.chapterIds || [c.chapterId]).includes(ch.id));
+    return {
+      id: ch.id, name: ch.name,
+      total: mine.length,
+      learned: mine.filter((c) => c.seen).length,
+      due: mine.filter((c) => c.seen && c.due <= now).length,
+      fresh: mine.filter((c) => !c.seen).length,
+    };
+  });
+}
+
+// Positions missed at least once, most missed first, then most recently missed.
+export function troubleSpots(cards, limit = 20) {
+  const last = (c) => (c.mistakes && c.mistakes.length ? c.mistakes.at(-1).at : 0);
+  return cards.filter((c) => (c.lapses || 0) > 0)
+    .sort((a, b) => (b.lapses - a.lapses) || (last(b) - last(a)))
+    .slice(0, limit);
+}
+
+export function noteMistake(card, san, at = Date.now()) {
+  return { ...card, mistakes: [...(card.mistakes || []), { at, san }].slice(-10) };
+}
+
+function dayKey(ms) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function logReview(log, now = Date.now()) {
+  const k = dayKey(now);
+  return { ...log, [k]: (log[k] || 0) + 1 };
+}
+
+export function reviewsToday(log, now = Date.now()) { return log[dayKey(now)] || 0; }
+
+// Days in a row with at least one review, ending today (or yesterday, until today is over).
+export function streakDays(log, now = Date.now()) {
+  const d = new Date(now);
+  if (!log[dayKey(d.getTime())]) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (log[dayKey(d.getTime())]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
 }

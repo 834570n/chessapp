@@ -138,3 +138,14 @@ export function readPosition(text) {
   if (!g.root.children.length && !g.headers.FEN) throw new Error('Paste a FEN or PGN moves');
   return g;
 }
+
+// Every repertoire chapter of one colour merged into a single tree (chapters that start
+// from a set-up position the others never reach are left out).
+export async function mergedRepertoire(color) {
+  const root = parseGame('*').root;
+  for (const ch of (await allChapters()).filter((c) => c.kind === 'repertoire' && c.orientation === color)) {
+    mergeLine(root, parseGame(ch.pgn).root);
+  }
+  walkTree(root, (n) => { n.added = false; });
+  return root;
+}
