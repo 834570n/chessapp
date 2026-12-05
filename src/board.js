@@ -183,6 +183,10 @@ export class StudyBoard {
     this.engineEl = h('div', { class: 'engine-panel hidden' });
     this.openingEl = h('div', { class: 'opening-name' });
     this.alsoEl = h('div', { class: 'also-in hidden' });
+    // Coach card (game review): opts.coach(node) returns what to show for the current move.
+    // It sits first in the side column, so on phones it is right under the board.
+    this.coachEl = o.coach ? h('div', { class: 'coach' }) : null;
+    if (o.coach) this.el.classList.add('has-coach');
     this.explorer = new ExplorerPanel({
       onMove: (u) => this.userMove(u.slice(0, 2), u.slice(2, 4), u[4]),
       inTree: (u) => this.node.children.some((c) => c.uci === u && !c.added),
@@ -212,7 +216,7 @@ export class StudyBoard {
       this.alsoEl,
       h('div', { class: 'study-grid' },
         h('div', { class: 'board-col' }, h('div', { class: 'board-row' }, this.evalBar, this.boardEl), nav, this.saveBtn),
-        this.sideEl = h('div', { class: 'side-col' }, this.panelTabs(), this.engineEl, this.explorer.el, this.commentEl, this.editEl || '', this.treeEl, o.extra ? h('div', { class: 'side-extra' }, o.extra) : ''),
+        this.sideEl = h('div', { class: 'side-col' }, this.coachEl || '', this.panelTabs(), this.engineEl, this.explorer.el, this.commentEl, this.editEl || '', this.treeEl, o.extra ? h('div', { class: 'side-extra' }, o.extra) : ''),
       ),
     );
     this.cg = Chessground(this.boardEl.firstChild, {
@@ -230,8 +234,14 @@ export class StudyBoard {
     });
     // chessground also clears drawings on a left click on an empty square, whatever eraseOnClick
     // says. Remember which button started each action so recordShapes can tell the two apart.
-    this.boardEl.addEventListener('mousedown', (e) => { this.pointerButton = e.button; }, true);
-    this.boardEl.addEventListener('touchstart', () => { this.pointerButton = 0; }, { capture: true, passive: true });
+    // chessground caches where the board sits on screen and only re-measures on scroll or
+    // window resize. Text above the board (opening name, "Also in" chips)
+    // changes height as you step through moves, moving the board without either event, so
+    // taps landed on the wrong square. Re-measure at the start of every touch or click
+    // (capture phase, so it runs before chessground's own handler).
+    const remeasure = () => { if (this.cg) this.cg.state.dom.bounds.clear(); };
+    this.boardEl.addEventListener('mousedown', (e) => { remeasure(); this.pointerButton = e.button; }, true);
+    this.boardEl.addEventListener('touchstart', () => { remeasure(); this.pointerButton = 0; }, { capture: true, passive: true });
     this.update();
   }
 
@@ -303,6 +313,7 @@ export class StudyBoard {
     this.renderEdit();
     this.renderOpening();
     this.renderAlso();
+    if (this.coachEl) clear(this.coachEl).append(this.opts.coach(n) || '');
     this.explorer.show(n.fen);
     this.commentEl.classList.add('hidden');
     this.saveBtn.classList.toggle('hidden', !(this.opts.editable && this.dirty));

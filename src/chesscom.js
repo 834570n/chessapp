@@ -5,6 +5,7 @@ import { Chess } from 'chess.js';
 import { parseGame, fenKey, mainline } from './pgn.js';
 import { allGames, putGame, getGame } from './db.js';
 import { repertoireIndex } from './repertoire.js';
+import { reviewGame } from './review.js';
 
 const API = 'https://api.chess.com/pub/player';
 
@@ -104,42 +105,32 @@ export async function analyzeDeviations() {
   return games.length;
 }
 
-// Engine pass over my moves: flags mistakes (>=0.9 pawn loss) and blunders (>=2.0).
+// Engine pass over the whole game: an eval, the best line and any forced mate for every
+// position. review.js turns these into explained key moments (both sides); `flags` keeps
+// your own mistakes and blunders for the game list and the sync merge.
 export async function analyzeGameMoves(engine, game, { depth = 12, onProgress } = {}) {
   const nodes = gameNodes(game.pgn);
-  const myTurn = game.myColor === 'white' ? 'w' : 'b';
-  const sign = game.myColor === 'white' ? 1 : -1;
-  const evals = [];
+  const evals = []; const pvs = []; const mates = [];
   for (let i = 0; i < nodes.length; i++) {
     if (onProgress) onProgress(i / nodes.length);
+    const ch = new Chess(nodes[i].fen);
+    if (ch.isGameOver()) {
+      evals.push(ch.isCheckmate() ? (ch.turn() === 'w' ? -100 : 100) : 0);
+      pvs.push([]); mates.push(null);
+      continue;
+    }
     const lines = await engine.analyse(nodes[i].fen, { depth });
     const top = lines[0];
-    const ch = new Chess(nodes[i].fen);
-    let score = top ? top.score : 0;
-    if (ch.isCheckmate()) score = ch.turn() === 'w' ? -100 : 100;
-    else if (ch.isDraw() || ch.isStalemate()) score = 0;
-    evals.push({ score, best: top ? top.san[0] : null, bestUci: top ? top.pv[0] : null });
+    const sign = ch.turn() === 'w' ? 1 : -1;
+    evals.push(top ? top.score : 0);
+    pvs.push(top && top.pv ? top.pv.slice(0, 12) : []);
+    mates.push(top && top.mate !== undefined ? sign * top.mate : null);
   }
-  const flags = [];
-  for (let i = 0; i < nodes.length - 1; i++) {
-    if (nodes[i].fen.split(' ')[1] !== myTurn) continue;
-    const before = sign * clamp(evals[i].score);
-    const after = sign * clamp(evals[i + 1].score);
-    const loss = before - after;
-    if (loss >= 0.9 && nodes[i + 1].uci !== evals[i].bestUci) {
-      flags.push({
-        ply: i, fen: nodes[i].fen, played: nodes[i + 1].san, best: evals[i].best,
-        loss: Math.round(loss * 100) / 100, severity: loss >= 2 ? 'blunder' : 'mistake',
-        before, after,
-      });
-    }
-  }
-  const analysis = { depth, evals: evals.map((e) => e.score), flags, at: Date.now() };
+  const { flags } = reviewGame(nodes, { evals, pvs, mates }, game.myColor);
+  const analysis = { version: 2, depth, evals, pvs, mates, flags, at: Date.now() };
   await putGame({ ...game, analysis });
   return analysis;
 }
-
-function clamp(v) { return Math.max(-10, Math.min(10, v)); }
 
 // Aggregate report: where I go wrong, where my prep runs out.
 export function deviationReport(games) {

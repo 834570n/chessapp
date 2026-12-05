@@ -8,6 +8,7 @@ import { makeDueNow } from '../srs.js';
 import { engine } from '../engine.js';
 import { StudyBoard } from '../board.js';
 import { invalidateLocalExplorer } from '../explorer.js';
+import { reviewGame, keyMoments, winPercent, describeEval, SEVERITY_LABEL, SEVERITY_MARK } from '../review.js';
 
 export function gamesView(root, params, navigate) {
   let board = null;
@@ -106,47 +107,129 @@ export function gamesView(root, params, navigate) {
     clear(root);
     const nodes = gameNodes(g.pgn);
     const tree = treeFromMoves(nodes.slice(1).map((n) => n.san));
-    // map plies to tree nodes
+    // byPly[i] is the tree node for position i; the move from position i is byPly[i + 1].
     const byPly = [tree];
     let n = tree;
     while (n.children.length) { n = n.children[0]; byPly.push(n); }
-    const highlights = new Map();
+    const plyOf = new Map(byPly.map((x, i) => [x, i]));
     const d = g.deviation || {};
-    if ((d.type === 'me' || d.type === 'opponent') && byPly[d.ply + 1]) highlights.set(byPly[d.ply + 1].id, d.type === 'me' ? 'hl-bad' : 'hl-warn');
-    if (g.analysis) for (const f of g.analysis.flags) if (byPly[f.ply + 1]) highlights.set(byPly[f.ply + 1].id, f.severity === 'blunder' ? 'hl-blunder' : 'hl-mistake');
-    if (d.type === 'me' || d.type === 'opponent') byPly[d.ply + 1].comment = d.type === 'me'
-      ? `You left your repertoire here. Repertoire move: ${d.expected.join(' / ')} (${d.name}).`
-      : `Your opponent left your prep here (prep had ${d.expected.join(' / ')}). Good candidate to extend your repertoire.`;
-    if (g.analysis) for (const f of g.analysis.flags) {
-      const node = byPly[f.ply + 1];
-      if (node) node.comment = `${node.comment ? node.comment + ' ' : ''}${f.severity === 'blunder' ? '??' : '?'} Engine: ${f.played} loses ${f.loss.toFixed(1)}; best was ${f.best}.`;
+    const bookPly = (d.type === 'me' || d.type === 'opponent') && byPly[d.ply + 1] ? d.ply : null;
+    const a = g.analysis;
+    const review = a && a.evals ? reviewGame(nodes, a, g.myColor) : { moments: [] };
+    const momentAt = new Map(review.moments.map((m) => [m.ply, m]));
+    const keys = keyMoments(review.moments, bookPly);
+    const highlights = new Map();
+    if (bookPly !== null) highlights.set(byPly[bookPly + 1].id, d.type === 'me' ? 'hl-bad' : 'hl-warn');
+    for (const m of review.moments) {
+      if (!m.mine && m.severity === 'inaccuracy') continue;
+      highlights.set(byPly[m.ply + 1].id, `hl-${m.severity}${m.mine ? '' : ' hl-theirs'}`);
     }
-    const analyzeBtn = h('button', { class: 'btn small', onclick: async () => {
+    const goPly = (ply) => board.goto(byPly[Math.max(0, Math.min(byPly.length - 1, ply))]);
+
+    const analyzeBtn = h('button', { class: `btn small ${a && a.version === 2 ? '' : 'accent'}`, onclick: async () => {
       analyzeBtn.disabled = true;
       try {
         const kind = await getSetting('engineKind', 'lite');
         await engine.start(kind, await getSetting('bridgeUrl', 'ws://localhost:8765'));
         await analyzeGameMoves(engine, g, { depth: await getSetting('gameDepth', 12), onProgress: (p) => (analyzeBtn.textContent = `Analyzing ${Math.round(p * 100)}%`) });
         toast('Analysis done');
-        openGame(id);
+        openGame(id, board ? board.node.fen : null);
       } catch (e) { toast(e.message); analyzeBtn.disabled = false; }
-    } }, g.analysis ? 'Re-analyze my moves' : 'Analyze my moves (SF19)');
-    const flagList = g.analysis && g.analysis.flags.length
-      ? h('div', { class: 'card compact' }, h('b', {}, 'Engine flags'), ...g.analysis.flags.map((f) => h('div', { class: 'flag', onclick: () => board.goto(byPly[f.ply + 1]) }, `${moveNo(f.ply)}${f.played} ${f.severity === 'blunder' ? '??' : '?'} (−${f.loss.toFixed(1)}) · best ${f.best}`)))
-      : '';
-    root.append(h('div', { class: 'toolbar' },
-      h('button', { class: 'btn small', onclick: home }, '‹ Games'),
-      h('div', { class: 'spacer' }),
-      analyzeBtn,
+    } }, !a ? 'Analyze game (SF19)' : a.version === 2 ? 'Re-analyze' : 'Re-analyze for explanations');
+
+    // Eval graph: White's winning chances over the game. Tap to jump to that move.
+    function evalGraph(cur) {
+      if (!a || !a.evals || a.evals.length < 2) return '';
+      const W = 300; const H = 44; const N = a.evals.length - 1;
+      const x = (i) => (i / N) * W;
+      const y = (sc) => H - (winPercent(sc) / 100) * H;
+      const pts = a.evals.map((sc, i) => `${x(i).toFixed(1)},${y(sc).toFixed(1)}`).join(' ');
+      const dots = keys.filter((m) => !m.book && momentAt.get(m.ply)).map((m) => {
+        const mm = momentAt.get(m.ply);
+        return `<circle cx="${x(m.ply + 1).toFixed(1)}" cy="${y(a.evals[m.ply + 1] ?? 0).toFixed(1)}" r="3" class="dot ${mm.severity}"/>`;
+      }).join('');
+      const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,${H} ${pts} ${W},${H}" class="area"/>
+        <line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" class="mid"/>
+        <line x1="${x(cur)}" x2="${x(cur)}" y1="0" y2="${H}" class="cur"/>${dots}</svg>`;
+      const el = h('div', { class: 'evalgraph', title: 'White\'s winning chances. Tap to jump to a move', html: svg });
+      el.addEventListener('click', (e) => {
+        const r = el.getBoundingClientRect();
+        goPly(Math.round(((e.clientX - r.left) / r.width) * N));
+      });
+      return el;
+    }
+
+    const sideName = (m) => (m.mine ? 'You' : 'Opponent');
+    function coach(node) {
+      const ply = plyOf.get(node) ?? 0;
+      const moveFrom = ply - 1; // the move that led here
+      const m = momentAt.get(moveFrom);
+      const prevK = [...keys].reverse().find((k) => k.ply < moveFrom);
+      const nextK = keys.find((k) => k.ply > moveFrom);
+      const label = (k) => `${moveNo(k.ply)}${byPly[k.ply + 1].san}`;
+      const body = [];
+      if (m) {
+        body.push(h('div', { class: 'coach-head' },
+          h('span', { class: `sev ${m.severity}` }, `${SEVERITY_MARK[m.severity]} ${SEVERITY_LABEL[m.severity]}`),
+          h('b', {}, m.san), h('span', { class: 'muted small' }, `${sideName(m)} · ${describeEval(m.before, m.side)} → ${describeEval(m.after, m.side)}`)));
+
+        body.push(h('p', { class: 'coach-text' }, m.text));
+        if (m.better) body.push(h('p', { class: 'coach-better' }, m.better));
+      }
+      if (bookPly !== null && moveFrom === bookPly) {
+        body.push(h('p', { class: 'coach-book' }, d.type === 'me'
+          ? `You left your repertoire here. Your book move: ${d.expected.join(' / ')} (${d.name}).`
+          : `Your opponent left your prep here (it had ${d.expected.join(' / ')}). A good spot to extend your repertoire.`));
+      }
+      if (!body.length) {
+        if (!a) body.push(h('p', { class: 'muted coach-text' }, 'Analyze the game to see the key moments explained move by move.'));
+        else {
+          const sc = a.evals[ply];
+          const me = g.myColor;
+          body.push(h('p', { class: 'muted coach-text' }, ply === 0
+            ? `${keys.length} key moment${keys.length === 1 ? '' : 's'} in this game. Tap › to step through them.`
+            : `${moveNo(moveFrom)}${node.san} · ${sc !== undefined ? `${describeEval(sc, me)} for you` : ''}`));
+        }
+      }
+      const pos = keys.filter((k) => k.ply <= moveFrom).length;
+      // Prev/next key moment sit on the card's first row so the card stays short on phones.
+      const jump = (k, dir) => h('button', {
+        class: `btn icon jump ${dir === 'next' ? 'accent' : ''}`, disabled: !k,
+        title: k ? `${dir === 'next' ? 'Next' : 'Previous'} key moment: ${label(k)}` : '', 'aria-label': `${dir === 'next' ? 'Next' : 'Previous'} key moment`,
+        onclick: () => goPly(k.ply + 1),
+      }, dir === 'next' ? '›' : '‹');
+      return h('div', { class: 'coach-card' },
+        evalGraph(ply),
+        h('div', { class: 'coach-row' },
+          keys.length ? jump(prevK, 'prev') : '',
+          h('div', { class: 'coach-body' }, ...body),
+          keys.length ? h('div', { class: 'coach-next' }, jump(nextK, 'next'), h('span', { class: 'muted small' }, `${pos}/${keys.length}`)) : ''));
+    }
+
+    const momentList = keys.length ? h('div', { class: 'card compact' }, h('b', {}, 'Key moments'),
+      ...keys.map((k) => {
+        const m = momentAt.get(k.ply);
+        return h('div', { class: 'flag', onclick: () => goPly(k.ply + 1) },
+          h('span', { class: `sev ${m ? m.severity : 'book'}` }, m ? SEVERITY_MARK[m.severity] : '📖'), ' ',
+          `${moveNo(k.ply)}${byPly[k.ply + 1].san}`, ' ',
+          h('span', { class: 'muted' }, m ? `${sideName(m)} · ${SEVERITY_LABEL[m.severity]}` : 'Left book'));
+      })) : '';
+
+    const title = `${g.white} (${g.whiteRating}) – ${g.black} (${g.blackRating}) · ${g.myResult}`;
+    root.append(h('div', { class: 'toolbar game-bar' },
+      h('button', { class: 'btn small', onclick: home, 'aria-label': 'Back to games' }, '‹'),
+      h('div', { class: 'game-title', title }, title),
+      analyzeBtn));
+    const links = h('div', { class: 'btnrow' },
       h('button', { class: 'btn small', title: 'Take the moves up to this position to the free board, to explore and save into a chapter', onclick: () => navigate('study', { freePgn: board.linePgn() }) }, 'Open on free board'),
-      h('a', { class: 'btn small', href: g.id, target: '_blank', rel: 'noopener' }, g.source === 'lichess' ? 'Lichess' : 'Chess.com')));
+      h('a', { class: 'btn small', href: g.id, target: '_blank', rel: 'noopener' }, g.source === 'lichess' ? 'View on Lichess' : 'View on Chess.com'));
     const host = h('div');
     root.append(host);
     const at = fen ? byPly.find((x) => fenKey(x.fen) === fenKey(fen)) : null;
-    const start = at || ((d.type === 'me' || d.type === 'opponent') ? byPly[d.ply + 1] : null);
+    const start = at || (bookPly !== null && !a ? byPly[bookPly + 1] : null);
     board = new StudyBoard(host, {
-      root: tree, title: `${g.white} (${g.whiteRating}) – ${g.black} (${g.blackRating}) · ${g.myResult}`,
-      orientation: g.myColor, startNode: start, highlights, extra: flagList,
+      root: tree, orientation: g.myColor, startNode: start, highlights, extra: h('div', {}, momentList, links), coach,
       onTransposition: (e, fen) => navigate('study', { chapter: e.id, fen }),
     });
   }
