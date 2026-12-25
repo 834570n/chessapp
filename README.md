@@ -27,6 +27,12 @@ The **Book** button on any board shows what is played from the current position,
 
 Opening names come from the [Lichess chess-openings](https://github.com/lichess-org/chess-openings) dataset (CC0). To refresh it, download `a.tsv` … `e.tsv` from there into a folder and run `node scripts/build-openings.mjs <folder>`.
 
+## Opening guides
+
+**Study > Guides** walks through an opening move by move: each move is explained, arrows show the idea, and key positions are marked with a ★. Available for the **Evans Gambit** and the **Caro-Kann**. Step with Next, the arrow keys or by playing the moves on the board; where the guide covers another move, tap or play it to switch to that line. The same walkthroughs are linked from the openings on the Map.
+
+The lines are in `public/data/guides.pgn`, one game per line, with `[%key Title]` marking a key position. `src/guides.js` explains the format and lists the guides; `src/views/guide.js` shows them.
+
 ## Engines
 
 | Option | Size | Where it runs | Notes |

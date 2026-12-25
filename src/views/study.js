@@ -13,9 +13,12 @@ import { explorerOptions, levelText } from '../explorerPanel.js';
 import { GROUPS, SECTIONS, section, ancestors, children, sectionsOnLine, sectionFen, displayName, movesParts, sectionsByMoves } from '../openingMap.js';
 import { Chessground } from 'chessground';
 import { loadSectionIndex } from '../sectionIndex.js';
+import { loadGuides, linesInSection } from '../guides.js';
+import { guideList, guidePage, guideRow, GuidePlayer } from './guide.js';
 
 const SETS = [
   { id: 'map', label: 'Map' },
+  { id: 'guides', label: 'Guides' },
   { id: 'white', label: 'White' },
   { id: 'black', label: 'Black' },
   { id: 'plans', label: 'Ideas' },
@@ -64,6 +67,38 @@ export function studyView(root, params, navigate) {
     return h('span', { class: 'sbadges' }, ...b);
   }
 
+  // ---- Guides ------------------------------------------------------------------------------
+
+  // The map and section pages work without the guides, so a failed load only hides them there.
+  const guidesOrNone = () => loadGuides().catch(() => []);
+
+  async function showGuides() {
+    clear(root).append(h('div', { class: 'toolbar' }, setChips()));
+    try {
+      const list = guideList(await loadGuides(), { open: (g) => showGuide(g), play: (g, line) => playGuide(g, line, undefined, showGuides) });
+      if (state.set === 'guides') root.append(list);
+    } catch (e) { root.append(h('div', { class: 'empty' }, e.message)); }
+  }
+
+  function showGuide(guide, back = showList) {
+    if (board) { board.destroy(); board = null; }
+    clear(root).append(
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => back() }, '‹ Back')),
+      guidePage(guide, { play: (g, line, ply) => playGuide(g, line, ply, () => showGuide(guide, back)) }));
+    window.scrollTo(0, 0);
+  }
+
+  function playGuide(guide, line, ply, back) {
+    if (board) board.destroy();
+    const host = h('div');
+    clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => back() }, '‹ Back'), h('span', { class: 'muted small' }, guide.name)), host);
+    window.scrollTo(0, 0);
+    const player = board = new GuidePlayer(host, guide, line, ply, {
+      exit: () => back(),
+      analyse: (tree) => openExplore(tree, 'end', () => playGuide(guide, player.line, player.ply, back)),
+    });
+  }
+
   // ---- Map ---------------------------------------------------------------------------------
 
   // The defining moves, with the move that makes this opening highlighted.
@@ -83,6 +118,7 @@ export function studyView(root, params, navigate) {
 
   async function showMap() {
     const idx = await loadSectionIndex();
+    const guides = await guidesOrNone();
     const focus = await getSetting('focusSections', DEFAULT_FOCUS);
     let filter = 'all';
     try { filter = sessionStorage.getItem('mapFilter') || 'all'; } catch (e) { /* storage blocked */ }
@@ -136,7 +172,7 @@ export function studyView(root, params, navigate) {
             h('span', { class: 'mr-name' }, sec.focus && focus.includes(sec.id) ? h('span', { class: 'mr-star' }, '★ ') : '', displayName(sec),
               kids.length && !open ? h('span', { class: 'mr-kids muted' }, ` · ${kids.length} variation${kids.length > 1 ? 's' : ''}`) : ''),
             h('span', { class: 'mr-eco muted' }, sec.eco.split(',')[0]),
-            h('div', { class: 'mr-sub' }, movesLine(sec, { full: depth === 0 }), badges(t, { compact: true }))));
+            h('div', { class: 'mr-sub' }, movesLine(sec, { full: depth === 0 }), linesInSection(guides, sec.id).length ? h('span', { class: 'sbadge' }, 'guide') : '', badges(t, { compact: true }))));
           if (open) for (const c of kids) add(c, depth + 1);
         };
         for (const sec of SECTIONS.filter((x) => x.group === g.id && !x.parent)) add(sec, 0);
@@ -203,6 +239,8 @@ export function studyView(root, params, navigate) {
     const idx = await loadSectionIndex();
     const focus = await getSetting('focusSections', DEFAULT_FOCUS);
     const t = idx.total(id);
+    const guided = linesInSection(await guidesOrNone(), id);
+    const guide = guided.map((x) => x.guide).find((g) => g.section === id);
     const group = GROUPS.find((g) => g.id === s.group);
     const back = () => showSection(id);
 
@@ -243,6 +281,7 @@ export function studyView(root, params, navigate) {
       h('div', { class: 'toolbar' },
         h('button', { class: 'btn small', onclick: () => { state.set = 'map'; remember('map'); showList(); } }, '‹ Map'),
         h('div', { class: 'spacer' }),
+        guide ? h('button', { class: 'btn small accent', onclick: () => showGuide(guide, back) }, 'Walk through') : '',
         h('button', { class: 'btn small', onclick: () => openExplore(parseGame(`${s.moves} *`).root, 'end', back) }, 'Explore'),
         t.cards ? h('button', { class: 'btn small accent', onclick: () => navigate('drill', { section: id }) }, t.due ? `Drill (${t.due} due)` : 'Drill') : '',
         menu([
@@ -268,6 +307,7 @@ export function studyView(root, params, navigate) {
       subs.length ? h('div', { class: 'sub-sections' }, h('div', { class: 'muted small sub-title' }, 'Variations'), ...subs.map((c) => h('button', { class: 'sub-chip', onclick: () => showSection(c.id) },
         h('span', { class: 'sc-name' }, displayName(c)), h('span', { class: 'sc-moves' }, movesLine(c)), badges(idx.total(c.id), { compact: true })))) : '',
       siblingNav(s),
+      block('Walkthroughs', guide ? [] : guided.map(({ guide: g, line }) => guideRow(line.name, line.summary, () => playGuide(g, line, undefined, back)))),
       block('Your White repertoire', chapterRows('white')),
       block('Your Black repertoire', chapterRows('black')),
       block('Plans and ideas', chapterRows('plans')),
@@ -275,7 +315,7 @@ export function studyView(root, params, navigate) {
       block('Fundamentals', chapterRows('fundamentals')),
       block('Library games', library, h('span', { class: 'muted small' }, `${gather('library').length}`)),
       block('Your games', mine, h('span', { class: 'muted small' }, `${gather('myGames').length}`)),
-      t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames ? '' : h('div', { class: 'empty' },
+      t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames + guided.length ? '' : h('div', { class: 'empty' },
         'Nothing here yet. Tap Explore to look at the position with the explorer, then save moves into a new chapter from the ⋯ menu.'),
     );
   }
@@ -312,6 +352,7 @@ export function studyView(root, params, navigate) {
   async function showList() {
     if (board) { board.destroy(); board = null; }
     if (state.set === 'map') return showMap();
+    if (state.set === 'guides') return showGuides();
     clear(root);
     const idx = await loadSectionIndex();
     const chapters = await chaptersBySet(state.set);
@@ -421,7 +462,7 @@ export function studyView(root, params, navigate) {
   async function saveToChapterPanel(panel) {
     const chapters = (await allChapters()).filter((c) => c.kind !== 'game' && c.set !== 'library');
     const idx = await loadSectionIndex();
-    const sets = SETS.filter((x) => x.id !== 'map');
+    const sets = SETS.filter((x) => x.id !== 'map' && x.id !== 'guides');
     const sel = h('select', { class: 'select' },
       h('option', { value: '' }, '+ New chapter…'),
       ...sets.map((st) => h('optgroup', { label: st.label }, ...chapters.filter((c) => c.set === st.id).map((c) => h('option', { value: c.id }, c.name)))));
