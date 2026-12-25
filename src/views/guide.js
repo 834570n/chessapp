@@ -84,7 +84,7 @@ export class GuidePlayer {
     const icon = (title, html, onclick) => h('button', { class: 'btn icon', title, 'aria-label': title, html, onclick });
     this.prevBtn = icon('Back', ICONS.prev, () => this.go(this.ply - 1));
     this.nextBtn = h('button', { class: 'btn accent guide-next', onclick: () => this.next() });
-    container.append(this.lineEl, h('div', { class: 'study-grid' },
+    container.append(this.lineEl, h('div', { class: 'study-grid has-coach' },
       h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host),
         h('div', { class: 'nav' }, icon('Start', ICONS.first, () => this.go(0)), this.prevBtn, this.nextBtn,
           icon('Flip board', ICONS.flip, () => { this.orientation = this.orientation === 'white' ? 'black' : 'white'; this.cg.set({ orientation: this.orientation }); }))),

@@ -64,6 +64,6 @@ describe('linesInSection', () => {
   it('includes the sections below', () => {
     expect(linesInSection(guides, 'carokann')).toHaveLength(caro.lines.length);
     expect(linesInSection(guides, 'ckexchange').map((x) => x.line.section)).toContain('ckpanov');
-    expect(linesInSection(guides, 'kid')).toEqual([]);
+    expect(linesInSection(guides, 'najdorf')).toEqual([]);
   });
 });

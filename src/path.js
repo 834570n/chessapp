@@ -28,7 +28,7 @@ export const PATH = [
     },
   },
   {
-    id: 'kid', side: 'black', name: 'King’s Indian Defence', when: 'White plays 1.d4 and 2.c4', sections: ['kid'], first: ['kid-classical'],
+    id: 'kid', side: 'black', name: 'King’s Indian Defence', when: 'White plays 1.d4 and 2.c4', sections: ['kid'], first: ['kid-classical'], guide: 'kid',
     plan: {
       moves: 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7', shapes: [['f7', 'f5', 'green'], ['f6', 'd7', 'blue'], ['c4', 'c5', 'red']],
       text: 'The centre is locked, so play on the side where your pawns point: move the f6 knight and push ...f5 at White’s king. White will push c5 on the other side, so every move counts.',
