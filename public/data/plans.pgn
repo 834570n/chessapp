@@ -123,7 +123,7 @@ PLAN: The same structure from the Black side. Keep your bishop safe on a7, stop
 Bg5 and Ng5 ideas with ...h6, and neutralize White's light-squared bishop. }
 8... Ba7 { Safe from d4 and Na4 tricks, and still on the a7-g1 diagonal. } 9. h3
 h6 { Takes g5 from White's bishop and knight. } 10. Nbd2 Re8 { Supports e5 and
-prepares ...Be6. } 11. Nf1 { White's manoeuvre from P4. } 11... Be6 { Challenge
+prepares ...Be6. } 11. Nf1 { White's manoeuvre from the slow Italian plan. } 11... Be6 { Challenge
 White's best bishop. } 12. Be3 Bxe3 13. Nxe3 Bxb3 { Trade it off. The position
 is equal and easy to play. } 14. Qxb3 { SUMMARY: Theme: in symmetrical-ish
 structures, trade off your opponent's best piece. } *
@@ -220,7 +220,7 @@ fine through move 7 (about +0.3). Black missed ...c5 twice, then stood
 completely winning from move 10 to move 19. The game was lost to one tactic, a
 discovered attack, not to the opening. } 1. d4 Nf6 2. Bf4 g6 3. Nc3 Bg7 {
 3...Bg7?! lets White play 4.e4 and take the center. 3...d5! (engine +0.14,
-against +0.64) is the fix, and it's the B6 main line. } 4. e4 d5 5. e5 Ne4 6.
+against +0.64) is the fix, and it's the main line of the chapter "vs Jobava London". } 4. e4 d5 5. e5 Ne4 6.
 Nxe4 dxe4 7. Qd2 O-O 8. Bc4 e6 { 8...e6? locks in the c8 bishop (+1.29). 8...c5!
 (-0.17) is the thematic break: hit d4 and the position is fine. } 9. Nh3 Nc6 {
 9...Nc6?! Again 9...c5 was the move. } 10. Bh6 Qxd4 { 10...Qxd4! Correctly

@@ -107,8 +107,9 @@ async function installV2() {
 }
 const JOBAVA = 'b-black-vs-jobava-london-nc3-and-bf4';
 const EVANS = 'b-white-evans-gambit';
+const SCANDINAVIAN = 'b-white-scandinavian-2-exd5'; // the same in every version so far
 
-describe('upgrading the bundle from version 2 to 3', () => {
+describe('upgrading the bundle from version 2', () => {
   it('updates untouched chapters, renames the Italian plan and adds the King\'s Indian games', async () => {
     await installV2();
     await seedIfNeeded(false, { fetchText: fromDisk });
@@ -124,11 +125,11 @@ describe('upgrading the bundle from version 2 to 3', () => {
 
   it('leaves an edited chapter alone when the new bundle did not change it', async () => {
     await installV2();
-    const evans = await getChapter(EVANS);
-    await putChapter({ ...evans, pgn: evans.pgn.replace(/\*\s*$/, '{ my Evans note } *') });
+    const ch = await getChapter(SCANDINAVIAN);
+    await putChapter({ ...ch, pgn: ch.pgn.replace(/\*\s*$/, '{ my own note } *') });
     await seedIfNeeded(false, { fetchText: fromDisk });
-    expect((await getChapter(EVANS)).pgn).toContain('my Evans note');
-    expect((await allChapters()).some((c) => /Evans Gambit \(my edits\)/.test(c.name))).toBe(false);
+    expect((await getChapter(SCANDINAVIAN)).pgn).toContain('my own note');
+    expect((await allChapters()).some((c) => /Scandinavian: 2.exd5 \(my edits\)/.test(c.name))).toBe(false);
   });
 
   it('keeps an edited chapter as a copy when the new bundle changed it', async () => {
@@ -162,10 +163,10 @@ describe('upgrading the bundle from version 2 to 3', () => {
 describe('upgrading after device sync already brought the new chapters', () => {
   it('does not mistake the new bundled text for an edit', async () => {
     await installV2();
-    // Another device on version 3 synced the new Jobava chapter over.
-    const v3 = (await import('node:fs')).readFileSync('public/data/repertoire_black.pgn', 'utf8');
+    // Another, updated device synced the new Jobava chapter over.
+    const current = (await import('node:fs')).readFileSync('public/data/repertoire_black.pgn', 'utf8');
     const { bundleEntries } = await import('../src/repertoire.js');
-    const fresh = bundleEntries(v3, 'black').find((e) => e.id === JOBAVA);
+    const fresh = bundleEntries(current, 'black').find((e) => e.id === JOBAVA);
     await putChapter({ ...(await getChapter(JOBAVA)), pgn: fresh.pgn });
     await seedIfNeeded(false, { fetchText: fromDisk });
     expect((await allChapters()).some((c) => /my edits/.test(c.name))).toBe(false);

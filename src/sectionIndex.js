@@ -7,7 +7,7 @@ import { textHash } from './repertoire.js';
 import { allChapters, allGames, allSrs, putChapter, putGame } from './db.js';
 
 // Bump when the map's sections or their positions change, so saved classifications are redone.
-export const MAP_VERSION = 3;
+export const MAP_VERSION = 4;
 
 const HEADER_SECTION = /^\s*\[Section\s+"([^"]+)"\]/m;
 

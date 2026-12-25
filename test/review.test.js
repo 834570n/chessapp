@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { gameNodes } from '../src/chesscom.js';
-import { reviewGame, winPercent, describeEval, keyMoments } from '../src/review.js';
+import { reviewGame, winPercent, describeEval, keyMoments, explainWrongMove } from '../src/review.js';
 
 // analysis as analyzeGameMoves stores it: one entry per position (ply 0 = start).
 const an = (evals, pvs, mates = []) => ({ version: 2, evals, pvs, mates });
@@ -86,5 +86,28 @@ describe('keyMoments', () => {
       { ply: 12, severity: 'blunder', mine: false },
     ];
     expect(keyMoments(moments, 6).map((m) => m.ply)).toEqual([4, 6, 12]);
+  });
+});
+
+describe('explainWrongMove', () => {
+  // After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nd4, taking on e5 runs into 4...Qg5.
+  const fen = 'r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+  const reply = { score: -3, mate: null, pv: ['d8g5'] };
+
+  it('names the reply that punishes a bad move', () => {
+    const text = explainWrongMove(fen, { san: 'Nxe5', uci: 'f3e5' }, { score: 1.2 }, reply);
+    expect(text).toMatch(/Qg5/);
+  });
+
+  it('is honest about a move that is fine but not in the repertoire', () => {
+    const text = explainWrongMove(fen, { san: 'c3', uci: 'c2c3' }, { score: 0.6 }, { score: 0.5, mate: null, pv: ['d4f3'] });
+    expect(text).toMatch(/playable/);
+  });
+
+  it('judges Black\'s moves from Black\'s side', () => {
+    const black = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2';
+    const text = explainWrongMove(black, { san: 'f6', uci: 'f7f6' }, { score: 0.3 }, { score: 2.5, mate: null, pv: ['f3e5'] });
+    expect(text).toMatch(/Nxe5/);
+    expect(text).not.toMatch(/playable/);
   });
 });

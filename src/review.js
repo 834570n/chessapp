@@ -193,6 +193,20 @@ export function sideName(side, myColor) {
   return side === myColor ? 'You' : 'Your opponent';
 }
 
+// Why a move in a drill is not the answer, without naming the answer. `before` and `after` are
+// the engine's best lines for the positions around it: {score, pv, mate} from its analysis.
+export function explainWrongMove(fen, played, before, after) {
+  const side = colorOf(fen);
+  const wBefore = winPercent(before.score); const wAfter = winPercent(after.score);
+  const drop = side === 'white' ? wBefore - wAfter : wAfter - wBefore;
+  if (drop < 5) return `${played.san} is playable, but it isn't the move in your repertoire.`;
+  const afterFen = new Chess(fen);
+  afterFen.move(played.san);
+  if (drop < 10) return `${played.san} is a little less accurate than your move. A good reply is ${sanLine(playLine(afterFen.fen(), after.pv, 1).moves)}.`;
+  const mate = after.mate === undefined || after.mate === null ? null : (afterFen.turn() === 'w' ? 1 : -1) * after.mate;
+  return whyBad(fen, played, after.pv, mate, side, [before.score, after.score]);
+}
+
 // The whole game: every move whose lost winning chances cross a threshold, for both sides,
 // plus good moves that punished an opponent's mistake.
 // analysis: {evals[], pvs?[], mates?[]}; nodes: mainline nodes (ply 0 = start position).

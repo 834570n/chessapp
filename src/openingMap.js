@@ -40,6 +40,8 @@ export const SECTIONS = [
     idea: 'A risky counter-gambit that weakens Black\'s king. 3.Nxe5 is the critical answer.' },
   { id: 'elephant', group: 'open', name: 'Elephant Gambit', moves: '1. e4 e5 2. Nf3 d5', eco: 'C40',
     idea: 'Black opens the centre early. 3.exd5 and quick development keep White well on top.' },
+  { id: 'weaksecond', group: 'open', name: 'Weak second moves (2...f6, 2...Qf6)', moves: '1. e4 e5 2. Nf3 f6', also: ['1. e4 e5 2. Nf3 Qf6', '1. e4 e5 2. Nf3 Bc5'], eco: 'C40',
+    idea: 'Black defends or ignores e5 with a move that breaks a rule: the king is weakened or the queen comes out too early. Develop, take what is offered and open lines.' },
   { id: 'kingsgambit', group: 'open', name: "King's Gambit", moves: '1. e4 e5 2. f4', eco: 'C30–C39', core: true,
     idea: 'The romantic gambit: White gives the f-pawn to open the f-file and build a centre. Black can grab (2...exf4) or decline (2...Bc5, 2...d5).' },
   { id: 'vienna', group: 'open', name: 'Vienna Game', moves: '1. e4 e5 2. Nc3', eco: 'C25–C29', core: true,
@@ -166,6 +168,8 @@ export const SECTIONS = [
     idea: 'A reversed Dutch. 1...d5 is solid; From\'s Gambit 1...e5 is sharp.' },
   { id: 'larsen', group: 'flank', name: "Larsen's Opening (1.b3)", moves: '1. b3', eco: 'A01',
     idea: 'An early fianchetto against e5 and the long diagonal.' },
+  { id: 'rarefirst', group: 'flank', name: 'Other first moves (1.g3, 1.b4, 1.Nc3)', moves: '1. g3', also: ['1. b4', '1. Nc3'], eco: 'A00',
+    idea: 'White gives up the first claim on the centre. Take it with ...e5 or ...d5, develop and castle.' },
 ];
 
 const byId = new Map(SECTIONS.map((s) => [s.id, s]));

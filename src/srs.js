@@ -105,10 +105,12 @@ export function cardMoves(card) {
   return card.moves && card.moves.length ? card.moves : [{ uci: card.uci, san: card.san }];
 }
 
-export async function dueCards({ chapterIds = null, color = null, limit = 30, includeNew = 10 } = {}) {
+// `keys` limits the session to these positions, whichever chapters they are in.
+export async function dueCards({ keys = null, chapterIds = null, color = null, limit = 30, includeNew = 10 } = {}) {
   const now = Date.now();
   let cards = await allSrs();
   if (chapterIds && chapterIds.length) cards = cards.filter((c) => (c.chapterIds || [c.chapterId]).some((id) => chapterIds.includes(id)));
+  if (keys) { const only = new Set(keys); cards = cards.filter((c) => only.has(c.key)); }
   if (color) cards = cards.filter((c) => c.color === color);
   const due = cards.filter((c) => c.seen && c.due <= now).sort((a, b) => a.due - b.due);
   const fresh = cards.filter((c) => !c.seen).sort((a, b) => a.ply - b.ply).slice(0, includeNew);

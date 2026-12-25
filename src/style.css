@@ -367,3 +367,6 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
   .has-coach .board-col { position: sticky; top: calc(43px + env(safe-area-inset-top, 0px)); z-index: 3; background: var(--bg); padding-bottom: 8px; box-shadow: 0 8px 12px -10px rgba(0,0,0,.7); }
   .has-coach .cg-wrap-outer { max-width: max(250px, min(560px, calc(100dvh - 430px - env(safe-area-inset-top, 0px) - var(--safe-b)))); margin: 0 auto; }
 }
+.drill-mode { color: var(--ok); }
+.drill-mode.learn { color: var(--warn); }
+.drill-feedback, .drill-why { display: flex; flex-direction: column; gap: 6px; }

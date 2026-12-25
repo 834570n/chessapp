@@ -12,8 +12,7 @@ d4 Nxc4 7. dxc5 d5 { Black wins a piece for a pawn (engine about -2.5). Next:
 ...d4 or ...O-O, and keep the c4 knight safe. }) 5... d6) (4. O-O Nf6 5. d3 d6)
 (4. d3 Nf6 5. c3 d6) 4... Nf6 5. d3 (5. d4 exd4 6. cxd4 (6. e5 d5 { Hit back in
 the center. Never retreat the f6 knight passively. } 7. Bb5 Ne4) 6... Bb4+ 7.
-Bd2 (7. Nc3 { Moller Attack: sharp. Check MCO before using this line in serious
-games. } Nxe4 8. O-O Bxc3 9. d5 (9. bxc3 d5 { ...d5! Black is fine. }) 9... Bf6
+Bd2 (7. Nc3 { Moller Attack: sharp. Learn the next four moves by heart before you need them. } Nxe4 8. O-O Bxc3 9. d5 (9. bxc3 d5 { ...d5! Black is fine. }) 9... Bf6
 10. Re1 Ne7 11. Rxe4 O-O { Castle at once (engine at depth 24: about -0.3, Black
 slightly better). This sidesteps the sharp 11...d6 12.Bg5 lines, where engine
 evaluations swing from one depth to the next. Plan: ...d6 and ...Ng6 or ...Nf5,
@@ -41,10 +40,10 @@ it. } 8. c3 O-O 9. h3 (9. d4 Bg4 { Pin the knight and pressure d4. }) 9... Na5
 [Result "*"]
 [Orientation "black"]
 
-1. e4 e5 2. Nf3 Nc6 { 3.Bc4 is in B1 and 3.Bb5 is in B2. Rule of thumb: get
+1. e4 e5 2. Nf3 Nc6 { 3.Bc4 (Italian) and 3.Bb5 (Ruy Lopez) have their own chapters. Rule of thumb: get
 ...d5 in safely and the opening is solved. } 3. d4 exd4 4. Nxd4 (4. Bc4 Bc5 5.
 c3 (5. O-O d6 6. c3 Bg4) 5... Nf6 6. cxd4 Bb4+ { Transposes to your Giuoco Piano
-line in B1. } 7. Bd2 Bxd2+ 8. Nbxd2 d5) (4. c3 d5 { Goring Gambit: ...d5!
+line in the Italian chapter. } 7. Bd2 Bxd2+ 8. Nbxd2 d5) (4. c3 d5 { Goring Gambit: ...d5!
 returns the pawn for activity. } 5. exd5 Qxd5 6. cxd4 Bg4 7. Be2 Bb4+ 8. Nc3
 Bxf3 9. Bxf3 Qc4) 4... Bc5 { Classical Scotch: easy development. } 5. Nxc6 (5.
 Be3 Qf6 6. c3 Nge7 7. Bc4 Ne5 8. Be2 Qg6) (5. Nb3 Bb6 6. a4 a6) 5... Qf6 6. Qd2
@@ -54,7 +53,7 @@ dxc6 7. Nc3 Be6 *
 [Result "*"]
 [Orientation "black"]
 
-1. e4 e5 2. Nf3 Nc6 { 3.Bc4 is in B1 and 3.Bb5 is in B2. Rule of thumb: get
+1. e4 e5 2. Nf3 Nc6 { 3.Bc4 (Italian) and 3.Bb5 (Ruy Lopez) have their own chapters. Rule of thumb: get
 ...d5 in safely and the opening is solved. } 3. Nc3 Nf6 4. Bb5 (4. d4 exd4 5.
 Nxd4 Bb4 6. Nxc6 bxc6 7. Bd3 d5 8. exd5 cxd5 9. O-O O-O 10. Bg5 c6) (4. Bc4 Nxe4
 { Fork trick: easy equality. } 5. Nxe4 d5 6. Bd3 dxe4 7. Bxe4 Bd6) (4. g3 d5 5.
@@ -66,19 +65,19 @@ Break it later with ...Bxc3 and ...Ne7-g6. } *
 [Orientation "black"]
 [Section "ponziani"]
 
-1. e4 e5 2. Nf3 Nc6 { 3.Bc4 is in B1 and 3.Bb5 is in B2. Rule of thumb: get
+1. e4 e5 2. Nf3 Nc6 { 3.Bc4 (Italian) and 3.Bb5 (Ruy Lopez) have their own chapters. Rule of thumb: get
 ...d5 in safely and the opening is solved. } 3. c3 (3. Be2 Nf6 4. d3 d5 {
 Against passive setups, take the center with ...d5. }) 3... Nf6 { Ponziani: c3
 took the knight's best square, so hit e4 at once. } 4. d4 Nxe4 5. d5 Bc5 {
 Counterattack on f2 instead of retreating (5...Ne7 gives White about +0.4). } 6.
 dxc6 Bxf2+ 7. Ke2 Bb6 { White has the piece but his king is stuck on e2 and the
-e4 knight dominates. Engine: slightly better for Black. Sharp; check MCO. } *
+e4 knight dominates. Engine: slightly better for Black. Sharp, so know the moves up to here. } *
 
 [Event "vs Vienna"]
 [Result "*"]
 [Orientation "black"]
 
-1. e4 e5 { 2.Nf3 is in chapters B1-B3. } 2. Nc3 Nf6 3. f4 (3. Bc4 Nc6 { Heads
+1. e4 e5 { 2.Nf3 has its own chapters: Italian, Ruy Lopez, Scotch and others. } 2. Nc3 Nf6 3. f4 (3. Bc4 Nc6 { Heads
 for Italian structures. 3...Nxe4!? is principled but leads to the
 Frankenstein-Dracula after 4.Qh5. } 4. d3 Bc5) (3. g3 d5 4. exd5 Nxd5 5. Bg2
 Nxc3 6. bxc3 Bd6) 3... d5 { ...d5! is the standard antidote to an early f4. } 4.
@@ -88,7 +87,7 @@ fxe5 Nxe4 5. Nf3 Be7 *
 [Result "*"]
 [Orientation "black"]
 
-1. e4 e5 { 2.Nf3 is in chapters B1-B3. } 2. f4 exf4 3. Nf3 (3. Bc4 Nf6 4. Nc3
+1. e4 e5 { 2.Nf3 has its own chapters: Italian, Ruy Lopez, Scotch and others. } 2. f4 exf4 3. Nf3 (3. Bc4 Nf6 4. Nc3
 c6) 3... d5 { Modern Defense: return the pawn if needed, develop fast, castle.
 Low-theory alternative: 2...Bc5 (declined). } 4. exd5 Nf6 5. Bc4 Nxd5 6. O-O Be7
 *
@@ -97,19 +96,19 @@ Low-theory alternative: 2...Bc5 (declined). } 4. exd5 Nf6 5. Bc4 Nxd5 6. O-O Be7
 [Result "*"]
 [Orientation "black"]
 
-1. e4 e5 { 2.Nf3 is in chapters B1-B3. } 2. Bc4 Nf6 3. d3 (3. d4 exd4 4. Nf3
+1. e4 e5 { 2.Nf3 has its own chapters: Italian, Ruy Lopez, Scotch and others. } 2. Bc4 Nf6 3. d3 (3. d4 exd4 4. Nf3
 Nxe4 { Urusov Gambit. Sharp; play through a few games first. } 5. Qxd4 Nf6 6.
 Bg5 Nc6 { Develop with tempo on the queen (Stockfish 18: about -0.6, Black
 better; 6...Be7 is only -0.2). } 7. Qe3+ Qe7 8. Bxf6 Qxe3+ 9. fxe3 gxf6 { Queens
 are off and you're a clean pawn up. The doubled f-pawns don't matter much with
-the bishop pair. }) 3... Nc6 4. Nf3 Bc5 { Transposes to your slow Italian (B1).
+the bishop pair. }) 3... Nc6 4. Nf3 Bc5 { Transposes to your slow Italian.
 } *
 
 [Event "vs Center Game and Danish"]
 [Result "*"]
 [Orientation "black"]
 
-1. e4 e5 { 2.Nf3 is in chapters B1-B3. } 2. d4 exd4 3. Qxd4 (3. c3 d5 { Danish:
+1. e4 e5 { 2.Nf3 has its own chapters: Italian, Ruy Lopez, Scotch and others. } 2. d4 exd4 3. Qxd4 (3. c3 d5 { Danish:
 same idea as against the Goring. } 4. exd5 Qxd5 5. cxd4 Nc6 6. Nf3 Bg4 7. Be2
 Bb4+ 8. Nc3) 3... Nc6 { Tempo on the queen. } 4. Qe3 Nf6 5. Nc3 Bb4 6. Bd2 O-O
 7. O-O-O Re8 *
@@ -118,7 +117,7 @@ Bb4+ 8. Nc3) 3... Nc6 { Tempo on the queen. } 4. Qe3 Nf6 5. Nc3 Bb4 6. Bd2 O-O
 [Result "*"]
 [Orientation "black"]
 
-1. e4 e5 { 2.Nf3 is in chapters B1-B3. } 2. Qh5 Nc6 3. Bc4 g6 { g6 and Nf6 shut
+1. e4 e5 { 2.Nf3 has its own chapters: Italian, Ruy Lopez, Scotch and others. } 2. Qh5 Nc6 3. Bc4 g6 { g6 and Nf6 shut
 down Scholar's Mate. Then develop with tempo on the queen. } 4. Qf3 Nf6 5. Ne2
 Bg7 *
 
@@ -169,13 +168,15 @@ if Black is careful about d5. } 10. Nd5 Nxd5 11. cxd5 c6 { Black breaks up the
 d5 pawn at once. }) (7. Be3 { The Gligoric: White keeps the tension and waits to
 see where Black's knight goes. } Ng4 { Hits the bishop: the main answer. } 8.
 Bg5 f6 9. Bh4 (9. Bc1 { The bishop goes home, so ...f6 has weakened Black a
-little for nothing. } Nc6 { Most played: pressure on d4. } 10. d5 Ne7 { A Mar
-del Plata structure, but White's bishop has gone back to c1. }) 9... Nc6 10. d5
-Ne7 { Black has gained ...f6 for free and plans ...Nh6, ...f5. }) 7... a5 {
-Secures c5 for a knight and stops b4. } 8. Bg5 (8. h3 Na6 { ...Na6-c5 is the
-standard plan against the Petrosian. }) (8. O-O Na6) (8. Be3 Ng4 { Hit the
-bishop at once. } 9. Bg5 f6 { The same trick as against 7.Be3. }) 8... h6 9. Bh4
-Na6 { Heading for c5; the queen often comes to e8 to unpin. } 10. Nd2 Qe8 {
+little for nothing. } Nc6 { Most played: pressure on d4. } 10. d5 Nd4 { The
+knight jumps in instead of going back. It can't be taken for free: after 11.Nxd4
+exd4 12.Qxd4? f5 the g7 bishop hits the queen. } 11. Nxd4 exd4 12. Nb5 f5 {
+Gives the d4 pawn support from the bishop and hits e4. Black is fine. }) 9...
+Nc6 10. d5 Ne7 { Black has gained ...f6 for free and plans ...Nh6, ...f5. })
+7... a5 { Secures c5 for a knight and stops b4. } 8. Bg5 (8. h3 Na6 { ...Na6-c5
+is the standard plan against the Petrosian. }) (8. O-O Na6) (8. Be3 Ng4 { Hit
+the bishop at once. } 9. Bg5 f6 { The same trick as against 7.Be3. }) 8... h6 9.
+Bh4 Na6 { Heading for c5; the queen often comes to e8 to unpin. } 10. Nd2 Qe8 {
 Unpins the knight on f6 and prepares ...Nh7 and ...f5. } *
 
 [Event "KID: Sämisch (5.f3)"]
@@ -286,7 +287,7 @@ e5 7. O-O c6 { Prepares ...a6 and ...b5, or ...Be6 and ...d5. } *
 
 1. d4 Nf6 2. Bf4 g6 { London System. The same setup every game, so beat it with
 a plan, not a reaction. Your two breaks: ...c5 with ...Qb6 hitting b2, or
-...Nfd7 and ...e5. If White's knight goes to c3 early, see B6 (play ...d5). 1.d4
+...Nfd7 and ...e5. If White's knight goes to c3 early, see the Jobava chapter (play ...d5). 1.d4
 Nf6 2.Nf3 g6 3.Bf4 transposes here. } 3. e3 Bg7 4. Nf3 (4. Nd2 O-O 5. Ngf3 d6 6.
 h3 Nfd7 { With White's knight on d2 rather than c3, ...Nfd7 prepares ...e5 with
 gain of time on the f4 bishop. }) (4. h4 { The aggressive London: h4-h5. Hit the
@@ -313,8 +314,7 @@ d1-h5. } *
 GAME: 2.Bf4 g6 3.Nc3 Bg7?! 4.e4! let White grab the center. The fix: answer an
 early Nc3 with ...d5 before ...Bg7. } 2. Bf4 (2. Nc3 d5 { Against 2.Nc3, play
 2...d5 at once (engine 0.00; 2...g6 3.e4 gives White a Pirc at about +0.8). Then
-3.Bf4 g6 transposes to the main line above, and 3.Nf3 g6 is the Barry Attack
-(B7). } 3. Bf4 (3. Bg5 { Veresov. ...Nbd7 avoids doubled pawns after Bxf6. }
+3.Bf4 g6 transposes to the main line above, and 3.Nf3 g6 is the Barry Attack, which has its own chapter. } 3. Bf4 (3. Bg5 { Veresov. ...Nbd7 avoids doubled pawns after Bxf6. }
 Nbd7 4. Nf3 (4. f3 c5 5. e4 dxe4 6. Qd2 h6 { White gambits for e4. Take, then
 kick the bishop and keep the pawn or return it for development. }) 4... h6 5.
 Bf4 c5 { Same ...c5 break as everywhere else in this repertoire. }) (3. e4 {
@@ -382,8 +382,8 @@ the bishop. } *
 [Result "*"]
 [Orientation "black"]
 
-1. d4 Nf6 2. Nf3 g6 { Other third moves: 3.Bf4 is B5, 3.Nc3 is B7, 3.Bg5 is B8.
-3.c4 and 3.g3 lead to main-line King's Indians (B10 onward). } 3. e3 Bg7 4. Bd3
+1. d4 Nf6 2. Nf3 g6 { Other third moves have their own chapters: 3.Bf4 (London), 3.Nc3 (Barry), 3.Bg5 (Torre).
+3.c4 and 3.g3 lead to main-line King's Indians. } 3. e3 Bg7 4. Bd3
 { Colle-style. White wants e4 or a Bd3 kingside attack. The King's Indian ...e5
 break hits its center hardest. } (4. b3 O-O 5. Bb2 d6 6. Be2 e5 { If dxe5, then
 ...Ng4 regains the pawn with play. }) 4... O-O 5. O-O (5. Nbd2 d6 6. e4 e5) 5...
@@ -392,3 +392,36 @@ dxe5 8. e4 Nc6) (6. e4 c5 { White went e4 in one go, so hit d4 with ...c5. After
 ...Bg4, d4 is under pressure. } 7. c3 cxd4 8. cxd4 Bg4) 6... Nc6 7. e4 e5 8. d5
 Ne7 { A King's Indian structure where White has spent extra time on c3 and e3.
 Plans: ...Nh5 and ...f5. } *
+
+[Event "vs Bird's Opening (1.f4)"]
+[Result "*"]
+[Orientation "black"]
+[Section "bird"]
+
+1. f4 d5 { Take the centre. White's f-pawn stops ...e5, so use ...d5. } 2. Nf3
+g6 { The bishop on g7 will look straight down the diagonal White has loosened. }
+3. e3 Bg7 4. Be2 Nf6 5. O-O O-O { Next: ...c5 and ...Nc6 with a comfortable
+game. } *
+
+[Event "vs Larsen's Opening (1.b3)"]
+[Result "*"]
+[Orientation "black"]
+[Section "larsen"]
+
+1. b3 e5 { White has not stopped ...e5, so take the centre. } 2. Bb2 Nc6 {
+Protect e5 with a developing move. } 3. e3 d5 { Two pawns in the centre, both
+supported. } 4. Bb5 { Attacks the defender of e5. } 4... Bd6 { Protects e5
+again. Next: ...Nf6 or ...Nge7 and castle. } *
+
+[Event "vs rare first moves (1.g3, 1.b4, 1.Nc3)"]
+[Result "*"]
+[Orientation "black"]
+[Section "rarefirst"]
+
+1. g3 (1. b4 e5 { The Orangutan. ...e5 attacks b4 at once. } 2. Bb2 Bxb4 { Trade
+the e-pawn for the b-pawn: a centre pawn goes, but you gain time. } 3. Bxe5 Nf6
+{ Develop and castle quickly. }) (1. Nc3 e5 { After 2.e4 Nf6 you are in your
+Vienna lines. } 2. Nf3 Nc6 { Protects e5. 3.e4 Nf6 is the Four Knights. }) 1...
+e5 { One rule covers every quiet first move: take the centre. Play ...e5 if
+White allows it, otherwise ...d5. } 2. Bg2 d5 3. d3 Nf6 4. Nf3 Nc6 { A King's
+Indian with colours reversed. You have the full centre. } *

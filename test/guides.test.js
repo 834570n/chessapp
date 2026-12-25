@@ -2,12 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildGuides, alternatives, keyPositions, linesInSection, GUIDES } from '../src/guides.js';
 import { parsePgnFile, walkTree, mainline, fenKey } from '../src/pgn.js';
-import { section, sectionFen } from '../src/openingMap.js';
+import { section, sectionAt } from '../src/openingMap.js';
 
 const text = readFileSync('public/data/guides.pgn', 'utf8');
 const games = parsePgnFile(text);
 const guides = buildGuides(text);
-const [evans, caro] = guides;
+const guideOf = (id) => guides.find((g) => g.id === id);
+const evans = guideOf('evans');
+const caro = guideOf('carokann');
 const lineNamed = (g, re) => g.lines.find((l) => re.test(l.name));
 
 describe('guide lines', () => {
@@ -20,7 +22,7 @@ describe('guide lines', () => {
     for (const k of ['Line', 'Group', 'Summary']) expect(g.headers[k], k).toBeTruthy();
     // Filed under a section whose position the line really reaches.
     expect(section(g.headers.Section)).toBeTruthy();
-    expect(mainline(g.root).some((n) => fenKey(n.fen) === fenKey(sectionFen(g.headers.Section)))).toBe(true);
+    expect(mainline(g.root).some((n) => sectionAt(n.fen)?.id === g.headers.Section)).toBe(true);
   });
 
   it('has at least one key position with an explanation and something drawn in every line', () => {
