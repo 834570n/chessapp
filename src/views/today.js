@@ -137,7 +137,7 @@ export function todayView(root, params, navigate) {
     const done = await getSetting('lessonsDone', {});
     if (destroyed) return;
     clear(root).append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: show }, '‹ Today')),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: show }, '‹ Today')),
       h('div', { class: 'section-head' }, h('h2', {}, 'Opening fundamentals'), h('p', { class: 'section-idea' }, 'Eight short lessons on how to play any opening, also when you don’t know the moves.')),
       h('div', { class: 'card' }, ...LESSONS.map((l, i) => h('button', { class: 'row slim path-row', onclick: () => openLesson(l, showCourse) },
         h('span', { class: `lesson-num ${done[l.id] ? 'done' : ''}`, 'aria-label': done[l.id] ? 'Finished' : '' }, done[l.id] ? '✓' : String(i + 1)),
@@ -186,7 +186,7 @@ export function todayView(root, params, navigate) {
       navigate('drill', { cards, title: u.name, plan: id, back: 'today' });
     };
     clear(root).append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: show }, '‹ Today')),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: show }, '‹ Today')),
       h('div', { class: 'section-head' }, h('h2', {}, sideDot(u), ` ${u.name}`), h('div', { class: 'muted' }, `${u.when}.`),
         h('div', { class: 'btnrow' },
           cards.length ? h('button', { class: 'btn accent', onclick: learn }, s && !s.paused ? 'Practise now' : s ? 'Resume and practise' : 'Start learning') : '',

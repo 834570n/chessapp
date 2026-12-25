@@ -96,7 +96,7 @@ export function openPositionEditor(container, { fen = `${START} w KQkq - 0 1`, o
         h('button', { class: 'btn accent', onclick: () => {
           try { onDone(buildFen(cg.getFen(), turn, [...castle].join(''))); } catch (e) { toast(e.message, 4000); }
         } }, 'Done'),
-        h('button', { class: 'btn', onclick: () => onCancel() }, 'Cancel'))))));
+        h('button', { class: 'btn', 'data-back': true, onclick: () => onCancel() }, 'Cancel'))))));
 
   const cg = Chessground(host, {
     fen: fen.split(' ')[0],

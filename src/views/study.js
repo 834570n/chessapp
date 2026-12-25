@@ -97,7 +97,7 @@ export function studyView(root, params, navigate) {
   function showGuide(guide, back = showList) {
     if (board) { board.destroy(); board = null; }
     clear(root).append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => back() }, '‹ Back')),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, '‹ Back')),
       guidePage(guide, { play: (g, line, ply) => playGuide(g, line, ply, () => showGuide(guide, back)), drill: (lines) => drillGuide(guide, lines) }));
     window.scrollTo(0, 0);
   }
@@ -105,7 +105,7 @@ export function studyView(root, params, navigate) {
   function playGuide(guide, line, ply, back) {
     if (board) board.destroy();
     const host = h('div');
-    clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => back() }, '‹ Back'), h('span', { class: 'muted small' }, guide.name)), host);
+    clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, '‹ Back'), h('span', { class: 'muted small' }, guide.name)), host);
     window.scrollTo(0, 0);
     const player = board = new GuidePlayer(host, guide, line, ply, {
       exit: () => back(),
@@ -294,7 +294,7 @@ export function studyView(root, params, navigate) {
     const subs = children(id);
     clear(root).append(
       h('div', { class: 'toolbar' },
-        h('button', { class: 'btn small', onclick: () => { state.set = 'map'; remember('map'); showList(); } }, '‹ Map'),
+        h('button', { class: 'btn small', 'data-back': true, onclick: () => { state.set = 'map'; remember('map'); showList(); } }, '‹ Map'),
         h('div', { class: 'spacer' }),
         guide ? h('button', { class: 'btn small accent', onclick: () => showGuide(guide, back) }, 'Walk through') : '',
         h('button', { class: 'btn small', onclick: () => openExplore(parseGame(`${s.moves} *`).root, 'end', back) }, 'Explore'),
@@ -436,7 +436,7 @@ export function studyView(root, params, navigate) {
     if (startNode === 'end') startNode = mainline(tree).at(-1);
     const panel = h('div');
     root.append(h('div', { class: 'toolbar' },
-      h('button', { class: 'btn small', onclick: () => back() }, '‹ Back'),
+      h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, '‹ Back'),
       h('div', { class: 'spacer' }),
       h('button', { class: 'btn small accent', onclick: () => saveToChapterPanel(panel) }, 'Save to chapter…'),
       menu([
@@ -540,7 +540,7 @@ export function studyView(root, params, navigate) {
     const gapsBtn = h('button', { class: 'btn small', onclick: () => runGaps(ch, gapsEl, gapsBtn) }, 'Find gaps');
     const lessonBtn = h('button', { class: 'btn small', onclick: () => navigate('drill', { lessonChapter: ch.id }) }, ch.kind === 'plan' ? 'Lesson' : 'Drill');
     root.append(h('div', { class: 'toolbar' },
-      h('button', { class: 'btn small', onclick: () => { if (canLeave()) back(); } }, '‹ Back'),
+      h('button', { class: 'btn small', 'data-back': true, onclick: () => { if (canLeave()) back(); } }, '‹ Back'),
       h('div', { class: 'spacer' }),
       ch.kind === 'repertoire' ? gapsBtn : '',
       ch.kind !== 'game' ? lessonBtn : '',

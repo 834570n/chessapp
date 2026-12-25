@@ -200,7 +200,7 @@ export function openReview(root, game, { fen = null, navigate, onBack, reopen, m
     })) : '';
 
   root.append(h('div', { class: 'toolbar game-bar' },
-    h('button', { class: 'btn small', onclick: onBack, 'aria-label': 'Back to games' }, '‹'),
+    h('button', { class: 'btn small', 'data-back': true, onclick: onBack, 'aria-label': 'Back to games' }, '‹'),
     h('div', { class: 'game-title', title: game.title }, game.title),
     analyzeBtn, menuEl));
   const links = h('div', { class: 'btnrow' },

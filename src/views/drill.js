@@ -152,7 +152,7 @@ export function drillView(root, params, navigate) {
     const info = h('div', { class: 'drill-info' });
     const controls = h('div', { class: 'btnrow' });
     root.append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => { engine.stop('drill'); for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; leave(); } }, params.back ? '‹ Today' : '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, title)),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { engine.stop('drill'); for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; leave(); } }, params.back ? '‹ Today' : '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, title)),
       h('div', { class: 'study-grid' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)),
     );
     if (cg) cg.destroy();
