@@ -22,14 +22,14 @@ describe('planDrills', () => {
     expect(skipped).not.toContain('The slow Italian: 3...Nf6 4.d3 Be7');
   });
 
-  it.each(['evans', 'italian', 'italianblack', 'kid'])('finds no disagreement between the %s guide and the repertoire', async (id) => {
+  it.each(guides.map((g) => g.id).filter((id) => id !== 'carokann'))('finds no disagreement between the %s guide and the repertoire', async (id) => {
     await load();
     const g = guide(id);
     expect(planDrills(g, g.lines, await repertoireIndex(g.side)).conflicts).toEqual([]);
   });
 
   // The Caro-Kann guide compares systems, so it may show two answers to one position.
-  it.each(['evans', 'italian', 'italianblack', 'kid'])('gives one move of yours per position in the %s guide', (id) => {
+  it.each(guides.map((g) => g.id).filter((id) => id !== 'carokann'))('gives one move of yours per position in the %s guide', (id) => {
     const g = guide(id);
     const seen = new Map();
     for (const l of g.lines.filter(canDrill)) {

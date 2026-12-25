@@ -62,7 +62,7 @@ describe('alternatives', () => {
 
 describe('linesInSection', () => {
   it('includes the sections below', () => {
-    expect(linesInSection(guides, 'carokann')).toHaveLength(caro.lines.length);
+    expect(linesInSection(guides, 'carokann')).toHaveLength(caro.lines.length + guideOf('carowhite').lines.length);
     expect(linesInSection(guides, 'ckexchange').map((x) => x.line.section)).toContain('ckpanov');
     expect(linesInSection(guides, 'najdorf')).toEqual([]);
   });

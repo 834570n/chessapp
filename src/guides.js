@@ -52,6 +52,76 @@ export const GUIDES = [
     ],
   },
   {
+    id: 'london', section: 'london', side: 'black', name: 'London and other quiet systems',
+    intro: 'White plays 1.d4 without c4 and builds the same set-up every game. You answer with your King’s Indian moves and one simple plan against each system.',
+    ideas: [
+      'Keep your set-up: ...Nf6, ...g6, ...Bg7, castle and ...d6.',
+      'The London bishop leaves b2 without a guard. Remember ...c5 and ...Qb6.',
+      'If White’s knight comes to c3 early, play ...d5 to stop e4.',
+      'White is slow in these openings, so ...e5 or ...c5 gives you an equal game.',
+    ],
+  },
+  {
+    id: 'sicilian', section: 'alapin', side: 'white', name: 'Against the Sicilian: 2.c3',
+    intro: 'The Sicilian, 1...c5, is one of the most popular answers to 1.e4. With 2.c3 you prepare a full centre and stay out of Black’s favourite lines.',
+    ideas: [
+      'c3 supports d4. If Black takes, take back with the c-pawn.',
+      'When Black’s queen lands on d5, develop around it and hit it with Nc3 once c3 is free.',
+      'When Black plays ...Nf6, chase the knight with e5.',
+      'With a lone pawn on d4, keep pieces on the board and play actively.',
+    ],
+  },
+  {
+    id: 'french', section: 'frenchadvance', side: 'white', name: 'Against the French: 3.e5',
+    intro: 'You close the centre and take space. Black will attack your d4 pawn with everything, so the whole opening is about holding it.',
+    ideas: [
+      'The e5 pawn takes f6 from Black’s knight and gives you room on the king’s side.',
+      'Protect d4 with c3, Nf3 and, if needed, a knight on c2.',
+      'Black’s c8 bishop is shut in. Don’t open the position for it.',
+      'Once d4 is safe, castle and play where you have more space.',
+    ],
+  },
+  {
+    id: 'carowhite', section: 'ckadvance', side: 'white', name: 'Against the Caro-Kann: 3.e5',
+    intro: 'The same space-gaining push as against the French. The difference is that Black’s bishop gets out to f5, and it becomes your target.',
+    ideas: [
+      'Take space with e5, then develop quietly: Nf3, Be2 and castle.',
+      'Hunt the f5 bishop with Nh4 when you are ready.',
+      'When Black attacks d4 with ...c5, support it with c3.',
+      'If Black shuts the bishop in with ...e6 first, you have a French with an extra move.',
+    ],
+  },
+  {
+    id: 'scandinavian', section: 'scandinavian', side: 'white', name: 'Against the Scandinavian',
+    intro: 'Black’s queen comes out on move two. You take the pawn, develop with gain of time and end up ahead without knowing much theory.',
+    ideas: [
+      'Nc3 attacks the queen and develops at once.',
+      'Then d4, Nf3 and Bc4: simple moves are enough.',
+      'With the queen on a5, Bd2 sets up a hidden attack on it.',
+      'If Black takes back with the knight, build a centre and chase it with c4.',
+    ],
+  },
+  {
+    id: 'ruy', section: 'ruy', side: 'black', name: 'Against the Ruy Lopez',
+    intro: 'White’s bishop goes to b5 and attacks the knight that protects e5. Your pawn is safer than it looks, and the first moves are easy to remember.',
+    ideas: [
+      'Ask the bishop with ...a6, then develop: ...Nf6, ...Be7.',
+      'After White’s Re1 the threat to e5 is real, so play ...b5 at once.',
+      'If White takes on c6, take back with the d-pawn.',
+      'Later, ...Na5 and ...c5 gain space on the queen’s side.',
+    ],
+  },
+  {
+    id: 'scotch', section: 'scotch', side: 'black', name: 'Against the Scotch and Four Knights',
+    intro: 'White opens the centre with 3.d4, or develops quietly with 3.Nc3. In both cases active pieces solve your problems.',
+    ideas: [
+      'Take on d4, then attack White’s knight with ...Bc5.',
+      '...Qf6 adds pressure on d4 and looks at f2.',
+      'In the Four Knights, copy White until you have castled.',
+      'When White allows it, take on e4 and fork with ...d5.',
+    ],
+  },
+  {
     id: 'carokann', section: 'carokann', side: 'black', name: 'Caro-Kann Defence',
     intro: 'Black prepares ...d5 with ...c6 and gets a structure with no weaknesses. The c8 bishop usually comes out before ...e6 closes the door.',
     ideas: [
