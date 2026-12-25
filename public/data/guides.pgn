@@ -315,8 +315,13 @@
 
 1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 Nd7 6. O-O Ne7 7. Nh4 { [%cal Gh4f5] White goes straight for the bishop. }
 7... c5! { [%key Hit the centre, not the knight] [%cal Gc5d4] Best. The knight on h4 no longer defends d4, so this is the moment. The engine considers 7...Bg6 clearly worse. }
-8. Nxf5 Nxf5 { [%cal Gf5d4] White has two bishops, but the f5 knight adds another attacker to d4. }
-9. c3 cxd4 10. cxd4 Qb6 { [%key Pressure on d4] [%csl Rd4,Rb2] [%cal Gb6d4,Gf5d4,Bb6b2] The standard plan against a closed centre: attack the base of the chain. } *
+8. c3 { [%cal Gc3d4] White props up d4 instead of hurrying to take the bishop. }
+8... Be4 { [%csl Yf5] [%cal Bf5e4] The bishop sidesteps the h4 knight. Masters choose this most often. }
+9. Nd2 { [%cal Gd2e4] Attacks the bishop in its new spot. }
+9... Nc6 { [%key The queen sees h4] [%csl Rh4,Rd4] [%cal Gc6d4,Gd8h4] One move, two jobs: the knight hits d4 and uncovers the queen's attack on the h4 knight. }
+10. Nxe4 dxe4 { [%csl Rh4,Ye4] White has the bishop pair, but the h4 knight is still attacked. }
+11. g3 { [%cal Gg3h4] Protects the knight. }
+11... Be7 { [%cal Be7h4,Bc5d4] Black develops with another look at h4 and keeps the tension on d4. White has two bishops; Black has quick, active pieces. } *
 
 [Event "Caro-Kann: Advance, 5...c5"]
 [Guide "carokann"]
