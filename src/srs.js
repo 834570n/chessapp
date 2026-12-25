@@ -1,7 +1,8 @@
 // Spaced repetition for repertoire positions (SM-2 style).
 import { Chess } from 'chess.js';
 import { parseGame, fenKey, walkTree, pathTo, mainline } from './pgn.js';
-import { allSrs, putSrs, deleteSrs, allChapters } from './db.js';
+import { allSrs, putSrs, deleteSrs, allChapters, getSetting, setSetting } from './db.js';
+import { textHash } from './repertoire.js';
 
 const DAY = 24 * 3600 * 1000;
 
@@ -84,12 +85,24 @@ function repairSchedule(c) {
   };
 }
 
+// What the cards were last made from: this version of the app and the text of every chapter.
+function cardSource(chapters) {
+  const version = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev';
+  return textHash(JSON.stringify([version, ...chapters.map((c) => [c.id, c.name, c.orientation, textHash(c.pgn)])]));
+}
+
 // Bring the drill cards in line with the repertoire chapters: add new positions, update
-// changed ones (keeping their schedule), and delete cards no chapter contains any more.
+// changed ones (keeping their schedule), and delete cards no chapter contains any more. Reading
+// every chapter is slow on a phone, so while they are unchanged only the schedules are checked.
 export async function syncSrsFromChapters() {
   const chapters = (await allChapters()).filter((c) => c.kind === 'repertoire');
-  const wanted = wantedCards(chapters);
+  const source = cardSource(chapters);
   const existing = new Map((await allSrs()).map((r) => [r.key, r]));
+  if (await getSetting('cardsFor') === source) {
+    for (const c of existing.values()) { const sound = repairSchedule(c); if (sound !== c) await putSrs(sound); }
+    return 0;
+  }
+  const wanted = wantedCards(chapters);
   let added = 0;
   for (const [key, pos] of wanted) {
     const ex = existing.get(key);
@@ -102,6 +115,7 @@ export async function syncSrsFromChapters() {
     }
   }
   for (const key of existing.keys()) if (!wanted.has(key)) await deleteSrs(key);
+  await setSetting('cardsFor', source);
   return added;
 }
 

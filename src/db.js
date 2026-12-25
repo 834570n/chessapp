@@ -42,7 +42,7 @@ export async function getSetting(key, fallback = null) {
 export const SYNCED_SETTINGS = ['reviewLog', 'dailyGoal', 'focusSections', 'chesscomUser', 'lichessUser', 'syncMonths',
   'explorerSpeeds', 'explorerRatings', 'explorerSource', 'drillContext', 'drillFlow', 'openingPath', 'lessonsDone', 'mistakeCards'];
 // Credentials and per-device bookkeeping never leave the device (backups or sync).
-const DEVICE_ONLY = new Set(['lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor']);
+const DEVICE_ONLY = new Set(['lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor', 'cardsFor']);
 
 // `stamp: false` saves a value the app made up itself, which must not win over a real choice
 // made on another device.
@@ -107,6 +107,7 @@ export async function applySynced(data, settingKeys) {
     for (const rec of data[s] || []) await tx.objectStore(s).put(rec);
   }
   for (const k of settingKeys) if (data.settings && k in data.settings) await tx.objectStore('settings').put(data.settings[k], k);
+  await tx.objectStore('settings').delete('cardsFor'); // these cards may come from another version
   await tx.done;
 }
 

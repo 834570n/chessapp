@@ -5,5 +5,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['test/setup.js'],
+    testTimeout: 20000, // some tests install the whole bundle, which is slow on GitHub's machines
   },
 });
