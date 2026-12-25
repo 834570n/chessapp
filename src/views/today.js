@@ -202,5 +202,5 @@ export function todayView(root, params, navigate) {
   }
 
   if (params.opening) showOpening(params.opening); else if (params.course) showCourse(); else show();
-  return { destroy() { destroyed = true; close(); } };
+  return { destroy() { destroyed = true; close(); }, busy: () => !!playing };
 }

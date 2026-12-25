@@ -38,6 +38,16 @@ const fetchBundleText = async (file) => {
   return res.text();
 };
 
+// Fingerprints of every bundle so far, oldest first: [{version, chapters: {id: hash}}].
+export async function loadBundleHashes({ fetchText = fetchBundleText } = {}) {
+  const out = [];
+  for (let v = 1; v <= BUNDLE_VERSION; v++) {
+    const chapters = JSON.parse(await fetchText(v < BUNDLE_VERSION ? `data/bundle-v${v}.json` : 'data/bundle.json'));
+    out.push({ version: v, chapters: v < BUNDLE_VERSION ? chapters : chapters.chapters });
+  }
+  return out;
+}
+
 const chapterName = (headers) => (headers.Event && headers.Event !== '?' ? headers.Event
   : `${headers.White || '?'} - ${headers.Black || '?'}${headers.Date ? ` (${headers.Date.slice(0, 4)})` : ''}`);
 const libraryId = (prefix, headers, n) => `${prefix}-lib-${slug(`${headers.White}-${headers.Black}-${headers.Date}-${headers.Event}`)}-${n}`;
@@ -49,6 +59,9 @@ export function bundleEntries(text, set) {
     return { id: set === 'library' ? libraryId('b', headers, n) : `b-${set}-${slug(chapterName(headers))}`, pgn: g.trim() + '\n' };
   });
 }
+
+// The date of chapters installed on a new device: older than anything done on another device.
+const FIRST_INSTALL = 1;
 
 // Bundled chapters change between versions. data/bundle.json fingerprints the current
 // bundle, and data/bundle-v<N>.json each earlier one, so an upgrade can tell which chapters
@@ -75,7 +88,7 @@ export async function seedIfNeeded(force = false, { fetchText = fetchBundleText 
     const old = seeded >= BUNDLE_VERSION ? current.chapters : JSON.parse(await fetchText(`data/bundle-v${seeded}.json`));
     keep = await retireOldChapters(old, new Map(entries.map((e) => [e.id, e.pgn])), { restore: force });
   }
-  for (let i = 0; i < BUNDLES.length; i++) await importPgnText(texts[i], BUNDLES[i].set, { prefix: 'b', skip: keep });
+  for (let i = 0; i < BUNDLES.length; i++) await importPgnText(texts[i], BUNDLES[i].set, { prefix: 'b', skip: keep, updated: seeded ? Date.now() : FIRST_INSTALL });
   await setSetting('bundleVersion', BUNDLE_VERSION);
   return true;
 }
@@ -100,7 +113,7 @@ async function retireOldChapters(old, next, { restore = false } = {}) {
 
 // Import PGN text as chapters into a set. Library games can be marked `level: 'club'`; the
 // others count as master games. Returns number of chapters added/updated.
-export async function importPgnText(text, set, { prefix = 'u', skip = new Set(), level = null } = {}) {
+export async function importPgnText(text, set, { prefix = 'u', skip = new Set(), level = null, updated = Date.now() } = {}) {
   const games = splitGames(text);
   const existing = await chaptersBySet(set);
   let order = existing.length;
@@ -124,7 +137,7 @@ export async function importPgnText(text, set, { prefix = 'u', skip = new Set(),
       kind: chapterKind(set, name),
       order: prev ? prev.order : order++,
       headers: { White: headers.White, Black: headers.Black, Date: headers.Date, ECO: headers.ECO, Event: headers.Event, Result: headers.Result, Section: headers.Section },
-      updated: Date.now(),
+      updated: prev && prev.pgn === pgn ? prev.updated : updated, // the same text is not a change
     });
     n++;
   }

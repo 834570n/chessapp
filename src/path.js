@@ -225,7 +225,7 @@ export async function loadPath() {
   const { chapterSectionOf: sectionOf } = await loadSectionIndex();
   const units = buildUnits({ chapters, cards: await allSrs(), sectionOf });
   let state = await getSetting('openingPath', null);
-  if (!state) { state = defaultPath(units); await setSetting('openingPath', state); }
+  if (!state) { state = defaultPath(units); await setSetting('openingPath', state, { stamp: false }); }
   const orderOf = new Map(chapters.map((c, i) => [c.id, c.order ?? i]));
   const order = (chapterIds) => learnOrder({ sectionOf, orderOf, chapterIds });
   return { units, state, order };
@@ -234,7 +234,7 @@ export async function loadPath() {
 // Start an opening, or change its stage or pause it.
 export async function updatePath(id, change) {
   const { state } = await loadPath();
-  const next = { ...state, [id]: { stage: 1, paused: false, ...state[id], ...change } };
+  const next = { ...state, [id]: { stage: 1, paused: false, ...state[id], ...change, at: Date.now() } };
   await setSetting('openingPath', next);
   return next;
 }

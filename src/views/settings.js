@@ -1,12 +1,12 @@
 // Settings: explorer and your level, game accounts, device sync, engine, backups.
 import { h, clear, toast, download, pickFile, fmtDate } from '../ui.js';
-import { getSetting, setSetting, exportBackup, importBackup, wipeAll } from '../db.js';
+import { getSetting, setSetting, exportBackup, wipeAll } from '../db.js';
 import { engine, fullEngineCached, downloadFullEngine } from '../engine.js';
 import { seedIfNeeded } from '../repertoire.js';
 import { syncSrsFromChapters } from '../srs.js';
 import { invalidateLocalExplorer } from '../explorer.js';
 import { DEFAULT_RATINGS, RATING_BANDS, bandLabel, bandsForChessCom, levelText } from '../explorerPanel.js';
-import { syncNow } from '../sync.js';
+import { syncNow, importBackup } from '../sync.js';
 
 export function settingsView(root) {
   async function render() {
@@ -138,13 +138,13 @@ export function settingsView(root) {
         field('GitHub token', ghToken, h('span', {}, 'Create a fine-grained token at ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'github.com/settings/personal-access-tokens'), ' with only Account permissions › Gists: Read and write, and paste it on each device. It stays on the device. A secret gist is unlisted, not encrypted: anyone with its address can read it.')),
         h('div', { class: 'btnrow' }, syncBtn, syncStatus)),
       h('div', { class: 'card' }, h('h2', {}, 'Backup'),
-        h('p', { class: 'muted' }, 'Export a backup file, or import one, to carry everything over by hand. Tokens are never included.'),
+        h('p', { class: 'muted' }, 'Export a backup file, or import one, to carry everything over by hand. Importing adds to what is on this device: newer progress here is kept. Tokens are never included.'),
         h('div', { class: 'btnrow' },
           h('button', { class: 'btn', onclick: async () => download(`chess-study-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportBackup())) }, 'Export backup'),
           h('button', { class: 'btn', onclick: async () => {
             const f = await pickFile('.json,application/json');
             if (!f) return;
-            try { await importBackup(JSON.parse(f.text)); toast('Backup imported'); render(); } catch (e) { toast(e.message); }
+            try { await importBackup(JSON.parse(f.text)); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Backup imported'); render(); } catch (e) { toast(e.message); }
           } }, 'Import backup'))),
       h('div', { class: 'card' }, h('h2', {}, 'Repertoire files'),
         h('p', { class: 'muted' }, 'Reload the bundled repertoire, plans and starter library. Bundled chapters you edited are kept as "(my edits)" copies; your own chapters, drill progress and games are kept.'),

@@ -13,7 +13,8 @@ import { drillView } from './views/drill.js';
 import { gamesView } from './views/games.js';
 import { libraryView } from './views/library.js';
 import { settingsView } from './views/settings.js';
-import { hasUnsavedWork } from './board.js';
+import { hasUnsavedWork, boardOpen } from './board.js';
+import { reviewsRunning } from './chesscom.js';
 
 const TABS = [
   { id: 'today', label: 'Today', icon: '☀', view: todayView },
@@ -48,7 +49,7 @@ export function navigate(tabId, params = {}) {
 window.addEventListener('app:navigate', (e) => navigate(e.detail.tab, e.detail.params || {}));
 
 for (const t of TABS.filter((x) => !x.hidden)) {
-  nav.append(h('button', { 'data-tab': t.id, onclick: () => navigate(t.id) }, h('span', { class: 'ti' }, t.icon), h('span', { class: 'tl' }, t.label)));
+  nav.append(h('button', { 'data-tab': t.id, onclick: () => { navigate(t.id); reloadIfReady(); } }, h('span', { class: 'ti' }, t.icon), h('span', { class: 'tl' }, t.label)));
 }
 
 function updateNet() {
@@ -62,8 +63,18 @@ updateNet();
 // A home-screen app on iPhone is resumed from the background rather than relaunched, so it
 // would only notice a new version on a cold start. Check whenever the app comes back to the
 // foreground (and hourly), unless there are unsaved edits: an update reloads the page.
+// A new version reloads the page once it is installed. In the middle of a drill, lesson, game or
+// review that waits until you move to another tab, or put the app away.
+let updateReady = false;
+const busy = () => !!current?.busy?.() || boardOpen() || reviewsRunning();
+function reloadIfReady() {
+  if (updateReady && !busy()) { updateReady = false; location.reload(); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') reloadIfReady(); });
+
 registerSW({
   immediate: true,
+  onNeedReload() { updateReady = true; reloadIfReady(); },
   onOfflineReady() { toast('Ready to work offline'); },
   onNeedRefresh() { toast('Update available: reopen the app to load it', 5000); },
   onRegisteredSW(_url, reg) {

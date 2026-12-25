@@ -44,8 +44,10 @@ export const SYNCED_SETTINGS = ['reviewLog', 'dailyGoal', 'focusSections', 'ches
 // Credentials and per-device bookkeeping never leave the device (backups or sync).
 const DEVICE_ONLY = new Set(['lichessToken', 'githubToken', 'gistId', 'lastDeviceSync']);
 
-export async function setSetting(key, value) {
-  if (SYNCED_SETTINGS.includes(key)) {
+// `stamp: false` saves a value the app made up itself, which must not win over a real choice
+// made on another device.
+export async function setSetting(key, value, { stamp = true } = {}) {
+  if (stamp && SYNCED_SETTINGS.includes(key)) {
     const d = await db();
     const times = (await d.get('settings', 'settingTimes')) || {};
     await d.put('settings', { ...times, [key]: Date.now() }, 'settingTimes');
@@ -95,17 +97,7 @@ export async function exportBackup() {
   return data;
 }
 
-export async function importBackup(data, { merge = true } = {}) {
-  if (!data || data.app !== 'chess-study') throw new Error('Not a Chess Study backup file');
-  const d = await db();
-  const tx = d.transaction(['chapters', 'srs', 'games', 'settings'], 'readwrite');
-  if (!merge) for (const s of ['chapters', 'srs', 'games', 'settings']) await tx.objectStore(s).clear();
-  for (const s of ['chapters', 'srs', 'games']) for (const rec of data[s] || []) await tx.objectStore(s).put(rec);
-  for (const [k, v] of Object.entries(data.settings || {})) await tx.objectStore('settings').put(v, k);
-  await tx.done;
-}
-
-// Device sync: replace chapters, drill cards and games with the merged set, and write the
+// Device sync and backup import: replace chapters, drill cards and games with the merged set, and write the
 // synced settings. Other settings (engine, tokens, bundle version) are left alone.
 export async function applySynced(data, settingKeys) {
   const d = await db();

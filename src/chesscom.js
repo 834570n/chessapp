@@ -151,6 +151,7 @@ export async function analyzeGameMoves(engine, game, { depth = 12, onProgress, s
 // Reviews under way, by game id. They keep going when you leave the game, so a view that
 // opens it again can pick its review up: {progress, onProgress, done: Promise}.
 const reviews = new Map();
+export function reviewsRunning() { return reviews.size > 0; }
 export function runningReview(id) { return reviews.get(id) || null; }
 export function startReview(engine, game, { depth, save } = {}) {
   if (reviews.has(game.id)) return reviews.get(game.id);
