@@ -205,6 +205,7 @@ export function openReview(root, game, { fen = null, navigate, onBack, reopen, m
     analyzeBtn, menuEl));
   const links = h('div', { class: 'btnrow' },
     h('button', { class: 'btn small', title: 'Take the moves up to this position to the free board, to explore and save into a chapter', onclick: () => navigate('study', { freePgn: board.linePgn() }) }, 'Open on free board'),
+    myColor && a?.version === 2 && a.flags.some((f) => f.best) ? h('button', { class: 'btn small accent', onclick: () => navigate('mistakes', { game: game.record.id }) }, 'Practise my mistakes') : '',
     game.link ? h('a', { class: 'btn small', href: game.link.href, target: '_blank', rel: 'noopener' }, game.link.label) : '');
   const host = h('div');
   root.append(host);

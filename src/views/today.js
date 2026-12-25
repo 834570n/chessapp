@@ -6,6 +6,7 @@ import { getSetting } from '../db.js';
 import { treeFromMoves, mainline } from '../pgn.js';
 import { PATH, STAGES, loadPath, updatePath, pathCards, todaySession, stageProgress, nextUnit, unit as unitById } from '../path.js';
 
+import { loadMistakes, readyMistakes } from '../mistakes.js';
 import { LESSONS, nextLesson } from '../lessons.js';
 import { playLesson } from './lesson.js';
 import { richText } from '../glossary.js';
@@ -126,6 +127,12 @@ export function todayView(root, params, navigate) {
         h('button', { class: `btn ${resume ? '' : 'accent'}`, onclick: () => navigate('play') }, resume ? 'New game' : 'Play')));
   }
 
+  function mistakesCard(n) {
+    return n ? h('div', { class: 'card' }, h('h2', {}, 'From your own games'),
+      h('p', {}, `${count(n, 'position')} where you can find a better move than the one you played.`),
+      h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => navigate('mistakes', { back: 'today' }) }, 'Practise my mistakes'))) : '';
+  }
+
   async function showCourse() {
     const done = await getSetting('lessonsDone', {});
     if (destroyed) return;
@@ -143,6 +150,7 @@ export function todayView(root, params, navigate) {
     const data = await load();
     const lessonsDone = await getSetting('lessonsDone', {});
     const unfinished = await getSetting('practiceGame', null);
+    const mistakes = readyMistakes(await loadMistakes()).length;
     if (destroyed) return;
     const { units, state } = data;
     const usable = PATH.filter((u) => units.get(u.id).cards.length);
@@ -150,6 +158,7 @@ export function todayView(root, params, navigate) {
     const ahead = usable.filter((u) => !state[u.id]);
     clear(root).append(
       heroCard(data),
+      mistakesCard(mistakes),
       courseCard(lessonsDone),
       playCard(unfinished),
       h('div', { class: 'card' }, h('h2', {}, 'Openings you are learning'),

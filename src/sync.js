@@ -9,7 +9,7 @@
 //  - drill cards: the copy reviewed (or rescheduled) last wins;
 //  - games: union; an analysed copy wins over an unanalysed one;
 //  - review log: per day, the larger count; learning path: opening by opening, the last change;
-//    finished lessons: union; other synced settings: the newer change.
+//    finished lessons: union; mistakes from your games: each one's last review; other synced settings: the newer change.
 import { exportBackup, applySynced, getSetting, setSetting, SYNCED_SETTINGS } from './db.js';
 import { loadBundleHashes, textHash } from './repertoire.js';
 
@@ -86,6 +86,11 @@ export function mergeData(local, remote, { bundles = [] } = {}) {
   settings.reviewLog = log;
   if (ls.openingPath || rs.openingPath) settings.openingPath = mergePaths(ls.openingPath || {}, rs.openingPath);
   if (ls.lessonsDone || rs.lessonsDone) settings.lessonsDone = { ...rs.lessonsDone, ...ls.lessonsDone };
+  if (ls.mistakeCards || rs.mistakeCards) {
+    const cards = { ...rs.mistakeCards };
+    for (const [id, c] of Object.entries(ls.mistakeCards || {})) if (!cards[id] || stamp(c) >= stamp(cards[id])) cards[id] = c;
+    settings.mistakeCards = cards;
+  }
   return { app: 'chess-study', version: local.version, exportedAt: new Date().toISOString(), chapters, srs, games, settings };
 }
 
