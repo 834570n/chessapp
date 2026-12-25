@@ -419,3 +419,12 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 .term-sheet { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
 .term-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; width: min(100%, 320px); }
 .term-box h3 { margin: 0; } .term-box p { margin: 6px 0 12px; }
+
+/* Practice games */
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.levels .btn.option { flex-direction: column; align-items: flex-start; gap: 2px; }
+.levels .btn.chosen { border-color: var(--accent); background: #1f3326; }
+.practice-coach .comment { white-space: normal; min-height: 66px; }
+.practice-coach .comment > :first-child { margin-top: 0; }
+.practice-coach h3 { margin: 0; font-size: 17px; }
+.practice-moves { font-size: 14px; }

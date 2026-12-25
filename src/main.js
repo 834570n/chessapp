@@ -8,6 +8,7 @@ import { seedIfNeeded } from './repertoire.js';
 import { syncSrsFromChapters } from './srs.js';
 import { todayView } from './views/today.js';
 import { studyView } from './views/study.js';
+import { practiceView } from './views/practice.js';
 import { drillView } from './views/drill.js';
 import { gamesView } from './views/games.js';
 import { libraryView } from './views/library.js';
@@ -20,7 +21,8 @@ const TABS = [
   { id: 'drill', label: 'Drill', icon: '⟳', view: drillView },
   { id: 'games', label: 'My Games', icon: '♟', view: gamesView },
   { id: 'library', label: 'Library', icon: '♛', view: libraryView },
-  { id: 'settings', label: 'Settings', icon: '⚙', view: settingsView, header: true },
+  { id: 'settings', label: 'Settings', icon: '⚙', view: settingsView, hidden: true },
+  { id: 'play', view: practiceView, hidden: true },
 ];
 
 const app = document.getElementById('app');
@@ -35,7 +37,7 @@ export function navigate(tabId, params = {}) {
   const tab = TABS.find((t) => t.id === tabId) || TABS[0];
   if (current && current.canLeave && !current.canLeave()) return;
   if (current && current.destroy) current.destroy();
-  for (const b of [...nav.children, gear]) b.classList.toggle('active', b.dataset.tab === tab.id);
+  for (const b of [...nav.children, gear]) b.classList.toggle('active', b.dataset.tab === (tab.id === 'play' ? 'today' : tab.id));
   clear(main);
   current = tab.view(main, params, navigate) || null;
   const hash = `#${tab.id}`;
@@ -45,7 +47,7 @@ export function navigate(tabId, params = {}) {
 // Panels deep inside a view (the explorer's game lists) open other tabs through this event.
 window.addEventListener('app:navigate', (e) => navigate(e.detail.tab, e.detail.params || {}));
 
-for (const t of TABS.filter((x) => !x.header)) {
+for (const t of TABS.filter((x) => !x.hidden)) {
   nav.append(h('button', { 'data-tab': t.id, onclick: () => navigate(t.id) }, h('span', { class: 'ti' }, t.icon), h('span', { class: 'tl' }, t.label)));
 }
 

@@ -78,7 +78,7 @@ export function gamesView(root, params, navigate) {
   function resultIcon(s) { return s === 1 ? '🟢' : s === 0.5 ? '⚪' : '🔴'; }
 
   function report(games) {
-    const r = deviationReport(games);
+    const r = deviationReport(games.filter((g) => g.source !== 'practice')); // real games only
     const section = (title, items, kind) => {
       const box = h('div', { class: 'card' }, h('h2', {}, title));
       if (!items.length) box.append(h('p', { class: 'muted' }, 'Nothing here yet.'));
