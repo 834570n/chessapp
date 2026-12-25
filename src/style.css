@@ -327,3 +327,43 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 .also-chip { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font-size: 12.5px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .also-chip.transposed { border-color: #2b4363; }
 .also-chip.more { color: var(--muted); }
+
+/* Game review: coach card under the board, explaining the current move */
+.mv.hl-inaccuracy { color: var(--blue); }
+.mv.hl-good { color: var(--accent2); font-weight: 700; }
+.mv.hl-theirs { text-decoration: underline dotted; text-underline-offset: 3px; }
+.coach-card { background: #1c2533; border: 1px solid #2c3a50; border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.coach-row { display: flex; align-items: flex-start; gap: 8px; }
+.coach-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.coach-next { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.btn.jump { width: 40px; height: 40px; padding: 0; justify-content: center; font-size: 22px; line-height: 1; flex: none; }
+.game-bar { flex-wrap: nowrap; }
+.game-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 13.5px; font-weight: 600; }
+.coach-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.coach-text, .coach-better, .coach-book { margin: 0; font-size: 14px; line-height: 1.45; }
+.coach-better { color: var(--accent2); }
+.coach-book { color: var(--warn); }
+.sev { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--panel2); white-space: nowrap; }
+.sev.blunder { color: var(--bad); } .sev.mistake { color: var(--warn); } .sev.inaccuracy { color: var(--blue); }
+.sev.good { color: var(--accent2); } .sev.book { background: none; padding: 0; }
+.evalgraph { height: 40px; cursor: pointer; border-radius: 6px; overflow: hidden; background: #2b2b2b; }
+.evalgraph svg { width: 100%; height: 100%; display: block; }
+.evalgraph .area { fill: #e6e8ec; opacity: .85; }
+.evalgraph .mid { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.evalgraph .cur { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.evalgraph .dot { stroke: #1c2533; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.evalgraph .dot.blunder { fill: var(--bad); } .evalgraph .dot.mistake { fill: var(--warn); }
+.evalgraph .dot.inaccuracy { fill: var(--blue); } .evalgraph .dot.good { fill: var(--accent2); }
+@media (max-width: 899px) {
+  /* The coach card shows in the Moves panel only. */
+  .side-col[data-panel="book"] .coach, .side-col[data-panel="edit"] .coach { display: none; }
+  /* One line for the opening name and title, so the board doesn't move up and down as the
+     name gets longer or shorter from move to move. */
+  .opening-name, .study-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Review boards on short screens: shrink the board so the explanation below it stays on
+     screen with it. */
+  .evalgraph { height: 28px; }
+  /* Review boards stay pinned at any phone height, so scrolling the notes never hides them. */
+  .has-coach .board-col { position: sticky; top: calc(43px + env(safe-area-inset-top, 0px)); z-index: 3; background: var(--bg); padding-bottom: 8px; box-shadow: 0 8px 12px -10px rgba(0,0,0,.7); }
+  .has-coach .cg-wrap-outer { max-width: max(250px, min(560px, calc(100dvh - 430px - env(safe-area-inset-top, 0px) - var(--safe-b)))); margin: 0 auto; }
+}

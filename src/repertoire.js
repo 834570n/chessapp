@@ -95,8 +95,9 @@ async function retireOldChapters(old, next, { restore = false } = {}) {
   return keep;
 }
 
-// Import PGN text as chapters into a set. Returns number of chapters added/updated.
-export async function importPgnText(text, set, { prefix = 'u', skip = new Set() } = {}) {
+// Import PGN text as chapters into a set. Library games can be marked `level: 'club'`; the
+// others count as master games. Returns number of chapters added/updated.
+export async function importPgnText(text, set, { prefix = 'u', skip = new Set(), level = null } = {}) {
   const games = splitGames(text);
   const existing = await chaptersBySet(set);
   let order = existing.length;
@@ -111,8 +112,12 @@ export async function importPgnText(text, set, { prefix = 'u', skip = new Set() 
     const prev = set === 'library' ? existing.find((c) => c.id === libId) : existing.find((c) => c.name === name);
     const id = prev ? prev.id : set === 'library' ? libId : `${prefix}-${set}-${slug(name)}`;
     if (skip.has(id)) { n++; continue; }
+    const pgn = g.trim() + '\n';
+    const lv = level || (prev && prev.level);
     await putChapter({
-      id, set, name, orientation, pgn: g.trim() + '\n',
+      id, set, name, orientation, pgn,
+      ...(lv ? { level: lv } : {}),
+      ...(prev && prev.analysis && prev.pgn === pgn ? { analysis: prev.analysis } : {}),
       kind: chapterKind(set, name),
       order: prev ? prev.order : order++,
       headers: { White: headers.White, Black: headers.Black, Date: headers.Date, ECO: headers.ECO, Event: headers.Event, Result: headers.Result, Section: headers.Section },

@@ -2,19 +2,20 @@
 import { h, clear, toast, fmtDate } from '../ui.js';
 import { allGames, getGame, getSetting, setSetting } from '../db.js';
 import { syncLichess } from '../lichess.js';
-import { syncChessCom, analyzeDeviations, analyzeGameMoves, deviationReport, gameNodes } from '../chesscom.js';
-import { treeFromMoves, fenKey } from '../pgn.js';
+import { syncChessCom, analyzeDeviations, deviationReport } from '../chesscom.js';
 import { makeDueNow } from '../srs.js';
-import { engine } from '../engine.js';
-import { StudyBoard } from '../board.js';
 import { invalidateLocalExplorer } from '../explorer.js';
+import { openReview, myReviewGame, moveNo } from '../gameReview.js';
 
 export function gamesView(root, params, navigate) {
-  let board = null;
+  let screen = null; // the open review, if any
+  let closed = false; // another tab is on screen: leave the page alone
+  const close = () => { if (screen) screen.destroy(); screen = null; };
   let tab = params.tab || 'games';
 
   async function home() {
-    if (board) { board.destroy(); board = null; }
+    if (closed) return;
+    close();
     clear(root);
     const user = await getSetting('chesscomUser', '');
     const userInput = h('input', { class: 'input', placeholder: 'Chess.com username', value: user, autocapitalize: 'off', autocorrect: 'off' });
@@ -38,13 +39,14 @@ export function gamesView(root, params, navigate) {
         invalidateLocalExplorer('mine');
         await setSetting('lastSync', Date.now());
         toast(`Synced: ${n} new game(s)`);
-        home();
+        if (!screen) home(); // not if you opened a game meanwhile
       } catch (e) {
         status.textContent = '';
         toast(e.message, 5000);
       } finally { syncBtn.disabled = false; }
     } }, 'Sync games');
     const last = await getSetting('lastSync', 0);
+    if (closed) return;
     root.append(
       h('div', { class: 'card compact' }, h('div', { class: 'syncrow' }, userInput, liInput, syncBtn), h('div', { class: 'muted small' }, last ? `Last sync ${fmtDate(last)}. ` : '', status)),
       h('div', { class: 'chips' },
@@ -52,6 +54,7 @@ export function gamesView(root, params, navigate) {
         h('button', { class: `chip ${tab === 'report' ? 'active' : ''}`, onclick: () => { tab = 'report'; home(); } }, 'Where I go wrong')),
     );
     const games = await allGames();
+    if (closed) return;
     if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
     if (tab === 'report') return report(games);
     const list = h('div', { class: 'list' });
@@ -72,7 +75,6 @@ export function gamesView(root, params, navigate) {
     root.append(list);
   }
 
-  function moveNo(ply) { const n = Math.floor(ply / 2) + 1; return ply % 2 === 0 ? `${n}.` : `${n}…`; }
   function resultIcon(s) { return s === 1 ? '🟢' : s === 0.5 ? '⚪' : '🔴'; }
 
   function report(games) {
@@ -102,57 +104,12 @@ export function gamesView(root, params, navigate) {
 
   async function openGame(id, fen = null) {
     const g = await getGame(id);
-    if (board) board.destroy();
-    clear(root);
-    const nodes = gameNodes(g.pgn);
-    const tree = treeFromMoves(nodes.slice(1).map((n) => n.san));
-    // map plies to tree nodes
-    const byPly = [tree];
-    let n = tree;
-    while (n.children.length) { n = n.children[0]; byPly.push(n); }
-    const highlights = new Map();
-    const d = g.deviation || {};
-    if ((d.type === 'me' || d.type === 'opponent') && byPly[d.ply + 1]) highlights.set(byPly[d.ply + 1].id, d.type === 'me' ? 'hl-bad' : 'hl-warn');
-    if (g.analysis) for (const f of g.analysis.flags) if (byPly[f.ply + 1]) highlights.set(byPly[f.ply + 1].id, f.severity === 'blunder' ? 'hl-blunder' : 'hl-mistake');
-    if (d.type === 'me' || d.type === 'opponent') byPly[d.ply + 1].comment = d.type === 'me'
-      ? `You left your repertoire here. Repertoire move: ${d.expected.join(' / ')} (${d.name}).`
-      : `Your opponent left your prep here (prep had ${d.expected.join(' / ')}). Good candidate to extend your repertoire.`;
-    if (g.analysis) for (const f of g.analysis.flags) {
-      const node = byPly[f.ply + 1];
-      if (node) node.comment = `${node.comment ? node.comment + ' ' : ''}${f.severity === 'blunder' ? '??' : '?'} Engine: ${f.played} loses ${f.loss.toFixed(1)}; best was ${f.best}.`;
-    }
-    const analyzeBtn = h('button', { class: 'btn small', onclick: async () => {
-      analyzeBtn.disabled = true;
-      try {
-        const kind = await getSetting('engineKind', 'lite');
-        await engine.start(kind, await getSetting('bridgeUrl', 'ws://localhost:8765'));
-        await analyzeGameMoves(engine, g, { depth: await getSetting('gameDepth', 12), onProgress: (p) => (analyzeBtn.textContent = `Analyzing ${Math.round(p * 100)}%`) });
-        toast('Analysis done');
-        openGame(id);
-      } catch (e) { toast(e.message); analyzeBtn.disabled = false; }
-    } }, g.analysis ? 'Re-analyze my moves' : 'Analyze my moves (SF19)');
-    const flagList = g.analysis && g.analysis.flags.length
-      ? h('div', { class: 'card compact' }, h('b', {}, 'Engine flags'), ...g.analysis.flags.map((f) => h('div', { class: 'flag', onclick: () => board.goto(byPly[f.ply + 1]) }, `${moveNo(f.ply)}${f.played} ${f.severity === 'blunder' ? '??' : '?'} (−${f.loss.toFixed(1)}) · best ${f.best}`)))
-      : '';
-    root.append(h('div', { class: 'toolbar' },
-      h('button', { class: 'btn small', onclick: home }, '‹ Games'),
-      h('div', { class: 'spacer' }),
-      analyzeBtn,
-      h('button', { class: 'btn small', title: 'Take the moves up to this position to the free board, to explore and save into a chapter', onclick: () => navigate('study', { freePgn: board.linePgn() }) }, 'Open on free board'),
-      h('a', { class: 'btn small', href: g.id, target: '_blank', rel: 'noopener' }, g.source === 'lichess' ? 'Lichess' : 'Chess.com')));
-    const host = h('div');
-    root.append(host);
-    const at = fen ? byPly.find((x) => fenKey(x.fen) === fenKey(fen)) : null;
-    const start = at || ((d.type === 'me' || d.type === 'opponent') ? byPly[d.ply + 1] : null);
-    board = new StudyBoard(host, {
-      root: tree, title: `${g.white} (${g.whiteRating}) – ${g.black} (${g.blackRating}) · ${g.myResult}`,
-      orientation: g.myColor, startNode: start, highlights, extra: flagList,
-      onTransposition: (e, fen) => navigate('study', { chapter: e.id, fen }),
-    });
+    if (closed) return;
+    if (!g) return home();
+    close();
+    screen = openReview(root, myReviewGame(g), { fen, navigate, onBack: home, reopen: (at) => openGame(id, at) });
   }
 
   if (params.game) openGame(params.game, params.fen); else home();
-  return { destroy() { if (board) board.destroy(); } };
+  return { destroy() { closed = true; close(); } };
 }
-
-export { fenKey };

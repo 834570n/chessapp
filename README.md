@@ -8,9 +8,13 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 | --- | --- |
 | Study | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with your focus openings (Evans Gambit, King's Indian) pinned on top. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. Also lists by set: White, Black, Ideas (plans and annotated games), Basics (fundamentals of the common openings). Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
 | Drill | Spaced repetition over every repertoire position where it's your move (487 positions from the bundled files). Each position is played out from the moves that lead to it, and after a right answer the drill carries on along the same line. Daily goal and streak, progress per chapter, and **Trouble spots** (the positions you miss most). **Lesson mode** plays through every line of one chapter. |
-| My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and runs a Stockfish 19 pass over your moves. **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
-| Library | Grandmaster games with search. Starter set: Immortal Game, Evergreen Game, Opera Game, Kasparov–Anand 1995. Import any PGN collection. |
+| My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and opens it in the **game review**. **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
+| Library | **Masters** and **Club** games with search, each opening in the game review. Import any PGN collection into either list; add club games from Lichess by game link, or by username (the player's latest 20 games) where Lichess allows it. A game can be moved between the lists from its ⋯ menu. |
 | Settings | Chess.com username, engine choice, depth, backup export/import. |
+
+## Game review
+
+Your games, master games and club games share one review screen. **Analyze game** runs Stockfish 19 over every position, then shows a graph of White's winning chances, marks inaccuracies, mistakes and blunders with an explanation and the better move, and lets you step through the key moments. The screen also marks where the game left your repertoire. In your own games the review is written from your side; in master and club games it covers both players, and the repertoire check uses whichever of your two repertoires the game follows longest. Reviews are saved with the game and work offline.
 
 ## Opening explorer
 
@@ -85,7 +89,7 @@ npm run preview   # serve dist/ locally (offline mode works on localhost)
 npm test          # unit tests (Vitest); also run before every deploy
 ```
 
-Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine review), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
+Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
 
 ## Licenses
 
