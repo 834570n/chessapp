@@ -9,12 +9,14 @@ import { syncSrsFromChapters } from './srs.js';
 import { todayView } from './views/today.js';
 import { studyView } from './views/study.js';
 import { practiceView } from './views/practice.js';
+import { mistakesView } from './views/mistakes.js';
 import { drillView } from './views/drill.js';
 import { gamesView } from './views/games.js';
 import { libraryView } from './views/library.js';
 import { settingsView } from './views/settings.js';
 import { hasUnsavedWork, boardOpen } from './board.js';
 import { reviewsRunning } from './chesscom.js';
+import { runningBatch } from './mistakes.js';
 
 const TABS = [
   { id: 'today', label: 'Today', icon: '☀', view: todayView },
@@ -23,7 +25,8 @@ const TABS = [
   { id: 'games', label: 'My Games', icon: '♟', view: gamesView },
   { id: 'library', label: 'Library', icon: '♛', view: libraryView },
   { id: 'settings', label: 'Settings', icon: '⚙', view: settingsView, hidden: true },
-  { id: 'play', view: practiceView, hidden: true },
+  { id: 'play', view: practiceView, hidden: true, under: 'today' },
+  { id: 'mistakes', view: mistakesView, hidden: true, under: 'games' },
 ];
 
 const app = document.getElementById('app');
@@ -38,7 +41,7 @@ export function navigate(tabId, params = {}) {
   const tab = TABS.find((t) => t.id === tabId) || TABS[0];
   if (current && current.canLeave && !current.canLeave()) return;
   if (current && current.destroy) current.destroy();
-  for (const b of [...nav.children, gear]) b.classList.toggle('active', b.dataset.tab === (tab.id === 'play' ? 'today' : tab.id));
+  for (const b of [...nav.children, gear]) b.classList.toggle('active', b.dataset.tab === (tab.under || tab.id));
   clear(main);
   current = tab.view(main, params, navigate) || null;
   const hash = `#${tab.id}`;
@@ -66,7 +69,7 @@ updateNet();
 // A new version reloads the page once it is installed. In the middle of a drill, lesson, game or
 // review that waits until you move to another tab, or put the app away.
 let updateReady = false;
-const busy = () => !!current?.busy?.() || boardOpen() || reviewsRunning();
+const busy = () => !!current?.busy?.() || boardOpen() || reviewsRunning() || !!runningBatch();
 function reloadIfReady() {
   if (updateReady && !busy()) { updateReady = false; location.reload(); }
 }

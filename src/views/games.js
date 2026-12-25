@@ -6,6 +6,8 @@ import { syncChessCom, refreshDeviations, deviationReport } from '../chesscom.js
 import { makeDueNow, seenKeys } from '../srs.js';
 import { fenKey } from '../pgn.js';
 import { invalidateLocalExplorer } from '../explorer.js';
+import { engine } from '../engine.js';
+import { BATCH, mistakeList, readyMistakes, waitingForReview, reviewBatch, runningBatch } from '../mistakes.js';
 import { openReview, myReviewGame, moveNo } from '../gameReview.js';
 
 export function gamesView(root, params, navigate) {
@@ -14,8 +16,11 @@ export function gamesView(root, params, navigate) {
   const close = () => { if (screen) screen.destroy(); screen = null; };
   let tab = params.tab || 'games';
 
+  let drawn = 0; // only the latest call of home() may draw
   async function home() {
     if (closed) return;
+    const turn = ++drawn;
+    const stale = () => closed || turn !== drawn;
     close();
     clear(root);
     const user = await getSetting('chesscomUser', '');
@@ -52,7 +57,7 @@ export function gamesView(root, params, navigate) {
       } finally { syncBtn.disabled = false; }
     } }, 'Sync games');
     const last = await getSetting('lastSync', 0);
-    if (closed) return;
+    if (stale()) return;
     root.append(
       h('div', { class: 'card compact' }, h('div', { class: 'syncrow' }, userInput, liInput, syncBtn), h('div', { class: 'muted small' }, last ? `Last sync ${fmtDate(last)}. ` : '', status)),
       h('div', { class: 'chips' },
@@ -62,8 +67,11 @@ export function gamesView(root, params, navigate) {
     await refreshDeviations(); // your lines may have changed since the last visit
     const games = await allGames();
     const seen = await seenKeys();
-    if (closed) return;
+    if (stale()) return;
     if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
+    const mistakes = await mistakesCard(games);
+    if (stale()) return;
+    root.append(mistakes);
     if (tab === 'report') return report(games, seen);
     const list = h('div', { class: 'list' });
     for (const g of games.slice(0, 300)) {
@@ -82,6 +90,46 @@ export function gamesView(root, params, navigate) {
         h('span', { class: 'chev' }, '›')));
     }
     root.append(list);
+  }
+
+  // Practise your mistakes, and review the latest games to find more of them.
+  async function mistakesCard(games) {
+    const list = mistakeList(games, await getSetting('mistakeCards', {}));
+    const ready = readyMistakes(list).length;
+    const waiting = waitingForReview(games);
+    const status = h('p', { class: 'muted small', 'aria-live': 'polite' });
+    const n = Math.min(BATCH, waiting.length);
+    const reviewBtn = h('button', { class: `btn ${ready ? '' : 'accent'}`, onclick: () => (runningBatch() ? stop() : review()) }, `Analyze my latest ${n === 1 ? 'game' : `${n} games`}`);
+    const show = (b) => {
+      reviewBtn.textContent = b.stopping ? 'Stopping after this game…' : 'Stop';
+      reviewBtn.disabled = b.stopping;
+      status.textContent = `Analyzing game ${Math.min(b.done + 1, b.total)} of ${b.total}: ${Math.round(b.progress * 100)}%. You can use the rest of the app meanwhile.`;
+    };
+    const stop = () => { runningBatch().stopping = true; show(runningBatch()); };
+    const follow = async (finished) => {
+      runningBatch().onChange = show;
+      show(runningBatch());
+      try { await finished; } catch (e) { toast(`Analysis stopped: ${e.message}`, 5000); }
+      if (!closed && !screen) home();
+    };
+    const review = async () => {
+      reviewBtn.disabled = true;
+      try {
+        await engine.start(await getSetting('engineKind', 'lite'), await getSetting('bridgeUrl', 'ws://localhost:8765'));
+        const finished = reviewBatch(engine, waiting.slice(0, BATCH), { depth: await getSetting('gameDepth', 12) });
+        reviewBtn.disabled = false;
+        follow(finished);
+      } catch (e) { toast(e.message, 5000); reviewBtn.disabled = false; }
+    };
+    if (runningBatch()) follow(runningBatch().finished);
+    if (!list.length && !waiting.length) return '';
+    return h('div', { class: 'card' }, h('h2', {}, 'Learn from my mistakes'),
+      h('p', {}, ready ? `${ready} position${ready === 1 ? '' : 's'} from your games where you can find a better move.`
+        : list.length ? 'Nothing to repeat right now. Analyze more games, or come back later.'
+          : 'Analyze your games, and your biggest mistakes become positions to practise.'),
+      h('div', { class: 'btnrow' },
+        ready ? h('button', { class: 'btn accent', onclick: () => navigate('mistakes') }, 'Practise my mistakes') : '',
+        waiting.length || runningBatch() ? reviewBtn : ''), status);
   }
 
   function resultIcon(s) { return s === 1 ? '🟢' : s === 0.5 ? '⚪' : '🔴'; }
@@ -119,6 +167,7 @@ export function gamesView(root, params, navigate) {
     if (closed) return;
     if (!g) return home();
     close();
+    drawn++;
     screen = openReview(root, myReviewGame(g, seen), { fen, navigate, onBack: home, reopen: (at) => openGame(id, at) });
   }
 

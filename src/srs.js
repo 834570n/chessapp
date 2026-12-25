@@ -146,10 +146,16 @@ export async function srsStats() {
 // A right answer before the card is due says little about remembering it, so it leaves the
 // schedule as it was. (A card just missed is due within minutes and starts over.)
 export async function grade(card, g) {
+  const c = schedule(card, g);
+  await putSrs(c);
+  return c;
+}
+
+// Pure: the card with its schedule after an answer.
+export function schedule(card, g) {
   const c = { ...card, seen: true };
   if (g !== 'again' && card.seen && card.reps > 0 && card.due > Date.now()) {
     c.lastReview = Date.now();
-    await putSrs(c);
     return c;
   }
   if (g === 'again') {
@@ -168,7 +174,6 @@ export async function grade(card, g) {
     c.due = Date.now() + c.interval * DAY;
   }
   c.lastReview = Date.now();
-  await putSrs(c);
   return c;
 }
 
