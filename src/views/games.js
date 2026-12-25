@@ -2,7 +2,7 @@
 import { h, clear, toast, fmtDate } from '../ui.js';
 import { allGames, getGame, getSetting, setSetting } from '../db.js';
 import { syncLichess } from '../lichess.js';
-import { syncChessCom, analyzeDeviations, analyzeGameMoves, deviationReport, gameNodes } from '../chesscom.js';
+import { syncChessCom, analyzeDeviations, startReview, runningReview, deviationReport, gameNodes } from '../chesscom.js';
 import { treeFromMoves, fenKey } from '../pgn.js';
 import { makeDueNow } from '../srs.js';
 import { engine } from '../engine.js';
@@ -12,8 +12,10 @@ import { invalidateLocalExplorer } from '../explorer.js';
 export function gamesView(root, params, navigate) {
   let board = null;
   let tab = params.tab || 'games';
+  let closed = false; // another tab is on screen: leave the page alone
 
   async function home() {
+    if (closed) return;
     if (board) { board.destroy(); board = null; }
     clear(root);
     const user = await getSetting('chesscomUser', '');
@@ -38,13 +40,14 @@ export function gamesView(root, params, navigate) {
         invalidateLocalExplorer('mine');
         await setSetting('lastSync', Date.now());
         toast(`Synced: ${n} new game(s)`);
-        home();
+        if (!board) home(); // not if you opened a game meanwhile
       } catch (e) {
         status.textContent = '';
         toast(e.message, 5000);
       } finally { syncBtn.disabled = false; }
     } }, 'Sync games');
     const last = await getSetting('lastSync', 0);
+    if (closed) return;
     root.append(
       h('div', { class: 'card compact' }, h('div', { class: 'syncrow' }, userInput, liInput, syncBtn), h('div', { class: 'muted small' }, last ? `Last sync ${fmtDate(last)}. ` : '', status)),
       h('div', { class: 'chips' },
@@ -52,6 +55,7 @@ export function gamesView(root, params, navigate) {
         h('button', { class: `chip ${tab === 'report' ? 'active' : ''}`, onclick: () => { tab = 'report'; home(); } }, 'Where I go wrong')),
     );
     const games = await allGames();
+    if (closed) return;
     if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
     if (tab === 'report') return report(games);
     const list = h('div', { class: 'list' });
@@ -102,6 +106,7 @@ export function gamesView(root, params, navigate) {
 
   async function openGame(id, fen = null) {
     const g = await getGame(id);
+    if (closed) return;
     if (board) board.destroy();
     clear(root);
     const nodes = gameNodes(g.pgn);
@@ -121,16 +126,32 @@ export function gamesView(root, params, navigate) {
       const node = byPly[f.ply + 1];
       if (node) node.comment = `${node.comment ? node.comment + ' ' : ''}${f.severity === 'blunder' ? '??' : '?'} Engine: ${f.played} loses ${f.loss.toFixed(1)}; best was ${f.best}.`;
     }
+    const analyzeLabel = g.analysis ? 'Re-analyze my moves' : 'Analyze my moves (SF19)';
     const analyzeBtn = h('button', { class: 'btn small', onclick: async () => {
       analyzeBtn.disabled = true;
+      const here = board;
       try {
         const kind = await getSetting('engineKind', 'lite');
         await engine.start(kind, await getSetting('bridgeUrl', 'ws://localhost:8765'));
-        await analyzeGameMoves(engine, g, { depth: await getSetting('gameDepth', 12), onProgress: (p) => (analyzeBtn.textContent = `Analyzing ${Math.round(p * 100)}%`) });
+        const review = startReview(engine, g, { depth: await getSetting('gameDepth', 12) });
+        followReview(review, here);
+        await review.done;
         toast('Analysis done');
-        openGame(id);
-      } catch (e) { toast(e.message); analyzeBtn.disabled = false; }
-    } }, g.analysis ? 'Re-analyze my moves' : 'Analyze my moves (SF19)');
+      } catch (e) { toast(e.message); analyzeBtn.disabled = false; analyzeBtn.textContent = analyzeLabel; }
+    } }, analyzeLabel);
+    // Show a review's progress, then its result, for as long as `on` is the board on screen.
+    const followReview = (review, on) => {
+      const show = (p) => (analyzeBtn.textContent = `Analyzing ${Math.round(p * 100)}%`);
+      analyzeBtn.disabled = true;
+      show(review.progress);
+      review.onProgress = show;
+      review.done.then(() => {
+        if (closed || board !== on) return;
+        let at = on.node; // stay at the move you had stepped to (or where your own line left the game)
+        while (at.parent && !byPly.includes(at)) at = at.parent;
+        openGame(id, at.fen);
+      }, () => { analyzeBtn.disabled = false; analyzeBtn.textContent = analyzeLabel; });
+    };
     const flagList = g.analysis && g.analysis.flags.length
       ? h('div', { class: 'card compact' }, h('b', {}, 'Engine flags'), ...g.analysis.flags.map((f) => h('div', { class: 'flag', onclick: () => board.goto(byPly[f.ply + 1]) }, `${moveNo(f.ply)}${f.played} ${f.severity === 'blunder' ? '??' : '?'} (−${f.loss.toFixed(1)}) · best ${f.best}`)))
       : '';
@@ -149,10 +170,11 @@ export function gamesView(root, params, navigate) {
       orientation: g.myColor, startNode: start, highlights, extra: flagList,
       onTransposition: (e, fen) => navigate('study', { chapter: e.id, fen }),
     });
+    if (runningReview(id)) followReview(runningReview(id), board);
   }
 
   if (params.game) openGame(params.game, params.fen); else home();
-  return { destroy() { if (board) board.destroy(); } };
+  return { destroy() { closed = true; if (board) board.destroy(); } };
 }
 
 export { fenKey };

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { putChapter, deleteChapter, allSrs } from '../src/db.js';
+import { putChapter, deleteChapter, allSrs, putSrs } from '../src/db.js';
 import { syncSrsFromChapters, dueCards, grade } from '../src/srs.js';
 import { importPgnText } from '../src/repertoire.js';
 import { parseGame, fenKey } from '../src/pgn.js';
@@ -94,6 +94,50 @@ describe('syncSrsFromChapters', () => {
     const cards = await allSrs();
     expect(cards.length).toBeGreaterThan(100);
     expect(cards.filter((c) => !isScheduled(c))).toEqual([]);
+  });
+});
+
+// Versions before December 2026 stored positions shared between chapters without a schedule.
+// The third successful review then gave them no due date, and they never came back.
+describe('cards damaged by the old shared-position bug', () => {
+  const setUp = async (fields) => {
+    await putChapter(chapter('a', '1. e4 e5 2. Nf3 *'));
+    await putChapter(chapter('b', '1. e4 c5 2. Nf3 *'));
+    await syncSrsFromChapters();
+    const e4 = (await allSrs()).find((c) => c.san === 'e4');
+    const { due, interval, ease, reps, lapses, seen, ...position } = e4;
+    await putSrs({ ...position, ...fields });
+    await syncSrsFromChapters();
+    return () => allSrs().then((l) => l.find((c) => c.san === 'e4'));
+  };
+
+  it('brings back a card that had stopped coming up, keeping its history', async () => {
+    const e4 = await setUp({ due: NaN, interval: NaN, ease: NaN, reps: 3, seen: true, lastReview: 5 });
+    expect((await dueCards()).filter((c) => c.seen).map((c) => c.san)).toEqual(['e4']);
+    expect(await e4()).toMatchObject({ reps: 3, lastReview: 5, seen: true });
+    const after = await grade(await e4(), 'good');
+    expect(isScheduled(after)).toBe(true);
+    expect(after.interval).toBeGreaterThan(4);
+  });
+
+  it('repairs a card before it gets stuck, without changing its due date', async () => {
+    const due = Date.now() + 1e8;
+    const e4 = await setUp({ due, interval: 4, ease: NaN, reps: 2, seen: true });
+    expect(await e4()).toMatchObject({ due, interval: 4, reps: 2, ease: 2.5 });
+    expect(isScheduled(await grade(await e4(), 'good'))).toBe(true);
+  });
+
+  it('repairs a card that was never reviewed, and one restored from a backup file', async () => {
+    let e4 = await setUp({});
+    expect(await e4()).toMatchObject({ seen: false, ease: 2.5, interval: 0, reps: 0, lapses: 0 });
+    e4 = await setUp({ due: null, interval: null, ease: null, reps: 4, seen: true });
+    expect(isScheduled(await e4())).toBe(true);
+  });
+
+  it('keeps a shared starting position coming back through many reviews', async () => {
+    const e4 = await setUp({});
+    for (let i = 0; i < 6; i++) await grade(await e4(), 'good');
+    expect(isScheduled(await e4())).toBe(true);
   });
 });
 

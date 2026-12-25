@@ -170,7 +170,7 @@ export class StudyBoard {
     this.explorer.destroy();
     window.removeEventListener('keydown', this.keyHandler);
     window.removeEventListener('beforeunload', this.unloadHandler);
-    engine.stop();
+    engine.stop(this);
     if (this.cg) this.cg.destroy();
   }
 
@@ -499,7 +499,7 @@ export class StudyBoard {
     this.engineBtn.classList.toggle('on', this.engineOn);
     this.engineEl.classList.toggle('hidden', !this.engineOn);
     this.evalBar.classList.toggle('on', this.engineOn);
-    if (!this.engineOn) { engine.stop(); this.update(); return; }
+    if (!this.engineOn) { engine.stop(this); this.update(); return; }
     this.engineEl.textContent = 'Starting Stockfish 19…';
     try {
       const kind = await getSetting('engineKind', 'lite');
@@ -522,12 +522,17 @@ export class StudyBoard {
     const depth = await getSetting('engineDepth', 20);
     const multipv = await getSetting('engineMultiPv', 3);
     const token = (this.engineToken = Symbol('job'));
-    engine.stop();
-    await engine.analyse(fen, { depth, multipv }, ({ depth: d, lines }) => {
-      if (this.destroyed || this.engineToken !== token || this.node.fen !== fen) return;
-      this.engineLines = lines.map((l) => ({ ...l, fen }));
-      this.renderEngine(d);
-    });
+    engine.stop(this);
+    if (this.destroyed || !this.engineOn) return;
+    try {
+      await engine.analyse(fen, { depth, multipv, owner: this }, ({ depth: d, lines }) => {
+        if (this.destroyed || this.engineToken !== token || this.node.fen !== fen) return;
+        this.engineLines = lines.map((l) => ({ ...l, fen }));
+        this.renderEngine(d);
+      });
+    } catch (e) {
+      if (!this.destroyed && this.engineToken === token) this.engineEl.textContent = `Engine error: ${e.message}`;
+    }
   }
 
   renderEngine(depth) {

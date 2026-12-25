@@ -63,7 +63,8 @@ export function gameNodes(pgn) {
 }
 
 // Find where a game left the repertoire.
-// Returns {ply, type: 'me'|'opponent'|'complete'|'none', played, expected[], fen, chapterId, name}
+// Returns {ply, type: 'me'|'opponent'|'complete'|'none', played, expected[], fen, chapterId, name,
+// entered: whether any position after the start was in the repertoire (left on move one: false)}
 export function findDeviation(nodes, myColor, idx) {
   const myTurn = myColor === 'white' ? 'w' : 'b';
   let lastIn = null;
@@ -88,6 +89,7 @@ export function findDeviation(nodes, myColor, idx) {
       expected: [...e.moves.values()],
       chapterId: e.chapterId,
       name: e.name,
+      entered: i > 0 || nodes.slice(1).some((n) => idx.has(fenKey(n.fen))),
     };
   }
   return lastIn === null ? { type: 'none' } : { type: 'complete', ply: lastIn };
@@ -135,8 +137,24 @@ export async function analyzeGameMoves(engine, game, { depth = 12, onProgress } 
     }
   }
   const analysis = { depth, evals: evals.map((e) => e.score), flags, at: Date.now() };
-  await putGame({ ...game, analysis });
+  // The game may have been compared with the repertoire again while the engine ran.
+  await putGame({ ...game, ...(await getGame(game.id)), analysis });
   return analysis;
+}
+
+// Reviews under way, by game id. They keep going when you leave the game, so a view that
+// opens it again can pick its review up: {progress, onProgress, done: Promise}.
+const reviews = new Map();
+export function runningReview(id) { return reviews.get(id) || null; }
+export function startReview(engine, game, { depth } = {}) {
+  if (reviews.has(game.id)) return reviews.get(game.id);
+  const review = { progress: 0, onProgress: null };
+  reviews.set(game.id, review);
+  review.done = analyzeGameMoves(engine, game, {
+    depth,
+    onProgress: (p) => { review.progress = p; if (review.onProgress) review.onProgress(p); },
+  }).finally(() => reviews.delete(game.id));
+  return review;
 }
 
 function clamp(v) { return Math.max(-10, Math.min(10, v)); }
@@ -149,6 +167,9 @@ export function deviationReport(games) {
   for (const g of games) {
     const d = g.deviation;
     if (!d) continue;
+    // The starting position is in every repertoire, so a game that never entered it shows up
+    // as leaving on move one. It counts here and is still listed with the move played.
+    if (d.ply === 0 && !d.entered && (d.type === 'me' || d.type === 'opponent')) outOf.none++;
     if (d.type === 'none' || d.type === 'complete') { outOf[d.type]++; continue; }
     const k = `${g.myColor}|${fenKey(d.fen)}`;
     const map = d.type === 'me' ? mine : theirs;
