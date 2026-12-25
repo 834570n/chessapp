@@ -22,7 +22,9 @@ const REPLACED_NOTES = [/^PLAN: The slow Italian\. Keep the light-squared bishop
   // Notes that named chapters by their old codes, or sent you to a reference book (version 4).
   /\b[WBP]\d+b?\b|\bMCO\b/,
   // Notes replaced by a plain reason for the same move (version 5).
-  /^The point of the Scandinavian for White/, /^Classical Scotch: easy/, /^Tempo on the queen/, /^White skipped h3/, /^The key move\. It stops e4/, /^Prevents e4 and kills/, /^\.\.\.c5: same break as against the London\. Your game/, /^Move orders that reach/];
+  /^The point of the Scandinavian for White/, /^Classical Scotch: easy/, /^Tempo on the queen/, /^White skipped h3/, /^The key move\. It stops e4/, /^Prevents e4 and kills/, /^\.\.\.c5: same break as against the London\. Your game/, /^Move orders that reach/,
+  // Wrong: ...d6 opens the c8 bishop's diagonal (version 6).
+  /^Black's \.\.\.d6 shut his own c8 bishop/];
 const replacedMoves = new Set();
 const replacedPositions = new Set();
 for (const line of REPLACED) {
@@ -123,6 +125,9 @@ describe('version 4 bundle', () => {
     expect(answer('black', '1. f4 *')).toEqual(['d5']);
     for (const m of ['1. b3 *', '1. g3 *', '1. b4 *', '1. Nc3 *']) expect(answer('black', m), m).toEqual(['e5']);
     expect(answer('white', '1. e4 e5 2. Nf3 f6 *')).toEqual(['Nxe5']);
+    // Slow moves after 1.e4 e5 (version 6): Black always has an answer.
+    for (const m of ['2. d3', '2. h3', '2. a3', '2. c3', '2. Nf3 Nc6 3. d3', '2. Nf3 Nc6 3. h3']) expect(answer('black', `1. e4 e5 ${m} *`), m).toEqual(['Nf6']);
+    for (const m of ['1. d3', '1. e3', '1. h4']) expect(answer('black', `${m} *`), m).toEqual(['e5']);
     expect(answer('white', '1. e4 b6 *')).toEqual(['d4']);
     expect(answer('white', '1. e4 Nc6 *')).toEqual(['Nf3']);
   });

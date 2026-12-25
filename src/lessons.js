@@ -44,7 +44,7 @@ export const LESSONS = [
         { text: 'When only the rook is attacked', ok: true, why: 'Right. The rule is about the king. The rook may be attacked.' },
         { text: 'When the king has moved and gone back', why: 'No. Once the king has moved, castling is gone for the whole game.' },
         { text: 'When a bishop still stands between king and rook', why: 'No. Every square between them has to be empty.' }] },
-      { moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6', ask: 'You have castled and your opponent has a bishop aimed at your king. Which pawns should you leave alone if you can?', options: [
+      { moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 d6', ask: 'You have castled and your opponent has a bishop aimed at your king. Which pawns should you leave alone if you can?', options: [
         { text: 'The three pawns in front of my castled king', ok: true, why: 'Yes. Each step they take leaves a hole. A quiet h3 is sometimes useful, but don’t do it out of habit.' },
         { text: 'The centre pawns', why: 'Those are the ones you do want to use. Look after the pawns in front of the king.' },
         { text: 'None, pawns are free to move', why: 'Pawns can never go back, so the ones guarding your king matter most.' }] },

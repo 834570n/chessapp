@@ -18,7 +18,9 @@ export const BUNDLES = [
 // 4: line corrections (King's Indian, French, Alapin, Caro-Kann), chapters for rare replies and
 //    first moves, and notes that name chapters instead of old codes.
 // 5: a plain reason for the first moves of the main openings; chapter notes moved off the moves.
-export const BUNDLE_VERSION = 5;
+// 6: chapters for quiet second moves and slow first moves as Black, and for Black's odd replies
+//    in the Italian.
+export const BUNDLE_VERSION = 6;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';

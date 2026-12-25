@@ -484,3 +484,24 @@ Vienna lines. } 2. Nf3 Nc6 { Protects e5. 3.e4 Nf6 is the Four Knights. }) 1...
 e5 { One rule covers every quiet first move: take the centre. Play ...e5 if
 White allows it, otherwise ...d5. } 2. Bg2 d5 3. d3 Nf6 4. Nf3 Nc6 { A King's
 Indian with colours reversed. You have the full centre. } *
+
+[Event "vs quiet moves after 1.e4 e5 (2.d3, 2.h3, 2.c3)"]
+[Result "*"]
+[Orientation "black"]
+[Section "quiet"]
+
+1. e4 e5 2. d3 (2. h3 Nf6 { White spent a move on the edge, so you get to attack first: e4 is hanging. } 3. Nc3 (3. d3 d5 { White is slow, so take the centre. }) 3... d5 { With an extra move you can open the centre at once. } 4. exd5 Nxd5 5. Nxd5 Qxd5 { The queen is safe here, because the knight that could chase it is gone. }) (2. a3 Nf6 { Another free move. Develop and attack e4. } 3. Nc3 d5 { Take your share of the centre while White is behind. } 4. exd5 Nxd5) (2. c3 Nf6 { White wants d4, and c3 is no longer free for the knight. Attack e4 now. } 3. d4 (3. d3 d5 { White backed off, so take the centre. }) 3... Nxe4 { Take the pawn: e4 has no defender. } 4. dxe5 Bc5 { Develops and aims at f2, right next to White's king. Next: ...d5 and castle. }) (2. Qf3 Nc6 { The queen took the knight's best square. Develop, and look at d4. } 3. Bc4 Nf6 { This blocks the queen's path to f7, so there is no mate. } 4. Ne2 Bc5 5. d3 d6 { You have developed naturally. Next: castle. }) (2. Nf3 Nc6 3. h3 (3. d3 Nf6 { The same position as after 2.d3. } 4. Be2 (4. c3 d5 { White plays slowly, so take the centre. } 5. Nbd2 Be7) (4. g3 d5 { White plays slowly, so take the centre. } 5. exd5 Nxd5 6. Bg2 Be7 { Next: castle. }) 4... d5) 3... Nf6 { Attack e4. White's h3 did nothing for the centre. } 4. Nc3 (4. d3 d5) 4... d5 { You have time for this break because of h3. } 5. exd5 Nxd5 6. Bb5 Nxc3 7. bxc3 Bd6 { Protects e5. Next: castle. }) 2... Nf6 { Develop. White's d3 is solid but shuts in the f1 bishop. } 3. Nf3 Nc6 { Protects e5. } 4. Be2 d5 { The rule against slow play: if White leaves the centre alone, you take it. } 5. exd5 Nxd5 6. O-O Be7 { Safe and simple. Castle next, and you have the freer game. } *
+
+[Event "vs 1.d3, 1.e3 and wing pawns"]
+[Result "*"]
+[Orientation "black"]
+[Section "rarefirst"]
+
+1. d3 (1. e3 e5 { Take the space White left you. } 2. d4 exd4 3. exd4 d5 { An even, open position. Bring out your pieces and castle. } 4. Nf3 Nf6 5. Bd3 Bd6) (1. h4 e5 { A free move for you: take the centre. }) (1. a3 e5 { A free move for you: take the centre. }) (1. g4 d5 { Takes the centre and attacks g4 with the c8 bishop. } 2. Bg2 Bxg4 { A free pawn. } 3. c4 c6 { Protects d5. White hoped to win it with bishop and pawn together. }) 1... e5 { The rule for every quiet first move: take the centre. } 2. Nf3 (2. e4 Nf6 { Now you are in your lines against 2.d3. }) 2... Nc6 { Protects e5 and develops. } 3. g3 d5 { Two pawns in the centre. White lets you have them. } 4. Bg2 Nf6 5. O-O Be7 { Castle next. } *
+
+[Event "vs 1.d4 Nf6 2.e3"]
+[Result "*"]
+[Orientation "black"]
+[Section "d4-systems"]
+
+1. d4 Nf6 2. e3 g6 { Your usual set-up works against this too. } 3. Nf3 (3. Bd3 Bg7 4. f4 d6 5. Nf3 O-O { Castle, then hit the centre with ...c5. }) 3... Bg7 { Now you are in your lines against the Colle: castle, ...d6 and ...e5. } *
