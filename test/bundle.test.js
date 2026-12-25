@@ -20,7 +20,9 @@ const REPLACED = [
 ];
 const REPLACED_NOTES = [/^PLAN: The slow Italian\. Keep the light-squared bishop, fight on the queenside/, /^Hit Black's queenside pawns/, /^Next: Nf1-g3 and a d4 break/,
   // Notes that named chapters by their old codes, or sent you to a reference book (version 4).
-  /\b[WBP]\d+b?\b|\bMCO\b/];
+  /\b[WBP]\d+b?\b|\bMCO\b/,
+  // Notes replaced by a plain reason for the same move (version 5).
+  /^The point of the Scandinavian for White/, /^Classical Scotch: easy/, /^Tempo on the queen/, /^White skipped h3/, /^The key move\. It stops e4/, /^Prevents e4 and kills/, /^\.\.\.c5: same break as against the London\. Your game/, /^Move orders that reach/];
 const replacedMoves = new Set();
 const replacedPositions = new Set();
 for (const line of REPLACED) {
@@ -50,8 +52,10 @@ describe('version 2 bundle', () => {
   it('keeps every move and every note of version 1', () => {
     const before = facts(V1);
     const after = facts(V2);
+    // Chapter introductions moved from the first moves to the start of the chapter, joined together.
+    const kept = (c) => after.notes.has(c) || [...after.notes].some((n) => n.includes(c));
     expect([...before.moves].filter((m) => !after.moves.has(m) && !replacedMoves.has(m))).toEqual([]);
-    expect([...before.notes].filter((c) => !after.notes.has(c) && !REPLACED_NOTES.some((r) => r.test(c)))).toEqual([]);
+    expect([...before.notes].filter((c) => !kept(c) && !REPLACED_NOTES.some((r) => r.test(c)))).toEqual([]);
   });
 
   it('keeps every drill position of version 1 (so review progress carries over)', () => {

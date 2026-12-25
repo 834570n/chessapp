@@ -17,7 +17,8 @@ export const BUNDLES = [
 // 3: masters' moves in the Jobava and Italian plan lines; King's Indian master games.
 // 4: line corrections (King's Indian, French, Alapin, Caro-Kann), chapters for rare replies and
 //    first moves, and notes that name chapters instead of old codes.
-export const BUNDLE_VERSION = 4;
+// 5: a plain reason for the first moves of the main openings; chapter notes moved off the moves.
+export const BUNDLE_VERSION = 5;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';

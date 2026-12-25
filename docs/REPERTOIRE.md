@@ -132,6 +132,11 @@ version 1, untouched bundled chapters are replaced; any you edited are kept as
   Larsen's Opening, and 1.g3/1.b4/1.Nc3.
 - Notes name chapters instead of the old codes (W1, B3) and no longer refer to a reference book.
 
+## Version 5 content changes
+
+A note on a move is shown in the drills as the reason for it. The first moves of the main
+openings now have a plain reason, and notes about a whole chapter sit at its start instead.
+
 ## Quality checks
 
 `node scripts/qa-lines.mjs <file.pgn>` checks every move against the Lichess masters database
