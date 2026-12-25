@@ -3,8 +3,8 @@
 // reported to drop the CORS header.
 import { Chess } from 'chess.js';
 import { parseGame, fenKey, mainline } from './pgn.js';
-import { allGames, putGame, getGame } from './db.js';
-import { repertoireIndex } from './repertoire.js';
+import { allGames, putGame, getGame, allChapters, getSetting, setSetting } from './db.js';
+import { repertoireIndex, textHash } from './repertoire.js';
 import { reviewGame } from './review.js';
 
 const API = 'https://api.chess.com/pub/player';
@@ -63,26 +63,25 @@ export function gameNodes(pgn) {
   return mainline(parseGame(clean).root);
 }
 
-// Find where a game left the repertoire.
+// Find where a game left the repertoire for good. A game that leaves it and comes back by
+// another move order never really left, so only the last departure counts.
 // Returns {ply, type: 'me'|'opponent'|'complete'|'none', played, expected[], fen, chapterId, name,
 // entered: whether any position after the start was in the repertoire (left on move one: false)}
 export function findDeviation(nodes, myColor, idx) {
+  if (!nodes.length || !idx.has(fenKey(nodes[0].fen))) return { type: 'none' };
   const myTurn = myColor === 'white' ? 'w' : 'b';
-  let lastIn = null;
-  for (let i = 0; i < nodes.length - 1; i++) {
+  let i = 0;
+  for (;;) {
     const pos = nodes[i];
     const next = nodes[i + 1];
     const e = idx.get(fenKey(pos.fen));
-    if (!e) {
-      if (lastIn === null) return { type: 'none' }; // never entered the repertoire
-      return { type: 'complete', ply: lastIn }; // reached the end of a line by transposition
-    }
-    lastIn = i;
+    if (!next) return { type: 'complete', ply: Math.max(0, i - 1) };
+    if (!e.leaf && e.moves.has(next.uci)) { i++; continue; }
+    const back = nodes.findIndex((n, k) => k > i + 1 && idx.has(fenKey(n.fen)));
+    if (back > 0) { i = back; continue; }
     if (e.leaf) return { type: 'complete', ply: i, fen: pos.fen, chapterId: e.chapterId, name: e.name };
-    if (e.moves.has(next.uci)) continue;
-    const stm = pos.fen.split(' ')[1];
     return {
-      type: stm === myTurn ? 'me' : 'opponent',
+      type: pos.fen.split(' ')[1] === myTurn ? 'me' : 'opponent',
       ply: i,
       fen: pos.fen,
       played: next.san,
@@ -90,10 +89,9 @@ export function findDeviation(nodes, myColor, idx) {
       expected: [...e.moves.values()],
       chapterId: e.chapterId,
       name: e.name,
-      entered: i > 0 || nodes.slice(1).some((n) => idx.has(fenKey(n.fen))),
+      entered: i > 0,
     };
   }
-  return lastIn === null ? { type: 'none' } : { type: 'complete', ply: lastIn };
 }
 
 // For a game between other people: the side whose moves follow your repertoire longest, as
@@ -113,6 +111,18 @@ export async function analyzeDeviations() {
     await putGame({ ...g, deviation: dev, plies: nodes.length - 1 });
   }
   return games.length;
+}
+
+// Compares every game with the repertoire again if anything changed since the last time: the
+// repertoire, the way games are judged, or games not compared yet. Returns whether it did.
+const JUDGED_BY = 2; // bump when findDeviation changes
+export async function refreshDeviations() {
+  const reps = (await allChapters()).filter((c) => c.kind === 'repertoire');
+  const now = `${JUDGED_BY}:${textHash(reps.map((c) => `${c.id}|${c.orientation}|${c.pgn}`).sort().join('\n'))}`;
+  if (await getSetting('deviationsFor', '') === now && !(await allGames()).some((g) => !g.deviation)) return false;
+  await analyzeDeviations();
+  await setSetting('deviationsFor', now);
+  return true;
 }
 
 // The game may have been compared with the repertoire again while the engine ran.
@@ -165,9 +175,11 @@ export function startReview(engine, game, { depth, save } = {}) {
   return review;
 }
 
-// Aggregate report: where I go wrong, where my prep runs out.
-export function deviationReport(games) {
+// Aggregate report: where I go wrong, where my prep runs out. `seen` holds the keys of the
+// positions I have been taught; without it, all of them count as taught.
+export function deviationReport(games, seen = null) {
   const mine = new Map();
+  const unlearned = new Map();
   const theirs = new Map();
   const outOf = { none: 0, complete: 0 };
   for (const g of games) {
@@ -178,7 +190,7 @@ export function deviationReport(games) {
     if (d.ply === 0 && !d.entered && (d.type === 'me' || d.type === 'opponent')) outOf.none++;
     if (d.type === 'none' || d.type === 'complete') { outOf[d.type]++; continue; }
     const k = `${g.myColor}|${fenKey(d.fen)}`;
-    const map = d.type === 'me' ? mine : theirs;
+    const map = d.type !== 'me' ? theirs : seen && !seen.has(fenKey(d.fen)) ? unlearned : mine;
     if (!map.has(k)) map.set(k, { key: fenKey(d.fen), fen: d.fen, color: g.myColor, expected: d.expected, name: d.name, chapterId: d.chapterId, count: 0, score: 0, played: new Map(), games: [] });
     const e = map.get(k);
     e.count++;
@@ -187,5 +199,5 @@ export function deviationReport(games) {
     e.games.push(g.id);
   }
   const sort = (m) => [...m.values()].sort((a, b) => b.count - a.count);
-  return { mine: sort(mine), theirs: sort(theirs), outOf };
+  return { mine: sort(mine), unlearned: sort(unlearned), theirs: sort(theirs), outOf };
 }

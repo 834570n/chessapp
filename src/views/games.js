@@ -2,8 +2,9 @@
 import { h, clear, toast, fmtDate } from '../ui.js';
 import { allGames, getGame, getSetting, setSetting } from '../db.js';
 import { syncLichess } from '../lichess.js';
-import { syncChessCom, analyzeDeviations, deviationReport } from '../chesscom.js';
-import { makeDueNow } from '../srs.js';
+import { syncChessCom, refreshDeviations, deviationReport } from '../chesscom.js';
+import { makeDueNow, seenKeys } from '../srs.js';
+import { fenKey } from '../pgn.js';
 import { invalidateLocalExplorer } from '../explorer.js';
 import { openReview, myReviewGame, moveNo } from '../gameReview.js';
 
@@ -31,14 +32,19 @@ export function gamesView(root, params, navigate) {
       syncBtn.disabled = true;
       try {
         const months = await getSetting('syncMonths', 6);
-        let n = 0;
-        if (u) n += await syncChessCom(u, { months, onProgress: (m) => (status.textContent = m) });
-        if (li) n += await syncLichess(li, { token: await getSetting('lichessToken', ''), onProgress: (m) => (status.textContent = m) });
+        const onProgress = (m) => (status.textContent = m);
+        const before = (await allGames()).length;
+        // One site failing must not hold back the games from the other.
+        const failed = [];
+        const from = async (site, sync) => { try { await sync(); } catch (e) { failed.push(`${site}: ${e.message}`); } };
+        if (u) await from('Chess.com', () => syncChessCom(u, { months, onProgress }));
+        if (li) await from('Lichess', async () => syncLichess(li, { token: await getSetting('lichessToken', ''), onProgress }));
+        const n = (await allGames()).length - before;
         status.textContent = 'Comparing with your repertoire…';
-        await analyzeDeviations();
+        await refreshDeviations();
         invalidateLocalExplorer('mine');
-        await setSetting('lastSync', Date.now());
-        toast(`Synced: ${n} new game(s)`);
+        if (failed.length < (u ? 1 : 0) + (li ? 1 : 0)) await setSetting('lastSync', Date.now());
+        toast([failed.length && !n ? '' : `Synced: ${n} new game(s)`, ...failed].filter(Boolean).join('. '), failed.length ? 6000 : undefined);
         if (!screen) home(); // not if you opened a game meanwhile
       } catch (e) {
         status.textContent = '';
@@ -53,14 +59,17 @@ export function gamesView(root, params, navigate) {
         h('button', { class: `chip ${tab === 'games' ? 'active' : ''}`, onclick: () => { tab = 'games'; home(); } }, 'Games'),
         h('button', { class: `chip ${tab === 'report' ? 'active' : ''}`, onclick: () => { tab = 'report'; home(); } }, 'Where I go wrong')),
     );
+    await refreshDeviations(); // your lines may have changed since the last visit
     const games = await allGames();
+    const seen = await seenKeys();
     if (closed) return;
     if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
-    if (tab === 'report') return report(games);
+    if (tab === 'report') return report(games, seen);
     const list = h('div', { class: 'list' });
     for (const g of games.slice(0, 300)) {
       const d = g.deviation || {};
-      const badge = d.type === 'me' ? h('span', { class: 'badge bad' }, `You left book: ${moveNo(d.ply)}${d.played}`)
+      const badge = d.type === 'me' && !seen.has(fenKey(d.fen)) ? h('span', { class: 'badge' }, `Not learned yet: ${moveNo(d.ply)}${d.played}`)
+        : d.type === 'me' ? h('span', { class: 'badge bad' }, `You left book: ${moveNo(d.ply)}${d.played}`)
         : d.type === 'opponent' ? h('span', { class: 'badge warn' }, `Opponent left book: ${moveNo(d.ply)}${d.played}`)
           : d.type === 'complete' ? h('span', { class: 'badge ok' }, 'Followed prep to the end')
             : h('span', { class: 'badge' }, 'Outside repertoire');
@@ -77,8 +86,8 @@ export function gamesView(root, params, navigate) {
 
   function resultIcon(s) { return s === 1 ? '🟢' : s === 0.5 ? '⚪' : '🔴'; }
 
-  function report(games) {
-    const r = deviationReport(games.filter((g) => g.source !== 'practice')); // real games only
+  function report(games, seen) {
+    const r = deviationReport(games.filter((g) => g.source !== 'practice'), seen); // real games only
     const section = (title, items, kind) => {
       const box = h('div', { class: 'card' }, h('h2', {}, title));
       if (!items.length) box.append(h('p', { class: 'muted' }, 'Nothing here yet.'));
@@ -87,7 +96,7 @@ export function gamesView(root, params, navigate) {
         box.append(h('div', { class: 'row' },
           h('div', { class: 'row-main' },
             h('div', { class: 'row-title' }, `${it.count} game(s) · ${it.name}`),
-            h('div', { class: 'row-sub' }, kind === 'me' ? `You played ${played}; your repertoire says ${it.expected.join(' / ')}` : `Opponents played ${played}; your prep has ${it.expected.join(' / ')}`),
+            h('div', { class: 'row-sub' }, kind !== 'theirs' ? `You played ${played}; your repertoire says ${it.expected.join(' / ')}` : `Opponents played ${played}; your prep has ${it.expected.join(' / ')}`),
             h('div', { class: 'row-sub' }, `Score ${it.score}/${it.count}`)),
           h('div', { class: 'col-btns' },
             h('button', { class: 'btn small', onclick: () => navigate('study', { chapter: it.chapterId, fen: it.fen }) }, 'Study'),
@@ -97,17 +106,20 @@ export function gamesView(root, params, navigate) {
     };
     root.append(
       section('Positions where you left your repertoire', r.mine, 'me'),
+      r.unlearned.length ? section('Not learned yet: moves your lines will teach you', r.unlearned, 'unlearned') : '',
       section('Positions where your prep ran out (opponent deviated)', r.theirs, 'theirs'),
       h('p', { class: 'muted small' }, `${r.outOf.complete} game(s) followed your prep to its end; ${r.outOf.none} never entered your repertoire. Tap Study on a prep-ran-out position, find a reply with SF19, then Save line to chapter to extend your repertoire.`),
     );
   }
 
   async function openGame(id, fen = null) {
+    await refreshDeviations();
     const g = await getGame(id);
+    const seen = await seenKeys();
     if (closed) return;
     if (!g) return home();
     close();
-    screen = openReview(root, myReviewGame(g), { fen, navigate, onBack: home, reopen: (at) => openGame(id, at) });
+    screen = openReview(root, myReviewGame(g, seen), { fen, navigate, onBack: home, reopen: (at) => openGame(id, at) });
   }
 
   if (params.game) openGame(params.game, params.fen); else home();

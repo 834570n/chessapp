@@ -1,7 +1,23 @@
 import { describe, it, expect } from 'vitest';
 import { putChapter } from '../src/db.js';
 import { repertoireIndex } from '../src/repertoire.js';
-import { findDeviation, gameNodes, deviationReport } from '../src/chesscom.js';
+import { findDeviation, gameNodes, deviationReport, refreshDeviations } from '../src/chesscom.js';
+import { fenKey } from '../src/pgn.js';
+import { putGame, getGame } from '../src/db.js';
+
+describe('refreshDeviations', () => {
+  it('judges saved games again only when the repertoire changed or a game was never compared', async () => {
+    await whiteIndex();
+    const game = { id: 'g', pgn: '1. e4 e5 2. Bc4 *', myColor: 'white', score: 1, deviation: null };
+    await putGame(game);
+    expect(await refreshDeviations()).toBe(true);
+    expect((await getGame('g')).deviation).toMatchObject({ type: 'me', played: 'Bc4' });
+    expect(await refreshDeviations()).toBe(false);
+    await putChapter({ id: 'w', set: 'white', name: 'Bishop', kind: 'repertoire', orientation: 'white', pgn: '1. e4 e5 2. Bc4 *', order: 0 });
+    expect(await refreshDeviations()).toBe(true);
+    expect((await getGame('g')).deviation.type).toBe('complete');
+  });
+});
 
 const REP = '1. e4 e5 (1... c5 2. Nf3) 2. Nf3 Nc6 3. Bc4 *';
 
@@ -39,8 +55,11 @@ describe('findDeviation', () => {
   it('follows a transposition back into the repertoire', async () => {
     await putChapter({ id: 'q', set: 'white', name: 'QG', kind: 'repertoire', orientation: 'white', pgn: '1. d4 d5 2. Nf3 Nf6 3. c4 *', order: 0 });
     const idx = await repertoireIndex('white');
-    // 1.d4 Nf6 is not in the chapter as such, so this counts as the opponent leaving prep.
-    expect(findDeviation(gameNodes('1. d4 Nf6 2. Nf3 d5 3. c4 *'), 'white', idx)).toMatchObject({ type: 'opponent', ply: 1 });
+    expect(findDeviation(gameNodes('1. d4 Nf6 2. Nf3 d5 3. c4 *'), 'white', idx)).toMatchObject({ type: 'complete' });
+    // Back in the repertoire, then out again: the last departure counts.
+    expect(findDeviation(gameNodes('1. d4 Nf6 2. Nf3 d5 3. e3 *'), 'white', idx)).toMatchObject({ type: 'me', ply: 4, played: 'e3', entered: true });
+    // It never comes back.
+    expect(findDeviation(gameNodes('1. d4 Nf6 2. Nf3 g6 3. c4 *'), 'white', idx)).toMatchObject({ type: 'opponent', ply: 1 });
   });
 });
 
@@ -78,6 +97,16 @@ describe('deviationReport', () => {
   it('does not count a game that reached the repertoire by another move order', async () => {
     // 1.Nf3 e5 2.e4 is the position after 1.e4 e5 2.Nf3.
     expect((await reportFor('1. Nf3 e5 2. e4 Nc6 *')).outOf.none).toBe(0);
+  });
+
+  it('keeps moves you have not learned apart from mistakes', async () => {
+    const idx = await whiteIndex();
+    const deviation = findDeviation(gameNodes('1. e4 e5 2. Bc4 *'), 'white', idx);
+    const games = [{ id: 'x', myColor: 'white', score: 0, deviation }];
+    const none = deviationReport(games, new Set());
+    expect([none.mine.length, none.unlearned.length]).toEqual([0, 1]);
+    const known = deviationReport(games, new Set([fenKey(deviation.fen)]));
+    expect([known.mine.length, known.unlearned.length]).toEqual([1, 0]);
   });
 
   it('counts games compared before this was tracked', () => {

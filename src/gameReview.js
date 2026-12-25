@@ -16,9 +16,10 @@ export const moveNo = (ply) => `${Math.floor(ply / 2) + 1}${ply % 2 === 0 ? '.' 
 const withRating = (name, rating) => (rating && rating !== '?' ? `${name} (${rating})` : name);
 
 // A synced Chess.com or Lichess game.
-export function myReviewGame(g) {
+export function myReviewGame(g, seen = null) {
   const nodes = gameNodes(g.pgn);
   const d = g.deviation || {};
+  const untaught = d.type === 'me' && seen && !seen.has(fenKey(d.fen));
   const left = d.type === 'me' || d.type === 'opponent';
   return {
     record: g, myColor: g.myColor, orientation: g.myColor, analysis: g.analysis,
@@ -26,8 +27,8 @@ export function myReviewGame(g) {
     title: `${withRating(g.white, g.whiteRating)} – ${withRating(g.black, g.blackRating)} · ${g.myResult}`,
     link: g.source === 'practice' ? null : { href: g.id, label: g.source === 'lichess' ? 'View on Lichess' : 'View on Chess.com' },
     book: left ? {
-      ply: d.ply, cls: d.type === 'me' ? 'hl-bad' : 'hl-warn',
-      text: d.type === 'me'
+      ply: d.ply, cls: d.type === 'me' && !untaught ? 'hl-bad' : 'hl-warn',
+      text: untaught ? `You haven’t learned this position yet. Your lines play ${d.expected.join(' / ')} here (${d.name}).` : d.type === 'me'
         ? `You left your repertoire here. Your book move: ${d.expected.join(' / ')} (${d.name}).`
         : `Your opponent left your prep here (it had ${d.expected.join(' / ')}). A good spot to extend your repertoire.`,
     } : null,

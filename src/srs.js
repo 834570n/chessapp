@@ -105,6 +105,9 @@ export async function syncSrsFromChapters() {
   return added;
 }
 
+// The positions you have been taught.
+export async function seenKeys() { return new Set((await allSrs()).filter((c) => c.seen).map((c) => c.key)); }
+
 export function cardMoves(card) {
   return card.moves && card.moves.length ? card.moves : [{ uci: card.uci, san: card.san }];
 }
