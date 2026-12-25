@@ -86,7 +86,7 @@ export function sectionChapterIds(idx, id) {
 // From the database. Classifications are saved back so later loads skip the parsing.
 export async function loadSectionIndex() {
   const chapters = await allChapters();
-  const games = await allGames();
+  const games = (await allGames()).filter((g) => g.source !== 'practice'); // real games only
   for (const ch of chapters) {
     const hash = `${MAP_VERSION}:${textHash(ch.pgn)}`;
     if (ch.section === undefined || ch.sectionHash !== hash) {

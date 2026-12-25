@@ -227,7 +227,8 @@ export function drillView(root, params, navigate) {
         plan ? h('div', { class: 'comment' }, h('b', {}, `The plan: ${unit(plan).name}`), h('p', {}, ...richText(unit(plan).plan.text))) : '');
       // The session ends on the board with what to do once the opening is over.
       if (plan) cg.set({ ...planPosition(unit(plan)), movable: { color: undefined } });
-      clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, params.back ? 'Back to Today' : 'Back'));
+      clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, params.back ? 'Back to Today' : 'Back'),
+        plan ? h('button', { class: 'btn', onclick: () => navigate('play', { opening: plan }) }, 'Try it in a game') : '');
     };
 
     // Positions along the card's line, from its start up to the card's position.

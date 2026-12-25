@@ -117,6 +117,15 @@ export function todayView(root, params, navigate) {
         h('button', { class: 'btn', onclick: showCourse }, 'All lessons')));
   }
 
+  function playCard(unfinished) {
+    const resume = unfinished?.sans?.length && unitById(unfinished.opening);
+    return h('div', { class: 'card' }, h('h2', {}, 'Play a practice game'),
+      h('p', {}, resume ? `You have an unfinished game: ${resume.name}.` : 'Use your opening in a real game against the app, at your level.'),
+      h('div', { class: 'btnrow' },
+        resume ? h('button', { class: 'btn accent', onclick: () => navigate('play', { resume: true }) }, 'Continue') : '',
+        h('button', { class: `btn ${resume ? '' : 'accent'}`, onclick: () => navigate('play') }, resume ? 'New game' : 'Play')));
+  }
+
   async function showCourse() {
     const done = await getSetting('lessonsDone', {});
     if (destroyed) return;
@@ -133,6 +142,7 @@ export function todayView(root, params, navigate) {
   async function show() {
     const data = await load();
     const lessonsDone = await getSetting('lessonsDone', {});
+    const unfinished = await getSetting('practiceGame', null);
     if (destroyed) return;
     const { units, state } = data;
     const usable = PATH.filter((u) => units.get(u.id).cards.length);
@@ -141,6 +151,7 @@ export function todayView(root, params, navigate) {
     clear(root).append(
       heroCard(data),
       courseCard(lessonsDone),
+      playCard(unfinished),
       h('div', { class: 'card' }, h('h2', {}, 'Openings you are learning'),
         ...started.map((u) => row(u, units.get(u.id), state[u.id]))),
       ahead.length ? h('div', { class: 'card' }, h('h2', {}, 'Later on your path'),
@@ -171,6 +182,7 @@ export function todayView(root, params, navigate) {
         h('div', { class: 'btnrow' },
           cards.length ? h('button', { class: 'btn accent', onclick: learn }, s && !s.paused ? 'Practise now' : s ? 'Resume and practise' : 'Start learning') : '',
           u.guide ? h('button', { class: 'btn', onclick: () => navigate('study', { guide: u.guide, back: 'today' }) }, 'Read the guide') : '',
+          entry.chapterIds.length ? h('button', { class: 'btn', onclick: () => navigate('play', { opening: id }) }, 'Play it') : '',
           s ? h('button', { class: 'btn', onclick: () => change({ paused: !s.paused }) }, s.paused ? 'Resume' : 'Pause') : ''),
         s?.paused ? h('p', { class: 'muted small' }, 'Paused: no new moves and no reviews. Your progress is kept.') : ''),
       h('div', { class: 'card' }, planCard(u)),

@@ -217,7 +217,7 @@ async function buildIndex(source) {
       addGame(idx, mainline(root), headers.Result, c.id);
     }
   } else if (source === 'mine') {
-    for (const g of await allGames()) {
+    for (const g of (await allGames()).filter((x) => x.source !== 'practice')) {
       const { root } = parseGame(g.pgn.replace(/\{[^}]*\}/g, ''));
       const whiteScore = g.myColor === 'white' ? g.score : 1 - g.score;
       const result = whiteScore === 1 ? '1-0' : whiteScore === 0 ? '0-1' : '1/2-1/2';

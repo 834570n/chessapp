@@ -24,7 +24,7 @@ export function myReviewGame(g) {
     record: g, myColor: g.myColor, orientation: g.myColor, analysis: g.analysis,
     nodes, tree: treeFromMoves(nodes.slice(1).map((n) => n.san)),
     title: `${withRating(g.white, g.whiteRating)} – ${withRating(g.black, g.blackRating)} · ${g.myResult}`,
-    link: { href: g.id, label: g.source === 'lichess' ? 'View on Lichess' : 'View on Chess.com' },
+    link: g.source === 'practice' ? null : { href: g.id, label: g.source === 'lichess' ? 'View on Lichess' : 'View on Chess.com' },
     book: left ? {
       ply: d.ply, cls: d.type === 'me' ? 'hl-bad' : 'hl-warn',
       text: d.type === 'me'

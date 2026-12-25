@@ -1,0 +1,309 @@
+// Practice games against the app: pick an opening and a level, then play. While the opening
+// lasts, the coach says when you leave your lines; after that it warns about big mistakes.
+import { Chessground } from 'chessground';
+import { Chess } from 'chess.js';
+import { h, clear } from '../ui.js';
+import { getSetting, setSetting, allChapters, putGame } from '../db.js';
+import { legalDests, syncSrsFromChapters } from '../srs.js';
+import { fenKey, treeFromMoves, mainline } from '../pgn.js';
+import { repertoireIndex } from '../repertoire.js';
+import { findDeviation } from '../chesscom.js';
+import { engine } from '../engine.js';
+import { explainWrongMove, winPercent } from '../review.js';
+import { isPromotion, pickPromotion } from '../promotion.js';
+import { loadGuides } from '../guides.js';
+import { guideNotes } from '../guideDrills.js';
+import { richText } from '../glossary.js';
+import { PATH, unit as unitById, loadPath } from '../path.js';
+import { LEVELS, level as levelById, opponentBook, opponentMove, gameEnd, practiceRecord } from '../practice.js';
+
+const BIG_DROP = 15; // lost winning chances, in percent, that make the coach speak up
+const COACH_DEPTH = 11;
+const OWNER = 'practice';
+const squares = (uci) => [uci.slice(0, 2), uci.slice(2, 4)];
+
+// params: {opening} preselects one; {resume: true} carries on the saved game.
+export function practiceView(root, params, navigate) {
+  let cg = null;
+  let destroyed = false;
+  let turnId = 0; // changes whenever the position does, so late engine answers are ignored
+  let starting = null; // one engine start at a time
+  const timers = new Set();
+  const wait = (ms) => new Promise((r) => { const t = setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
+
+  async function setup() {
+    await syncSrsFromChapters();
+    const { units, state } = await loadPath();
+    const saved = await getSetting('practiceGame', null);
+    let chosen = params.opening || await getSetting('practiceOpening', null);
+    const usable = PATH.filter((u) => units.get(u.id).chapterIds.length);
+    if (!usable.some((u) => u.id === chosen)) chosen = usable.find((u) => state[u.id])?.id || usable[0]?.id;
+    const lvId = await getSetting('practiceLevel', 'even');
+    if (destroyed) return;
+    if (!usable.length) { clear(root).append(h('div', { class: 'empty' }, 'Add an opening to your repertoire first.')); return; }
+    const option = (u) => h('option', { value: u.id, selected: u.id === chosen }, `${u.name} (you play ${u.side === 'white' ? 'White' : 'Black'})`);
+    const sel = h('select', { class: 'select', 'aria-label': 'Opening' },
+      h('optgroup', { label: 'Openings you are learning' }, ...usable.filter((u) => state[u.id]).map(option)),
+      h('optgroup', { label: 'Others' }, ...usable.filter((u) => !state[u.id]).map(option)));
+    let lv = levelById(lvId).id;
+    const levels = h('div', { class: 'levels', role: 'radiogroup', 'aria-label': 'Level' }, ...LEVELS.map((l) => h('button', {
+      class: `btn option ${l.id === lv ? 'chosen' : ''}`, role: 'radio', 'aria-checked': String(l.id === lv),
+      onclick: (e) => {
+        lv = l.id;
+        for (const b of levels.children) { const on = b === e.currentTarget; b.classList.toggle('chosen', on); b.setAttribute('aria-checked', String(on)); }
+      },
+    }, h('b', {}, l.name), h('span', { class: 'muted small' }, l.note))));
+    const warn = h('input', { type: 'checkbox', checked: await getSetting('practiceWarn', true) });
+    if (destroyed) return;
+    const begin = async () => {
+      await setSetting('practiceOpening', sel.value);
+      await setSetting('practiceLevel', lv);
+      await setSetting('practiceWarn', warn.checked);
+      play({ opening: sel.value, level: lv, sans: [] });
+    };
+    clear(root).append(
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => navigate('today') }, '‹ Today')),
+      saved?.sans?.length && unitById(saved.opening) ? h('div', { class: 'card' }, h('h2', {}, 'Unfinished game'),
+        h('p', { class: 'muted' }, `${unitById(saved.opening).name}, move ${Math.floor(saved.sans.length / 2) + 1}.`),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => play(saved) }, 'Continue'))) : '',
+      h('div', { class: 'card' }, h('h2', {}, 'Play a practice game'),
+        h('p', { class: 'muted' }, 'The app plays into your opening, sometimes with moves you have not studied. Then you play the game out.'),
+        h('label', { class: 'field' }, 'Opening', sel),
+        h('div', { class: 'field' }, 'Opponent', levels),
+        h('label', { class: 'small check' }, warn, ' Warn me about big mistakes'),
+        h('button', { class: 'btn accent big', onclick: begin }, 'Play')));
+    window.scrollTo(0, 0);
+  }
+
+  async function play(game) {
+    const u = unitById(game.opening);
+    const lv = levelById(game.level);
+    const me = u.side;
+    const sans = [...game.sans];
+    const warn = await getSetting('practiceWarn', true);
+    const { units } = await loadPath();
+    const ids = new Set(units.get(u.id).chapterIds);
+    const chapters = (await allChapters()).filter((c) => ids.has(c.id));
+    const book = opponentBook(chapters, me);
+    const mine = await repertoireIndex(me);
+    const notes = await loadGuides().then((g) => guideNotes(g, { side: me, first: u.guide || null })).catch(() => new Map());
+    if (destroyed) return;
+
+    const chess = new Chess();
+    for (const s of sans) chess.move(s);
+    let left = false; // the game has left your lines, and the coach has said so
+    let over = false;
+    let before = null; // the engine's view of the position you are thinking about
+    const host = h('div', { class: 'cg-board-host' });
+    const coach = h('div', { class: 'practice-coach', 'aria-live': 'polite' });
+    const moves = h('div', { class: 'tree practice-moves' });
+    const controls = h('div', { class: 'btnrow' });
+    clear(root).append(
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => { stopThinking(); setup(); } }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `${u.name} · ${lv.name}`)),
+      h('div', { class: 'study-grid has-coach' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, coach, controls, moves)));
+    window.scrollTo(0, 0);
+    if (cg) cg.destroy();
+    cg = Chessground(host, { orientation: me, animation: { duration: 200 }, premovable: { enabled: false }, movable: { free: false, showDests: true, events: { after: (from, to) => onMove(from, to) } }, drawable: { enabled: false } });
+    // chessground caches the board's place on the page, and the page can scroll under it.
+    const remeasure = () => cg.state.dom.bounds.clear();
+    host.addEventListener('mousedown', remeasure, true);
+    host.addEventListener('touchstart', remeasure, { capture: true, passive: true });
+
+    const say = (...body) => clear(coach).append(h('div', { class: 'comment' }, ...body));
+    const myTurn = () => (chess.turn() === 'w' ? 'white' : 'black') === me;
+    const save = () => setSetting('practiceGame', sans.length && !over ? { opening: u.id, level: lv.id, sans: [...sans] } : null);
+    const analyse = async (fen, opts) => {
+      starting ||= (async () => engine.start(await getSetting('engineKind', 'lite'), await getSetting('bridgeUrl', 'ws://localhost:8765')))();
+      try { await starting; } finally { starting = null; }
+      return engine.analyse(fen, { ...opts, owner: OWNER });
+    };
+    // Your book moves here, or null once the position is not in your repertoire.
+    const bookMoves = () => { const e = mine.get(fenKey(chess.fen())); return e && !e.leaf && e.moves.size ? e.moves : null; };
+
+    function draw(shapes = []) {
+      if (!cg) return; // you went back meanwhile
+      const turn = chess.turn() === 'w' ? 'white' : 'black';
+      const last = chess.history({ verbose: true }).at(-1);
+      cg.set({
+        fen: chess.fen(), turnColor: turn, check: chess.inCheck() ? turn : false, lastMove: last ? [last.from, last.to] : undefined,
+        drawable: { autoShapes: shapes }, movable: { color: !over && turn === me ? me : undefined, dests: !over && turn === me ? legalDests(chess.fen()) : new Map() },
+      });
+      clear(moves);
+      sans.forEach((s, i) => moves.append(i % 2 ? '' : h('span', { class: 'num muted' }, `${i / 2 + 1}. `), `${s} `));
+      if (!sans.length) moves.append(h('span', { class: 'muted' }, 'No moves yet.'));
+    }
+
+    function buttons() {
+      clear(controls);
+      if (over) return;
+      controls.append(
+        h('button', { class: 'btn', onclick: hint }, 'Hint'),
+        h('button', { class: 'btn', disabled: sans.length < (me === 'white' ? 2 : 3), onclick: takeBack }, 'Take back'),
+        h('button', { class: 'btn', onclick: () => { if (sans.length < 2) { setSetting('practiceGame', null); stopThinking(); setup(); } else finish({ result: me === 'white' ? '0-1' : '1-0', reason: 'you resigned' }); } }, sans.length < 2 ? 'Cancel' : 'Resign'));
+    }
+
+    function push(uci) {
+      const mv = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+      sans.push(mv.san);
+      turnId++;
+      return mv;
+    }
+    function undoOne() { chess.undo(); sans.pop(); turnId++; }
+
+    // Your side is to move: start looking at the position, so a mistake can be explained.
+    function think() {
+      before = null;
+      if (!warn || bookMoves()) return;
+      const fen = chess.fen();
+      const job = analyse(fen, { depth: COACH_DEPTH }).then((l) => l[0] || null, () => null);
+      before = { fen, job };
+    }
+
+    function announceExit(lastSan) {
+      if (left || bookMoves()) return '';
+      left = true;
+      // Either the opponent played something new, or your line simply ended.
+      return lastSan
+        ? h('p', {}, h('b', {}, `${lastSan} is not in your lines. `), 'First ask what it threatens. Then take the centre, bring out a piece or castle.')
+        : h('div', {}, h('b', {}, 'That is the end of your line. The plan in this opening: '), ...richText(u.plan.text));
+    }
+
+    async function opponent(intro = null) {
+      const id = turnId;
+      const ply = sans.length;
+      draw();
+      buttons();
+      try {
+        const [m] = await Promise.all([opponentMove({ fen: chess.fen(), ply, book, lv, analyse }), wait(450)]);
+        if (destroyed || id !== turnId || over) return;
+        const mv = push(m.uci);
+        await save();
+        if (destroyed || id + 1 !== turnId) return;
+        const end = gameEnd(chess);
+        if (end) { finish(end); return; }
+        draw();
+        buttons();
+        think();
+        const exit = announceExit(m.strayed ? mv.san : '');
+        say(h('p', {}, `${me === 'white' ? 'Black' : 'White'} played ${mv.san}. Your move.`), exit || (left ? '' : intro) || '');
+      } catch (e) {
+        if (destroyed || id !== turnId) return;
+        say(`The engine could not answer (${e.message}).`);
+        clear(controls).append(h('button', { class: 'btn accent', onclick: () => opponent() }, 'Try again'));
+      }
+    }
+
+    async function onMove(from, to) {
+      const fen = chess.fen();
+      const promotion = isPromotion(fen, from, to) ? await pickPromotion(me) : undefined;
+      if (destroyed || over) return;
+      if (promotion === null) { draw(); return; }
+      const known = bookMoves();
+      const looked = before;
+      const mv = push(from + to + (promotion || ''));
+      const id = turnId;
+      const uci = from + to + (promotion || '');
+      await save();
+      if (destroyed || id !== turnId) return;
+      const end = gameEnd(chess);
+      if (end) { finish(end); return; }
+      if (known) {
+        if (known.has(uci)) {
+          const note = notes.get(fenKey(chess.fen()));
+          say(h('p', {}, h('span', { class: 'ok' }, `✓ ${mv.san} `), ...richText(note?.text || 'That is your line.')));
+          opponent(note ? h('p', { class: 'muted' }, `Your ${mv.san}: `, ...richText(note.text)) : null);
+          return;
+        }
+        question(`${mv.san} is not in your lines. Your opening plays ${[...known.values()].join(' or ')} here.`, () => { left = true; opponent(); });
+        return;
+      }
+      if (!warn || !looked || looked.fen !== fen) { opponent(); return; }
+      draw();
+      clear(controls);
+      say(h('span', { class: 'muted' }, 'Thinking…'));
+      const [b, after] = await Promise.all([looked.job, analyse(chess.fen(), { depth: COACH_DEPTH }).then((l) => l[0] || null, () => null)]);
+      if (destroyed || id !== turnId) return;
+      const drop = b && after ? (me === 'white' ? 1 : -1) * (winPercent(b.score) - winPercent(after.score)) : 0;
+      const text = drop >= BIG_DROP ? explainWrongMove(fen, { san: mv.san, uci }, b, after) : null;
+      if (text) question(text, () => opponent()); else opponent();
+    }
+
+    // The coach has something to say about your last move: take it back, or play on.
+    function question(text, playOn) {
+      draw();
+      say(h('p', {}, h('b', { class: 'bad' }, 'Wait. '), ...richText(text)));
+      clear(controls).append(
+        h('button', { class: 'btn accent', onclick: () => { undoOne(); save(); draw(); buttons(); think(); say('Try another move.'); } }, 'Take it back'),
+        h('button', { class: 'btn', onclick: playOn }, 'Play on anyway'));
+    }
+
+    function takeBack() {
+      engine.stop(OWNER);
+      if (!myTurn()) undoOne(); // the opponent was still thinking
+      else { undoOne(); undoOne(); }
+      left = false;
+      save();
+      draw(); buttons(); think();
+      say('Your move.');
+    }
+
+    async function hint() {
+      if (!myTurn()) return;
+      const known = bookMoves();
+      if (known) {
+        draw([...known.keys()].map((m) => ({ orig: squares(m)[0], dest: squares(m)[1], brush: 'green' })));
+        say(`Your line plays ${[...known.values()].join(' or ')}.`);
+        return;
+      }
+      const id = turnId;
+      say(h('span', { class: 'muted' }, 'Looking…'));
+      const [best] = await analyse(chess.fen(), { depth: 13 }).catch(() => []);
+      if (destroyed || id !== turnId || over) return;
+      if (!best?.pv) { say('No hint for this position.'); return; }
+      const [orig, dest] = squares(best.pv[0]);
+      draw([{ orig, dest, brush: 'blue' }]);
+      say(`A good move here is ${best.san[0]}.`);
+    }
+
+    async function finish({ result, reason }) {
+      over = true;
+      turnId++;
+      engine.stop(OWNER);
+      const record = practiceRecord({ sans, myColor: me, result, opening: u.name, levelName: lv.name });
+      const nodes = mainline(treeFromMoves(sans));
+      const dev = findDeviation(nodes, me, mine) || { type: 'none' };
+      await putGame({ ...record, deviation: dev, plies: nodes.length - 1 });
+      await setSetting('practiceGame', null);
+      if (destroyed) return;
+      draw();
+      const title = record.score === 1 ? 'You won' : record.score ? 'Draw' : 'You lost';
+      // How the opening went: how far you followed your lines, and who left them.
+      const at = dev.ply === undefined ? 0 : Math.floor(dev.ply / 2) + 1;
+      const opening = dev.type === 'me' ? `You left your lines on move ${at} with ${dev.played}. Your opening plays ${dev.expected.join(' or ')}.`
+        : dev.type === 'opponent' ? `You knew every move until your opponent left your lines on move ${at} with ${dev.played}.`
+          : dev.type === 'complete' ? `You followed your line to its end, on move ${at}.` : '';
+      say(h('h3', {}, `${title}: ${reason}`), h('p', {}, opening));
+      clear(controls).append(
+        h('button', { class: 'btn accent', onclick: () => navigate('games', { game: record.id }) }, 'Review this game'),
+        h('button', { class: 'btn', onclick: () => play({ opening: u.id, level: lv.id, sans: [] }) }, 'Play again'),
+        h('button', { class: 'btn', onclick: () => navigate('today') }, 'Back to Today'));
+    }
+
+    // A resumed game: whether it had already left your lines.
+    if (sans.length) { const d = findDeviation(mainline(treeFromMoves(sans)), me, mine); left = !!d && d.type !== 'complete' && d.ply !== undefined; }
+    draw();
+    buttons();
+    if (gameEnd(chess)) { finish(gameEnd(chess)); return; }
+    if (myTurn()) { think(); say(sans.length ? 'Your move.' : `You are White. ${u.when}. Start with your first move.`); } else { if (!sans.length) say(`You are Black. ${u.when}.`); opponent(); }
+  }
+
+  function stopThinking() {
+    turnId++;
+    engine.stop(OWNER);
+    if (cg) cg.destroy();
+    cg = null;
+  }
+
+  if (params.resume) getSetting('practiceGame', null).then((g) => (g && unitById(g.opening) ? play(g) : setup())); else setup();
+  return { destroy() { destroyed = true; stopThinking(); for (const t of timers) clearTimeout(t); } };
+}
