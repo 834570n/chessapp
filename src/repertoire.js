@@ -15,7 +15,9 @@ export const BUNDLES = [
 ];
 // 2: reorganized by the Opening Map; King's Indian repertoire and fundamentals added.
 // 3: masters' moves in the Jobava and Italian plan lines; King's Indian master games.
-export const BUNDLE_VERSION = 3;
+// 4: line corrections (King's Indian, French, Alapin, Caro-Kann), chapters for rare replies and
+//    first moves, and notes that name chapters instead of old codes.
+export const BUNDLE_VERSION = 4;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';

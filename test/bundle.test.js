@@ -15,14 +15,18 @@ const REPLACED = [
   '1. d4 Nf6 2. Bf4 g6 3. Nc3 d5 4. e3 Bg7 5. Nf3 O-O 6. Be2 c5 7. Ne5 Nfd7 8. Nxd7 Bxd7',
   // Italian plan: 12.a4 became 12.Nbd2 (masters 88%).
   '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. c3 Na5 8. Bb5 a6 9. Ba4 b5 10. Bc2 c5 11. h3 Re8 12. a4 b4 13. Nbd2',
+  // King's Indian, Gligoric 9.Bc1: 10...Ne7 became 10...Nd4 (engine -1.2 against -0.2; version 4).
+  '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 Ng4 8. Bg5 f6 9. Bc1 Nc6 10. d5 Ne7',
 ];
-const REPLACED_NOTES = [/^PLAN: The slow Italian\. Keep the light-squared bishop, fight on the queenside/, /^Hit Black's queenside pawns/, /^Next: Nf1-g3 and a d4 break/];
+const REPLACED_NOTES = [/^PLAN: The slow Italian\. Keep the light-squared bishop, fight on the queenside/, /^Hit Black's queenside pawns/, /^Next: Nf1-g3 and a d4 break/,
+  // Notes that named chapters by their old codes, or sent you to a reference book (version 4).
+  /\b[WBP]\d+b?\b|\bMCO\b/];
 const replacedMoves = new Set();
 const replacedPositions = new Set();
 for (const line of REPLACED) {
   const nodes = mainline(parseGame(line).root);
   // Only the moves after the point where the line was changed.
-  const from = line.includes('Nfd7') ? 13 : 22;
+  const from = line.includes('Nfd7') ? 13 : line.includes('10. d5 Ne7') ? 19 : 22;
   for (const n of nodes.slice(from + 1)) { replacedMoves.add(`${fenKey(n.parent.fen)}|${n.uci}`); replacedPositions.add(fenKey(n.fen)); }
 }
 
@@ -32,7 +36,7 @@ function facts(list) {
   for (const g of list) {
     walkTree(g.root, (n) => {
       if (n.parent) moves.add(`${fenKey(n.parent.fen)}|${n.uci}`);
-      if (n.comment && !/^(White|Black) repertoire:/.test(n.comment)) notes.add(n.comment);
+      if (n.comment && !/^(White|Black) repertoire:/.test(n.comment)) notes.add(n.comment.replace(/\s+/g, ' ').trim());
     });
   }
   return { moves, notes };
@@ -47,7 +51,7 @@ describe('version 2 bundle', () => {
     const before = facts(V1);
     const after = facts(V2);
     expect([...before.moves].filter((m) => !after.moves.has(m) && !replacedMoves.has(m))).toEqual([]);
-    expect([...before.notes].filter((c) => !after.notes.has(c) && !REPLACED_NOTES.some((r) => r.test(c.replace(/\s+/g, ' '))))).toEqual([]);
+    expect([...before.notes].filter((c) => !after.notes.has(c) && !REPLACED_NOTES.some((r) => r.test(c)))).toEqual([]);
   });
 
   it('keeps every drill position of version 1 (so review progress carries over)', () => {
@@ -90,6 +94,38 @@ describe('version 2 bundle', () => {
     const g = V2.find((x) => x.headers.Event === name);
     expect(g, name).toBeTruthy();
     expect(g.headers.Section || classifyTree(g.root).id).toBe(id);
+  });
+});
+
+describe('version 4 bundle', () => {
+  const all = ['repertoire_white', 'repertoire_black', 'plans', 'fundamentals', 'gm_starter', 'gm_kid'].flatMap((f) => games(`public/data/${f}.pgn`));
+
+  it('names chapters in its notes instead of the old codes', () => {
+    const coded = all.flatMap((g) => {
+      const found = [];
+      walkTree(g.root, (n) => { for (const c of [n.comment, n.preComment]) if (/\b[WBP]\d+b?\b|\bMCO\b/.test(c || '')) found.push(`${g.headers.Event}: ${c}`); });
+      return found;
+    });
+    expect(coded).toEqual([]);
+  });
+
+  it('answers the quiet first moves and the weak second moves', () => {
+    const answer = (orient, moves) => {
+      const key = fenKey(mainline(parseGame(moves).root).at(-1).fen);
+      const found = new Set();
+      for (const g of all.filter((x) => x.headers.Orientation === orient)) walkTree(g.root, (n) => { if (fenKey(n.fen) === key && n.children.length) found.add(n.children[0].san); });
+      return [...found];
+    };
+    expect(answer('black', '1. f4 *')).toEqual(['d5']);
+    for (const m of ['1. b3 *', '1. g3 *', '1. b4 *', '1. Nc3 *']) expect(answer('black', m), m).toEqual(['e5']);
+    expect(answer('white', '1. e4 e5 2. Nf3 f6 *')).toEqual(['Nxe5']);
+    expect(answer('white', '1. e4 b6 *')).toEqual(['d4']);
+    expect(answer('white', '1. e4 Nc6 *')).toEqual(['Nf3']);
+  });
+
+  it('makes 6.a3 the first choice against the French', () => {
+    const french = V2.find((g) => g.headers.Event === 'French: Advance 3.e5');
+    expect(mainline(french.root).map((n) => n.san)[11]).toBe('a3');
   });
 });
 

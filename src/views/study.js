@@ -14,6 +14,7 @@ import { GROUPS, SECTIONS, section, ancestors, children, sectionsOnLine, section
 import { Chessground } from 'chessground';
 import { loadSectionIndex } from '../sectionIndex.js';
 import { loadGuides, linesInSection } from '../guides.js';
+import { prepareGuideDrill } from '../guideDrills.js';
 import { guideList, guidePage, guideRow, GuidePlayer } from './guide.js';
 
 const SETS = [
@@ -80,11 +81,24 @@ export function studyView(root, params, navigate) {
     } catch (e) { root.append(h('div', { class: 'empty' }, e.message)); }
   }
 
+  // Learn and drill the moves in some of a guide's lines. Moves the repertoire lacks are added
+  // to it; where it already plays something else, the guide is for reading.
+  async function drillGuide(guide, lines) {
+    const { keys, missing, conflicts } = await prepareGuideDrill(guide, lines);
+    const clash = conflicts[0];
+    if (!keys.length) {
+      return toast(clash ? `Not added: your drills play ${clash.expected.join(' or ')} where this guide plays ${clash.san}. Both can't be the right answer.` : 'This line has no moves to drill.', 7000);
+    }
+    if (clash) toast(`Some lines were left out: your drills play ${clash.expected.join(' or ')} where the guide plays ${clash.san}.`, 6000);
+    else if (missing.length) toast('Added to your drills');
+    navigate('drill', { keys, guide: guide.id, title: lines.length === 1 ? lines[0].name : guide.name });
+  }
+
   function showGuide(guide, back = showList) {
     if (board) { board.destroy(); board = null; }
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => back() }, '‹ Back')),
-      guidePage(guide, { play: (g, line, ply) => playGuide(g, line, ply, () => showGuide(guide, back)) }));
+      guidePage(guide, { play: (g, line, ply) => playGuide(g, line, ply, () => showGuide(guide, back)), drill: (lines) => drillGuide(guide, lines) }));
     window.scrollTo(0, 0);
   }
 
@@ -95,6 +109,7 @@ export function studyView(root, params, navigate) {
     window.scrollTo(0, 0);
     const player = board = new GuidePlayer(host, guide, line, ply, {
       exit: () => back(),
+      drill: (lines) => drillGuide(guide, lines),
       analyse: (tree) => openExplore(tree, 'end', () => playGuide(guide, player.line, player.ply, back)),
     });
   }

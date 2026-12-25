@@ -5,12 +5,17 @@ import { Chess } from 'chess.js';
 import { h, clear, toast } from '../ui.js';
 import {
   dueCards, grade, srsStats, legalDests, syncSrsFromChapters, drillPositions, cardMoves,
-  nextInLine, troubleSpots, noteMistake, logReview, reviewsToday, streakDays,
+  troubleSpots, noteMistake, logReview, reviewsToday, streakDays,
 } from '../srs.js';
 import { getChapter, allChapters, allSrs, putSrs, getSetting, setSetting } from '../db.js';
-import { parseGame, walkTree } from '../pgn.js';
+import { parseGame, walkTree, fenKey, treeFromMoves } from '../pgn.js';
+import { DrillSession } from '../session.js';
+import { guideNotes } from '../guideDrills.js';
+import { loadGuides } from '../guides.js';
+import { engine } from '../engine.js';
+import { explainWrongMove } from '../review.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
-import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
+import { GROUPS, SECTIONS, section, children, sectionsOnLine, displayName } from '../openingMap.js';
 import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 
 // Sections in map order with their depth (top-level sections first, then their sub-sections).
@@ -70,7 +75,7 @@ export function drillView(root, params, navigate) {
           await opt('drillContext', 'Play out the moves leading to each position', true),
           await opt('drillFlow', 'Carry on along the line after a correct move', true)),
         h('div', { class: 'btnrow' },
-          h('button', { class: 'btn accent', onclick: () => startSession(pick.value) }, st.due ? `Review ${st.due} due` : 'Start')),
+          h('button', { class: 'btn accent', onclick: () => startSession(pick.value) }, st.due ? `Review ${st.due} due` : 'Learn new moves')),
       ),
       trouble.length ? h('div', { class: 'card' },
         h('h2', {}, 'Trouble spots'),
@@ -136,7 +141,7 @@ export function drillView(root, params, navigate) {
     const info = h('div', { class: 'drill-info' });
     const controls = h('div', { class: 'btnrow' });
     root.append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => { for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; home(); } }, '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, title)),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => { engine.stop('drill'); for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; home(); } }, '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, title)),
       h('div', { class: 'study-grid' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)),
     );
     if (cg) cg.destroy();
@@ -144,10 +149,11 @@ export function drillView(root, params, navigate) {
     return { info, controls };
   }
 
-  async function startSession(filter) {
+  async function startSession(filter, { keys = null, title = '', guide = null } = {}) {
     let opts = {};
-    let label = '';
-    if (filter.startsWith('color:')) opts.color = filter.slice(6);
+    let label = title;
+    if (keys) opts.keys = keys;
+    else if (filter.startsWith('color:')) opts.color = filter.slice(6);
     else if (filter.startsWith('section:')) {
       const id = filter.slice(8);
       opts.chapterIds = sectionChapterIds(await loadSectionIndex(), id);
@@ -156,24 +162,51 @@ export function drillView(root, params, navigate) {
     } else if (filter) opts.chapterIds = [filter];
     const cards = await dueCards({ ...opts, limit: 40, includeNew: 10 });
     if (!cards.length) { toast('Nothing due here. Come back later, or pick another opening.'); return; }
-    runSession(cards, `${label ? `${label} · ` : ''}${cards.length} positions`);
+    await runSession(cards, `${label ? `${label} · ` : ''}${cards.length} positions`, guide);
   }
 
-  async function runSession(cards, title) {
+  // Why the moves of a card are played: the guides' explanation of the position after `uci`,
+  // else the chapter's own note, else the idea of the opening it belongs to.
+  function reasonFor(card, uci, notes) {
+    const ch = new Chess(card.fen);
+    ch.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    const note = notes[card.color].get(fenKey(ch.fen()));
+    if (note) return note;
+    const own = uci === card.uci ? card.comment : '';
+    if (own) return { text: own, shapes: [] };
+    const line = treeFromMoves([...(card.line || []).map((m) => m.san), cardMoves(card).find((m) => m.uci === uci).san], card.startFen || card.fen);
+    const s = sectionsOnLine(line).at(-1);
+    return { text: s ? `The plan in the ${displayName(s)}: ${s.idea}` : '', shapes: [] };
+  }
+
+  // Ask the engine why a wrong move fails. Null if it can't say.
+  async function whyWrong(fen, mv) {
+    try {
+      await engine.start(await getSetting('engineKind', 'lite'), await getSetting('bridgeUrl', 'ws://localhost:8765'));
+      const after = new Chess(fen);
+      after.move(mv.san);
+      if (after.isGameOver()) return null;
+      const [before] = await engine.analyse(fen, { depth: 13, owner: 'drill' });
+      if (!before) return null; // stopped: another move or question since
+      const [reply] = await engine.analyse(after.fen(), { depth: 13, owner: 'drill' });
+      return reply ? explainWrongMove(fen, { san: mv.san, uci: mv.from + mv.to + (mv.promotion || '') }, before, reply) : null;
+    } catch (e) { return null; }
+  }
+
+  async function runSession(cards, title, guide = null) {
     const showContext = await getSetting('drillContext', true);
     const flow = await getSetting('drillFlow', true);
-    const queue = [...cards];
-    const total = queue.length;
-    let done = 0, right = 0, chained = 0;
+    const notes = await loadGuides().catch(() => []).then((guides) => Object.fromEntries(['white', 'black'].map((side) => [side, guideNotes(guides, { side, first: guide })])));
+    if (destroyed) return;
+    const session = new DrillSession(cards, { flow });
     const { info, controls } = boardShell(title);
 
     const finish = async () => {
-      const idx = await loadSectionIndex();
-    // Sections that have drill positions, in map order.
-    const sectionRows = mapRows().filter(({ s }) => idx.total(s.id).cards > 0);
-    const log = await getSetting('reviewLog', {});
+      const log = await getSetting('reviewLog', {});
+      if (destroyed) return;
+      const { right, passed, chained } = session;
       clear(info).append(h('h2', {}, 'Session done'),
-        h('p', {}, `${right} / ${done} right first time${chained ? `; ${chained} played on along their line` : ''}.`),
+        h('p', {}, `${right} / ${passed} right first time${chained ? `; ${chained} played on along their line` : ''}.`),
         h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`));
       clear(controls).append(h('button', { class: 'btn accent', onclick: home }, 'Back'));
     };
@@ -189,24 +222,41 @@ export function drillView(root, params, navigate) {
       return fens;
     };
 
-    const present = (card, continued) => {
+    const present = (step) => {
       if (destroyed) return;
+      engine.stop('drill');
+      if (!step) { finish(); return; }
+      const { card, continued } = step;
+      const learning = step.mode === 'learn';
       const color = card.color;
       const moves = cardMoves(card);
-      let wrongOnce = false;
+      const side = color === 'white' ? 'White' : 'Black';
+      let missed = false;
+      let answered = false;
+      const status = learning ? 'New move' : step.again ? 'Once more' : 'Your turn';
       clear(info).append(
-        h('div', { class: 'muted' }, `${done + 1} / ${total} · ${card.chapterName}${continued ? ' · continuing the line' : ''}`),
+        h('div', { class: 'muted' }, h('b', { class: `drill-mode ${learning ? 'learn' : ''}` }, status), ` · ${session.passed} / ${session.total} done · ${card.chapterName}${continued ? ' · continuing the line' : ''}`),
         h('div', { class: 'drill-line' }, lineText(card)),
-        h('h3', {}, `${color === 'white' ? 'White' : 'Black'} to move: find your repertoire move`));
+        h('h3', {}, learning ? `${side} plays ${moves.map((m) => m.san).join(' or ')}` : `${side} to move: find your repertoire move`));
       clear(controls);
+      const feedback = h('div', { class: 'drill-feedback', 'aria-live': 'polite' });
+      const why = h('div', { class: 'drill-why', 'aria-live': 'polite' });
+      const arrows = () => moves.map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: 'green' }));
+      const reasonBox = (uci) => { const r = reasonFor(card, uci, notes); return r.text ? h('div', { class: 'comment' }, r.text) : ''; };
 
       const ask = () => {
         if (destroyed) return;
-        clear(controls).append(h('button', { class: 'btn', onclick: () => reveal() }, 'Show answer'));
+        if (learning) {
+          info.append(reasonBox(moves[0].uci), h('p', { class: 'muted small' }, 'Play the move on the board. You’ll be tested on it shortly.'), feedback);
+          controls.append(h('button', { class: 'btn', onclick: () => present(session.skipLesson(step)) }, 'I know this, test me'));
+        } else {
+          info.append(feedback, why);
+          controls.append(h('button', { class: 'btn', onclick: () => reveal() }, 'Show answer'));
+        }
         cg.set({
           fen: card.fen, orientation: color, turnColor: color,
           lastMove: card.prevUci ? [card.prevUci.slice(0, 2), card.prevUci.slice(2, 4)] : undefined,
-          drawable: { autoShapes: [] },
+          drawable: { autoShapes: learning ? arrows() : [] },
           movable: { color, dests: legalDests(card.fen), events: { after: onMove } },
         });
       };
@@ -216,40 +266,65 @@ export function drillView(root, params, navigate) {
         // Show the answer once; the move can then be played on the board as usual.
         if (revealed) return;
         revealed = true;
-        cg.set({ drawable: { autoShapes: moves.map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: 'green' })) } });
-        wrongOnce = true;
-        info.append(h('div', { class: 'answer' }, `Answer: ${moves.map((m) => m.san).join(' / ')} (play it on the board)`), card.comment ? h('div', { class: 'comment' }, card.comment) : '');
+        missed = true;
+        cg.set({ drawable: { autoShapes: arrows() } });
+        clear(feedback).append(h('div', { class: 'answer' }, `Answer: ${moves.map((m) => m.san).join(' / ')} (play it on the board)`), reasonBox(moves[0].uci));
         const b = controls.querySelector('button');
         if (b) { b.disabled = true; b.textContent = 'Answer shown'; }
       };
+
+      const wrong = async (mv) => {
+        later(() => { if (!answered) resetBoard(card.fen, card.prevUci, color); }, 500);
+        if (learning) { clear(feedback).append(h('div', { class: 'bad' }, `That was ${mv.san}. Follow the arrow.`)); return; }
+        const first = !missed;
+        missed = true;
+        Object.assign(card, noteMistake(card, mv.san));
+        const line = h('div', { class: 'bad' }, `✗ ${mv.san} isn't your move here. Try again.`);
+        if (!revealed) clear(feedback).append(line);
+        engine.stop('drill');
+        const reason = h('div', { class: 'muted' }, `Checking ${mv.san}…`);
+        clear(why).append(reason);
+        if (first) await putSrs(card);
+        const text = await whyWrong(card.fen, mv);
+        if (!reason.isConnected) return; // another move or question since
+        if (text) { reason.textContent = text; reason.className = ''; } else reason.remove();
+      };
+
+      const go = (uci) => present(session.next(step, uci));
 
       const onMove = async (from, to) => {
         const promotion = await promotionFor(card.fen, from, to);
         if (promotion === null) { resetBoard(card.fen, card.prevUci, color); return; }
         const mv = new Chess(card.fen).move({ from, to, promotion });
         const uci = mv.from + mv.to + (mv.promotion || '');
-        if (!moves.some((m) => m.uci === uci)) {
-          if (!wrongOnce) await putSrs(noteMistake(card, mv.san));
-          Object.assign(card, noteMistake(card, mv.san));
-          wrongOnce = true;
-          info.append(h('div', { class: 'bad' }, `✗ ${mv.san} isn't your move here. Try again.`));
-          later(() => resetBoard(card.fen, card.prevUci, color), 500);
+        if (!moves.some((m) => m.uci === uci)) { wrong(mv); return; }
+        answered = true;
+        const others = moves.filter((m) => m.uci !== uci).map((m) => m.san);
+        const reason = reasonFor(card, uci, notes);
+        cg.set({ movable: { color: undefined }, drawable: { autoShapes: reason.shapes } });
+        clear(controls);
+        if (learning) {
+          clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}`));
+          session.taught(step);
+          controls.append(h('button', { class: 'btn accent', onclick: () => go(uci) }, 'Next'));
           return;
         }
-        if (!wrongOnce) right++;
-        const others = moves.filter((m) => m.uci !== uci).map((m) => m.san);
-        info.append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`), card.comment ? h('div', { class: 'comment' }, card.comment) : '');
-        cg.set({ movable: { color: undefined } });
-        const choices = wrongOnce ? [['again', 'Again']] : [['hard', 'Hard'], ['good', 'Good'], ['easy', 'Easy']];
-        clear(controls).append(...choices.map(([g, label]) => h('button', { class: `btn ${g === 'good' || g === 'again' ? 'accent' : ''}`, onclick: async () => {
-          await grade(card, g);
-          await setSetting('reviewLog', logReview(await getSetting('reviewLog', {})));
-          done++;
-          const next = flow ? nextInLine(queue, card, uci) : null;
-          if (next) { queue.splice(queue.indexOf(next), 1); chained++; present(next, true); return; }
-          if (!queue.length) return finish();
-          present(queue.shift(), false);
-        } }, label)));
+        clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`), reason.text ? h('div', { class: 'comment' }, reason.text) : '');
+        // A miss is saved at once, so leaving now doesn't lose it, and comes back this session.
+        const done = async (g) => {
+          for (const b of controls.querySelectorAll('button')) b.disabled = true;
+          const saved = await grade(card, g);
+          session.tested(step, g !== 'again', saved);
+          if (g !== 'again') await setSetting('reviewLog', logReview(await getSetting('reviewLog', {})));
+          go(uci);
+        };
+        if (missed) {
+          controls.append(h('button', { class: 'btn accent', onclick: () => done('again') }, 'Next'), h('span', { class: 'muted small' }, 'This one comes back before the session ends.'));
+        } else if (step.again) {
+          controls.append(h('button', { class: 'btn accent', onclick: () => done('good') }, 'Next'));
+        } else {
+          controls.append(...[['hard', 'Hard'], ['good', 'Good'], ['easy', 'Easy']].map(([g, label]) => h('button', { class: `btn ${g === 'good' ? 'accent' : ''}`, onclick: () => done(g) }, label)));
+        }
       };
 
       // Play out the line to the position: the last few moves from scratch, or only the
@@ -258,17 +333,17 @@ export function drillView(root, params, navigate) {
       const line = card.line || [];
       const from = continued ? Math.max(0, fens.length - 2) : showContext ? Math.max(0, fens.length - 1 - CONTEXT_PLIES) : fens.length - 1;
       cg.set({ orientation: color, fen: fens[from], lastMove: undefined, movable: { color: undefined }, drawable: { autoShapes: [] } });
-      const step = (i) => {
+      const play = (i) => {
         if (i >= fens.length - 1) { ask(); return; }
         const m = line[i];
         cg.move(m.uci.slice(0, 2), m.uci.slice(2, 4));
         cg.set({ fen: fens[i + 1], lastMove: [m.uci.slice(0, 2), m.uci.slice(2, 4)] });
-        later(() => step(i + 1), 420);
+        later(() => play(i + 1), 420);
       };
-      later(() => step(from), continued ? 250 : 350);
+      later(() => play(from), continued ? 250 : 350);
     };
 
-    present(queue.shift(), false);
+    present(session.next());
   }
 
   // Lesson: walk every root-to-leaf line of a chapter; user plays their side.
@@ -344,11 +419,12 @@ export function drillView(root, params, navigate) {
     playLine();
   }
 
-  if (params.section) syncSrsFromChapters().then(() => startSession(`section:${params.section}`)).then(() => { if (!cg) home(); });
+  if (params.keys) startSession('', params).then(() => { if (!cg) home(); });
+  else if (params.section) syncSrsFromChapters().then(() => startSession(`section:${params.section}`)).then(() => { if (!cg) home(); });
   else if (params.lessonChapter) lesson(params.lessonChapter);
   else home();
 
-  return { destroy() { destroyed = true; for (const t of timers) clearTimeout(t); if (cg) cg.destroy(); } };
+  return { destroy() { destroyed = true; engine.stop('drill'); for (const t of timers) clearTimeout(t); if (cg) cg.destroy(); } };
 }
 
 export { drillPositions, walkTree };

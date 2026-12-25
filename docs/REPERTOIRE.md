@@ -122,6 +122,16 @@ that every drill position still exists, so review progress carries over. On a de
 version 1, untouched bundled chapters are replaced; any you edited are kept as
 "<name> (my edits)".
 
+## Version 4 content changes
+
+- King's Indian, Gligoric 9.Bc1: 10...Nd4 replaces 10...Ne7 (engine about -0.2 instead of -1.2).
+- French Advance: 6.a3 is the first choice; the Milner-Barry Gambit stays, with a note on its risk.
+- Sicilian Alapin and Caro-Kann Advance: answers to common moves that were missing.
+- Italian: 3...h6 (White) and 4.Ng5? (Black), both common in beginner games.
+- New chapters: weak second moves (2...f6, 2...Qf6, 2...Bc5), 1...Nc6/1...b6/1...a6, Bird's Opening,
+  Larsen's Opening, and 1.g3/1.b4/1.Nc3.
+- Notes name chapters instead of the old codes (W1, B3) and no longer refer to a reference book.
+
 ## Quality checks
 
 `node scripts/qa-lines.mjs <file.pgn>` checks every move against the Lichess masters database

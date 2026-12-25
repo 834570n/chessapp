@@ -6,6 +6,7 @@ import { ICONS } from '../icons.js';
 import { legalDests } from '../srs.js';
 import { nagText, treeFromMoves } from '../pgn.js';
 import { alternatives, keyPositions, stepLabel } from '../guides.js';
+import { canDrill } from '../guideDrills.js';
 import '../guide.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -53,11 +54,13 @@ export function guideList(guides, { open, play }) {
   return h('div', {}, h('div', { class: 'map-search' }, search), list);
 }
 
-export function guidePage(guide, { play }) {
+// play(guide, line, ply) starts a line; drill(lines) learns and drills the moves in them.
+export function guidePage(guide, { play, drill }) {
   const groups = [...new Set(guide.lines.map((l) => l.group))];
   return h('div', {},
     h('div', { class: 'section-head' }, h('h2', {}, guide.name), h('p', { class: 'section-idea' }, guide.intro),
-      h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => play(guide, guide.lines[0], 0) }, 'Start with the main line'))),
+      h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => play(guide, guide.lines[0], 0) }, 'Start with the main line'),
+        h('button', { class: 'btn', onclick: () => drill(guide.lines) }, 'Learn and drill'))),
     h('div', { class: 'card' }, h('h2', {}, 'Key ideas'), h('ul', { class: 'guide-ideas' }, ...guide.ideas.map((i) => h('li', {}, i)))),
     ...groups.map((name) => h('div', { class: 'card' }, h('h2', {}, name),
       ...guide.lines.filter((l) => l.group === name).map((l) => guideRow(l.name, l.summary, () => play(guide, l))))),
@@ -68,9 +71,9 @@ export function guidePage(guide, { play }) {
 
 // Walks through a line. Next, the arrow keys and the right move on the board go forward;
 // playing another move the guide covers switches to the line that has it.
-// analyse(tree) opens the current position on the free board; exit() returns to the guide.
+// drill(lines) learns and drills this line; analyse(tree) opens the current position on the free board; exit() returns to the guide.
 export class GuidePlayer {
-  constructor(container, guide, line, ply, { analyse, exit }) {
+  constructor(container, guide, line, ply, { analyse, drill, exit }) {
     Object.assign(this, { guide, line, ply: ply ?? line.start, orientation: guide.side });
     this.lineEl = h('div', { class: 'guide-line' });
     this.cardEl = h('div', { class: 'guide-note', 'aria-live': 'polite' });
@@ -89,6 +92,7 @@ export class GuidePlayer {
           .map(([c, t]) => h('span', {}, h('i', { class: c }), t))),
         h('div', { class: 'btnrow' },
           this.keyBtn = h('button', { class: 'btn small', onclick: () => this.go(this.nextKey()) }, 'Next key position'),
+          this.drillBtn = h('button', { class: 'btn small', onclick: () => drill([this.line]) }, 'Drill this line'),
           h('button', { class: 'btn small', onclick: () => analyse(treeFromMoves(this.line.steps.slice(1, this.ply + 1).map((s) => s.san))) }, 'Analyse this position')))));
     this.exit = exit;
     this.cg = Chessground(host, {
@@ -150,6 +154,7 @@ export class GuidePlayer {
     this.prevBtn.disabled = ply === 0;
     this.nextBtn.textContent = upcoming ? `Next: ${stepLabel(upcoming)}` : guide.lines[line.index + 1] ? 'Next line' : 'Back to guide';
     this.keyBtn.disabled = this.nextKey() < 0;
+    this.drillBtn.hidden = !canDrill(line);
     clear(this.cardEl).append(
       step.key ? h('div', { class: 'guide-keymark' }, `★ ${step.key}`) : '',
       h('h3', {}, ply ? `${stepLabel(step)}${nagText(step.nags)}` : 'Starting position'),

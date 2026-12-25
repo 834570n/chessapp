@@ -1,6 +1,7 @@
 // Opening guides: walkthroughs of an opening with the ideas explained and drawn on the board.
 // The lines live in public/data/guides.pgn, one game per line, with no variations:
 //   [Guide "carokann"]  the guide it belongs to (GUIDES below)
+//   [Drill "no"]        left out of the drills, because your side goes wrong in it
 //   [Line] [Group] [Summary] [Section]  its name, heading, one-sentence summary, map section
 //   { [%key Title] [%csl …] [%cal …] text }  a key position, squares, arrows, explanation
 // Lines share their first moves. An explanation is written once, in the first line that
@@ -17,6 +18,26 @@ export const GUIDES = [
       'Bc4 and Qb3 aim at f7, the weakest square in Black’s camp.',
       'Ba3 covers f8, so Black cannot castle kingside.',
       'If the attack fades, use the centre: break with e5 or d5.',
+    ],
+  },
+  {
+    id: 'italian', section: 'italian', side: 'white', name: 'Italian Game',
+    intro: 'White develops fast and points the bishop at f7. Against 3...Bc5 you play the Evans Gambit; against everything else you build slowly and improve every piece. New to it? Learn the lines under “Start here” first; the rest can wait.',
+    ideas: [
+      'Knight to f3, bishop to c4, castle: three useful moves before any plan.',
+      'c3 gives the bishop a home on c2 and prepares d4.',
+      'The b1 knight travels d2, f1, g3 and looks at f5 and h5.',
+      'Play d4 when your pieces are ready, not before.',
+    ],
+  },
+  {
+    id: 'italianblack', section: 'giuoco', side: 'black', name: 'Italian Game as Black',
+    intro: 'You meet the Italian with 3...Bc5 and develop as actively as White does. Most games are quiet, so knowing where the pieces belong matters more than memorising. Learn “Start here” and the early tricks first; the rest can wait.',
+    ideas: [
+      'Match White: ...Bc5, ...Nf6, ...d6 and castle.',
+      '...a6 and ...Ba7 keep the bishop safe and on its best diagonal.',
+      'If White opens the centre early, hit back with ...d5.',
+      'Offer to trade the c4 bishop with ...Be6. It is White’s best piece.',
     ],
   },
   {
@@ -47,8 +68,8 @@ export function buildGuides(text) {
         if (written && !notes.has(k)) notes.set(k, own);
         return { fen: n.fen, san: n.san, uci: n.uci, ply: n.ply, nags: n.nags, ...(written ? own : notes.get(k) || own) };
       });
-      const { Line, Group, Summary, Section, Result } = x.headers;
-      return { index, name: Line, group: Group, summary: Summary, section: Section, result: Result && Result !== '*' ? Result : '', steps };
+      const { Line, Group, Summary, Section, Result, Drill } = x.headers;
+      return { index, name: Line, group: Group, summary: Summary, section: Section, drill: Drill !== 'no', result: Result && Result !== '*' ? Result : '', steps };
     });
     // Where each line leaves the ones before it, so it can open there.
     const seen = new Set();
