@@ -30,7 +30,7 @@ export function mistakesView(root, params, navigate) {
     const info = h('div', { class: 'drill-info' });
     const controls = h('div', { class: 'btnrow' });
     const host = h('div', { class: 'cg-board-host' });
-    const bar = h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: leave }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, 'My mistakes'));
+    const bar = h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, 'My mistakes'));
     if (!list.length) {
       clear(root).append(bar, h('div', { class: 'empty' }, all.length ? 'No mistakes to practise right now. They come back when it is time to repeat them.' : 'No mistakes to practise yet. Analyze your games in My Games first.'));
       return;

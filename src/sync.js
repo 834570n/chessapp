@@ -10,7 +10,7 @@
 //  - games: union; an analysed copy wins over an unanalysed one;
 //  - review log: per day, the larger count; learning path: opening by opening, the last change;
 //    finished lessons: union; mistakes from your games: each one's last review; other synced settings: the newer change.
-import { exportBackup, applySynced, getSetting, setSetting, SYNCED_SETTINGS } from './db.js';
+import { exportBackup, applySynced, writeCount, getSetting, setSetting, SYNCED_SETTINGS } from './db.js';
 import { loadBundleHashes, textHash } from './repertoire.js';
 
 export const GIST_FILE = 'chess-study-sync.json';
@@ -101,6 +101,17 @@ export function syncPayload(data) {
   return { ...data, settings };
 }
 
+// The content of two sync files, without what each device works out for itself: map placements,
+// and the due date of a position not practised yet.
+const OWN = new Set(['section', 'sectionHash', 'sectionMap', 'exportedAt']);
+function content(data) {
+  const sorted = (key, v) => (v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).filter((k) => !OWN.has(k) && !(k === 'due' && v.seen === false)).sort().map((k) => [k, v[k]])) : v);
+  const byId = (list, id) => [...(list || [])].sort((a, b) => (a[id] < b[id] ? -1 : 1));
+  const { chapters, srs, games, settings } = syncPayload(data);
+  return JSON.stringify({ chapters: byId(chapters, 'id'), srs: byId(srs, 'key'), games: byId(games, 'id'), settings: { tombstones: {}, settingTimes: {}, reviewLog: {}, ...settings } }, sorted);
+}
+
 function client(token, fetchFn) {
   return async (path, opts = {}) => {
     const res = await fetchFn(`https://api.github.com${path}`, {
@@ -108,7 +119,7 @@ function client(token, fetchFn) {
       headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
     });
     if (res.status === 401) throw new Error('GitHub did not accept the token (check it, and that it may create gists)');
-    if (res.status === 403 || res.status === 404) throw new Error('The token may not read or write gists: give it the "gist" permission');
+    if (res.status === 403 || res.status === 404) throw Object.assign(new Error('The token may not read or write gists: give it the "gist" permission'), { status: res.status });
     if (!res.ok) throw new Error(`GitHub error ${res.status}`);
     return res.json();
   };
@@ -133,21 +144,29 @@ export async function importBackup(data, { bundles = null } = {}) {
   await applySynced({ ...merged, settings }, Object.keys(settings));
 }
 
-export async function syncNow({ token, fetchFn = fetch, onProgress = () => {}, bundles = null } = {}) {
+// One sync at a time: a second call gets the result of the one that is running.
+let running = null;
+export function syncNow(options = {}) {
+  running ||= sync(options).finally(() => { running = null; });
+  return running;
+}
+
+async function sync({ token, fetchFn = fetch, onProgress = () => {}, bundles = null } = {}) {
   if (!token) throw new Error('Add a GitHub token first');
   const gh = client(token, fetchFn);
   let id = await getSetting('gistId', '');
   let remote = null;
   onProgress('Looking for your sync file…');
+  let g = null;
+  // Deleted on GitHub: look for another, or start a new one. Any other failure is no reason to.
+  if (id) g = await gh(`/gists/${id}`).catch((e) => { if (e.status !== 404) throw e; id = ''; return null; });
   if (!id) {
     const list = await gh('/gists?per_page=100');
-    const hit = list.find((g) => g.description === GIST_DESCRIPTION && g.files && g.files[GIST_FILE]);
-    if (hit) id = hit.id;
+    const hit = list.find((x) => x.description === GIST_DESCRIPTION && x.files && x.files[GIST_FILE]);
+    if (hit) { id = hit.id; g = await gh(`/gists/${id}`); }
   }
-  if (id) {
-    let g;
-    try { g = await gh(`/gists/${id}`); } catch (e) { g = null; id = ''; } // deleted on GitHub: start a new one
-    const f = g && g.files[GIST_FILE];
+  if (g) {
+    const f = g.files[GIST_FILE];
     if (f) {
       const text = f.truncated ? await (await fetchFn(f.raw_url)).text() : f.content;
       remote = JSON.parse(text);
@@ -156,14 +175,21 @@ export async function syncNow({ token, fetchFn = fetch, onProgress = () => {}, b
   }
   onProgress('Merging…');
   const known = remote ? bundles || await loadBundleHashes() : [];
-  const local = await exportBackup();
-  const merged = syncPayload(remote ? mergeData(local, remote, { bundles: known }) : local);
-  await applySynced(merged, SETTING_KEYS);
-  onProgress('Uploading…');
+  let local; let merged; let changed;
+  // An answer saved while this was merging must not be overwritten: merge again with it.
+  for (let stored = false; !stored;) {
+    const writes = writeCount();
+    local = await exportBackup();
+    merged = syncPayload(remote ? mergeData(local, remote, { bundles: known }) : local);
+    changed = content(merged) !== content(local);
+    stored = changed ? await applySynced(merged, SETTING_KEYS, { ifWrites: writes }) : true;
+  }
   const files = { [GIST_FILE]: { content: JSON.stringify(merged) } };
-  if (id) await gh(`/gists/${id}`, { method: 'PATCH', body: JSON.stringify({ files }) });
-  else id = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: GIST_DESCRIPTION, public: false, files }) })).id;
+  const upload = !remote || content(merged) !== content(remote);
+  if (upload) onProgress('Uploading…');
+  if (id && upload) await gh(`/gists/${id}`, { method: 'PATCH', body: JSON.stringify({ files }) });
+  if (!id) id = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: GIST_DESCRIPTION, public: false, files }) })).id;
   await setSetting('gistId', id);
   await setSetting('lastDeviceSync', Date.now());
-  return { chapters: merged.chapters.length, cards: merged.srs.length, games: merged.games.length, pulled: !!remote };
+  return { chapters: merged.chapters.length, cards: merged.srs.length, games: merged.games.length, pulled: !!remote, changed };
 }

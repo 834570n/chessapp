@@ -2,3 +2,5 @@ node_modules/
 dist/
 .qa-cache.json
 .gaps-cache.json
+test-results/
+playwright-report/

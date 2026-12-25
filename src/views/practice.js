@@ -62,7 +62,7 @@ export function practiceView(root, params, navigate) {
       play({ opening: sel.value, level: lv, sans: [] });
     };
     clear(root).append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => navigate('today') }, '‹ Today')),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => navigate('today') }, '‹ Today')),
       saved?.sans?.length && unitById(saved.opening) ? h('div', { class: 'card' }, h('h2', {}, 'Unfinished game'),
         h('p', { class: 'muted' }, `${unitById(saved.opening).name}, move ${Math.floor(saved.sans.length / 2) + 1}.`),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => play(saved) }, 'Continue'))) : '',
@@ -99,7 +99,7 @@ export function practiceView(root, params, navigate) {
     const moves = h('div', { class: 'tree practice-moves' });
     const controls = h('div', { class: 'btnrow' });
     clear(root).append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => { stopThinking(); setup(); } }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `${u.name} · ${lv.name}`)),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stopThinking(); setup(); } }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `${u.name} · ${lv.name}`)),
       h('div', { class: 'study-grid has-coach' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, coach, controls, moves)));
     window.scrollTo(0, 0);
     if (cg) cg.destroy();

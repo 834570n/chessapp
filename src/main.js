@@ -17,6 +17,9 @@ import { settingsView } from './views/settings.js';
 import { hasUnsavedWork, boardOpen } from './board.js';
 import { reviewsRunning } from './chesscom.js';
 import { runningBatch } from './mistakes.js';
+import { backButton } from './back.js';
+import { AutoSync } from './autoSync.js';
+import { invalidateLocalExplorer } from './explorer.js';
 
 const TABS = [
   { id: 'today', label: 'Today', icon: '☀', view: todayView },
@@ -37,16 +40,18 @@ const gear = h('button', { id: 'gear', 'data-tab': 'settings', title: 'Settings'
 app.append(h('header', { id: 'top' }, h('span', { class: 'brand' }, '♞ Chess Study'), h('div', { class: 'spacer' }), status, gear), main, nav);
 
 let current = null;
+let currentTab = null;
 export function navigate(tabId, params = {}) {
   const tab = TABS.find((t) => t.id === tabId) || TABS[0];
   if (current && current.canLeave && !current.canLeave()) return;
   if (current && current.destroy) current.destroy();
   for (const b of [...nav.children, gear]) b.classList.toggle('active', b.dataset.tab === (tab.under || tab.id));
   clear(main);
+  if (tab.id !== currentTab) { const first = !currentTab; currentTab = tab.id; if (!first) back.opened(`#${tab.id}`); }
   current = tab.view(main, params, navigate) || null;
-  const hash = `#${tab.id}`;
-  if (location.hash !== hash) history.replaceState(null, '', hash);
 }
+
+const back = backButton({ main, goHome: () => navigate('today'), isHome: () => currentTab === 'today', openHash: (id) => navigate(id) });
 
 // Panels deep inside a view (the explorer's game lists) open other tabs through this event.
 window.addEventListener('app:navigate', (e) => navigate(e.detail.tab, e.detail.params || {}));
@@ -75,6 +80,16 @@ function reloadIfReady() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') reloadIfReady(); });
 
+// Another device's progress came in: show it, unless you are in the middle of something.
+async function showSynced() {
+  await syncSrsFromChapters();
+  invalidateLocalExplorer();
+  if (currentTab !== 'today' || busy() || main.querySelector('[data-back]')) return;
+  const y = window.scrollY;
+  navigate('today');
+  requestAnimationFrame(() => window.scrollTo(0, y));
+}
+
 registerSW({
   immediate: true,
   onNeedReload() { updateReady = true; reloadIfReady(); },
@@ -98,4 +113,5 @@ registerSW({
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   navigate((location.hash || '#today').slice(1));
+  new AutoSync({ busy, onChanged: showSynced }).start();
 })();

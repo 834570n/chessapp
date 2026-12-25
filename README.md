@@ -55,7 +55,7 @@ The lines are in `public/data/guides.pgn`, one game per line, with `[%key Title]
 3. `python bridge/sf_bridge.py --engine /path/to/stockfish --threads 8 --hash 1024`
 4. In the app: Settings > Engine > *Native Stockfish 19 on this desktop* > **Test engine**.
 
-The bridge listens only on `127.0.0.1`. If it isn't running, the app falls back to the built-in engine automatically. Chrome, Edge and Firefox allow an HTTPS page to talk to `ws://localhost`; Safari may block it, so use Chrome or Edge on desktop for the bridge.
+The bridge listens only on `127.0.0.1` and accepts only this app, so other websites cannot use your engine. If you publish the app at another address, add `--origin https://<your-username>.github.io`. If it isn't running, the app falls back to the built-in engine automatically. Chrome, Edge and Firefox allow an HTTPS page to talk to `ws://localhost`; Safari may block it, so use Chrome or Edge on desktop for the bridge.
 
 ## Deploy (free, about 5 minutes) with GitHub Pages
 
@@ -63,7 +63,7 @@ The app is a static site. It must be served over HTTPS for offline mode to work.
 
 1. Create a new GitHub repository (e.g. `chess-study`) and push this folder to it.
 2. In the repo: **Settings > Pages > Source: GitHub Actions**.
-3. The included workflow (`.github/workflows/deploy.yml`) builds and publishes on every push. Your app will be at `https://<your-username>.github.io/chess-study/`.
+3. The included workflow (`.github/workflows/deploy.yml`) tests, builds and publishes every push to `main`. Your app will be at `https://<your-username>.github.io/chess-study/`.
 
 Alternative without Git: run `npm install && npm run build`, then drag the `dist/` folder onto https://app.netlify.com/drop.
 
@@ -79,7 +79,7 @@ Before a trip: open the app online once (to pick up updates), tap **Sync games**
 
 ## Moving data between devices
 
-Each device keeps its own local database. Settings > **Export backup** produces one JSON file (chapters, edits, drill progress, games, settings); **Import backup** on the other device merges it and keeps whatever is newer. Chess.com games can simply be re-synced on each device.
+Each device keeps its own local database. With a GitHub token saved in Settings > **Sync between devices** on each device, they keep each other up to date: when the app opens, every few minutes, and after you practise. Without one, Settings > **Export backup** produces one JSON file (chapters, edits, drill progress, games, settings); **Import backup** on the other device merges it and keeps whatever is newer. Chess.com games can simply be re-synced on each device.
 
 ## Updating your repertoire
 
@@ -90,12 +90,15 @@ Edit in the app (Save changes), build lines on the free board and use **Save to 
 
 ## Develop
 
+Both kinds of tests run on every pull request and again before every deploy (`.github/workflows/checks.yml`).
+
 ```
 npm install
 npm run dev       # local dev server
 npm run build     # production build in dist/
 npm run preview   # serve dist/ locally (offline mode works on localhost)
-npm test          # unit tests (Vitest); also run before every deploy
+npm test          # unit tests (Vitest)
+npm run test:browser  # the main paths in a real browser (Playwright), against dist/
 ```
 
 Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/learnOrder.js` (which new moves come first), `src/session.js` (order of a drill session), `src/guideDrills.js` (guides to drills), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).

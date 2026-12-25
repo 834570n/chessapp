@@ -35,7 +35,7 @@ export function playLesson(root, lesson, { exit, open }) {
   const panel = h('div', { class: 'lesson-panel', 'aria-live': 'polite' });
   const controls = h('div', { class: 'btnrow' });
   clear(root).append(
-    h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: exit }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}`)),
+    h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: exit }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}`)),
     h('div', { class: 'study-grid has-coach' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)),
       h('div', { class: 'side-col' }, h('div', { class: 'lesson-head' }, h('b', {}, lesson.name), dots), panel, controls)));
   const cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false } });

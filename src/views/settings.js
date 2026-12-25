@@ -27,7 +27,7 @@ export function settingsView(root) {
       speeds: await getSetting('explorerSpeeds', ['blitz', 'rapid', 'classical']),
       ratings: await getSetting('explorerRatings', DEFAULT_RATINGS),
     };
-    const gh = { token: await getSetting('githubToken', ''), last: await getSetting('lastDeviceSync', 0) };
+    const gh = { token: await getSetting('githubToken', ''), last: await getSetting('lastDeviceSync', 0), auto: await getSetting('autoSync', true), error: await getSetting('syncError', '') };
 
     const field = (label, input, help) => h('label', { class: 'field' }, h('span', {}, label), input, help ? h('small', { class: 'muted' }, help) : '');
     const num = (key, val, min, max) => { const i = h('input', { class: 'input', type: 'number', min, max, value: val }); i.addEventListener('change', () => setSetting(key, Number(i.value))); return i; };
@@ -100,12 +100,15 @@ export function settingsView(root) {
 
     const ghToken = h('input', { class: 'input', type: 'password', value: gh.token, placeholder: 'github_pat_… or ghp_…', autocomplete: 'off' });
     ghToken.addEventListener('change', () => { setSetting('githubToken', ghToken.value.trim()); toast('GitHub token saved on this device'); });
-    const syncStatus = h('span', { class: 'muted small' }, gh.last ? `Last synced ${fmtDate(gh.last)}` : 'Not synced yet');
+    const syncStatus = h('span', { class: 'muted small' }, gh.error ? `Last sync failed: ${gh.error}` : gh.last ? `Last synced ${fmtDate(gh.last)}, ${new Date(gh.last).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : 'Not synced yet');
+    const auto = h('input', { type: 'checkbox', checked: gh.auto });
+    auto.addEventListener('change', () => setSetting('autoSync', auto.checked));
     const syncBtn = h('button', { class: 'btn accent', onclick: async () => {
       if (!navigator.onLine) return toast('Sync needs a connection');
       syncBtn.disabled = true;
       try {
         const r = await syncNow({ token: await getSetting('githubToken', ''), onProgress: (m) => (syncStatus.textContent = m) });
+        await setSetting('syncError', '');
         await syncSrsFromChapters();
         invalidateLocalExplorer();
         toast(`Synced: ${r.chapters} chapters, ${r.cards} drill positions, ${r.games} games`, 5000);
@@ -134,8 +137,9 @@ export function settingsView(root) {
         field('Depth for game reviews', num('gameDepth', s.gameDepth, 8, 24), 'Per move. 12 is quick on a phone; raise it on desktop.'),
         testBtn),
       h('div', { class: 'card' }, h('h2', {}, 'Sync between devices'),
-        h('p', { class: 'muted' }, 'Keeps chapters, drill progress, games and your study settings the same on your phone and computer, through a secret gist in your GitHub account. Each sync merges both ways: the newest edit of a chapter wins, deletions carry over, and drill progress keeps the latest review.'),
+        h('p', { class: 'muted' }, 'Keeps chapters, drill progress, games and your study settings the same on your phone and computer, through a secret gist in your GitHub account. Each sync merges both ways: the newest edit of a chapter wins, deletions carry over, and drill progress keeps the latest review. Needs a token once on each device.'),
         field('GitHub token', ghToken, h('span', {}, 'Create a fine-grained token at ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'github.com/settings/personal-access-tokens'), ' with only Account permissions › Gists: Read and write, and paste it on each device. It stays on the device. A secret gist is unlisted, not encrypted: anyone with its address can read it.')),
+        h('label', { class: 'small check' }, auto, ' Sync by itself when the app opens and after you practise'),
         h('div', { class: 'btnrow' }, syncBtn, syncStatus)),
       h('div', { class: 'card' }, h('h2', {}, 'Backup'),
         h('p', { class: 'muted' }, 'Export a backup file, or import one, to carry everything over by hand. Importing adds to what is on this device: newer progress here is kept. Tokens are never included.'),

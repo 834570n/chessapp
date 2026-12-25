@@ -30,6 +30,10 @@ function createV1(d) {
   d.createObjectStore('settings');
 }
 
+// How often anything that syncs was written, so device sync can tell that something changed.
+let writes = 0;
+export const writeCount = () => writes;
+
 export async function getCached(key) { return (await db()).get('explorer', key); }
 export async function putCached(key, value) { return (await db()).put('explorer', value, key); }
 
@@ -42,12 +46,13 @@ export async function getSetting(key, fallback = null) {
 export const SYNCED_SETTINGS = ['reviewLog', 'dailyGoal', 'focusSections', 'chesscomUser', 'lichessUser', 'syncMonths',
   'explorerSpeeds', 'explorerRatings', 'explorerSource', 'drillContext', 'drillFlow', 'openingPath', 'lessonsDone', 'mistakeCards'];
 // Credentials and per-device bookkeeping never leave the device (backups or sync).
-const DEVICE_ONLY = new Set(['lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor', 'cardsFor']);
+const DEVICE_ONLY = new Set(['autoSync', 'syncError', 'lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor', 'cardsFor']);
 
 // `stamp: false` saves a value the app made up itself, which must not win over a real choice
 // made on another device.
 export async function setSetting(key, value, { stamp = true } = {}) {
   if (stamp && SYNCED_SETTINGS.includes(key)) {
+    writes++;
     const d = await db();
     const times = (await d.get('settings', 'settingTimes')) || {};
     await d.put('settings', { ...times, [key]: Date.now() }, 'settingTimes');
@@ -64,9 +69,10 @@ export async function chaptersBySet(set) {
   return list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 export async function getChapter(id) { return (await db()).get('chapters', id); }
-export async function putChapter(ch) { return (await db()).put('chapters', ch); }
+export async function putChapter(ch) { writes++; return (await db()).put('chapters', ch); }
 // Deletions are remembered (tombstones) so device sync doesn't bring the chapter back.
 export async function deleteChapter(id) {
+  writes++;
   const d = await db();
   await d.delete('chapters', id);
   const t = (await d.get('settings', 'tombstones')) || {};
@@ -75,15 +81,15 @@ export async function deleteChapter(id) {
 
 export async function allSrs() { return (await db()).getAll('srs'); }
 export async function getSrs(key) { return (await db()).get('srs', key); }
-export async function putSrs(rec) { return (await db()).put('srs', rec); }
-export async function deleteSrs(key) { return (await db()).delete('srs', key); }
+export async function putSrs(rec) { writes++; return (await db()).put('srs', rec); }
+export async function deleteSrs(key) { writes++; return (await db()).delete('srs', key); }
 
 export async function allGames() {
   const list = await (await db()).getAll('games');
   return list.sort((a, b) => (b.endTime || 0) - (a.endTime || 0));
 }
 export async function getGame(id) { return (await db()).get('games', id); }
-export async function putGame(g) { return (await db()).put('games', g); }
+export async function putGame(g) { writes++; return (await db()).put('games', g); }
 
 export async function exportBackup() {
   const d = await db();
@@ -99,8 +105,11 @@ export async function exportBackup() {
 
 // Device sync and backup import: replace chapters, drill cards and games with the merged set, and write the
 // synced settings. Other settings (engine, tokens, bundle version) are left alone.
-export async function applySynced(data, settingKeys) {
+// With `ifWrites`, only if nothing was written since writeCount() gave that number; returns
+// whether the data was stored.
+export async function applySynced(data, settingKeys, { ifWrites = null } = {}) {
   const d = await db();
+  if (ifWrites !== null && ifWrites !== writes) return false;
   const tx = d.transaction(['chapters', 'srs', 'games', 'settings'], 'readwrite');
   for (const s of ['chapters', 'srs', 'games']) {
     await tx.objectStore(s).clear();
@@ -109,9 +118,11 @@ export async function applySynced(data, settingKeys) {
   for (const k of settingKeys) if (data.settings && k in data.settings) await tx.objectStore('settings').put(data.settings[k], k);
   await tx.objectStore('settings').delete('cardsFor'); // these cards may come from another version
   await tx.done;
+  return true;
 }
 
 export async function wipeAll() {
+  writes++;
   const d = await db();
   for (const s of ['chapters', 'srs', 'games', 'settings', 'explorer']) await d.clear(s);
 }

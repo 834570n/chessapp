@@ -1,0 +1,160 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(({ page }) => { page.on('pageerror', (e) => { throw e; }); });
+
+const today = (page) => page.locator('.today-card');
+const tab = (page, id) => page.locator(`#tabs [data-tab=${id}]`).click();
+
+async function open(page) {
+  await page.goto('./');
+  await expect(today(page)).toBeVisible();
+}
+
+// Plays a move on the board, seen from White's side.
+async function move(page, from, to) {
+  // The board element is replaced while the screen is being built.
+  let box = null;
+  await expect.poll(async () => { box = await page.locator('cg-board').boundingBox(); return box; }).not.toBeNull();
+  const size = box.width / 8;
+  for (const sq of [from, to]) {
+    await page.mouse.click(box.x + (sq.charCodeAt(0) - 97 + 0.5) * size, box.y + (8 - Number(sq[1]) + 0.5) * size);
+  }
+}
+
+const readAll = (page, store) => page.evaluate((name) => new Promise((resolve) => {
+  const open = indexedDB.open('chess-study');
+  open.onsuccess = () => {
+    const get = open.result.transaction(name).objectStore(name).getAll();
+    get.onsuccess = () => { open.result.close(); resolve(get.result); };
+  };
+}), store);
+const learned = async (page) => (await readAll(page, 'srs')).filter((c) => c.seen).length;
+
+async function startDrill(page) {
+  await today(page).getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('.drill-info h3')).toBeVisible();
+}
+
+test.describe('the Back button', () => {
+  test('goes up one screen at a time, and leaves the app only from Today', async ({ page }) => {
+    await page.goto('about:blank');
+    await open(page);
+    await tab(page, 'study');
+    await page.locator('.map-row').first().click();
+    await expect(page.getByRole('button', { name: '‹ Map' })).toBeVisible();
+    await page.locator('.card.compact .row').first().click();
+    await expect(page.getByRole('button', { name: '‹ Back' })).toBeVisible();
+
+    await page.goBack();
+    await expect(page.getByRole('button', { name: '‹ Map' })).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('.map-row').first()).toBeVisible();
+    await page.goBack();
+    await expect(today(page)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => history.state.at)).toBe(0);
+    await page.goBack();
+    expect(page.url()).toBe('about:blank');
+  });
+
+  test('uses up nothing extra after moving between tabs and the buttons on screen', async ({ page }) => {
+    await page.goto('about:blank');
+    await open(page);
+    for (const id of ['games', 'library', 'drill']) await tab(page, id);
+    await page.goBack();
+    await expect(today(page)).toBeVisible();
+    await page.locator('.path-row').first().click();
+    await page.getByRole('button', { name: '‹ Today' }).click();
+    await expect(today(page)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => history.state.at)).toBe(0);
+    await page.goBack();
+    expect(page.url()).toBe('about:blank');
+  });
+
+  test('returns from a drill to Today', async ({ page }) => {
+    await open(page);
+    await startDrill(page);
+    await page.goBack();
+    await expect(today(page)).toBeVisible();
+  });
+});
+
+test('Back asks before it drops unsaved moves', async ({ page }) => {
+  let asked = 0;
+  page.on('dialog', (d) => { asked++; d.dismiss(); });
+  await open(page);
+  await tab(page, 'study');
+  await page.locator('.map-row').first().click();
+  await page.locator('.card.compact .row').first().click();
+  await expect(page.locator('cg-board')).toBeVisible();
+  await move(page, 'a2', 'a3');
+  await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible();
+  for (const times of [1, 2]) {
+    await page.goBack();
+    await expect.poll(() => asked).toBe(times);
+    await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible();
+  }
+});
+
+test('a practice game explains a move that is not in the opening', async ({ page }) => {
+  await open(page);
+  await page.locator('.card', { hasText: 'Play a practice game' }).getByRole('button', { name: 'Play', exact: true }).click();
+  await page.locator('select').first().selectOption('italian');
+  await page.locator('.btn.big').click();
+  await expect(page.locator('cg-board')).toBeVisible();
+  await move(page, 'g2', 'g4');
+  const coach = page.locator('.practice-coach');
+  await expect(coach).toContainText('g4 is not in your lines');
+  await expect(coach).toContainText(/best reply|good reply|less accurate|playable/, { timeout: 30000 }); // the engine's reason
+});
+
+test.describe('offline', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('opens without a connection once it has been installed', async ({ page, context }) => {
+    await open(page);
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await page.reload();
+    await expect(today(page)).toBeVisible();
+  });
+});
+
+test('two devices keep each other up to date without being asked', async ({ browser }) => {
+  // One GitHub account, kept here: nothing leaves the test.
+  let gist = null;
+  const device = async () => {
+    const context = await browser.newContext();
+    await context.route('https://api.github.com/**', async (route) => {
+      const r = route.request();
+      if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+      if (r.method() !== 'GET') gist = { id: 'G', description: 'Chess Study sync (written by the app; do not edit)', files: r.postDataJSON().files };
+      const list = r.url().includes('per_page');
+      return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: list ? [gist].filter(Boolean) : gist });
+    });
+    const page = await context.newPage();
+    await open(page);
+    await page.locator('#gear').click();
+    const token = page.getByPlaceholder(/github_pat/);
+    await token.fill('test');
+    await token.blur();
+    await tab(page, 'today');
+    return page;
+  };
+
+  const phone = await device();
+  await phone.evaluate(() => new Promise((resolve) => {
+    const open = indexedDB.open('chess-study');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('srs', 'readwrite');
+      const all = tx.objectStore('srs').getAll();
+      all.onsuccess = () => tx.objectStore('srs').put({ ...all.result[0], seen: true, reps: 3, interval: 9, due: Date.now() + 9e8, lastReview: Date.now() });
+      tx.oncomplete = () => { open.result.close(); resolve(); };
+    };
+  }));
+  await phone.reload();
+  await expect.poll(() => gist && JSON.parse(gist.files['chess-study-sync.json'].content).srs.filter((c) => c.seen).length, { timeout: 15000 }).toBe(1);
+
+  const computer = await device();
+  expect(await learned(computer)).toBe(0);
+  await computer.reload();
+  await expect.poll(() => learned(computer), { timeout: 15000 }).toBe(1);
+});
