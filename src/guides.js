@@ -41,6 +41,17 @@ export const GUIDES = [
     ],
   },
   {
+    id: 'kid', section: 'kid', side: 'black', name: 'King’s Indian Defence',
+    intro: 'You let White build a big centre, get your king safe, and then hit it. The same six moves work against almost everything after 1.d4. Learn “Start here” first: the set-up, the ...e5 break and the attack with ...f5.',
+    ideas: [
+      'The set-up: ...Nf6, ...g6, ...Bg7, ...d6 and castle. Then strike with ...e5.',
+      'The g7 bishop is your best piece. Don’t trade it for nothing.',
+      'When White closes the centre with d5, attack on the king’s side with ...f5, ...f4 and ...g5.',
+      'When White plays f4 or pins you with Bg5, use ...c5 instead of ...e5.',
+      'Put a knight on c5 when you can, and play ...a5 first so that b4 can’t chase it.',
+    ],
+  },
+  {
     id: 'carokann', section: 'carokann', side: 'black', name: 'Caro-Kann Defence',
     intro: 'Black prepares ...d5 with ...c6 and gets a structure with no weaknesses. The c8 bishop usually comes out before ...e6 closes the door.',
     ideas: [
