@@ -23,7 +23,7 @@ const SETS = [
   { id: 'white', label: 'White' },
   { id: 'black', label: 'Black' },
   { id: 'plans', label: 'Ideas' },
-  { id: 'fundamentals', label: 'Basics' },
+  { id: 'fundamentals', label: 'Main lines' },
 ];
 const SET_HELP = {
   white: 'Your White repertoire. Drilled in the Drill tab.',
@@ -62,7 +62,7 @@ export function studyView(root, params, navigate) {
     if (t.white) b.push(h('span', { class: 'sbadge w', title: 'White repertoire chapters' }, `W ${t.white}`));
     if (t.black) b.push(h('span', { class: 'sbadge b', title: 'Black repertoire chapters' }, `B ${t.black}`));
     if (t.plans + t.models) b.push(h('span', { class: 'sbadge', title: 'Plans, ideas and model games' }, `ideas ${t.plans + t.models}`));
-    if (t.fundamentals && !compact) b.push(h('span', { class: 'sbadge', title: 'Fundamentals chapters' }, `basics ${t.fundamentals}`));
+    if (t.fundamentals && !compact) b.push(h('span', { class: 'sbadge', title: 'Main lines of the common openings' }, `main lines ${t.fundamentals}`));
     if (t.library + t.myGames) b.push(h('span', { class: 'sbadge', title: 'Library and your games' }, `games ${t.library + t.myGames}`));
     if (t.due) b.push(h('span', { class: 'sbadge due', title: 'Drill positions due' }, `${t.due} due`));
     return h('span', { class: 'sbadges' }, ...b);
@@ -327,7 +327,7 @@ export function studyView(root, params, navigate) {
       block('Your Black repertoire', chapterRows('black')),
       block('Plans and ideas', chapterRows('plans')),
       block('Model and annotated games', chapterRows('models')),
-      block('Fundamentals', chapterRows('fundamentals')),
+      block('Main lines', chapterRows('fundamentals')),
       block('Library games', library, h('span', { class: 'muted small' }, `${gather('library').length}`)),
       block('Your games', mine, h('span', { class: 'muted small' }, `${gather('myGames').length}`)),
       t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames + guided.length ? '' : h('div', { class: 'empty' },

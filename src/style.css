@@ -397,3 +397,25 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 .stage-row p { margin: 4px 0 0; }
 .stage-row .btn { margin-top: 8px; }
 .stage-row.locked b { color: var(--muted); }
+
+/* Fundamentals course and tappable words */
+.lesson-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lesson-dots { display: flex; gap: 5px; }
+.lesson-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line); }
+.lesson-dots i.done { background: var(--accent); border-color: var(--accent); }
+.lesson-dots i.now { background: var(--text); border-color: var(--text); }
+.lesson-panel { font-size: 16px; line-height: 1.5; }
+.lesson-panel p { margin: 0 0 10px; }
+.lesson-ask { font-weight: 600; }
+.lesson-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-size: 13.5px; font-weight: 600; }
+.lesson-num.done { background: var(--accent); color: #0d1a10; }
+.options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.btn.option { text-align: left; font-size: 15px; padding: 11px 13px; line-height: 1.35; }
+.btn.option.is-right { border-color: var(--accent); background: #1f3326; opacity: 1; }
+.btn.option.is-wrong { border-color: #5b2f2c; color: var(--muted); }
+.comment.right { border-color: #2c4d33; background: #1b2a20; } .comment.right > b { color: var(--ok); }
+.comment.wrong { border-color: #5b2f2c; background: #2a1f20; } .comment.wrong > b { color: var(--bad); }
+.term { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted var(--accent2); text-underline-offset: 3px; }
+.term-sheet { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.term-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; width: min(100%, 320px); }
+.term-box h3 { margin: 0; } .term-box p { margin: 6px 0 12px; }

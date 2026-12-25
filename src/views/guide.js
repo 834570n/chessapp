@@ -7,6 +7,7 @@ import { legalDests } from '../srs.js';
 import { nagText, treeFromMoves } from '../pgn.js';
 import { alternatives, keyPositions, stepLabel } from '../guides.js';
 import { canDrill } from '../guideDrills.js';
+import { richText } from '../glossary.js';
 import '../guide.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -61,7 +62,7 @@ export function guidePage(guide, { play, drill }) {
     h('div', { class: 'section-head' }, h('h2', {}, guide.name), h('p', { class: 'section-idea' }, guide.intro),
       h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => play(guide, guide.lines[0], 0) }, 'Start with the main line'),
         h('button', { class: 'btn', onclick: () => drill(guide.lines) }, 'Learn and drill'))),
-    h('div', { class: 'card' }, h('h2', {}, 'Key ideas'), h('ul', { class: 'guide-ideas' }, ...guide.ideas.map((i) => h('li', {}, i)))),
+    h('div', { class: 'card' }, h('h2', {}, 'Key ideas'), h('ul', { class: 'guide-ideas' }, ...guide.ideas.map((i) => h('li', {}, ...richText(i))))),
     ...groups.map((name) => h('div', { class: 'card' }, h('h2', {}, name),
       ...guide.lines.filter((l) => l.group === name).map((l) => guideRow(l.name, l.summary, () => play(guide, l))))),
     h('div', { class: 'card' }, h('h2', {}, 'Key positions'),
@@ -158,7 +159,7 @@ export class GuidePlayer {
     clear(this.cardEl).append(
       step.key ? h('div', { class: 'guide-keymark' }, `★ ${step.key}`) : '',
       h('h3', {}, ply ? `${stepLabel(step)}${nagText(step.nags)}` : 'Starting position'),
-      h('p', {}, step.text || (ply ? '' : 'Press Next to begin, or play the moves on the board.')),
+      h('p', {}, ...richText(step.text || (ply ? '' : 'Press Next to begin, or play the moves on the board.'))),
       upcoming ? '' : h('p', { class: 'muted' }, line.result ? `End of the game: ${line.result}` : 'End of this line.'));
     const alts = alternatives(guide, line, ply);
     clear(this.altEl).append(alts.length ? h('div', { class: 'guide-alts' }, h('div', { class: 'muted small' }, upcoming ? 'The guide also covers' : 'Continue with'),

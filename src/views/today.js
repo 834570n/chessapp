@@ -6,6 +6,10 @@ import { getSetting } from '../db.js';
 import { treeFromMoves, mainline } from '../pgn.js';
 import { PATH, STAGES, loadPath, updatePath, pathCards, todaySession, stageProgress, nextUnit, unit as unitById } from '../path.js';
 
+import { LESSONS, nextLesson } from '../lessons.js';
+import { playLesson } from './lesson.js';
+import { richText } from '../glossary.js';
+
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const bar = (seen, total) => h('div', { class: 'progress' }, h('div', { style: { width: `${total ? (100 * seen) / total : 0}%` } }));
 const sideDot = (u) => h('span', { class: `side-dot ${u.side}`, title: u.side === 'white' ? 'You play White' : 'You play Black' });
@@ -26,11 +30,13 @@ function planCard(u) {
     const board = planPosition(u);
     Chessground(host, { ...board, viewOnly: true, coordinates: false, drawable: { ...board.drawable, enabled: false } });
   });
-  return h('div', { class: 'plan-card' }, host, h('div', {}, h('h3', {}, `The plan: ${u.name}`), h('p', {}, u.plan.text)));
+  return h('div', { class: 'plan-card' }, host, h('div', {}, h('h3', {}, `The plan: ${u.name}`), h('p', {}, ...richText(u.plan.text))));
 }
 
 export function todayView(root, params, navigate) {
   let destroyed = false;
+  let playing = null; // the lesson on screen
+  const close = () => { playing?.destroy(); playing = null; };
 
   async function load() {
     await syncSrsFromChapters();
@@ -96,8 +102,37 @@ export function todayView(root, params, navigate) {
       h('span', { class: 'chev' }, '›'));
   };
 
+  // ---- Fundamentals course ---------------------------------------------------------------
+
+  const openLesson = (lesson, exit = show) => { close(); playing = playLesson(root, lesson, { exit: () => { close(); exit(); }, open: (l) => openLesson(l, exit) }); };
+
+  function courseCard(done) {
+    const lesson = nextLesson(done);
+    const n = LESSONS.filter((l) => done[l.id]).length;
+    return h('div', { class: 'card' }, h('h2', {}, 'Opening fundamentals'),
+      lesson ? h('p', {}, h('b', {}, `Lesson ${LESSONS.indexOf(lesson) + 1}: ${lesson.name}. `), lesson.summary) : h('p', {}, 'Course finished. Repeat a lesson whenever you like.'),
+      bar(n, LESSONS.length),
+      h('div', { class: 'btnrow' },
+        lesson ? h('button', { class: 'btn accent', onclick: () => openLesson(lesson) }, n ? 'Next lesson' : 'Start the course') : '',
+        h('button', { class: 'btn', onclick: showCourse }, 'All lessons')));
+  }
+
+  async function showCourse() {
+    const done = await getSetting('lessonsDone', {});
+    if (destroyed) return;
+    clear(root).append(
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: show }, '‹ Today')),
+      h('div', { class: 'section-head' }, h('h2', {}, 'Opening fundamentals'), h('p', { class: 'section-idea' }, 'Eight short lessons on how to play any opening, also when you don’t know the moves.')),
+      h('div', { class: 'card' }, ...LESSONS.map((l, i) => h('button', { class: 'row slim path-row', onclick: () => openLesson(l, showCourse) },
+        h('span', { class: `lesson-num ${done[l.id] ? 'done' : ''}`, 'aria-label': done[l.id] ? 'Finished' : '' }, done[l.id] ? '✓' : String(i + 1)),
+        h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, l.name), h('span', { class: 'row-sub' }, l.summary)),
+        h('span', { class: 'chev' }, '›')))));
+    window.scrollTo(0, 0);
+  }
+
   async function show() {
     const data = await load();
+    const lessonsDone = await getSetting('lessonsDone', {});
     if (destroyed) return;
     const { units, state } = data;
     const usable = PATH.filter((u) => units.get(u.id).cards.length);
@@ -105,6 +140,7 @@ export function todayView(root, params, navigate) {
     const ahead = usable.filter((u) => !state[u.id]);
     clear(root).append(
       heroCard(data),
+      courseCard(lessonsDone),
       h('div', { class: 'card' }, h('h2', {}, 'Openings you are learning'),
         ...started.map((u) => row(u, units.get(u.id), state[u.id]))),
       ahead.length ? h('div', { class: 'card' }, h('h2', {}, 'Later on your path'),
@@ -153,6 +189,6 @@ export function todayView(root, params, navigate) {
     window.scrollTo(0, 0);
   }
 
-  if (params.opening) showOpening(params.opening); else show();
-  return { destroy() { destroyed = true; } };
+  if (params.opening) showOpening(params.opening); else if (params.course) showCourse(); else show();
+  return { destroy() { destroyed = true; close(); } };
 }
