@@ -18,6 +18,8 @@ import { explainWrongMove } from '../review.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
 import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
 import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
+import { loadPath, pathCards, unit } from '../path.js';
+import { planPosition } from './today.js';
 
 // Sections in map order with their depth (top-level sections first, then their sub-sections).
 function mapRows() {
@@ -34,6 +36,9 @@ export function drillView(root, params, navigate) {
   let destroyed = false;
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
+
+  // Where a session returns to: the page that started it, or the drill page.
+  const leave = () => (params.back ? navigate(params.back) : home());
 
   async function home() {
     clear(root);
@@ -54,13 +59,15 @@ export function drillView(root, params, navigate) {
       return h('label', { class: 'small check' }, box, ` ${label}`);
     };
     const pick = h('select', { class: 'select' },
-      h('option', { value: '' }, 'All repertoire chapters'),
-      h('option', { value: 'color:white' }, 'All White chapters'),
-      h('option', { value: 'color:black' }, 'All Black chapters'),
+      h('option', { value: '' }, 'The openings you are learning'),
+      h('option', { value: 'color:white' }, 'White openings you are learning'),
+      h('option', { value: 'color:black' }, 'Black openings you are learning'),
       h('optgroup', { label: 'Opening Map sections' }, ...sectionRows.map(({ s, depth }) => h('option', { value: `section:${s.id}` }, `${'  '.repeat(depth)}${s.name}`))),
       h('optgroup', { label: 'Chapters' },
       ...chapters.map((c) => h('option', { value: c.id }, c.name))));
     const trouble = troubleSpots(cards, 8);
+    const path = await loadPath();
+    const ready = pathCards(path.units, path.state);
 
     root.append(
       h('div', { class: 'card' },
@@ -70,13 +77,14 @@ export function drillView(root, params, navigate) {
             streak ? h('span', { class: 'streak' }, ` · 🔥 ${streak} day${streak === 1 ? '' : 's'} in a row`) : ''),
           h('div', { class: 'progress' }, h('div', { style: { width: `${Math.min(100, (100 * today) / goal)}%` } }))),
         h('div', { class: 'stats' },
-          stat(st.due, 'due now'), stat(st.fresh, 'new'), stat(st.learned, 'learned'), stat(st.total, 'total')),
+          stat(ready.due.length, 'due now'), stat(ready.fresh.length, 'new'), stat(st.learned, 'learned'), stat(st.total, 'in the app')),
+        h('p', { class: 'muted small' }, 'Sessions use the openings you have started on the Today page. Pick any other opening below to drill it anyway.'),
         pick,
         h('div', { class: 'opts' },
           await opt('drillContext', 'Play out the moves leading to each position', true),
           await opt('drillFlow', 'Carry on along the line after a correct move', true)),
         h('div', { class: 'btnrow' },
-          h('button', { class: 'btn accent', onclick: () => startSession(pick.value) }, st.due ? `Review ${st.due} due` : 'Learn new moves')),
+          h('button', { class: 'btn accent', onclick: () => startSession(pick.value) }, ready.due.length ? `Review ${ready.due.length} due` : 'Learn new moves')),
       ),
       trouble.length ? h('div', { class: 'card' },
         h('h2', {}, 'Trouble spots'),
@@ -142,7 +150,7 @@ export function drillView(root, params, navigate) {
     const info = h('div', { class: 'drill-info' });
     const controls = h('div', { class: 'btnrow' });
     root.append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => { engine.stop('drill'); for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; home(); } }, '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, title)),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', onclick: () => { engine.stop('drill'); for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; leave(); } }, params.back ? '‹ Today' : '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, title)),
       h('div', { class: 'study-grid' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)),
     );
     if (cg) cg.destroy();
@@ -151,10 +159,17 @@ export function drillView(root, params, navigate) {
   }
 
   async function startSession(filter, { keys = null, title = '', guide = null } = {}) {
+    if (!keys && (!filter || filter.startsWith('color:'))) {
+      const { units, state, order } = await loadPath();
+      const { due, fresh } = pathCards(units, state, { order, side: filter.slice(6) || null });
+      const cards = [...due, ...fresh.slice(0, 10).map((f) => f.card)].slice(0, 40);
+      if (!cards.length) { toast('Nothing due, and no new moves left in the openings you have started. Start another one on the Today page.', 5000); return; }
+      await runSession(cards, `${cards.length} positions`, guide);
+      return;
+    }
     let opts = {};
     let label = title;
     if (keys) opts.keys = keys;
-    else if (filter.startsWith('color:')) opts.color = filter.slice(6);
     else if (filter.startsWith('section:')) {
       const id = filter.slice(8);
       opts.chapterIds = sectionChapterIds(await loadSectionIndex(), id);
@@ -193,7 +208,7 @@ export function drillView(root, params, navigate) {
     } catch (e) { return null; }
   }
 
-  async function runSession(cards, title, guide = null) {
+  async function runSession(cards, title, guide = null, plan = null) {
     const showContext = await getSetting('drillContext', true);
     const flow = await getSetting('drillFlow', true);
     const notes = await loadGuides().catch(() => []).then((guides) => Object.fromEntries(['white', 'black'].map((side) => [side, guideNotes(guides, { side, first: guide })])));
@@ -207,8 +222,11 @@ export function drillView(root, params, navigate) {
       const { right, passed, chained } = session;
       clear(info).append(h('h2', {}, 'Session done'),
         h('p', {}, `${right} / ${passed} right first time${chained ? `; ${chained} played on along their line` : ''}.`),
-        h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`));
-      clear(controls).append(h('button', { class: 'btn accent', onclick: home }, 'Back'));
+        h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`),
+        plan ? h('div', { class: 'comment' }, h('b', {}, `The plan: ${unit(plan).name}`), h('p', {}, unit(plan).plan.text)) : '');
+      // The session ends on the board with what to do once the opening is over.
+      if (plan) cg.set({ ...planPosition(unit(plan)), movable: { color: undefined } });
+      clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, params.back ? 'Back to Today' : 'Back'));
     };
 
     // Positions along the card's line, from its start up to the card's position.
@@ -419,7 +437,8 @@ export function drillView(root, params, navigate) {
     playLine();
   }
 
-  if (params.keys) startSession('', params).then(() => { if (!cg) home(); });
+  if (params.cards) runSession(params.cards, params.title, null, params.plan);
+  else if (params.keys) startSession('', params).then(() => { if (!cg) home(); });
   else if (params.section) syncSrsFromChapters().then(() => startSession(`section:${params.section}`)).then(() => { if (!cg) home(); });
   else if (params.lessonChapter) lesson(params.lessonChapter);
   else home();
