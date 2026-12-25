@@ -94,6 +94,14 @@ export function findDeviation(nodes, myColor, idx) {
   return lastIn === null ? { type: 'none' } : { type: 'complete', ply: lastIn };
 }
 
+// For a game between other people: the side whose moves follow your repertoire longest, as
+// {color, ...deviation}, or null if the game never enters it.
+export function findBookExit(nodes, idx) {
+  const found = ['white', 'black'].map((color) => ({ color, ...findDeviation(nodes, color, idx[color]) }))
+    .filter((d) => d.type !== 'none' && d.ply > 0); // ply 0: not even the first move is in it
+  return found.sort((a, b) => b.ply - a.ply)[0] || null;
+}
+
 export async function analyzeDeviations() {
   const idx = { white: await repertoireIndex('white'), black: await repertoireIndex('black') };
   const games = await allGames();
@@ -107,8 +115,9 @@ export async function analyzeDeviations() {
 
 // Engine pass over the whole game: an eval, the best line and any forced mate for every
 // position. review.js turns these into explained key moments (both sides); `flags` keeps
-// your own mistakes and blunders for the game list and the sync merge.
-export async function analyzeGameMoves(engine, game, { depth = 12, onProgress } = {}) {
+// your own mistakes and blunders for the game list and the sync merge (both sides' when the
+// game has no myColor). `save` stores the analysed record; library games pass their own.
+export async function analyzeGameMoves(engine, game, { depth = 12, onProgress, save = putGame } = {}) {
   const nodes = gameNodes(game.pgn);
   const evals = []; const pvs = []; const mates = [];
   for (let i = 0; i < nodes.length; i++) {
@@ -128,7 +137,7 @@ export async function analyzeGameMoves(engine, game, { depth = 12, onProgress } 
   }
   const { flags } = reviewGame(nodes, { evals, pvs, mates }, game.myColor);
   const analysis = { version: 2, depth, evals, pvs, mates, flags, at: Date.now() };
-  await putGame({ ...game, analysis });
+  await save({ ...game, analysis });
   return analysis;
 }
 

@@ -63,7 +63,7 @@ section's totals include its sub-sections.
 | White, Black | Your repertoire: the moves you play | Yes |
 | Ideas | Plans, ideas and annotated model games: lessons to play through | No |
 | Basics | Fundamentals: main line and key ideas of each common opening | No |
-| Library | Grandmaster (and any imported) games | No |
+| Library | Master games and club games | No |
 
 ## Using it day to day
 

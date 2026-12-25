@@ -187,11 +187,20 @@ function whatsBetter(fen, best, bestMate, side) {
   return g.does ? `Better was ${g.first}, which ${g.does} (${g.line}).` : `Better was ${g.first} (${g.line}).`;
 }
 
+// Who played a move, for the text of a review.
+export function sideName(side, myColor) {
+  if (!myColor) return side === 'white' ? 'White' : 'Black';
+  return side === myColor ? 'You' : 'Your opponent';
+}
+
 // The whole game: every move whose lost winning chances cross a threshold, for both sides,
 // plus good moves that punished an opponent's mistake.
 // analysis: {evals[], pvs?[], mates?[]}; nodes: mainline nodes (ply 0 = start position).
+// myColor is null for games between other people (masters, club): both sides are then judged
+// alike and named White and Black instead of you and your opponent.
 // Returns {moments: [{ply, san, side, mine, severity, drop, before, after, text, better}], flags}.
-export function reviewGame(nodes, analysis, myColor) {
+export function reviewGame(nodes, analysis, myColor = null) {
+  const who = (side) => sideName(side, myColor);
   const evals = analysis.evals || [];
   const pvs = analysis.pvs || null;
   const mates = analysis.mates || [];
@@ -206,21 +215,21 @@ export function reviewGame(nodes, analysis, myColor) {
     const isBest = best && best[0] === played.uci;
     const severity = isBest ? null : severityOf(drop);
     const base = {
-      ply: i, san: `${moveNo(i)}${played.san}`, side, mine: side === myColor,
+      ply: i, san: `${moveNo(i)}${played.san}`, side, mine: !!myColor && side === myColor,
       drop: Math.round(drop), before: evals[i], after: evals[i + 1],
     };
     if (severity) {
       let text;
       let better = null;
       if (!pvs) {
-        text = `This drops the position from ${describeEval(evals[i], side)} to ${describeEval(evals[i + 1], side)} for ${side === myColor ? 'you' : 'your opponent'}. Re-analyze the game to see why and what was better.`;
+        text = `This drops the position from ${describeEval(evals[i], side)} to ${describeEval(evals[i + 1], side)} for ${myColor ? who(side).toLowerCase() : who(side)}. Re-analyze the game to see why and what was better.`;
       } else {
         text = whyBad(nodes[i].fen, played, pvs[i + 1], mates[i + 1], side, [evals[i], evals[i + 1]])
           || `This drops the position from ${describeEval(evals[i], side)} to ${describeEval(evals[i + 1], side)}.`;
         better = whatsBetter(nodes[i].fen, best, mates[i], side);
       }
       if (prevDrop >= 20) {
-        const missed = `${side === myColor ? 'You' : 'Your opponent'} missed the chance to punish ${moveNo(i - 1)}${nodes[i].san}.`;
+        const missed = `${who(side)} missed the chance to punish ${moveNo(i - 1)}${nodes[i].san}.`;
         // When the move itself loses nothing, the missed chance is the whole story.
         text = /doesn't lose material|^This drops/.test(text) ? missed : `${missed} ${text}`;
       }
@@ -235,8 +244,8 @@ export function reviewGame(nodes, analysis, myColor) {
     }
     prevDrop = severity || drop > 0 ? drop : 0;
   }
-  const flags = moments.filter((m) => m.mine && RANK[m.severity] >= RANK.mistake).map((m) => ({
-    ply: m.ply, played: nodes[m.ply + 1].san, best: pvs && pvs[m.ply] ? (playLine(nodes[m.ply].fen, pvs[m.ply], 1).moves[0] || {}).san || null : null,
+  const flags = moments.filter((m) => (m.mine || !myColor) && RANK[m.severity] >= RANK.mistake).map((m) => ({
+    ply: m.ply, side: m.side, played: nodes[m.ply + 1].san, best: pvs && pvs[m.ply] ? (playLine(nodes[m.ply].fen, pvs[m.ply], 1).moves[0] || {}).san || null : null,
     severity: m.severity, drop: m.drop,
   }));
   return { moments, flags };
@@ -244,8 +253,9 @@ export function reviewGame(nodes, analysis, myColor) {
 
 // The moments worth stepping through: everything about your own moves, the opponent's
 // mistakes and blunders (chances you had), and the move where the game left your book.
-export function keyMoments(moments, bookPly = null) {
-  const out = moments.filter((m) => m.mine || RANK[m.severity] >= RANK.mistake);
+// In games between other people (`neutral`): both sides' mistakes, blunders and punishments.
+export function keyMoments(moments, bookPly = null, { neutral = false } = {}) {
+  const out = moments.filter((m) => m.mine || RANK[m.severity] >= RANK.mistake || (neutral && m.severity === 'good'));
   if (bookPly !== null && bookPly !== undefined && !out.some((m) => m.ply === bookPly)) out.push({ ply: bookPly, book: true });
   return out.sort((a, b) => a.ply - b.ply);
 }

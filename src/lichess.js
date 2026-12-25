@@ -65,3 +65,25 @@ export async function syncLichess(username, { max = 300, token = '', fetchFn = f
   await setSetting('lichessSince', newest);
   return added;
 }
+
+// Club games from Lichess for the library: `text` is a game link (or id) or a player's name.
+// Returns PGN text; for a player, their latest `max` standard games.
+export async function fetchClubPgn(text, { max = 20, token = '', fetchFn = fetch } = {}) {
+  const t = text.trim();
+  const link = /lichess\.org\/(?!@)(\w{8})(?:\w{4})?(?:[/#?]|$)/.exec(t);
+  const name = (/lichess\.org\/@\/([\w-]+)/.exec(t) || /^@?([\w-]{2,30})$/.exec(t) || [])[1];
+  if (!link && !name) throw new Error('Enter a Lichess game link or a Lichess username');
+  const u = new URL(link ? `https://lichess.org/game/export/${link[1]}` : `${API}/${encodeURIComponent(name)}`);
+  if (!link) {
+    u.searchParams.set('max', String(max));
+    u.searchParams.set('finished', 'true');
+    u.searchParams.set('perfType', 'bullet,blitz,rapid,classical,correspondence');
+  }
+  u.searchParams.set('clocks', 'false');
+  u.searchParams.set('evals', 'false');
+  const res = await fetchFn(u.href, { headers: { Accept: 'application/x-chess-pgn', ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+  if (res.status === 404) throw new Error(link ? 'Lichess game not found' : 'Lichess user not found');
+  if (res.status === 429) throw new Error('Lichess rate limit hit; try again in a minute');
+  if (!res.ok) throw new Error(`Lichess error ${res.status}`);
+  return res.text();
+}

@@ -4,7 +4,7 @@
 //
 // Merge rules (mergeData, pure):
 //  - chapters: the most recently edited copy wins; a deletion (tombstone) wins over any copy
-//    edited before it;
+//    edited before it; a library game keeps an engine review from either copy;
 //  - drill cards: the copy reviewed (or rescheduled) last wins;
 //  - games: union; an analysed copy wins over an unanalysed one;
 //  - review log: per day, the larger count; other synced settings: the newer change.
@@ -23,6 +23,16 @@ function unionBy(a, b, key, better) {
   return [...m.values()];
 }
 
+// A library game's engine review counts on either device, as long as the moves are the same.
+function withAnalysis(c, ...sides) {
+  if (c.analysis || c.set !== 'library') return c;
+  for (const list of sides) {
+    const x = (list || []).find((y) => y.id === c.id && y.analysis && y.pgn === c.pgn);
+    if (x) return { ...c, analysis: x.analysis };
+  }
+  return c;
+}
+
 // `local` wins ties.
 export function mergeData(local, remote) {
   const ls = local.settings || {};
@@ -30,7 +40,8 @@ export function mergeData(local, remote) {
   const tombstones = { ...(rs.tombstones || {}) };
   for (const [id, t] of Object.entries(ls.tombstones || {})) tombstones[id] = Math.max(t, tombstones[id] || 0);
   const chapters = unionBy(local.chapters, remote.chapters, 'id', (r, x) => (r.updated || 0) > (x.updated || 0))
-    .filter((c) => !(tombstones[c.id] >= (c.updated || 0)));
+    .filter((c) => !(tombstones[c.id] >= (c.updated || 0)))
+    .map((c) => withAnalysis(c, local.chapters, remote.chapters));
   const srs = unionBy(local.srs, remote.srs, 'key', (r, x) => stamp(r) > stamp(x));
   const games = unionBy(local.games, remote.games, 'id', (r, x) => (!!r.analysis && !x.analysis) || (!!r.deviation && !x.deviation && !x.analysis));
   const lt = ls.settingTimes || {};
