@@ -16,7 +16,7 @@ vi.mock('../src/board.js', () => ({
 const boards = [];
 
 const { gamesView } = await import('../src/views/games.js');
-const { putGame, getGame } = await import('../src/db.js');
+const { putGame, getGame, putChapter } = await import('../src/db.js');
 
 const GAME = {
   id: 'https://example.com/1', pgn: '1. e4 e5 2. Nf3 *', white: 'me', black: 'you', whiteRating: 1, blackRating: 1,
@@ -85,5 +85,27 @@ describe('reviewing a game', () => {
     expect(reviewButton(root).disabled).toBe(true);
     await finishReview();
     await vi.waitFor(() => expect(reviewButton(root).textContent).toMatch(/^Re-analyze/));
+  });
+});
+
+describe('syncing two sites', () => {
+  it('compares the Chess.com games even when Lichess fails', async () => {
+    await putChapter({ id: 'w', set: 'white', name: 'Italian', kind: 'repertoire', orientation: 'white', pgn: '1. e4 e5 2. Nf3 *', order: 0 });
+    const real = globalThis.fetch;
+    const json = (body) => ({ ok: true, status: 200, json: async () => body });
+    const player = (username, result) => ({ username, rating: 800, result });
+    globalThis.fetch = async (u) => (String(u).includes('lichess') ? { ok: false, status: 404 }
+      : String(u).endsWith('/archives') ? json({ archives: ['https://api.chess.com/a/2025/12'] })
+        : json({ games: [{ rules: 'chess', url: 'c1', pgn: '1. e4 e5 2. Qh5 *', white: player('me', 'win'), black: player('you', 'resigned'), time_class: 'rapid', end_time: 1 }] }));
+    const root = document.createElement('div');
+    const view = gamesView(root, {}, () => {});
+    try {
+      await vi.waitFor(() => expect(root.querySelector('.empty')).toBeTruthy());
+      root.querySelector('input[placeholder^="Chess.com"]').value = 'me';
+      root.querySelector('input[placeholder^="Lichess"]').value = 'me';
+      [...root.querySelectorAll('button')].find((b) => b.textContent === 'Sync games').click();
+      await vi.waitFor(() => expect(root.querySelector('.list .badge')?.textContent).toBe('Not learned yet: 2.Qh5'), { timeout: 4000 });
+      expect(document.getElementById('toast').textContent).toMatch(/1 new game.*Lichess/);
+    } finally { view.destroy(); globalThis.fetch = real; }
   });
 });
