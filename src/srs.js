@@ -140,8 +140,15 @@ export async function srsStats() {
 }
 
 // grade: 'again' (wrong), 'hard', 'good', 'easy'
+// A right answer before the card is due says little about remembering it, so it leaves the
+// schedule as it was. (A card just missed is due within minutes and starts over.)
 export async function grade(card, g) {
   const c = { ...card, seen: true };
+  if (g !== 'again' && card.seen && card.reps > 0 && card.due > Date.now()) {
+    c.lastReview = Date.now();
+    await putSrs(c);
+    return c;
+  }
   if (g === 'again') {
     c.lapses = (c.lapses || 0) + 1;
     c.reps = 0;
@@ -204,10 +211,12 @@ export function chapterProgress(cards, chapters, now = Date.now()) {
   });
 }
 
-// Positions missed at least once, most missed first, then most recently missed.
+const RECOVERED = 3; // right answers in a row, each when it was due
+
+// Positions missed and not yet recovered, most missed first, then most recently missed.
 export function troubleSpots(cards, limit = 20) {
   const last = (c) => (c.mistakes && c.mistakes.length ? c.mistakes.at(-1).at : 0);
-  return cards.filter((c) => (c.lapses || 0) > 0)
+  return cards.filter((c) => (c.lapses || 0) > 0 && (c.reps || 0) < RECOVERED)
     .sort((a, b) => (b.lapses - a.lapses) || (last(b) - last(a)))
     .slice(0, limit);
 }

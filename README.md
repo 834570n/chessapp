@@ -79,7 +79,7 @@ Before a trip: open the app online once (to pick up updates), tap **Sync games**
 
 ## Moving data between devices
 
-Each device keeps its own local database. Settings > **Export backup** produces one JSON file (chapters, edits, drill progress, games, settings); **Import backup** on the other device merges it. Chess.com games can simply be re-synced on each device.
+Each device keeps its own local database. Settings > **Export backup** produces one JSON file (chapters, edits, drill progress, games, settings); **Import backup** on the other device merges it and keeps whatever is newer. Chess.com games can simply be re-synced on each device.
 
 ## Updating your repertoire
 

@@ -305,5 +305,5 @@ export function practiceView(root, params, navigate) {
   }
 
   if (params.resume) getSetting('practiceGame', null).then((g) => (g && unitById(g.opening) ? play(g) : setup())); else setup();
-  return { destroy() { destroyed = true; stopThinking(); for (const t of timers) clearTimeout(t); } };
+  return { busy: () => !!cg, destroy() { destroyed = true; stopThinking(); for (const t of timers) clearTimeout(t); } };
 }

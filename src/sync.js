@@ -3,12 +3,15 @@
 // saves the result here and pushes it back, so either device can sync at any time.
 //
 // Merge rules (mergeData, pure):
-//  - chapters: the most recently edited copy wins; a deletion (tombstone) wins over any copy
-//    edited before it; a library game keeps an engine review from either copy;
+//  - chapters: a chapter you edited wins over the bundled text, a newer bundled text over an
+//    older one, and otherwise the most recently edited copy wins; a deletion (tombstone) wins
+//    over any copy edited before it; a library game keeps an engine review from either copy;
 //  - drill cards: the copy reviewed (or rescheduled) last wins;
 //  - games: union; an analysed copy wins over an unanalysed one;
-//  - review log: per day, the larger count; other synced settings: the newer change.
+//  - review log: per day, the larger count; learning path: opening by opening, the last change;
+//    finished lessons: union; other synced settings: the newer change.
 import { exportBackup, applySynced, getSetting, setSetting, SYNCED_SETTINGS } from './db.js';
+import { loadBundleHashes, textHash } from './repertoire.js';
 
 export const GIST_FILE = 'chess-study-sync.json';
 export const GIST_DESCRIPTION = 'Chess Study sync (written by the app; do not edit)';
@@ -33,16 +36,43 @@ function withAnalysis(c, ...sides) {
   return c;
 }
 
+// Picks the better copy of a chapter. `bundles` ([{version, chapters: {id: hash}}]) tells a
+// bundled chapter from one you edited: on a new device every bundled chapter has just been
+// installed, so its date says nothing. An edit already kept as "(my edits)" doesn't count.
+function betterChapter(bundles, ...sides) {
+  const kept = new Map(sides.flatMap((s) => s || []).map((c) => [c.id, c.pgn]));
+  const rank = (c) => {
+    const known = bundles.filter((b) => b.chapters[c.id] && b.chapters[c.id] === textHash(c.pgn)).map((b) => b.version);
+    if (known.length) return Math.max(...known);
+    return bundles.some((b) => b.chapters[c.id]) && kept.get(`u-${c.id.slice(2)}`) === c.pgn ? 0 : Infinity;
+  };
+  return (r, x) => {
+    const a = rank(r); const b = rank(x);
+    return a === b ? (r.updated || 0) > (x.updated || 0) : a > b;
+  };
+}
+
+// The learning path, opening by opening. `at` is when you last changed an opening; paths saved
+// before that was recorded keep the further stage.
+export function mergePaths(local = {}, remote = {}) {
+  const out = { ...local };
+  for (const [id, r] of Object.entries(remote || {})) {
+    const l = out[id];
+    if (!l || (r.at || 0) > (l.at || 0) || (!r.at && !l.at && r.stage > l.stage)) out[id] = r;
+  }
+  return out;
+}
+
 // `local` wins ties.
-export function mergeData(local, remote) {
+export function mergeData(local, remote, { bundles = [] } = {}) {
   const ls = local.settings || {};
   const rs = remote.settings || {};
   const tombstones = { ...(rs.tombstones || {}) };
   for (const [id, t] of Object.entries(ls.tombstones || {})) tombstones[id] = Math.max(t, tombstones[id] || 0);
-  const chapters = unionBy(local.chapters, remote.chapters, 'id', (r, x) => (r.updated || 0) > (x.updated || 0))
+  const chapters = unionBy(local.chapters, remote.chapters, 'id', betterChapter(bundles, local.chapters, remote.chapters))
     .filter((c) => !(tombstones[c.id] >= (c.updated || 0)))
     .map((c) => withAnalysis(c, local.chapters, remote.chapters));
-  const srs = unionBy(local.srs, remote.srs, 'key', (r, x) => stamp(r) > stamp(x));
+  const srs = unionBy(local.srs, remote.srs, 'key', (r, x) => stamp(r) > stamp(x) || (stamp(r) === stamp(x) && !!r.seen && !x.seen));
   const games = unionBy(local.games, remote.games, 'id', (r, x) => (!!r.analysis && !x.analysis) || (!!r.deviation && !x.deviation && !x.analysis));
   const lt = ls.settingTimes || {};
   const rt = rs.settingTimes || {};
@@ -54,6 +84,8 @@ export function mergeData(local, remote) {
   const log = { ...(rs.reviewLog || {}) };
   for (const [day, n] of Object.entries(ls.reviewLog || {})) log[day] = Math.max(n, log[day] || 0);
   settings.reviewLog = log;
+  if (ls.openingPath || rs.openingPath) settings.openingPath = mergePaths(ls.openingPath || {}, rs.openingPath);
+  if (ls.lessonsDone || rs.lessonsDone) settings.lessonsDone = { ...rs.lessonsDone, ...ls.lessonsDone };
   return { app: 'chess-study', version: local.version, exportedAt: new Date().toISOString(), chapters, srs, games, settings };
 }
 
@@ -77,7 +109,26 @@ function client(token, fetchFn) {
   };
 }
 
-export async function syncNow({ token, fetchFn = fetch, onProgress = () => {} } = {}) {
+// Import a backup file into what is already here. Nothing on this device is lost: the rules are
+// those of a sync, and chapters you deleted since come back. Settings that belong to a device
+// (engine, depth) are only filled in where this device has none.
+export async function importBackup(data, { bundles = null } = {}) {
+  if (!data || data.app !== 'chess-study') throw new Error('Not a Chess Study backup file');
+  const known = bundles || await loadBundleHashes();
+  const local = await exportBackup();
+  const here = new Set(local.chapters.map((c) => c.id));
+  const current = known.at(-1);
+  // Chapters of an older bundle that the app no longer has are not yours to restore.
+  const retired = (c) => current && !current.chapters[c.id] && known.some((b) => b.chapters[c.id] === textHash(c.pgn));
+  const chapters = (data.chapters || []).filter((c) => !retired(c)).map((c) => (here.has(c.id) ? c : { ...c, updated: Date.now() }));
+  const { tombstones, bundleVersion, settingTimes, ...theirs } = data.settings || {};
+  const merged = mergeData(local, { ...data, chapters, settings: { ...theirs, settingTimes } }, { bundles: known });
+  const settings = { ...merged.settings };
+  for (const [k, v] of Object.entries(theirs)) if (!SYNCED_SETTINGS.includes(k) && !(k in local.settings)) settings[k] = v;
+  await applySynced({ ...merged, settings }, Object.keys(settings));
+}
+
+export async function syncNow({ token, fetchFn = fetch, onProgress = () => {}, bundles = null } = {}) {
   if (!token) throw new Error('Add a GitHub token first');
   const gh = client(token, fetchFn);
   let id = await getSetting('gistId', '');
@@ -99,8 +150,9 @@ export async function syncNow({ token, fetchFn = fetch, onProgress = () => {} } 
     }
   }
   onProgress('Merging…');
+  const known = remote ? bundles || await loadBundleHashes() : [];
   const local = await exportBackup();
-  const merged = syncPayload(remote ? mergeData(local, remote) : local);
+  const merged = syncPayload(remote ? mergeData(local, remote, { bundles: known }) : local);
   await applySynced(merged, SETTING_KEYS);
   onProgress('Uploading…');
   const files = { [GIST_FILE]: { content: JSON.stringify(merged) } };

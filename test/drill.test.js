@@ -67,6 +67,10 @@ describe('troubleSpots', () => {
     ];
     expect(troubleSpots(cards).map((c) => c.key)).toEqual(['b', 'd', 'a']);
   });
+
+  it('lets a position go once it was remembered three times in a row', () => {
+    expect(troubleSpots([{ key: 'a', lapses: 4, reps: 3 }, { key: 'b', lapses: 1, reps: 2 }]).map((c) => c.key)).toEqual(['b']);
+  });
 });
 
 describe('noteMistake', () => {

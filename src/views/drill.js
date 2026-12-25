@@ -42,6 +42,7 @@ export function drillView(root, params, navigate) {
   const leave = () => (params.back ? navigate(params.back) : home());
 
   async function home() {
+    if (cg) { cg.destroy(); cg = null; }
     clear(root);
     await syncSrsFromChapters();
     const st = await srsStats();
@@ -445,7 +446,7 @@ export function drillView(root, params, navigate) {
   else if (params.lessonChapter) lesson(params.lessonChapter);
   else home();
 
-  return { destroy() { destroyed = true; engine.stop('drill'); for (const t of timers) clearTimeout(t); if (cg) cg.destroy(); } };
+  return { busy: () => !!cg, destroy() { destroyed = true; engine.stop('drill'); for (const t of timers) clearTimeout(t); if (cg) cg.destroy(); } };
 }
 
 export { drillPositions, walkTree };

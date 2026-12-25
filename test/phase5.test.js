@@ -165,7 +165,7 @@ describe('device sync: GitHub gist', () => {
     await putChapter({ id: 'u-white-a', set: 'white', name: 'A', pgn: '1. e4 *', updated: 1 });
     await setSetting('engineKind', 'full');
     const gh = fakeGitHub({ app: 'chess-study', version: 2, chapters: [{ id: 'u-black-b', set: 'black', name: 'B', pgn: '1. d4 Nf6 *', updated: 5 }], srs: [{ key: 'k', lastReview: 9, reps: 2 }], games: [], settings: { tombstones: {} } });
-    await syncNow({ token: 't', fetchFn: gh });
+    await syncNow({ token: 't', fetchFn: gh, bundles: [] });
     expect((await allChapters()).map((c) => c.id).sort()).toEqual(['u-black-b', 'u-white-a']);
     expect((await allSrs())[0].reps).toBe(2);
     expect(await getSetting('engineKind')).toBe('full'); // device setting untouched
@@ -176,7 +176,7 @@ describe('device sync: GitHub gist', () => {
     await putChapter({ id: 'u-white-a', set: 'white', name: 'A', pgn: '1. e4 *', updated: 1 });
     await deleteChapter('u-white-a');
     const gh = fakeGitHub({ app: 'chess-study', version: 2, chapters: [{ id: 'u-white-a', set: 'white', name: 'A', pgn: '1. e4 *', updated: 1 }], srs: [], games: [], settings: {} });
-    await syncNow({ token: 't', fetchFn: gh });
+    await syncNow({ token: 't', fetchFn: gh, bundles: [] });
     expect(await allChapters()).toEqual([]);
     expect(gh.state.gist.chapters).toEqual([]);
   });

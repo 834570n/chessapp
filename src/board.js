@@ -38,6 +38,7 @@ function shareBadge(share) {
 // Boards on screen, so the app can tell whether there are unsaved edits (it holds back
 // updates while there are).
 const liveBoards = new Set();
+export function boardOpen() { return liveBoards.size > 0; }
 export function hasUnsavedWork() { return [...liveBoards].some((b) => b.dirty); }
 
 export class StudyBoard {
