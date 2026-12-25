@@ -6,6 +6,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { h, clear, toast } from './ui.js';
 import { seedIfNeeded } from './repertoire.js';
 import { syncSrsFromChapters } from './srs.js';
+import { todayView } from './views/today.js';
 import { studyView } from './views/study.js';
 import { drillView } from './views/drill.js';
 import { gamesView } from './views/games.js';
@@ -14,25 +15,27 @@ import { settingsView } from './views/settings.js';
 import { hasUnsavedWork } from './board.js';
 
 const TABS = [
-  { id: 'study', label: 'Study', icon: '♞', view: studyView },
+  { id: 'today', label: 'Today', icon: '☀', view: todayView },
+  { id: 'study', label: 'Openings', icon: '♞', view: studyView },
   { id: 'drill', label: 'Drill', icon: '⟳', view: drillView },
   { id: 'games', label: 'My Games', icon: '♟', view: gamesView },
   { id: 'library', label: 'Library', icon: '♛', view: libraryView },
-  { id: 'settings', label: 'Settings', icon: '⚙', view: settingsView },
+  { id: 'settings', label: 'Settings', icon: '⚙', view: settingsView, header: true },
 ];
 
 const app = document.getElementById('app');
 const main = h('main', { id: 'main' });
 const nav = h('nav', { id: 'tabs' });
 const status = h('div', { id: 'netstatus' });
-app.append(h('header', { id: 'top' }, h('span', { class: 'brand' }, '♞ Chess Study'), status), main, nav);
+const gear = h('button', { id: 'gear', 'data-tab': 'settings', title: 'Settings', 'aria-label': 'Settings', onclick: () => navigate('settings') }, '⚙');
+app.append(h('header', { id: 'top' }, h('span', { class: 'brand' }, '♞ Chess Study'), h('div', { class: 'spacer' }), status, gear), main, nav);
 
 let current = null;
 export function navigate(tabId, params = {}) {
   const tab = TABS.find((t) => t.id === tabId) || TABS[0];
   if (current && current.canLeave && !current.canLeave()) return;
   if (current && current.destroy) current.destroy();
-  for (const b of nav.children) b.classList.toggle('active', b.dataset.tab === tab.id);
+  for (const b of [...nav.children, gear]) b.classList.toggle('active', b.dataset.tab === tab.id);
   clear(main);
   current = tab.view(main, params, navigate) || null;
   const hash = `#${tab.id}`;
@@ -42,7 +45,7 @@ export function navigate(tabId, params = {}) {
 // Panels deep inside a view (the explorer's game lists) open other tabs through this event.
 window.addEventListener('app:navigate', (e) => navigate(e.detail.tab, e.detail.params || {}));
 
-for (const t of TABS) {
+for (const t of TABS.filter((x) => !x.header)) {
   nav.append(h('button', { 'data-tab': t.id, onclick: () => navigate(t.id) }, h('span', { class: 'ti' }, t.icon), h('span', { class: 'tl' }, t.label)));
 }
 
@@ -78,5 +81,5 @@ registerSW({
     toast(`Setup error: ${e.message}`, 6000);
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  navigate((location.hash || '#study').slice(1));
+  navigate((location.hash || '#today').slice(1));
 })();

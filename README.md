@@ -6,11 +6,12 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 
 | Tab | What it does |
 | --- | --- |
-| Study | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with your focus openings (Evans Gambit, King's Indian) pinned on top. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. Also lists by set: White, Black, Ideas (plans and annotated games), Basics (fundamentals of the common openings). Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
+| Today | One small session (up to 10 reviews, 5 new moves and one plan), the openings you are learning, and what comes next. Openings are learned in three stages (first moves, common variations, deeper lines); new moves come only from the stages you have added, and an opening can be paused. The order is in `src/path.js`. |
+| Openings | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with your focus openings (Evans Gambit, King's Indian) pinned on top. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. Also lists by set: White, Black, Ideas (plans and annotated games), Basics (fundamentals of the common openings). Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
 | Drill | Spaced repetition over every repertoire position where it's your move (766 positions from the bundled files). New moves come in a teaching order: your main openings first, one line at a time to about move six, rare openings last. They are taught first, with the reason, then tested a few steps later; a missed move comes back until you get it right, and Stockfish explains why a wrong move fails. Each position is played out from the moves that lead to it, and after a right answer the drill carries on along the same line. Daily goal and streak, progress per chapter, and **Trouble spots** (the positions you miss most). **Lesson mode** plays through every line of one chapter. |
 | My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and opens it in the **game review**. **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
 | Library | **Masters** and **Club** games with search, each opening in the game review. Import any PGN collection into either list; add club games from Lichess by game link, or by username (the player's latest 20 games) where Lichess allows it. A game can be moved between the lists from its ⋯ menu. |
-| Settings | Chess.com username, engine choice, depth, backup export/import. |
+| Settings (⚙) | Chess.com username, engine choice, depth, backup export/import. |
 
 ## Game review
 
@@ -33,7 +34,7 @@ Opening names come from the [Lichess chess-openings](https://github.com/lichess-
 
 ## Opening guides
 
-**Study > Guides** walks through an opening move by move: each move is explained, arrows show the idea, and key positions are marked with a ★. Available for the **Italian Game** (as White and as Black), the **Evans Gambit** and the **Caro-Kann**. Step with Next, the arrow keys or by playing the moves on the board; where the guide covers another move, tap or play it to switch to that line. **Learn and drill** (or **Drill this line**) turns a guide into a drill session: moves your repertoire lacks are added in a chapter named after the guide, and lines that disagree with your repertoire are left out. The same walkthroughs are linked from the openings on the Map.
+**Openings > Guides** walks through an opening move by move: each move is explained, arrows show the idea, and key positions are marked with a ★. Available for the **Italian Game** (as White and as Black), the **Evans Gambit** and the **Caro-Kann**. Step with Next, the arrow keys or by playing the moves on the board; where the guide covers another move, tap or play it to switch to that line. **Learn and drill** (or **Drill this line**) turns a guide into a drill session: moves your repertoire lacks are added in a chapter named after the guide, and lines that disagree with your repertoire are left out. The same walkthroughs are linked from the openings on the Map.
 
 The lines are in `public/data/guides.pgn`, one game per line, with `[%key Title]` marking a key position and `[Drill "no"]` marking a line that shows a mistake by the side you play. `src/guides.js` explains the format and lists the guides; `src/views/guide.js` shows them.
 
@@ -83,7 +84,7 @@ Each device keeps its own local database. Settings > **Export backup** produces 
 How the content is organized, and why: [docs/REPERTOIRE.md](docs/REPERTOIRE.md). `node scripts/qa-lines.mjs file.pgn` checks lines against the Lichess masters database.
 
 
-Edit in the app (Save changes), build lines on the free board and use **Save to chapter…**, start one with **New chapter**, or import a PGN into any set (Study > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter. Arrows and squares are stored as `[%cal …]` / `[%csl …]` in comments, the same as Lichess and ChessBase, so they survive export and import.
+Edit in the app (Save changes), build lines on the free board and use **Save to chapter…**, start one with **New chapter**, or import a PGN into any set (Openings > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter. Arrows and squares are stored as `[%cal …]` / `[%csl …]` in comments, the same as Lichess and ChessBase, so they survive export and import.
 
 ## Develop
 
@@ -95,7 +96,7 @@ npm run preview   # serve dist/ locally (offline mode works on localhost)
 npm test          # unit tests (Vitest); also run before every deploy
 ```
 
-Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/learnOrder.js` (which new moves come first), `src/session.js` (order of a drill session), `src/guideDrills.js` (guides to drills), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
+Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/learnOrder.js` (which new moves come first), `src/session.js` (order of a drill session), `src/guideDrills.js` (guides to drills), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
 
 ## Licenses
 

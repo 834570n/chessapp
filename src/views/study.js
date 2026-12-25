@@ -657,7 +657,10 @@ export function studyView(root, params, navigate) {
     }).join(' ') || 'Start';
   }
 
-  if (params.section) {
+  if (params.guide) {
+    loadGuides().then((guides) => showGuide(guides.find((g) => g.id === params.guide), params.back ? () => navigate(params.back) : showList))
+      .catch((e) => { toast(e.message); showList(); });
+  } else if (params.section) {
     showSection(params.section);
   } else if (params.freePgn) {
     const tree = parseGame(params.freePgn).root;
