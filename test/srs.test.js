@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { putChapter, deleteChapter, allSrs, putSrs } from '../src/db.js';
+import { putChapter, deleteChapter, allSrs, putSrs, exportBackup, applySynced, chaptersBySet } from '../src/db.js';
 import { syncSrsFromChapters, dueCards, grade } from '../src/srs.js';
 import { importPgnText } from '../src/repertoire.js';
 import { parseGame, fenKey } from '../src/pgn.js';
@@ -99,6 +99,29 @@ describe('syncSrsFromChapters', () => {
 
 // Versions before December 2026 stored positions shared between chapters without a schedule.
 // The third successful review then gave them no due date, and they never came back.
+describe('unchanged chapters', () => {
+  const san = async (key) => (await allSrs()).find((c) => c.key === key)?.san;
+
+  it('are not read again until one changes or data comes in from elsewhere', async () => {
+    await importPgnText('[Event "A"]\n\n1. e4 e5 2. Nf3 *', 'white');
+    await syncSrsFromChapters();
+    const start = fenKey(parseGame('*').root.fen);
+    const card = (await allSrs()).find((c) => c.key === start);
+    await putSrs({ ...card, san: 'x' });
+    await syncSrsFromChapters();
+    expect(await san(start)).toBe('x');
+
+    await applySynced(await exportBackup(), []);
+    await syncSrsFromChapters();
+    expect(await san(start)).toBe('e4');
+
+    const [ch] = await chaptersBySet('white');
+    await putChapter({ ...ch, pgn: ch.pgn.replace('e4', 'd4').replace('e5', 'd5') });
+    await syncSrsFromChapters();
+    expect(await san(start)).toBe('d4');
+  });
+});
+
 describe('cards damaged by the old shared-position bug', () => {
   const setUp = async (fields) => {
     await putChapter(chapter('a', '1. e4 e5 2. Nf3 *'));

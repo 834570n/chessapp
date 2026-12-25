@@ -9,6 +9,9 @@ import { allChapters, allGames, allSrs, putChapter, putGame } from './db.js';
 // Bump when the map's sections or their positions change, so saved classifications are redone.
 export const MAP_VERSION = 5;
 
+// What a saved classification was made from.
+const sectionStamp = (ch) => `${MAP_VERSION}:${textHash(ch.pgn)}`;
+
 const HEADER_SECTION = /^\s*\[Section\s+"([^"]+)"\]/m;
 
 export function chapterSection(ch) {
@@ -31,7 +34,7 @@ export function buildSectionIndex({ chapters, games = [], cards = [], now = Date
   const unplaced = [];
   const chapterSectionOf = new Map();
   for (const ch of chapters) {
-    const id = ch.section !== undefined && ch.sectionHash === textHash(ch.pgn) ? ch.section : chapterSection(ch);
+    const id = ch.section !== undefined && ch.sectionHash === sectionStamp(ch) ? ch.section : chapterSection(ch);
     chapterSectionOf.set(ch.id, id);
     if (!id) { unplaced.push(ch); continue; }
     const e = own.get(id);
@@ -88,7 +91,7 @@ export async function loadSectionIndex() {
   const chapters = await allChapters();
   const games = (await allGames()).filter((g) => g.source !== 'practice'); // real games only
   for (const ch of chapters) {
-    const hash = `${MAP_VERSION}:${textHash(ch.pgn)}`;
+    const hash = sectionStamp(ch);
     if (ch.section === undefined || ch.sectionHash !== hash) {
       ch.section = chapterSection(ch);
       ch.sectionHash = hash;
