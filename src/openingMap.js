@@ -50,6 +50,8 @@ export const SECTIONS = [
     idea: 'An early bishop that can transpose to Italian or Vienna lines while avoiding the Petrov.' },
   { id: 'centergame', group: 'open', name: 'Center Game and Danish', moves: '1. e4 e5 2. d4', eco: 'C20–C22',
     idea: 'White opens the centre at once. After 2...exd4, 3.Qxd4 (Center Game) or 3.c3 (Danish Gambit, two pawns for development).' },
+  { id: 'quiet', group: 'open', name: 'Quiet second moves (2.d3, 2.h3, 2.c3)', moves: '1. e4 e5 2. d3', also: ['1. e4 e5 2. h3', '1. e4 e5 2. a3', '1. e4 e5 2. c3'], eco: 'C20',
+    idea: 'White makes a small move and leaves the centre to you. Develop with ...Nf6 and ...Nc6, then play ...d5.' },
   { id: 'qh5', group: 'open', name: 'Early queen sorties (2.Qh5)', moves: '1. e4 e5 2. Qh5', eco: 'C20',
     idea: 'Threatens Qxe5+ and the f7 mate idea. Defend with 2...Nc6 and ...g6, then gain time on the queen.' },
 
@@ -168,7 +170,7 @@ export const SECTIONS = [
     idea: 'A reversed Dutch. 1...d5 is solid; From\'s Gambit 1...e5 is sharp.' },
   { id: 'larsen', group: 'flank', name: "Larsen's Opening (1.b3)", moves: '1. b3', eco: 'A01',
     idea: 'An early fianchetto against e5 and the long diagonal.' },
-  { id: 'rarefirst', group: 'flank', name: 'Other first moves (1.g3, 1.b4, 1.Nc3)', moves: '1. g3', also: ['1. b4', '1. Nc3'], eco: 'A00',
+  { id: 'rarefirst', group: 'flank', name: 'Other first moves (1.g3, 1.d3, 1.e3 and more)', moves: '1. g3', also: ['1. b4', '1. Nc3', '1. d3', '1. e3', '1. h4', '1. g4'], eco: 'A00',
     idea: 'White gives up the first claim on the centre. Take it with ...e5 or ...d5, develop and castle.' },
 ];
 

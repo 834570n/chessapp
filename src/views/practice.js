@@ -214,7 +214,12 @@ export function practiceView(root, params, navigate) {
           opponent(note ? h('p', { class: 'muted' }, `Your ${mv.san}: `, ...richText(note.text)) : null);
           return;
         }
-        question(`${mv.san} is not in your lines. Your opening plays ${[...known.values()].join(' or ')} here.`, () => { left = true; opponent(); });
+        // Say so at once, and add what is wrong with the move when the engine has looked.
+        const why = h('p', { class: 'muted' }, `Checking ${mv.san}…`);
+        question(`${mv.san} is not in your lines. Your opening plays ${[...known.values()].join(' or ')} here.`, () => { left = true; opponent(); }, why);
+        const text = await whyNot(fen, chess.fen(), { san: mv.san, uci });
+        if (destroyed || id !== turnId || !why.isConnected) return;
+        if (text) { why.className = ''; clear(why).append(...richText(text)); } else why.remove();
         return;
       }
       if (!warn || !looked || looked.fen !== fen) { opponent(); return; }
@@ -228,13 +233,22 @@ export function practiceView(root, params, navigate) {
       if (text) question(text, () => opponent()); else opponent();
     }
 
+    // Why a move that left your lines is or isn't a problem. Null if the engine can't say.
+    async function whyNot(fen, after, played) {
+      try {
+        const [b] = await analyse(fen, { depth: COACH_DEPTH });
+        const [a] = b ? await analyse(after, { depth: COACH_DEPTH }) : [];
+        return a ? explainWrongMove(fen, played, b, a) : null;
+      } catch (e) { return null; }
+    }
+
     // The coach has something to say about your last move: take it back, or play on.
-    function question(text, playOn) {
+    function question(text, playOn, more = '') {
       draw();
-      say(h('p', {}, h('b', { class: 'bad' }, 'Wait. '), ...richText(text)));
+      say(h('p', {}, h('b', { class: 'bad' }, 'Wait. '), ...richText(text)), more);
       clear(controls).append(
-        h('button', { class: 'btn accent', onclick: () => { undoOne(); save(); draw(); buttons(); think(); say('Try another move.'); } }, 'Take it back'),
-        h('button', { class: 'btn', onclick: playOn }, 'Play on anyway'));
+        h('button', { class: 'btn accent', onclick: () => { engine.stop(OWNER); undoOne(); save(); draw(); buttons(); think(); say('Try another move.'); } }, 'Take it back'),
+        h('button', { class: 'btn', onclick: () => { engine.stop(OWNER); playOn(); } }, 'Play on anyway'));
     }
 
     function takeBack() {

@@ -84,7 +84,7 @@ export const PATH = [
     },
   },
   {
-    id: 'blackopen', side: 'black', name: 'Other tries after 1.e4 e5', when: 'White plays 2.Nc3, 2.f4, 2.Bc4, 2.d4 or 3.c3', sections: ['vienna', 'kingsgambit', 'bishops', 'centergame', 'ponziani'], first: ['vienna', 'kingsgambit', 'bishops', 'centergame'],
+    id: 'blackopen', side: 'black', name: 'Other tries after 1.e4 e5', when: 'White plays a quiet move such as 2.d3, or 2.Nc3, 2.f4, 2.Bc4, 2.d4', sections: ['quiet', 'vienna', 'kingsgambit', 'bishops', 'centergame', 'ponziani'], first: ['quiet', 'vienna', 'kingsgambit', 'bishops'],
     plan: {
       moves: 'e4 e5 Nc3 Nf6 f4 d5', shapes: [['d5', 'e4', 'green']],
       text: 'When White leaves the main road, develop and look for ...d5. Hitting the centre is the best answer to an early f-pawn push.',
