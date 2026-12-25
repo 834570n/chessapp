@@ -35,49 +35,49 @@ export const PATH = [
     },
   },
   {
-    id: 'london', side: 'black', name: 'London and other quiet systems', when: 'White plays 1.d4 without 2.c4', sections: ['london', 'jobava', 'trompowsky', 'd4-systems'], first: ['london'],
+    id: 'london', side: 'black', name: 'London and other quiet systems', when: 'White plays 1.d4 without 2.c4', sections: ['london', 'jobava', 'trompowsky', 'd4-systems'], first: ['london'], guide: 'london',
     plan: {
       moves: 'd4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O Nh5', shapes: [['h5', 'f4', 'green'], ['e7', 'e5', 'blue']],
       text: 'The same set-up as the King’s Indian. Chase the f4 bishop with your knight, then aim for ...e5 to take your share of the centre.',
     },
   },
   {
-    id: 'sicilian', side: 'white', name: 'Against the Sicilian', when: 'You play 1.e4 and Black answers 1...c5', sections: ['sicilian'],
+    id: 'sicilian', side: 'white', name: 'Against the Sicilian', when: 'You play 1.e4 and Black answers 1...c5', sections: ['sicilian'], guide: 'sicilian',
     plan: {
       moves: 'e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3 e6', shapes: [['f1', 'e2', 'green'], ['e1', 'g1', 'green'], ['c3', 'd4', 'blue']],
       text: 'Bring the bishop out and castle. If Black takes on d4, take back with the c-pawn: you keep a pawn in the centre and your knight gets c3, where it hits the queen.',
     },
   },
   {
-    id: 'french', side: 'white', name: 'Against the French', when: 'You play 1.e4 and Black answers 1...e6', sections: ['french'],
+    id: 'french', side: 'white', name: 'Against the French', when: 'You play 1.e4 and Black answers 1...e6', sections: ['french'], guide: 'french',
     plan: {
       moves: 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3', shapes: [['d4', null, 'yellow'], ['c3', 'd4', 'green'], ['b2', 'b4', 'blue']],
       text: 'Your e5 pawn keeps Black’s knight off f6 and gives you more room. Black’s whole plan is to attack d4, so keep it protected. Now b4 can gain more space.',
     },
   },
   {
-    id: 'carokann', side: 'white', name: 'Against the Caro-Kann', when: 'You play 1.e4 and Black answers 1...c6', sections: ['carokann'],
+    id: 'carokann', side: 'white', name: 'Against the Caro-Kann', when: 'You play 1.e4 and Black answers 1...c6', sections: ['carokann'], guide: 'carowhite',
     plan: {
       moves: 'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7 O-O Ne7 Nh4', shapes: [['h4', 'f5', 'green'], ['f2', 'f4', 'blue']],
       text: 'You have more room and your king is safe. The knight goes after Black’s good bishop, and f4 will support the e5 pawn.',
     },
   },
   {
-    id: 'scandinavian', side: 'white', name: 'Against the Scandinavian', when: 'You play 1.e4 and Black answers 1...d5', sections: ['scandinavian'],
+    id: 'scandinavian', side: 'white', name: 'Against the Scandinavian', when: 'You play 1.e4 and Black answers 1...d5', sections: ['scandinavian'], guide: 'scandinavian',
     plan: {
       moves: 'e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Bd2', shapes: [['d2', 'a5', 'green'], ['c3', 'd5', 'blue']],
       text: 'The bishop on d2 stares at the queen through your own knight. When the knight moves, the queen is attacked, so look for a strong square such as d5 or e4.',
     },
   },
   {
-    id: 'ruy', side: 'black', name: 'Against the Ruy Lopez', when: 'White plays 1.e4 and 3.Bb5', sections: ['ruy'],
+    id: 'ruy', side: 'black', name: 'Against the Ruy Lopez', when: 'White plays 1.e4 and 3.Bb5', sections: ['ruy'], guide: 'ruy',
     plan: {
       moves: 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O', shapes: [['c6', 'a5', 'green'], ['c7', 'c5', 'blue']],
       text: 'Everything is developed and e5 is protected. Chase the bishop with ...Na5, then play ...c5 to gain space.',
     },
   },
   {
-    id: 'scotch', side: 'black', name: 'Against the Scotch and Four Knights', when: 'White plays 1.e4 and 3.d4 or 3.Nc3', sections: ['scotch', 'knights'],
+    id: 'scotch', side: 'black', name: 'Against the Scotch and Four Knights', when: 'White plays 1.e4 and 3.d4 or 3.Nc3', sections: ['scotch', 'knights'], guide: 'scotch',
     plan: {
       moves: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5', shapes: [['c5', 'd4', 'green'], ['c6', 'd4', 'green'], ['d8', 'f6', 'blue']],
       text: 'Two of your pieces attack the d4 knight. Add the queen with ...Qf6, which also looks at f2, then develop and castle.',
