@@ -105,7 +105,11 @@ export function cardMoves(card) {
   return card.moves && card.moves.length ? card.moves : [{ uci: card.uci, san: card.san }];
 }
 
-// `keys` limits the session to these positions, whichever chapters they are in.
+// The first moves of an opening: a guide teaches these in every line before going deeper.
+const BASICS_PLIES = 14;
+
+// `keys` limits the session to these positions, whichever chapters they are in, and gives the
+// order in which to teach new ones.
 export async function dueCards({ keys = null, chapterIds = null, color = null, limit = 30, includeNew = 10 } = {}) {
   const now = Date.now();
   let cards = await allSrs();
@@ -113,7 +117,10 @@ export async function dueCards({ keys = null, chapterIds = null, color = null, l
   if (keys) { const only = new Set(keys); cards = cards.filter((c) => only.has(c.key)); }
   if (color) cards = cards.filter((c) => c.color === color);
   const due = cards.filter((c) => c.seen && c.due <= now).sort((a, b) => a.due - b.due);
-  const fresh = cards.filter((c) => !c.seen).sort((a, b) => a.ply - b.ply).slice(0, includeNew);
+  const rank = new Map((keys || []).map((k, i) => [k, i]));
+  const deep = (c) => Number(c.ply >= BASICS_PLIES);
+  const teachingOrder = keys ? (a, b) => deep(a) - deep(b) || rank.get(a.key) - rank.get(b.key) : (a, b) => a.ply - b.ply;
+  const fresh = cards.filter((c) => !c.seen).sort(teachingOrder).slice(0, includeNew);
   return [...due, ...fresh].slice(0, limit);
 }
 

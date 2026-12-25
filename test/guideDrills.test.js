@@ -71,6 +71,15 @@ describe('prepareGuideDrill', () => {
     expect(new Set(session.map((c) => c.key))).toEqual(new Set(plan.keys));
   });
 
+  it('teaches the main line first, and the first moves of every line before the deep ones', async () => {
+    const { keys } = await prepareGuideDrill(guide('italian'));
+    const first = await dueCards({ keys });
+    expect(first.slice(0, 7).map((c) => c.san)).toEqual(['e4', 'Nf3', 'Bc4', 'd3', 'O-O', 'Re1', 'c3']);
+    const all = await dueCards({ keys, limit: 500, includeNew: 500 });
+    const deep = all.findIndex((c) => c.ply >= 14);
+    expect(all.slice(deep).every((c) => c.ply >= 14)).toBe(true);
+  });
+
   it('can prepare a single line and add another to the same chapter later', async () => {
     const g = guide('italianblack');
     const one = await prepareGuideDrill(g, [g.lines[0]]);
@@ -87,5 +96,12 @@ describe('guideNotes', () => {
     const step = g.lines[0].steps.find((s) => s.key);
     expect(notes.get(fenKey(step.fen)).text).toBeTruthy();
     expect(notes.get(fenKey(step.fen)).shapes.length).toBeGreaterThan(0);
+  });
+
+  it('prefers the guide being drilled, then guides for the side you play', () => {
+    const bc4 = guide('italian').lines[0].steps[5];
+    const text = (opts) => guideNotes(guides, opts).get(fenKey(bc4.fen)).text;
+    expect(text({ side: 'white', first: 'italian' })).toBe(bc4.text);
+    expect(text({ side: 'black' })).toBe(guide('italianblack').lines[0].steps[5].text);
   });
 });

@@ -149,7 +149,7 @@ export function drillView(root, params, navigate) {
     return { info, controls };
   }
 
-  async function startSession(filter, { keys = null, title = '' } = {}) {
+  async function startSession(filter, { keys = null, title = '', guide = null } = {}) {
     let opts = {};
     let label = title;
     if (keys) opts.keys = keys;
@@ -162,7 +162,7 @@ export function drillView(root, params, navigate) {
     } else if (filter) opts.chapterIds = [filter];
     const cards = await dueCards({ ...opts, limit: 40, includeNew: 10 });
     if (!cards.length) { toast('Nothing due here. Come back later, or pick another opening.'); return; }
-    await runSession(cards, `${label ? `${label} · ` : ''}${cards.length} positions`);
+    await runSession(cards, `${label ? `${label} · ` : ''}${cards.length} positions`, guide);
   }
 
   // Why the moves of a card are played: the guides' explanation of the position after `uci`,
@@ -170,7 +170,7 @@ export function drillView(root, params, navigate) {
   function reasonFor(card, uci, notes) {
     const ch = new Chess(card.fen);
     ch.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
-    const note = notes.get(fenKey(ch.fen()));
+    const note = notes[card.color].get(fenKey(ch.fen()));
     if (note) return note;
     const own = uci === card.uci ? card.comment : '';
     if (own) return { text: own, shapes: [] };
@@ -189,14 +189,14 @@ export function drillView(root, params, navigate) {
       const [before] = await engine.analyse(fen, { depth: 13, owner: 'drill' });
       if (!before) return null; // stopped: another move or question since
       const [reply] = await engine.analyse(after.fen(), { depth: 13, owner: 'drill' });
-      return reply ? explainWrongMove(fen, mv, before, reply) : null;
+      return reply ? explainWrongMove(fen, { san: mv.san, uci: mv.from + mv.to + (mv.promotion || '') }, before, reply) : null;
     } catch (e) { return null; }
   }
 
-  async function runSession(cards, title) {
+  async function runSession(cards, title, guide = null) {
     const showContext = await getSetting('drillContext', true);
     const flow = await getSetting('drillFlow', true);
-    const notes = await loadGuides().then(guideNotes).catch(() => new Map());
+    const notes = await loadGuides().catch(() => []).then((guides) => Object.fromEntries(['white', 'black'].map((side) => [side, guideNotes(guides, { side, first: guide })])));
     if (destroyed) return;
     const session = new DrillSession(cards, { flow });
     const { info, controls } = boardShell(title);

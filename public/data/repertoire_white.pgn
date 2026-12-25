@@ -51,8 +51,10 @@ out of defending, so hit f7 at once (engine +0.7; 5.d4 is only about equal). }
 Bb5+ ideas, and keep the extra d5 pawn. }) (3... Nd4 { Blackburne Shilling.
 TRAP: never 4.Nxe5? Qg5! 5.Nxf7?? Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3#. } 4. Nxd4 exd4 5.
 O-O { White is simply better. }) (3... f5 4. d3 { Rousseau Gambit. Stay solid;
-the a2-g8 diagonal is now weak for Black. }) 4. d4 d6 (4... exd4 5. c3) 5. d5
-Nb8 { White has space and Black is cramped. } *
+the a2-g8 diagonal is now weak for Black. }) (3... h6 { Common in beginner
+games. Black fears Ng5, but no piece has come out. } 4. d4 { A free move means
+you take the centre. } 4... exd4 5. Nxd4 { Next: castle and Nc3. }) 4. d4 d6
+(4... exd4 5. c3) 5. d5 Nb8 { White has space and Black is cramped. } *
 
 [Event "Petrov: 3.Nxe5"]
 [Result "*"]

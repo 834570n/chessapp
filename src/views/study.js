@@ -91,7 +91,7 @@ export function studyView(root, params, navigate) {
     }
     if (clash) toast(`Some lines were left out: your drills play ${clash.expected.join(' or ')} where the guide plays ${clash.san}.`, 6000);
     else if (missing.length) toast('Added to your drills');
-    navigate('drill', { keys, title: lines.length === 1 ? lines[0].name : guide.name });
+    navigate('drill', { keys, guide: guide.id, title: lines.length === 1 ? lines[0].name : guide.name });
   }
 
   function showGuide(guide, back = showList) {

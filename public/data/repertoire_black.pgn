@@ -10,16 +10,18 @@ endgame. } 8. dxe5 dxe5 9. Qxd8+ Nxd8 10. Nxe5 Be6) (4. Nc3 Nf6 5. d3 (5. Nxe5 {
 A mistake: the 'fork trick' fails here because White's Bc4 is hanging. } Nxe5 6.
 d4 Nxc4 7. dxc5 d5 { Black wins a piece for a pawn (engine about -2.5). Next:
 ...d4 or ...O-O, and keep the c4 knight safe. }) 5... d6) (4. O-O Nf6 5. d3 d6)
-(4. d3 Nf6 5. c3 d6) 4... Nf6 5. d3 (5. d4 exd4 6. cxd4 (6. e5 d5 { Hit back in
-the center. Never retreat the f6 knight passively. } 7. Bb5 Ne4) 6... Bb4+ 7.
-Bd2 (7. Nc3 { Moller Attack: sharp. Learn the next four moves by heart before you need them. } Nxe4 8. O-O Bxc3 9. d5 (9. bxc3 d5 { ...d5! Black is fine. }) 9... Bf6
-10. Re1 Ne7 11. Rxe4 O-O { Castle at once (engine at depth 24: about -0.3, Black
-slightly better). This sidesteps the sharp 11...d6 12.Bg5 lines, where engine
-evaluations swing from one depth to the next. Plan: ...d6 and ...Ng6 or ...Nf5,
-and return material only if it helps. }) 7... Bxd2+ 8. Nbxd2 d5 { ...d5!
-dissolves White's center. } 9. exd5 Nxd5 10. Qb3 Nce7 11. O-O O-O) 5... d6 6.
-O-O O-O 7. Re1 a6 8. Bb3 Ba7 { Modern slow Italian. Plans: ...Ne7-g6, ...h6,
-...Re8, and sometimes ...d5. } *
+(4. d3 Nf6 5. c3 d6) (4. Ng5 Qxg5 { The knight is simply loose: your queen
+covers g5 until you play ...Nf6. }) 4... Nf6 5. d3 (5. d4 exd4 6. cxd4 (6. e5 d5
+{ Hit back in the center. Never retreat the f6 knight passively. } 7. Bb5 Ne4)
+6... Bb4+ 7. Bd2 (7. Nc3 { Moller Attack: sharp. Learn the next four moves by
+heart before you need them. } Nxe4 8. O-O Bxc3 9. d5 (9. bxc3 d5 { ...d5! Black
+is fine. }) 9... Bf6 10. Re1 Ne7 11. Rxe4 O-O { Castle at once (engine at depth
+24: about -0.3, Black slightly better). This sidesteps the sharp 11...d6 12.Bg5
+lines, where engine evaluations swing from one depth to the next. Plan: ...d6
+and ...Ng6 or ...Nf5, and return material only if it helps. }) 7... Bxd2+ 8.
+Nbxd2 d5 { ...d5! dissolves White's center. } 9. exd5 Nxd5 10. Qb3 Nce7 11. O-O
+O-O) 5... d6 6. O-O O-O 7. Re1 a6 8. Bb3 Ba7 { Modern slow Italian. Plans:
+...Ne7-g6, ...h6, ...Re8, and sometimes ...d5. } *
 
 [Event "vs Ruy Lopez: Closed"]
 [Result "*"]
