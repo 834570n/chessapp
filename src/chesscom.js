@@ -64,7 +64,8 @@ export function gameNodes(pgn) {
 }
 
 // Find where a game left the repertoire.
-// Returns {ply, type: 'me'|'opponent'|'complete'|'none', played, expected[], fen, chapterId, name}
+// Returns {ply, type: 'me'|'opponent'|'complete'|'none', played, expected[], fen, chapterId, name,
+// entered: whether any position after the start was in the repertoire (left on move one: false)}
 export function findDeviation(nodes, myColor, idx) {
   const myTurn = myColor === 'white' ? 'w' : 'b';
   let lastIn = null;
@@ -89,6 +90,7 @@ export function findDeviation(nodes, myColor, idx) {
       expected: [...e.moves.values()],
       chapterId: e.chapterId,
       name: e.name,
+      entered: i > 0 || nodes.slice(1).some((n) => idx.has(fenKey(n.fen))),
     };
   }
   return lastIn === null ? { type: 'none' } : { type: 'complete', ply: lastIn };
@@ -113,11 +115,16 @@ export async function analyzeDeviations() {
   return games.length;
 }
 
+// The game may have been compared with the repertoire again while the engine ran.
+async function saveReview(game) {
+  await putGame({ ...game, ...(await getGame(game.id)), analysis: game.analysis });
+}
+
 // Engine pass over the whole game: an eval, the best line and any forced mate for every
 // position. review.js turns these into explained key moments (both sides); `flags` keeps
 // your own mistakes and blunders for the game list and the sync merge (both sides' when the
 // game has no myColor). `save` stores the analysed record; library games pass their own.
-export async function analyzeGameMoves(engine, game, { depth = 12, onProgress, save = putGame } = {}) {
+export async function analyzeGameMoves(engine, game, { depth = 12, onProgress, save = saveReview } = {}) {
   const nodes = gameNodes(game.pgn);
   const evals = []; const pvs = []; const mates = [];
   for (let i = 0; i < nodes.length; i++) {
@@ -141,6 +148,22 @@ export async function analyzeGameMoves(engine, game, { depth = 12, onProgress, s
   return analysis;
 }
 
+// Reviews under way, by game id. They keep going when you leave the game, so a view that
+// opens it again can pick its review up: {progress, onProgress, done: Promise}.
+const reviews = new Map();
+export function runningReview(id) { return reviews.get(id) || null; }
+export function startReview(engine, game, { depth, save } = {}) {
+  if (reviews.has(game.id)) return reviews.get(game.id);
+  const review = { progress: 0, onProgress: null };
+  reviews.set(game.id, review);
+  review.done = analyzeGameMoves(engine, game, {
+    depth,
+    save,
+    onProgress: (p) => { review.progress = p; if (review.onProgress) review.onProgress(p); },
+  }).finally(() => reviews.delete(game.id));
+  return review;
+}
+
 // Aggregate report: where I go wrong, where my prep runs out.
 export function deviationReport(games) {
   const mine = new Map();
@@ -149,6 +172,9 @@ export function deviationReport(games) {
   for (const g of games) {
     const d = g.deviation;
     if (!d) continue;
+    // The starting position is in every repertoire, so a game that never entered it shows up
+    // as leaving on move one. It counts here and is still listed with the move played.
+    if (d.ply === 0 && !d.entered && (d.type === 'me' || d.type === 'opponent')) outOf.none++;
     if (d.type === 'none' || d.type === 'complete') { outOf[d.type]++; continue; }
     const k = `${g.myColor}|${fenKey(d.fen)}`;
     const map = d.type === 'me' ? mine : theirs;

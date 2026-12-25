@@ -9,11 +9,12 @@ import { openReview, myReviewGame, moveNo } from '../gameReview.js';
 
 export function gamesView(root, params, navigate) {
   let screen = null; // the open review, if any
-  let closed = false;
+  let closed = false; // another tab is on screen: leave the page alone
   const close = () => { if (screen) screen.destroy(); screen = null; };
   let tab = params.tab || 'games';
 
   async function home() {
+    if (closed) return;
     close();
     clear(root);
     const user = await getSetting('chesscomUser', '');
@@ -38,13 +39,14 @@ export function gamesView(root, params, navigate) {
         invalidateLocalExplorer('mine');
         await setSetting('lastSync', Date.now());
         toast(`Synced: ${n} new game(s)`);
-        home();
+        if (!screen) home(); // not if you opened a game meanwhile
       } catch (e) {
         status.textContent = '';
         toast(e.message, 5000);
       } finally { syncBtn.disabled = false; }
     } }, 'Sync games');
     const last = await getSetting('lastSync', 0);
+    if (closed) return;
     root.append(
       h('div', { class: 'card compact' }, h('div', { class: 'syncrow' }, userInput, liInput, syncBtn), h('div', { class: 'muted small' }, last ? `Last sync ${fmtDate(last)}. ` : '', status)),
       h('div', { class: 'chips' },
@@ -52,6 +54,7 @@ export function gamesView(root, params, navigate) {
         h('button', { class: `chip ${tab === 'report' ? 'active' : ''}`, onclick: () => { tab = 'report'; home(); } }, 'Where I go wrong')),
     );
     const games = await allGames();
+    if (closed) return;
     if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
     if (tab === 'report') return report(games);
     const list = h('div', { class: 'list' });

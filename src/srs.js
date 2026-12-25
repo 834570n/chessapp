@@ -62,6 +62,24 @@ function samePosition(a, b) {
   return POSITION_FIELDS.every((f) => JSON.stringify(a[f]) === JSON.stringify(b[f]));
 }
 
+// Cards for positions shared between chapters were once stored without a schedule: the third
+// successful review then gave them an invalid due date, and they never came back. Fill in
+// whatever is missing; a card whose due date was lost is due now, at its last sound interval.
+function repairSchedule(c) {
+  const ok = Number.isFinite;
+  if (ok(c.due) && ok(c.interval) && ok(c.ease) && ok(c.reps) && ok(c.lapses)) return c;
+  const reps = ok(c.reps) ? c.reps : 0;
+  return {
+    ...c,
+    reps,
+    seen: !!c.seen,
+    lapses: ok(c.lapses) ? c.lapses : 0,
+    ease: ok(c.ease) ? c.ease : 2.5,
+    interval: ok(c.interval) ? c.interval : reps >= 2 ? 4 : reps,
+    due: ok(c.due) ? c.due : Date.now(),
+  };
+}
+
 // Bring the drill cards in line with the repertoire chapters: add new positions, update
 // changed ones (keeping their schedule), and delete cards no chapter contains any more.
 export async function syncSrsFromChapters() {
@@ -74,8 +92,9 @@ export async function syncSrsFromChapters() {
     if (!ex) {
       await putSrs({ ...pos, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, seen: false });
       added++;
-    } else if (!samePosition(ex, pos)) {
-      await putSrs({ ...ex, ...pos });
+    } else {
+      const sound = repairSchedule(ex);
+      if (sound !== ex || !samePosition(ex, pos)) await putSrs({ ...sound, ...pos });
     }
   }
   for (const key of existing.keys()) if (!wanted.has(key)) await deleteSrs(key);

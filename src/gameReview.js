@@ -5,7 +5,7 @@
 // myColor is null when you weren't playing: both sides are then reviewed as White and Black.
 import { h, clear, toast } from './ui.js';
 import { getSetting, getChapter, putChapter } from './db.js';
-import { analyzeGameMoves, findBookExit, gameNodes } from './chesscom.js';
+import { startReview, runningReview, findBookExit, gameNodes } from './chesscom.js';
 import { repertoireIndex } from './repertoire.js';
 import { parseGame, treeFromMoves, mainline, fenKey } from './pgn.js';
 import { engine } from './engine.js';
@@ -54,7 +54,7 @@ export async function libraryReviewGame(ch) {
   const link = [headers.Site, headers.Link].find((x) => /^https:\/\//.test(x || ''));
   const known = (x) => x && !/^[?.]+$/.test(x);
   return {
-    record: { pgn: ch.pgn, myColor: null }, myColor: null, orientation: 'white', analysis: ch.analysis || null,
+    record: { id: ch.id, pgn: ch.pgn, myColor: null }, myColor: null, orientation: 'white', analysis: ch.analysis || null,
     nodes, tree: root, headers,
     title: [`${withRating(headers.White || '?', headers.WhiteElo)} – ${withRating(headers.Black || '?', headers.BlackElo)}`,
       [headers.Event, headers.Date].filter(known).join(', '), headers.Result].filter(Boolean).join(' · '),
@@ -89,24 +89,32 @@ export function openReview(root, game, { fen = null, navigate, onBack, reopen, m
   }
   const goPly = (ply) => board.goto(byPly[Math.max(0, Math.min(byPly.length - 1, ply))]);
 
+  const analyzeLabel = !a ? 'Analyze game (SF19)' : a.version === 2 ? 'Re-analyze' : 'Re-analyze for explanations';
+  const idle = () => { analyzeBtn.disabled = false; analyzeBtn.textContent = analyzeLabel; };
   const analyzeBtn = h('button', { class: `btn small ${a && a.version === 2 ? '' : 'accent'}`, onclick: async () => {
     analyzeBtn.disabled = true;
     try {
       await engine.start(await getSetting('engineKind', 'lite'), await getSetting('bridgeUrl', 'ws://localhost:8765'));
-      await analyzeGameMoves(engine, game.record, {
-        depth: await getSetting('gameDepth', 12),
-        onProgress: (p) => (analyzeBtn.textContent = `Analyzing ${Math.round(p * 100)}%`),
-        ...(game.save ? { save: game.save } : {}),
-      });
-      if (closed) return; // you moved on; the result is saved with the game
+      const running = startReview(engine, game.record, { depth: await getSetting('gameDepth', 12), save: game.save });
+      followReview(running);
+      await running.done;
       toast('Analysis done');
-      reopen(board.node.fen);
-    } catch (e) {
+    } catch (e) { toast(e.message); idle(); }
+  } }, analyzeLabel);
+  // Show an analysis's progress, then its result, for as long as this screen is open. If you
+  // leave, it carries on and is saved with the game.
+  function followReview(running) {
+    const show = (p) => (analyzeBtn.textContent = `Analyzing ${Math.round(p * 100)}%`);
+    analyzeBtn.disabled = true;
+    show(running.progress);
+    running.onProgress = show;
+    running.done.then(() => {
       if (closed) return;
-      toast(e.message);
-      analyzeBtn.disabled = false;
-    }
-  } }, !a ? 'Analyze game (SF19)' : a.version === 2 ? 'Re-analyze' : 'Re-analyze for explanations');
+      let at = board.node; // stay at the move you had stepped to (or where your own line left the game)
+      while (at.parent && !plyOf.has(at)) at = at.parent;
+      reopen(at.fen);
+    }, idle);
+  }
 
   // Eval graph: White's winning chances over the game. Tap to jump to that move.
   function evalGraph(cur) {
@@ -206,5 +214,6 @@ export function openReview(root, game, { fen = null, navigate, onBack, reopen, m
     extra: h('div', {}, momentList, links), coach,
     onTransposition: (e, at) => navigate('study', { chapter: e.id, fen: at }),
   });
+  if (runningReview(game.record.id)) followReview(runningReview(game.record.id));
   return { destroy() { closed = true; board.destroy(); } };
 }

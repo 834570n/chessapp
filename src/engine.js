@@ -40,6 +40,7 @@ class UciTransport {
     try { this.send('quit'); } catch (e) { /* ignore */ }
     if (this.ws) this.ws.close();
     if (this.worker) this.worker.terminate();
+    this.emit('__closed__'); // a terminated worker says nothing itself
   }
 }
 
@@ -100,12 +101,16 @@ export class Engine {
     this.transport = null;
     this.kind = null;
     this.busy = null; // current job
+    this.jobs = new Set(); // the current job and those waiting for it
     this.queue = Promise.resolve();
     this.name = '';
   }
 
   async start(kind = 'lite', bridgeUrl = 'ws://localhost:8765') {
     if (this.transport && this.kind === kind) return;
+    // Running on the fallback engine: try the wanted one again, but not in the middle of a job.
+    if (this.transport && this.busy && this.wanted === kind) return;
+    this.wanted = kind;
     this.stopTransport();
     let t = new UciTransport(kind, bridgeUrl);
     try {
@@ -142,21 +147,29 @@ export class Engine {
     this.kind = null;
   }
 
-  stop() {
-    if (this.transport && this.busy) this.transport.send('stop');
+  // Stop `owner`'s analysis (the `owner` given to analyse) and drop its waiting jobs. Other
+  // jobs are left alone: a game review has to reach full depth at every position, whatever
+  // the boards on screen do meanwhile.
+  stop(owner) {
+    for (const job of this.jobs) if (job.owner === owner) job.cancelled = true;
+    if (this.transport && this.busy && this.busy.owner === owner) this.transport.send('stop');
   }
 
   // Analyse a position. onInfo receives {lines: [{multipv, depth, cp|mate, pv, san, score}], depth}.
-  // Resolves with the final lines when bestmove arrives.
-  analyse(fen, { depth = 18, multipv = 1, movetime = null } = {}, onInfo = null) {
-    const run = () => new Promise((resolve) => {
+  // Resolves with the final lines when bestmove arrives (none if stopped before it began).
+  // Rejects if the engine is shut down first, so half a search never passes for a result.
+  analyse(fen, { depth = 18, multipv = 1, movetime = null, owner = null } = {}, onInfo = null) {
+    const job = { fen, owner, cancelled: false };
+    this.jobs.add(job);
+    const run = () => new Promise((resolve, reject) => {
+      if (job.cancelled) { resolve([]); return; }
       const t = this.transport;
+      if (!t) { reject(new Error('The engine is not running')); return; }
       const lines = new Map();
       let lastDepth = 0;
-      const job = { fen };
       this.busy = job;
       const onLine = (l) => {
-        if (l === '__closed__') { t.listeners.delete(onLine); this.busy = null; resolve([...lines.values()]); return; }
+        if (l === '__closed__') { t.listeners.delete(onLine); this.busy = null; reject(new Error('The engine was shut down before it finished')); return; }
         const info = parseInfo(l);
         if (info && info.pv && !info.bound) {
           info.san = pvToSan(fen, info.pv);
@@ -179,7 +192,7 @@ export class Engine {
       t.send(movetime ? `go movetime ${movetime}` : `go depth ${depth}`);
     });
     // serialize jobs
-    const p = this.queue.then(run, run);
+    const p = this.queue.then(run).finally(() => this.jobs.delete(job));
     this.queue = p.catch(() => {});
     return p;
   }

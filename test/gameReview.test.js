@@ -98,14 +98,20 @@ describe('my games in the review', () => {
 });
 
 describe('fetchClubPgn', () => {
-  const run = async (text, status = 200) => {
-    let url;
-    const pgn = await fetchClubPgn(text, { fetchFn: async (u) => { url = new URL(u); return { ok: status === 200, status, text: async () => PGN }; } });
-    return { url, pgn };
+  const run = async (text, { status = 200, body = PGN, profile = 200 } = {}) => {
+    let url; let sent;
+    const pgn = await fetchClubPgn(text, { fetchFn: async (u, opts = {}) => {
+      const isProfile = new URL(u).pathname.startsWith('/api/user/');
+      const st = isProfile ? profile : status;
+      if (!isProfile) { url = new URL(u); sent = opts.body; }
+      return { ok: st === 200, status: st, text: async () => body };
+    } });
+    return { url, sent, pgn };
   };
-  it('reads a game link, with or without the player part', async () => {
-    for (const t of ['https://lichess.org/abcdefgh', 'https://lichess.org/abcdefghIJKL', 'lichess.org/abcdefgh/black#12']) {
-      expect((await run(t)).url.pathname).toBe('/game/export/abcdefgh');
+  it('reads a game link, in the forms Lichess uses', async () => {
+    for (const t of ['https://lichess.org/abcdefgh', 'https://lichess.org/abcdefghIJKL', 'lichess.org/abcdefgh/black#12', 'https://lichess.org/game/abcdefgh']) {
+      const { url, sent } = await run(t);
+      expect([url.pathname, sent]).toEqual(['/api/games/export/_ids', 'abcdefgh']);
     }
   });
   it('reads a username or profile link', async () => {
@@ -115,8 +121,17 @@ describe('fetchClubPgn', () => {
       expect(url.searchParams.get('max')).toBe('20');
     }
   });
+  it('leaves out variants and unfinished games', async () => {
+    const variant = PGN.replace('[Result', '[Variant "Chess960"]\n[Result');
+    const live = PGN.replaceAll('1-0', '*');
+    expect((await run('some_player', { body: `${variant}\n${PGN}\n${live}` })).pgn).toBe(PGN);
+    await expect(run('lichess.org/abcdefgh', { body: variant })).rejects.toThrow(/No finished standard game/);
+    await expect(run('lichess.org/abcdefgh', { body: '' })).rejects.toThrow(/No finished standard game/);
+  });
   it('explains what went wrong', async () => {
     await expect(run('two words')).rejects.toThrow(/link or a Lichess username/);
-    await expect(run('nobody', 404)).rejects.toThrow('Lichess user not found');
+    await expect(run('nobody', { status: 404, profile: 404 })).rejects.toThrow('Lichess user not found');
+    await expect(run('some_player', { status: 404 })).rejects.toThrow(/would not send/);
+    await expect(run('some_player', { body: '<!DOCTYPE html>' })).rejects.toThrow(/web page/);
   });
 });

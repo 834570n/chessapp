@@ -59,4 +59,29 @@ describe('deviationReport', () => {
     expect([...r.mine[0].played]).toEqual([['d6', 2], ['Nf6', 1]]);
     expect(r.outOf.complete).toBe(1);
   });
+
+  const reportFor = async (pgn) => {
+    const idx = await whiteIndex();
+    return deviationReport([{ id: 'x', myColor: 'white', score: 0, deviation: findDeviation(gameNodes(pgn), 'white', idx) }]);
+  };
+
+  it('counts a game that left on move one as never entering, and still lists the move', async () => {
+    const r = await reportFor('1. d4 d5 2. c4 *');
+    expect(r.outOf.none).toBe(1);
+    expect(r.mine[0].played.get('d4')).toBe(1);
+  });
+
+  it('does not count a game that entered and left later', async () => {
+    expect((await reportFor('1. e4 e6 2. d4 *')).outOf.none).toBe(0);
+  });
+
+  it('does not count a game that reached the repertoire by another move order', async () => {
+    // 1.Nf3 e5 2.e4 is the position after 1.e4 e5 2.Nf3.
+    expect((await reportFor('1. Nf3 e5 2. e4 Nc6 *')).outOf.none).toBe(0);
+  });
+
+  it('counts games compared before this was tracked', () => {
+    const deviation = { type: 'opponent', ply: 0, fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', played: 'c4', expected: ['e4'], name: 'KID', chapterId: 'k' };
+    expect(deviationReport([{ id: 'x', myColor: 'black', score: 0, deviation }]).outOf.none).toBe(1);
+  });
 });
