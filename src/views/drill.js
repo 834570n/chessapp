@@ -20,6 +20,7 @@ import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
 import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 import { loadPath, pathCards, unit } from '../path.js';
 import { planPosition } from './today.js';
+import { richText } from '../glossary.js';
 
 // Sections in map order with their depth (top-level sections first, then their sub-sections).
 function mapRows() {
@@ -223,7 +224,7 @@ export function drillView(root, params, navigate) {
       clear(info).append(h('h2', {}, 'Session done'),
         h('p', {}, `${right} / ${passed} right first time${chained ? `; ${chained} played on along their line` : ''}.`),
         h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`),
-        plan ? h('div', { class: 'comment' }, h('b', {}, `The plan: ${unit(plan).name}`), h('p', {}, unit(plan).plan.text)) : '');
+        plan ? h('div', { class: 'comment' }, h('b', {}, `The plan: ${unit(plan).name}`), h('p', {}, ...richText(unit(plan).plan.text))) : '');
       // The session ends on the board with what to do once the opening is over.
       if (plan) cg.set({ ...planPosition(unit(plan)), movable: { color: undefined } });
       clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, params.back ? 'Back to Today' : 'Back'));
@@ -260,7 +261,7 @@ export function drillView(root, params, navigate) {
       const feedback = h('div', { class: 'drill-feedback', 'aria-live': 'polite' });
       const why = h('div', { class: 'drill-why', 'aria-live': 'polite' });
       const arrows = () => moves.map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: 'green' }));
-      const reasonBox = (uci) => { const r = reasonFor(card, uci, notes); return r.text ? h('div', { class: 'comment' }, r.text) : ''; };
+      const reasonBox = (uci) => { const r = reasonFor(card, uci, notes); return r.text ? h('div', { class: 'comment' }, ...richText(r.text)) : ''; };
 
       const ask = () => {
         if (destroyed) return;
@@ -327,7 +328,7 @@ export function drillView(root, params, navigate) {
           controls.append(h('button', { class: 'btn accent', onclick: () => go(uci) }, 'Next'));
           return;
         }
-        clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`), reason.text ? h('div', { class: 'comment' }, reason.text) : '');
+        clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`), reason.text ? h('div', { class: 'comment' }, ...richText(reason.text)) : '');
         // A miss is saved at once, so leaving now doesn't lose it, and comes back this session.
         const done = async (g) => {
           for (const b of controls.querySelectorAll('button')) b.disabled = true;
