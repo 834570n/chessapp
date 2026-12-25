@@ -8,14 +8,15 @@ import {
   troubleSpots, noteMistake, logReview, reviewsToday, streakDays,
 } from '../srs.js';
 import { getChapter, allChapters, allSrs, putSrs, getSetting, setSetting } from '../db.js';
-import { parseGame, walkTree, fenKey, treeFromMoves } from '../pgn.js';
+import { parseGame, walkTree, fenKey } from '../pgn.js';
+import { learnOrder } from '../learnOrder.js';
 import { DrillSession } from '../session.js';
 import { guideNotes } from '../guideDrills.js';
 import { loadGuides } from '../guides.js';
 import { engine } from '../engine.js';
 import { explainWrongMove } from '../review.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
-import { GROUPS, SECTIONS, section, children, sectionsOnLine, displayName } from '../openingMap.js';
+import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
 import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 
 // Sections in map order with their depth (top-level sections first, then their sub-sections).
@@ -160,23 +161,22 @@ export function drillView(root, params, navigate) {
       label = section(id)?.name || '';
       if (!opts.chapterIds.length) { toast(`No repertoire chapters in ${label} yet`); return; }
     } else if (filter) opts.chapterIds = [filter];
-    const cards = await dueCards({ ...opts, limit: 40, includeNew: 10 });
+    const idx = await loadSectionIndex();
+    const orderOf = new Map((await allChapters()).map((c, i) => [c.id, c.order ?? i]));
+    const order = learnOrder({ sectionOf: idx.chapterSectionOf, orderOf, chapterIds: opts.chapterIds });
+    const cards = await dueCards({ ...opts, order, limit: 40, includeNew: 10 });
     if (!cards.length) { toast('Nothing due here. Come back later, or pick another opening.'); return; }
     await runSession(cards, `${label ? `${label} · ` : ''}${cards.length} positions`, guide);
   }
 
   // Why the moves of a card are played: the guides' explanation of the position after `uci`,
-  // else the chapter's own note, else the idea of the opening it belongs to.
+  // else the chapter's own note, else nothing.
   function reasonFor(card, uci, notes) {
     const ch = new Chess(card.fen);
     ch.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
     const note = notes[card.color].get(fenKey(ch.fen()));
     if (note) return note;
-    const own = uci === card.uci ? card.comment : '';
-    if (own) return { text: own, shapes: [] };
-    const line = treeFromMoves([...(card.line || []).map((m) => m.san), cardMoves(card).find((m) => m.uci === uci).san], card.startFen || card.fen);
-    const s = sectionsOnLine(line).at(-1);
-    return { text: s ? `The plan in the ${displayName(s)}: ${s.idea}` : '', shapes: [] };
+    return { text: uci === card.uci ? card.comment : '', shapes: [] };
   }
 
   // Ask the engine why a wrong move fails. Null if it can't say.

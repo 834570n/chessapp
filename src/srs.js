@@ -1,6 +1,6 @@
 // Spaced repetition for repertoire positions (SM-2 style).
 import { Chess } from 'chess.js';
-import { parseGame, fenKey, walkTree, pathTo } from './pgn.js';
+import { parseGame, fenKey, walkTree, pathTo, mainline } from './pgn.js';
 import { allSrs, putSrs, deleteSrs, allChapters } from './db.js';
 
 const DAY = 24 * 3600 * 1000;
@@ -12,6 +12,7 @@ export function drillPositions(chapter) {
   const { root } = parseGame(chapter.pgn);
   const color = chapter.orientation === 'black' ? 'b' : 'w';
   const out = [];
+  const trunk = new Set(mainline(root));
   walkTree(root, (n) => {
     if (!n.children.length) return;
     const stm = n.fen.split(' ')[1];
@@ -33,6 +34,8 @@ export function drillPositions(chapter) {
       prevSan: n.san,
       prevUci: n.uci,
       ply: n.ply,
+      seq: out.length, // place in the chapter, main line first
+      trunk: trunk.has(n), // on the chapter's main line
       chapterId: chapter.id,
       chapterName: chapter.name,
       color: chapter.orientation,
@@ -51,13 +54,14 @@ function wantedCards(chapters) {
       if (!w) { wanted.set(p.key, { ...p, chapterIds: [p.chapterId] }); continue; }
       for (const m of p.moves) if (!w.moves.some((x) => x.uci === m.uci)) w.moves.push(m);
       if (!w.chapterIds.includes(p.chapterId)) w.chapterIds.push(p.chapterId);
-      if (!w.comment && p.comment) w.comment = p.comment;
+      if (!w.comment && p.uci === w.uci) w.comment = p.comment; // a note explains its own move
+      w.trunk ||= p.trunk;
     }
   }
   return wanted;
 }
 
-const POSITION_FIELDS = ['fen', 'uci', 'san', 'moves', 'comment', 'prevSan', 'prevUci', 'ply', 'chapterId', 'chapterName', 'chapterIds', 'color', 'startFen', 'line', 'parentKey', 'viaUci'];
+const POSITION_FIELDS = ['fen', 'uci', 'san', 'moves', 'comment', 'prevSan', 'prevUci', 'ply', 'seq', 'trunk', 'chapterId', 'chapterName', 'chapterIds', 'color', 'startFen', 'line', 'parentKey', 'viaUci'];
 function samePosition(a, b) {
   return POSITION_FIELDS.every((f) => JSON.stringify(a[f]) === JSON.stringify(b[f]));
 }
@@ -109,8 +113,8 @@ export function cardMoves(card) {
 const BASICS_PLIES = 14;
 
 // `keys` limits the session to these positions, whichever chapters they are in, and gives the
-// order in which to teach new ones.
-export async function dueCards({ keys = null, chapterIds = null, color = null, limit = 30, includeNew = 10 } = {}) {
+// order in which to teach new ones; otherwise `order` compares two new cards.
+export async function dueCards({ keys = null, chapterIds = null, color = null, limit = 30, includeNew = 10, order = null } = {}) {
   const now = Date.now();
   let cards = await allSrs();
   if (chapterIds && chapterIds.length) cards = cards.filter((c) => (c.chapterIds || [c.chapterId]).some((id) => chapterIds.includes(id)));
@@ -119,7 +123,7 @@ export async function dueCards({ keys = null, chapterIds = null, color = null, l
   const due = cards.filter((c) => c.seen && c.due <= now).sort((a, b) => a.due - b.due);
   const rank = new Map((keys || []).map((k, i) => [k, i]));
   const deep = (c) => Number(c.ply >= BASICS_PLIES);
-  const teachingOrder = keys ? (a, b) => deep(a) - deep(b) || rank.get(a.key) - rank.get(b.key) : (a, b) => a.ply - b.ply;
+  const teachingOrder = keys ? (a, b) => deep(a) - deep(b) || rank.get(a.key) - rank.get(b.key) : order || ((a, b) => a.ply - b.ply);
   const fresh = cards.filter((c) => !c.seen).sort(teachingOrder).slice(0, includeNew);
   return [...due, ...fresh].slice(0, limit);
 }
