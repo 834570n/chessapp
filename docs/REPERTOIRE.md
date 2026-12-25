@@ -38,7 +38,7 @@ Everything hangs off one map, grouped the way players think about openings:
 | Flank and other openings | A00–A44, A80–A99 |
 
 Each group holds **sections** (Italian Game → Giuoco Piano → Evans Gambit; King's Indian →
-Classical, Sämisch, Four Pawns, …), 61 in all (`src/openingMap.js`). A section is defined by
+Classical, Sämisch, Four Pawns, …), 71 in all (`src/openingMap.js`). A section is defined by
 one position, and each comes with its ECO range and a short statement of the key ideas. A test
 checks every section against the Lichess opening-name dataset.
 

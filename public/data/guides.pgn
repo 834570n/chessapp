@@ -1,0 +1,528 @@
+[Event "Evans Gambit: Main line, 5...Ba5"]
+[Guide "evans"]
+[Line "Main line: 5...Ba5 and Ba3"]
+[Group "Main lines"]
+[Section "evans"]
+[Summary "Black gives the pawn back with ...d5, and Ba3 stops Black castling."]
+
+1. e4 { [%csl Yd5,Yf5] [%cal Gf1c4,Bd1h5] Takes a share of the centre and opens lines for the bishop and queen. }
+1... e5 { [%csl Yd4,Yf4] Black claims an equal share of the centre. }
+2. Nf3 { [%cal Rf3e5] Develops and attacks e5 at once. }
+2... Nc6 { [%cal Gc6e5] Defends e5 with a developing move. }
+3. Bc4 { [%key The Italian bishop] [%csl Rf7] [%cal Gc4f7] The bishop aims at f7, the one square only Black's king protects. Most Evans tactics end up there. }
+3... Bc5 { [%cal Bc5f2] Black mirrors White: this bishop eyes f2, and it is also the target of White's next move. }
+4. b4 { [%key The gambit: 4.b4] [%cal Gb4c5,Bc2c3,Bd2d4] The Evans Gambit. White offers the b-pawn to drag the bishop off its good square. The point is time: c3 will hit the bishop, and d4 will take the centre. }
+4... Bxb4 { [%cal Gb4c3] Accepting is the critical answer. Black is a pawn up and will have to prove it was worth the time. }
+5. c3 { [%cal Rc3b4,Gd2d4] First gain of time: the bishop has to move again, and d4 is now supported. }
+5... Ba5 { [%cal Ra5e1] The most popular retreat. From a5 the bishop looks through c3 towards the king on e1. }
+6. d4 { [%key The big centre] [%csl Yd4,Ye4] [%cal Gd4e5,Bd1b3] White has what the pawn was paid for: two centre pawns side by side and open lines for every piece. The c3 pawn is now pinned to the king. }
+6... exd4 { [%cal Rd4c3] Black takes a second pawn and opens the centre, which helps the better developed side. }
+7. O-O { [%key Castle before recapturing] [%cal Gc3d4,Gd1b3,Be4e5] Castling breaks the pin on c3. White can follow with cxd4, Qb3 or e5, depending on what Black does. }
+7... Nge7 { [%cal Gd7d5,Bh8f8] The sensible defence. Black forgets about more pawns, plans ...d5 and wants to castle. }
+8. cxd4 { [%csl Yd4,Ye4] White has the ideal centre, so Black must hit it immediately. }
+8... d5 { [%cal Rd5e4,Rd5c4] The equaliser. The pawn hits e4 and the bishop, and the centre opens before White is ready. }
+9. exd5 Nxd5 { [%csl Yd5] Material is level again. The question now is Black's king. }
+10. Ba3 { [%key Ba3: no castling] [%csl Rf8,Re8] [%cal Ga3f8] The signature Evans move. The bishop controls f8, so Black cannot castle kingside. }
+10... Be6 { [%cal Be6c4] Black develops and offers to trade White's attacking bishop. }
+11. Bb5 { [%cal Gb5c6,Rb5e8] Pins the knight to the king that could not castle. }
+11... Bb4 { [%cal Bb4a3] Black blocks the a3 bishop so that castling becomes possible. }
+12. Bxc6+ { [%cal Gc6e8] Trade while the king is still on e8, so that Black has to recapture. }
+12... bxc6 13. Bxb4 { Removes the blocker and draws the knight to b4. }
+13... Nxb4 14. Qa4 { [%key The double attack] [%csl Rb4,Rc6] [%cal Ga4b4,Ga4c6] The queen hits the loose knight and the weak c6 pawn together. }
+14... Rb8 15. a3 { [%cal Ga3b4] Pushes the knight away from the defence of c6. }
+15... Nd5 16. Qxc6+ { [%csl Re8] White has regained the pawn with check. The engine calls it roughly level, but Black's king is still in the centre, so White has the easier game to play. } *
+
+[Event "Evans Gambit: Compromised Defence"]
+[Guide "evans"]
+[Line "Greedy: the Compromised Defence, 7...dxc3"]
+[Group "Main lines"]
+[Section "evans"]
+[Summary "Black takes a third pawn and White gets a big lead in development."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O dxc3 { [%csl Yc3] [%cal Rc3c2] Black takes a third pawn. White has a rook, bishops and queen ready to use; Black has nothing on the kingside yet. }
+8. Qb3 { [%key Qb3 against f7] [%csl Rf7] [%cal Gb3f7,Gc4f7] Queen and bishop line up on f7. Black has to defend it with the queen. }
+8... Qf6 { [%cal Bf6f7] Covers f7, but the queen is in reach of White's e-pawn. }
+9. e5 { [%cal Ge5f6] Gains more time. Taking is bad for Black: 9...Nxe5 10.Re1 pins and wins material. }
+9... Qg6 10. Nxc3 { [%key Two pawns for development] [%cal Bc1a3,Ba1d1,Bc3d5] White is two pawns down with nearly every piece in play. Plans: Ba3, rooks to d1 and e1, and Nd5. }
+10... Nge7 11. Ba3 { [%csl Re7] [%cal Ga3e7] The Evans bishop again. It bears down on e7 and f8. }
+11... O-O { [%cal Ba1d1] The natural move, but the engine slightly prefers 11...Rb8, preparing ...b5. White now plays 12.Rad1 with strong pressure and easy moves. }
+12. Rad1 { [%key Everything in play] [%csl Yd7] [%cal Gd1d7,Bf1e1,Bc3d5] Compare the two armies: Black's c8 bishop and a8 rook have not moved. That is White's compensation for two pawns. } *
+
+[Event "Evans Gambit: 6...d6 7.Qb3"]
+[Guide "evans"]
+[Line "Solid: 6...d6 7.Qb3"]
+[Group "Main lines"]
+[Section "evans"]
+[Summary "Black supports e5. White hits f7 and plays for space instead of a quick attack."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 d6 { [%cal Gd6e5] Black keeps the centre closed and holds e5. This is a tougher defence than grabbing pawns. }
+7. Qb3 { [%key Why Qb3 and not castling] [%csl Rf7,Rb7] [%cal Gb3f7,Gb3b7] Hits f7 and b7 together. The natural 7.O-O allows 7...Bb6, Lasker's Defence, which takes the fun out of the gambit. }
+7... Qd7 { [%cal Bd7f7] It looks clumsy because it blocks the c8 bishop, but it is the main defence of f7. }
+8. dxe5 { [%cal Be5d6] White wins a pawn back for now and keeps the queen aimed at f7. }
+8... Bb6 { [%cal Bb6f2] The bishop returns to the diagonal towards f2. }
+9. Nbd2 { [%cal Bd2c4] Development first. White is happy for this knight to reach c4. }
+9... Na5 { [%cal Ra5b3,Ra5c4] Hits the queen and the bishop. Black gets the bishop pair. }
+10. Qc2 Nxc4 11. Nxc4 { [%key Space against the bishop pair] [%cal Gc4b6] White has more space and active knights; Black has two bishops and a solid position. The engine calls it level. } *
+
+[Event "Evans Gambit: the Normal Position"]
+[Guide "evans"]
+[Line "The Normal Position: 5...Bc5 with 9...Na5"]
+[Group "Main lines"]
+[Section "evans"]
+[Summary "White gets the full e4 and d4 centre and prepares the e5 break."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Bc5 { [%cal Bc5f2] The bishop returns to its diagonal and allows d4 with gain of time. }
+6. d4 { [%cal Gd4c5,Gd4e5] Second gain of time: the pawn hits the bishop and e5. }
+6... exd4 7. O-O d6 8. cxd4 { [%csl Yd4,Ye4] The classic pawn centre, and it hits the bishop again. }
+8... Bb6 { [%key The Normal Position] [%csl Yd4,Ye4] [%cal Bd4d5,Be4e5] A starting point for Evans players since the 1800s. White has the centre and faster development for one pawn. The breaks are d5 and e5. }
+9. Nc3 { [%cal Bc3d5] The most natural move. The knight supports e4 and looks at d5. }
+9... Na5 { [%cal Ra5c4] Black hunts the bishop that aims at f7. }
+10. Bd3 { [%cal Gd3h7] Keep this bishop. It will point at h7 once Black castles. }
+10... Ne7 11. h3 { [%csl Yg4] Stops ...Bg4, which would attack the knight that holds d4. }
+11... O-O 12. Rb1 { [%key The half-open b-file] [%cal Gb1b6] The missing b-pawn becomes an asset: the rook has an open view of the queenside. }
+12... Ng6 13. Rb5 { [%key The rook lift] [%cal Gb5a5,Bb5h5] The rook attacks the a5 knight and can swing along the fifth rank. White's next idea is the e5 break. } *
+
+[Event "Evans Gambit: the Normal Position with 9...Bg4"]
+[Guide "evans"]
+[Line "The Normal Position: 9...Bg4 10.Bb5"]
+[Group "Sidelines"]
+[Section "evans"]
+[Summary "Black pins the f3 knight and White answers with a pin of its own."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Bc5 6. d4 exd4 7. O-O d6 8. cxd4 Bb6 9. Nc3 Bg4 { [%cal Rg4f3,Rb6d4,Rc6d4] Everything points at d4: Black wants to take the f3 knight and then the pawn. }
+10. Bb5 { [%key Pin against pin] [%cal Gb5c6,Rb5e8] The bishop pins the c6 knight, so one attacker of d4 is out of action. }
+10... Kf8 { [%csl Rf8] Black breaks the pin but gives up castling. That is a real concession. }
+11. Be3 { [%csl Yd4] [%cal Ge3d4] The centre is solid and Black's rook on h8 is shut in. The engine prefers White, even a pawn down. } *
+
+[Event "Evans Gambit: 5...Bd6"]
+[Guide "evans"]
+[Line "Stone-Ware Variation: 5...Bd6"]
+[Group "Sidelines"]
+[Section "evans"]
+[Summary "An odd-looking retreat that holds e5 and gets Black castled quickly."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Bd6 { [%cal Gd6e5] [%csl Yd7] It blocks the d-pawn, but it guards e5 and Black castles soon. }
+6. d4 { [%cal Gd4e5] White takes the centre as usual. }
+6... Nf6 7. O-O O-O 8. Re1 { [%key Slow pressure] [%cal Ge1e4,Bb1d2] There is no quick attack, so White supports e4 and develops. Black's problem is freeing the c8 bishop. }
+8... h6 9. Nbd2 { [%csl Yd7] [%cal Bc1b2,Ba2a4] White has easy moves: Qb3 or Bb2, and a4. The engine slightly prefers White. } *
+
+[Event "Evans Gambit Declined: 5.a4 a6"]
+[Guide "evans"]
+[Line "Declined: 4...Bb6 5.a4 a6"]
+[Group "Main lines"]
+[Section "evans"]
+[Summary "Black says no thanks. White gains queenside space and plays Nd5."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6 { [%cal Bb6f2] Black declines and keeps the strong diagonal. The b4 pawn is still useful to White: it gains space. }
+5. a4 { [%key Declined: gain space] [%cal Ga4a5,Bb4b5] Threatens a5, chasing the bishop again. }
+5... a6 { [%cal Bb6a7] Gives the bishop a retreat square on a7. }
+6. Nc3 { [%cal Gc3d5] The knight heads for d5, where it attacks the b6 bishop. }
+6... Nf6 7. Nd5 { [%key The d5 knight] [%cal Gd5b6,Gd5f6] The knight hits b6 and f6. Black usually trades it. }
+7... Nxd5 8. exd5 { [%cal Gd5c6] The recapture hits the c6 knight. }
+8... Nd4 { [%cal Bd4f3] The knight steps to d4. The engine shows 8...e4 as a mistake: 9.dxc6 is good for White. }
+9. a5 Ba7 { [%csl Yd5,Ya5,Yb4] White has the space, Black has the active d4 knight. The game is balanced and there is little theory to know. } *
+
+[Event "Evans Gambit Declined: 5...a5"]
+[Guide "evans"]
+[Line "Declined: 4...Bb6 5.a4 a5"]
+[Group "Sidelines"]
+[Section "evans"]
+[Summary "Black blocks a5 and White gets a free centre."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6 5. a4 a5 { [%csl Yb5] Stops a5 by force, but hands White the b5 square. }
+6. b5 { [%cal Gb5c6] Hits the knight with gain of time. }
+6... Nd4 7. Nxd4 Bxd4 8. c3 { [%cal Gc3d4] The usual Evans pattern, and White has not even given up a pawn. }
+8... Bb6 9. d4 { [%key A free centre] [%csl Yd4,Ye4] [%cal Gd4e5] White has the full centre and no pawn deficit. This is why 5...a6 is the better choice. } *
+
+[Event "Evans Gambit: Lasker's Defence"]
+[Guide "evans"]
+[Line "Move-order warning: Lasker's Defence"]
+[Group "Traps and warnings"]
+[Section "evans"]
+[Summary "Castling too early against 6...d6 lets Black trade queens."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 d6 7. O-O { Natural, but it gives Black an easy life. 7.Qb3 is the move to remember here. }
+7... Bb6 { [%key Lasker's Defence] [%cal Gd6e5,Rb6d4] The quiet retreat that defused the gambit. Black will give the pawn back and reach an endgame. }
+8. dxe5 dxe5 9. Qxd8+ Nxd8 10. Nxe5 Be6 { [%key The attack is gone] [%cal Be6c4] Queens are off, material is level and Black has no problems. Not lost for White, but not why you play the Evans. } *
+
+[Event "Evans Gambit Declined: 5...Nxb4"]
+[Guide "evans"]
+[Line "Trap: taking on b4 a move late"]
+[Group "Traps and warnings"]
+[Section "evans"]
+[Summary "After 4...Bb6 5.a4 the b4 pawn is poisoned."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6 5. a4 Nxb4? { [%cal Rb4c2] Black changes plans and takes the pawn, but both minor pieces are now targets. }
+6. a5 { [%key Punishing 5...Nxb4] [%cal Ga5b6,Bc2c3] Hits the bishop first; c3 comes next and hits the knight. }
+6... Bc5 7. c3 { [%cal Gc3b4,Bd2d4] Gains time on the knight and prepares d4 against the bishop. }
+7... Nc6 8. O-O { [%cal Gd2d4,Ba5a6] White is about two pawns better by the engine's count despite being a pawn down: d4 follows with gain of time and Black is far behind. } *
+
+[Event "Evans Gambit: The Evergreen Game"]
+[Guide "evans"]
+[Line "Anderssen – Dufresne, Berlin 1852 (the Evergreen Game)"]
+[Group "Model games"]
+[Section "evans"]
+[Summary "The famous attack: Ba3 keeps the king in the centre and later delivers mate."]
+[White "Anderssen, Adolf"]
+[Black "Dufresne, Jean"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O d3 { [%cal Bd3d2] Black gives a pawn back to deny White the ideal centre. }
+8. Qb3 { [%csl Rf7] [%cal Gb3f7,Gc4f7] The familiar battery against f7. }
+8... Qf6 9. e5 { [%cal Ge5f6] Gains time and cramps Black. }
+9... Qg6 10. Re1 { [%cal Ge1e8] The engine prefers 10.Rd1, but the rook on e1 plays a starring role in this game. }
+10... Nge7 11. Ba3 { [%key The Evans bishop] [%csl Rf8] [%cal Ga3e7] It aims through e7 at f8. Remember this bishop: it gives mate at the end. }
+11... b5 { [%cal Bb5c4] Black gives a pawn to open lines for the queenside pieces. }
+12. Qxb5 Rb8 13. Qa4 Bb6 14. Nbd2 Bb7 15. Ne4 { [%key Every piece joins in] [%cal Ge4f6,Ge4d6] The knight heads for d6 or f6, next to the uncastled king. }
+15... Qf5 16. Bxd3 { [%cal Bd3f5] The bishop hides behind the knight, ready for a discovered attack on the queen. }
+16... Qh5 17. Nf6+ { [%cal Gf6e8,Bf6h5] A spectacular sacrifice to open the e-file. The engine finds stronger moves, such as 17.Rad1, but none as memorable. }
+17... gxf6 18. exf6 { [%cal Ge1e7] The e-file is open and the e7 knight is pinned to the king. }
+18... Rg8 { [%cal Rg8g2] Black has a real attack too: the rook and the b7 bishop both aim at White's king. }
+19. Rad1 { [%key The quiet move] [%cal Gd1d7] White ignores the threat and sets up the finish on the d-file. Black could still defend with 19...Qh3. }
+19... Qxf3 { [%cal Rf3g2] Takes the knight and threatens mate on g2, but this is the losing move. }
+20. Rxe7+ { [%cal Ge7e8] The start of the combination. }
+20... Nxe7 { 20...Kd8 holds out longer. After this it is mate by force. } 21. Qxd7+ { [%key The queen sacrifice] [%cal Gd7e8,Gd1d7] White gives the queen to pull the king onto the d-file. }
+21... Kxd7 22. Bf5+ { [%cal Gd1d7,Gf5d7] Double check from the rook and the bishop, so the king has to move. }
+22... Ke8 23. Bd7+ Kf8 24. Bxe7# { [%key Mate by the Evans bishop] [%csl Rf8] [%cal Ga3e7] The bishop that went to a3 on move 11 gives the mate, supported by the pawn on f6. } 1-0
+
+[Event "Evans Gambit: Kasparov - Anand 1995"]
+[Guide "evans"]
+[Line "Kasparov – Anand, Riga 1995 (5...Be7)"]
+[Group "Model games"]
+[Section "evans"]
+[Summary "The gambit at world-championship level: space first, then the centre opens."]
+[White "Kasparov, Garry"]
+[Black "Anand, Viswanathan"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Be7 { [%cal Bb4e7] A modest retreat. Black gives up the f2 diagonal but covers the kingside. }
+6. d4 Na5 { [%cal Ra5c4] Hits the c4 bishop before White is settled. }
+7. Be2 { [%key The modern 7.Be2] [%cal Bc4e2] White keeps the bishop and lets the a5 knight sit offside, instead of hurrying to win the pawn back with 7.Nxe5. }
+7... exd4 8. Qxd4 { [%csl Rg7] [%cal Gd4g7] The queen comes to the centre and attacks g7. }
+8... Nf6 9. e5 Nc6 { [%cal Rc6d4] The knight returns and hits the queen. }
+10. Qh4 Nd5 11. Qg3 { [%csl Rg7] [%cal Gg3g7] White keeps finding targets. Now g7 is hit again. }
+11... g6 { [%csl Rf6,Rh6] The defence costs Black the dark squares around the king. }
+12. O-O { [%key Compensation without a mating attack] [%csl Rf6,Rh6] [%cal Bc1h6,Bc3c4] A pawn down, White has space and the dark squares. This is the modern way to play the Evans. }
+12... Nb6 13. c4 { [%csl Yd5] [%cal Gc4d5] Takes d5 away from the knights. }
+13... d6 14. Rd1 { [%cal Gd1d6] The rook lines up against d6. }
+14... Nd7 { The engine marks this as the turning point and prefers 14...Na4. }
+15. Bh6 { [%key The dark squares] [%csl Rf8] [%cal Gh6f8] The bishop settles on h6 and Black cannot castle kingside. The Ba3 idea, from the other side. }
+15... Ncxe5 16. Nxe5 Nxe5 17. Nc3 { [%cal Gc3d5] Two pawns down, but White's last pieces arrive and d5 beckons. }
+17... f6 18. c5 { [%key Opening the centre] [%cal Gc5d6] Black's king is in the centre, so White opens it. }
+18... Nf7 19. cxd6 cxd6 20. Qe3 { [%cal Ge3e7] Pressure down the e-file; the bishop on h6 can be taken, but at a price. }
+20... Nxh6 21. Qxh6 Bf8 22. Qe3+ { [%cal Ge3e8] The king cannot get out of the centre comfortably. }
+22... Kf7 23. Nd5 { [%csl Yd5] [%cal Gd5c7,Gd5f6] The dream square. }
+23... Be6 24. Nf4 { [%cal Gf4e6] Attacks e6 again. }
+24... Qe7 25. Re1 { [%key Black resigned] [%csl Re6] [%cal Ge3e6,Gf4e6] The e6 bishop is pinned to the queen and attacked too many times. } 1-0
+
+[Event "Caro-Kann: Classical"]
+[Guide "carokann"]
+[Line "Classical: 4...Bf5"]
+[Group "Main lines"]
+[Section "ckclassical"]
+[Summary "The main line. The bishop gets out first, then Black builds a wall with ...e6."]
+
+1. e4 { [%csl Yd5,Yf5] White takes the centre. }
+1... c6 { [%key The Caro-Kann idea] [%cal Gd7d5] Black prepares ...d5 with a pawn ready to recapture. Unlike the French (1...e6), the c8 bishop is not shut in. }
+2. d4 { [%csl Yd4,Ye4] White builds the full centre. }
+2... d5 { [%key The first question] [%cal Rd5e4,Bc6d5] Black attacks e4 at once. White must choose: defend it (Nc3), push past (e5), trade (exd5) or prop it up (f3). }
+3. Nc3 { [%cal Gc3e4] Defends e4 and develops. }
+3... dxe4 { Black gives up the centre pawn to free the pieces. }
+4. Nxe4 { [%csl Ye4] White has a strong central knight and a little more space. }
+4... Bf5 { [%key The good bishop gets out] [%cal Gf5e4,Bc8f5] The point of the opening: the light-squared bishop develops outside the pawn chain and hits the knight. }
+5. Ng3 { [%cal Gg3f5] Moves away with gain of time on the bishop. }
+5... Bg6 6. h4 { [%key The h-pawn hook] [%cal Rh4h5] Threatens h5, when the bishop has no good square. Black must make room now. }
+6... h6 { [%cal Gg6h7] Gives the bishop h7. Forgetting this move is the most common mistake here: the engine jumps to about +2 for White after 6...Nf6 or 6...e6. }
+7. Nf3 { [%csl Ye5] [%cal Bf3e5] Eyes the e5 square. }
+7... Nd7 { [%csl Ye5] [%cal Gd7e5] Covers e5 before White can use it. }
+8. h5 { [%csl Yh5] Gains space. The h5 pawn cramps Black's kingside, but it can also become a target. }
+8... Bh7 9. Bd3 { Trades off Black's best minor piece. }
+9... Bxd3 10. Qxd3 e6 { [%key The Caro-Kann wall] [%csl Gc6,Ge6] With the bishop already traded, ...e6 costs nothing. Black has no weaknesses and plans ...Ngf6 and ...c5. }
+11. Bd2 { [%cal Be1c1] Prepares to castle queenside. }
+11... Ngf6 12. O-O-O Be7 { [%cal Be8g8,Bc6c5] Modern Black castles short, straight at White's h-pawn, because the position is solid enough. }
+13. Kb1 O-O 14. Ne4 { [%key Opposite-side castling] [%cal Bg2g4,Bc6c5] White wants g4 and g5. Black trades pieces to take the sting out, and breaks with ...c5. }
+14... Nxe4 15. Qxe4 Nf6 { [%cal Gf6e4] Develops with gain of time on the queen. }
+16. Qe2 Qd5 { [%key The active queen] [%csl Yd5] [%cal Gd5a2,Bd5e4] From d5 the queen hits a2 and is ready to offer a trade on e4. White has more space, Black has a very sound position. } *
+
+[Event "Caro-Kann: Karpov Variation"]
+[Guide "carokann"]
+[Line "Karpov Variation: 4...Nd7"]
+[Group "Main lines"]
+[Section "ckkarpov"]
+[Summary "Black prepares ...Ngf6 so a trade on f6 leaves the pawns intact."]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 { [%key Preparing ...Ngf6] [%cal Gg8f6,Bd7f6] If White takes on f6, the other knight recaptures and the pawns stay healthy. The price: the c8 bishop waits. }
+5. Ng5 { [%csl Rf7,Re6] [%cal Gg5f7,Gg5e6] Looks strange, but it aims at f7 and e6 and makes ...h6 risky. }
+5... Ngf6 6. Bd3 e6 { [%cal Bf8d6] Closes the diagonal and opens the f8 bishop. }
+7. N1f3 { [%cal Bf3e5] The other knight joins in. }
+7... Bd6 { [%key Develop, don't kick the knight] [%cal Gd6h2] The standard move. 7...h6 runs into 8.Nxe6, which is the Deep Blue game in the model games. }
+8. Qe2 { [%cal Ge2e6] Lines up against e6. }
+8... h6 { [%cal Gh6g5] Now it is safe: the f8 bishop has moved, so the king has room on f8. }
+9. Ne4 Nxe4 10. Qxe4 { [%cal Be4g4] The queen is active and may swing to g4 or h7. }
+10... Qc7 { [%key Two breaks to aim for] [%cal Gc6c5,Bb7b6] Black prepares ...b6, ...Bb7 and the freeing ...c5. White has more space; Black is solid. } *
+
+[Event "Caro-Kann: Tartakower Variation"]
+[Guide "carokann"]
+[Line "Tartakower Variation: 5...exf6"]
+[Group "Main lines"]
+[Section "cktartakower"]
+[Summary "Black accepts doubled f-pawns for quick development and a safe king."]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 { [%cal Gf6e4] Challenges the knight at once and accepts doubled pawns. }
+5. Nxf6+ exf6 { [%key The Tartakower structure] [%csl Yf6,Yf7] [%cal Bf8d6,Be8g8] Black's king will be very safe and the pieces come out easily. The long-term price is White's queenside pawn majority. }
+6. c3 { [%cal Bf1d3] Supports d4 and prepares Bd3 and Qc2. }
+6... Bd6 7. Bd3 O-O 8. Qc2 { [%csl Rh7] [%cal Gd3h7,Gc2h7] Hits h7 and may prepare castling queenside. }
+8... Re8+ { [%cal Ge8e1] The open e-file is Black's asset. }
+9. Ne2 h5 { [%key The modern ...h5] [%cal Gh5h4,Bh4h3] Instead of the passive ...g6 or ...h6, Black sidesteps the attack on h7 and gains kingside space with ...h4. }
+10. O-O h4 { [%cal Rh4h3] The pawn wants h3. White usually answers h3, and Black continues ...Nd7-f8. }
+11. h3 Nd7 { [%cal Bd7f8,Bc8e6] Easy development for Black. In endgames, remember that White's extra queenside pawn can become a passed pawn. } *
+
+[Event "Caro-Kann: Bronstein-Larsen Variation"]
+[Guide "carokann"]
+[Line "Bronstein-Larsen Variation: 5...gxf6"]
+[Group "Sidelines"]
+[Section "carokann"]
+[Summary "A sharp alternative: the g-file and an unbalanced game, at some risk."]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ gxf6 { [%key Unbalanced on purpose] [%csl Yf6,Yh7] [%cal Bh8g8] Black opens the g-file and keeps more centre pawns, but has no safe kingside. The engine clearly prefers White, so this is a choice for playing to win. }
+6. c3 { [%cal Bg1f3] Solid: supports d4 before developing. }
+6... Bf5 7. Nf3 e6 8. g3 { [%cal Gf1g2] The bishop goes to g2, where White's king is safest. }
+8... Qd5 { [%cal Bd5e4] Makes the fianchetto a little awkward. }
+9. Bg2 { White castles next. Black usually castles queenside and looks for play on the g-file. } *
+
+[Event "Caro-Kann: Advance, Short System"]
+[Guide "carokann"]
+[Line "Advance: the Short System, 4.Nf3 and 5.Be2"]
+[Group "Main lines"]
+[Section "ckadvance"]
+[Summary "White takes space and develops quietly. Black prepares ...c5."]
+
+1. e4 c6 2. d4 d5 3. e5 { [%key The Advance] [%csl Ye5,Yd4] [%cal Gd4e5] White gains space. The pawn on e5 takes f6 away from Black's knight. }
+3... Bf5 { [%cal Gc8f5] The bishop gets outside the pawn chain, which French Defence players can only dream of. }
+4. Nf3 { [%cal Bf1e2,Be1g1] The Short System: develop, castle and keep the space. }
+4... e6 { [%csl Gd5,Ge6] [%cal Bc6c5] Black has a French structure with the good bishop outside. }
+5. Be2 Nd7 6. O-O Ne7 { [%cal Bc6c5,Be7g6] The knight avoids blocking the c-pawn and keeps ...c5 in reserve. }
+7. Nbd2 h6 { [%cal Gf5h7] Gives the bishop a retreat square and prepares ...g5. }
+8. Nb3 { [%key Stopping ...c5] [%csl Yc5] [%cal Gb3c5] White's main idea: watch c5 so that Black's key break is harder. }
+8... g5 { [%key The modern plan] [%cal Gg5g4,Bf8g7] Black takes space on the kingside, prepares ...Bg7 and puts pressure on e5. The position is tense and roughly balanced, with White a touch better. } *
+
+[Event "Caro-Kann: Advance, 7.Nh4"]
+[Guide "carokann"]
+[Line "Advance: chasing the bishop with 7.Nh4"]
+[Group "Sidelines"]
+[Section "ckadvance"]
+[Summary "White wins the bishop pair and Black gets ...c5 in return."]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 Nd7 6. O-O Ne7 7. Nh4 { [%cal Gh4f5] White goes straight for the bishop. }
+7... c5! { [%key Hit the centre, not the knight] [%cal Gc5d4] Best. The knight on h4 no longer defends d4, so this is the moment. The engine considers 7...Bg6 clearly worse. }
+8. c3 { [%cal Gc3d4] White props up d4 instead of hurrying to take the bishop. }
+8... Be4 { [%csl Yf5] [%cal Bf5e4] The bishop sidesteps the h4 knight. Masters choose this most often. }
+9. Nd2 { [%cal Gd2e4] Attacks the bishop in its new spot. }
+9... Nc6 { [%key The queen sees h4] [%csl Rh4,Rd4] [%cal Gc6d4,Gd8h4] One move, two jobs: the knight hits d4 and uncovers the queen's attack on the h4 knight. }
+10. Nxe4 dxe4 { [%csl Rh4,Ye4] White has the bishop pair, but the h4 knight is still attacked. }
+11. g3 { [%cal Gg3h4] Protects the knight. }
+11... Be7 { [%cal Be7h4,Bc5d4] Black develops with another look at h4 and keeps the tension on d4. White has two bishops; Black has quick, active pieces. } *
+
+[Event "Caro-Kann: Advance, 5...c5"]
+[Guide "carokann"]
+[Line "Advance: the immediate 5...c5"]
+[Group "Sidelines"]
+[Section "ckadvance"]
+[Summary "Black breaks at once, before developing the kingside."]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 { [%cal Gc5d4] Straight to the main break. It costs a second move with the c-pawn, but White's centre is under fire. }
+6. Be3 { [%cal Ge3d4] Supports d4 so White can recapture with a piece. }
+6... cxd4 7. Nxd4 Ne7 { [%cal Bb8c6] Holds the f5 bishop and prepares ...Nbc6. }
+8. Nd2 Nbc6 9. N2f3 { [%cal Gf3d4] White over-protects d4. }
+9... Bg4 { [%key Trade the bishop for control of d4] [%cal Gg4f3] The bishop has done its job. Removing the f3 knight weakens White's hold on d4 and e5. }
+10. O-O Bxf3 11. Nxf3 g6 { [%cal Bf8g7,Ge7f5] The bishop comes to g7 and a knight to f5, both leaning on White's centre. White has the bishop pair and is slightly better. } *
+
+[Event "Caro-Kann: Advance, the Bayonet"]
+[Guide "carokann"]
+[Line "Advance: the sharp 4.Nc3 and 5.g4"]
+[Group "Sidelines"]
+[Section "ckadvance"]
+[Summary "White chases the bishop up the board. Black answers in the centre."]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 { [%cal Bg2g4] The aggressive choice: White prepares to throw pawns at the bishop. }
+4... e6 5. g4 { [%cal Gg4f5] Gains time but loosens White's own king. }
+5... Bg6 6. Nge2 { [%cal Be2f4,Bh2h4] The knight heads for f4, hitting g6 and h5. }
+6... c5 { [%key A wing attack is met in the centre] [%cal Gc5d4] White's kingside pawns have moved, so Black opens the centre immediately. }
+7. h4 h5 { [%csl Yh5] Stops h5 from trapping the bishop. }
+8. Nf4 { [%cal Gf4g6,Gf4h5] Attacks both the bishop and the h5 pawn. }
+8... Bh7 9. Nxh5 Nc6 { [%key Development for a pawn] [%csl Rd4] [%cal Gc6d4,Gc5d4] Black lets the pawn go and piles up on d4. The engine calls it about equal, and it is very sharp. } *
+
+[Event "Caro-Kann: Advance, Tal Variation"]
+[Guide "carokann"]
+[Line "Advance: the Tal Variation, 4.h4"]
+[Group "Sidelines"]
+[Section "ckadvance"]
+[Summary "White threatens to trap the bishop. Black must answer with 4...h5."]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 { [%key What is the threat?] [%cal Rg2g4,Rh4h5] White threatens g4 followed by h5, trapping the bishop. }
+4... h5 { [%csl Yg4] Stops g4 from coming with the same force. See the traps for what happens after 4...e6. }
+5. c4 { [%cal Gc4d5] With the kingside fixed, White opens the other side. }
+5... e6 6. Nc3 { [%cal Gc3d5] More pressure on d5. }
+6... Ne7 { [%cal Gd5c4,Bb8d7] Defends d5 and covers f5. Black can take on c4 at a good moment and use the d5 square. }
+7. Nge2 { [%cal Be2g3] The knight goes to g3 to hit f5 and h5. White is slightly better, with chances for both sides. } *
+
+[Event "Caro-Kann: Advance, 3...c5"]
+[Guide "carokann"]
+[Line "Advance: the Botvinnik-Carls, 3...c5"]
+[Group "Sidelines"]
+[Section "ckadvance"]
+[Summary "Black skips ...Bf5 and attacks d4 immediately."]
+
+1. e4 c6 2. d4 d5 3. e5 c5 { [%key Less theory to learn] [%cal Gc5d4] Black attacks the centre before developing. It avoids the big Advance main lines. }
+4. dxc5 { White takes, and now has to decide whether to hold the pawn. }
+4... e6 { [%cal Gf8c5] Prepares to win the pawn back. }
+5. Be3 { [%cal Ge3c5] Holds on to c5 for a moment. }
+5... Nd7 { [%cal Gd7c5,Bd7e5] Hits both c5 and e5. }
+6. Nf3 Bxc5 7. Bxc5 Nxc5 { [%key Pawn regained] [%csl Yd4] Material is level. White will use the d4 square; Black has an easy game, although the c8 bishop is still at home. } *
+
+[Event "Caro-Kann: Exchange Variation"]
+[Guide "carokann"]
+[Line "Exchange Variation: 4.Bd3"]
+[Group "Main lines"]
+[Section "ckexchange"]
+[Summary "A calm structure with a clear plan for each side."]
+
+1. e4 c6 2. d4 d5 3. exd5 cxd5 { [%key The Exchange structure] [%csl Yd4,Yd5] [%cal Bc8g4] White has the half-open e-file, Black the half-open c-file. The rest of the game follows from that. }
+4. Bd3 { [%csl Yf5] [%cal Gd3f5] Takes f5 away from Black's bishop. }
+4... Nc6 { [%cal Gc6d4] Hits d4, so White needs c3. }
+5. c3 Nf6 6. Bf4 { [%csl Ye5] [%cal Gf4e5] The bishop takes its best diagonal and watches e5. }
+6... Bg4 { [%cal Gg4d1] The bishop still gets out before ...e6. }
+7. Qb3 { [%cal Gb3b7,Gb3d5] The drawback of ...Bg4: b7 is loose. }
+7... Qd7 8. Nd2 e6 9. Ngf3 Bxf3 10. Nxf3 Bd6 { Trades White's good bishop. }
+11. Bxd6 Qxd6 12. O-O O-O 13. Rfe1 Rab8 { [%key The minority attack] [%cal Gb7b5,Gb5b4] Black's plan: push the b-pawn to b4 and hit c3, leaving White with a weak pawn. White aims at e5 and the kingside. }
+14. a4 { [%csl Yb5] Slows ...b5. A typical, balanced middlegame. } *
+
+[Event "Caro-Kann: Panov Attack"]
+[Guide "carokann"]
+[Line "Panov Attack: 4.c4 with 5...e6"]
+[Group "Main lines"]
+[Section "ckpanov"]
+[Summary "White accepts an isolated d-pawn for active pieces."]
+
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 { [%key The Panov] [%cal Gc4d5] White plays it like a Queen's Gambit and opens the game. }
+4... Nf6 5. Nc3 { [%cal Gc3d5] More pressure on d5. }
+5... e6 { [%cal Ge6d5] The solid choice. }
+6. Nf3 Be7 7. cxd5 Nxd5 { [%key The isolated d-pawn] [%csl Rd4,Yd5] The pawn on d4 has no neighbours. In the middlegame it gives White space and the e5 square; in an endgame it is a weakness. }
+8. Bd3 { [%cal Gd3h7] The bishop aims at Black's future king position. }
+8... Nc6 9. O-O O-O 10. Re1 { [%cal Be1e5,Bf3e5] White wants Ne5 and a kingside attack. }
+10... Nf6 { [%key Blockade d5] [%csl Yd5] [%cal Gc6b4,Gb4d5] Black's plan is to control d5, trade pieces and play ...b6 and ...Bb7. }
+11. a3 { [%csl Yb4] Stops ...Nb4 and prepares Bc2 with Qd3. }
+11... b6 12. Bg5 Bb7 { [%cal Gb7f3] Watch for the d4-d5 break: it is White's main way to open lines. The engine gives White a small edge. } *
+
+[Event "Caro-Kann: Panov Attack, 5...Nc6"]
+[Guide "carokann"]
+[Line "Panov Attack: 5...Nc6 6.Bg5"]
+[Group "Sidelines"]
+[Section "ckpanov"]
+[Summary "Black develops first. White can choose to close the queenside with c5."]
+
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 Nc6 { [%cal Gc6d4] Counterattacks d4. }
+6. Bg5 { [%cal Gg5f6] Attacks a defender of d5. }
+6... e6 7. Nf3 Be7 { [%cal Be8g8] Breaks the pin and prepares castling. }
+8. c5 { [%key White closes the queenside] [%csl Yc5] [%cal Bb2b4] White swaps the isolated-pawn game for a queenside pawn majority. Black should answer actively with ...Ne4 or castle first and then play it. } *
+
+[Event "Caro-Kann: Two Knights"]
+[Guide "carokann"]
+[Line "Two Knights: 2.Nc3 and 3.Nf3"]
+[Group "Main lines"]
+[Section "cktwoknights"]
+[Summary "White develops before d4. Black gives up the bishop for a solid position."]
+
+1. e4 c6 2. Nc3 { [%cal Gc3e4] White holds back the d-pawn. }
+2... d5 3. Nf3 { [%key A different move order] [%cal Bf3e5] White has no pawn on d4 yet, and that changes which Black replies are good. The usual ...dxe4 and ...Bf5 is risky here: see the trap. }
+3... Bg4 { [%cal Gg4f3] The reliable answer: pin the knight. }
+4. h3 Bxf3 5. Qxf3 e6 { [%key Bishop pair against solid pawns] [%csl Gc6,Gd5,Ge6] White has two bishops. Black's pawns stand on light squares, so losing that bishop does not hurt much. }
+6. d4 Nf6 { [%cal Gf6e4] Adds pressure on e4. The engine warns against 6...dxe4 7.Nxe4 Nf6, when 8.Nxf6+ favours White. }
+7. Bd3 dxe4 8. Nxe4 Nxe4 9. Qxe4 Nd7 { [%cal Gd7f6] The knight comes to f6 with gain of time. }
+10. c3 Nf6 11. Qe2 Bd6 { [%key Solid as ever] [%cal Be8g8,Bc6c5] Black castles and plays for ...c5. White has the bishops and a slight edge. } *
+
+[Event "Caro-Kann: Fantasy Variation"]
+[Guide "carokann"]
+[Line "Fantasy Variation: 3.f3"]
+[Group "Main lines"]
+[Section "ckfantasy"]
+[Summary "White props up e4 with a pawn. Black hits back with ...e5."]
+
+1. e4 c6 2. d4 d5 3. f3 { [%key The Fantasy] [%csl Ye4,Rg1] [%cal Gf3e4] White wants to keep a pawn on e4 at any cost. The cost is a weaker kingside and no f3 square for the knight. }
+3... dxe4 4. fxe4 e5 { [%key Strike at once] [%cal Ge5d4,Bd8h4] Black opens the game while White's king is exposed. If White takes on e5, ...Qh4+ is strong: see the trap. }
+5. Nf3 { [%cal Gf3e5] Covers h4 and hits e5. }
+5... Bg4 { [%cal Gg4f3,Bg4d1] The right move. The pin adds pressure on d4. }
+6. Bc4 { [%csl Rf7] [%cal Gc4f7] White aims down the open f-file and at f7. }
+6... Nd7 7. O-O Ngf6 { [%csl Gf7] Black develops and blocks the f-file. }
+8. c3 Bd6 { [%key Balanced and lively] [%csl Ye4] [%cal Bd6h2,Be8g8] White has the f-file and the centre; Black has quick development and no weaknesses. The engine calls it equal. } *
+
+[Event "Caro-Kann trap: smothered mate"]
+[Guide "carokann"]
+[Line "Trap: smothered mate on move 6"]
+[Group "Traps and warnings"]
+[Section "ckkarpov"]
+[Summary "After 4...Nd7 5.Qe2, the automatic 5...Ngf6 loses on the spot."]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Qe2 { [%key Spot the threat] [%csl Re7] [%cal Re2e7,Re4d6] An odd-looking queen move with one point: the e7 pawn becomes pinned if the knight leaves e4. }
+5... Ngf6?? { The natural developing move, and a disaster. 5...Ndf6 is the simple answer. }
+6. Nd6# { [%key Smothered mate] [%csl Re8] [%cal Gd6e8,Ge2e8] The king is boxed in by its own pieces, and exd6 is illegal because of the queen on the e-file. } *
+
+[Event "Caro-Kann trap: the caught bishop"]
+[Guide "carokann"]
+[Line "Trap: 4.h4 e6 and the bishop is caught"]
+[Group "Traps and warnings"]
+[Section "ckadvance"]
+[Summary "In the Advance, 4.h4 is a threat and 4...e6 ignores it."]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 e6?? { [%csl Rf5] The normal move in every other line. Here it takes away the bishop's way home. }
+5. g4 { [%cal Gg4f5] The hunt begins. }
+5... Be4 6. f3 { [%cal Gf3e4] }
+6... Bg6 7. h5 { [%key The bishop is caught] [%csl Rg6] [%cal Gh5g6] The best Black can get is a pawn for the bishop with 7...Bxc2. Answer 4.h4 with 4...h5. } *
+
+[Event "Caro-Kann trap: Two Knights with ...Bf5"]
+[Guide "carokann"]
+[Line "Trap: ...Bf5 against the Two Knights"]
+[Group "Traps and warnings"]
+[Section "cktwoknights"]
+[Summary "Classical moves in the wrong move order let White in on f7."]
+
+1. e4 c6 2. Nc3 d5 3. Nf3 dxe4 4. Nxe4 Bf5 { Copying the Classical. The difference: White has not spent a move on d4, so the knight reaches e5 sooner. }
+5. Ng3 Bg6 { [%cal Rh2h4] The engine already prefers 5...Bg4. }
+6. h4 h6 7. Ne5 { [%key The difference: Ne5] [%csl Rf7,Rg6] [%cal Ge5g6,Ge5f7] In the Classical Black has time for ...Nd7. Here the knight is already in. }
+7... Bh7 8. Qh5 { [%csl Rf7] [%cal Gh5f7,Ge5f7] Threatens mate on f7. }
+8... g6 { [%cal Gg6h5] Blocks and attacks the queen, but White does not need to move it. }
+9. Bc4 { [%key Ignore the threat] [%csl Rf7] [%cal Gc4f7] White leaves the queen hanging and adds an attacker to f7. }
+9... gxh5?? { Taking the queen allows mate. 9...e6 is necessary, and White retreats with a big advantage. }
+10. Bxf7# { [%csl Re8] [%cal Gf7e8,Ge5d7] The knight guards f7 and d7, so the king has nowhere to go. } *
+
+[Event "Caro-Kann trap: Fantasy 5.dxe5"]
+[Guide "carokann"]
+[Line "Trap: the greedy 5.dxe5 in the Fantasy"]
+[Group "Traps and warnings"]
+[Section "ckfantasy"]
+[Summary "White wins a pawn and loses a rook."]
+
+1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 e5 5. dxe5? { [%csl Rh4] White takes a pawn and forgets the open diagonal to e1. }
+5... Qh4+ { [%key The open diagonal] [%cal Gh4e1,Gh4e4] The cost of 3.f3: nothing covers this diagonal. White's best is the ugly 6.Kd2. }
+6. g3?? Qxe4+ { [%key The fork] [%csl Re1,Rh1] [%cal Ge4e1,Ge4h1] Check, and the rook on h1 falls next. } *
+
+[Event "Caro-Kann: Deep Blue - Kasparov 1997"]
+[Guide "carokann"]
+[Line "Deep Blue – Kasparov, New York 1997 (game 6)"]
+[Group "Model games"]
+[Section "ckkarpov"]
+[Summary "The most famous Caro-Kann loss: why 7...h6 is a mistake."]
+[White "Deep Blue"]
+[Black "Kasparov, Garry"]
+[Result "1-0"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Ng5 Ngf6 6. Bd3 e6 7. N1f3 h6? { [%cal Gh6g5] One move too early. The f8 bishop still blocks the king's escape. }
+8. Nxe6 { [%key The sacrifice on e6] [%csl Re6] [%cal Ge6d8,Gd3g6] White gives a knight to open the king's position. This decided the match. }
+8... Qe7 { [%cal Ge7e6] Pins the knight but blocks in the bishop. The engine prefers 8...fxe6 9.Bg6+ Ke7, though White is still better. }
+9. O-O fxe6 10. Bg6+ { [%cal Gg6e8] The king is driven off e8 and loses the right to castle. }
+10... Kd8 11. Bf4 { [%key What White got for the knight] [%csl Re6,Rd8] [%cal Gf4c7,Gf1e1] Black's king is stuck, the pieces are tangled and White's rooks will use the e-file. }
+11... b5 12. a4 { [%cal Ga4b5] Opens another line towards the king. }
+12... Bb7 13. Re1 { [%cal Ge1e6] }
+13... Nd5 14. Bg3 Kc8 15. axb5 cxb5 16. Qd3 { [%cal Gd3b5,Bg6f5] Hits b5 and prepares Bf5. }
+16... Bc6 17. Bf5 { [%key The last blow] [%csl Re6] [%cal Gf5e6,Ge1e6] The pinned e6 pawn is attacked again. }
+17... exf5 18. Rxe7 Bxe7 19. c4 { [%key Black resigned] [%cal Gc4d5,Gc4b5] The position opens around Black's king and more material falls. Kasparov resigned after 19 moves. } 1-0
