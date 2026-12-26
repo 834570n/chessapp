@@ -53,7 +53,7 @@ export function playLesson(root, lesson, { exit, open }) {
     const turn = fen.split(' ')[1] === 'w' ? 'white' : 'black';
     [...dots.children].forEach((d, n) => { d.className = n < i ? 'done' : n === i ? 'now' : ''; });
     dots.setAttribute('aria-label', `Step ${i + 1} of ${lesson.steps.length}`);
-    screen.classList.toggle('quiz', !!step.options); // answers need more room than the board does
+    screen.classList.toggle('wordy', !!step.options); // answers need more room than the board does
     const feedback = h('div');
     const reset = () => cg.set({
       fen, lastMove, check: check ? turn : false, turnColor: turn, orientation: step.side || 'white', drawable: { autoShapes: drawings(step) },
@@ -65,16 +65,17 @@ export function playLesson(root, lesson, { exit, open }) {
       clear(feedback).append(say(verdict.ok, verdict.text));
       if (!verdict.ok) { later(reset, 600); return; }
       for (const t of timers) clearTimeout(t);
+      panel.querySelector('.lesson-ask').remove(); // the result takes its place, so it fits
       cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
       clear(controls).append(back(), next());
     };
     clear(controls).append(back());
     if (step.options) {
-      // A wrong answer turns into the reason it is wrong, and the right one stays alone with its
+      // A wrong answer turns into the reason it is wrong (only the latest stays), and the right one stays alone with its
       // reason, so the explanation fits on a phone without scrolling.
       const buttons = step.options.map((o) => {
         const b = h('button', { class: 'btn option', onclick: () => {
-          if (!o.ok) { b.replaceWith(h('div', { class: 'comment wrong' }, h('b', {}, `✗ ${o.text} `), ...richText(o.why))); return; }
+          if (!o.ok) { b.parentElement.querySelector('.comment')?.remove(); b.replaceWith(h('div', { class: 'comment wrong' }, h('b', {}, `✗ ${o.text} `), ...richText(o.why))); return; }
           b.classList.add('is-right');
           b.disabled = true;
           clear(b.parentElement).append(b);

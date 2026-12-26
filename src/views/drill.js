@@ -228,6 +228,7 @@ export function drillView(root, params, navigate) {
         h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`),
         plan ? h('div', { class: 'comment' }, h('b', {}, `The plan: ${unit(plan).name}`), h('p', {}, ...richText(unit(plan).plan.text))) : '');
       // The session ends on the board with what to do once the opening is over.
+      controls.closest('.play-screen').classList.toggle('wordy', !!plan); // the plan needs more room than the board
       if (plan) cg.set({ ...planPosition(unit(plan)), movable: { color: undefined } });
       clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, params.back ? 'Back to Today' : 'Back'),
         plan ? h('button', { class: 'btn', onclick: () => navigate('play', { opening: plan }) }, 'Try it in a game') : '');
@@ -257,13 +258,11 @@ export function drillView(root, params, navigate) {
       let answered = false;
       const status = learning ? 'New move' : step.again ? 'Once more' : 'Your turn';
       const line = card.line || [];
-      const lineEl = h('div', { class: 'drill-line' }, lineText(card));
       const heading = h('h3', {}, learning ? `${side} plays ${moves.map((m) => m.san).join(' or ')}` : `${side} to move: find your repertoire move`);
       clear(info).append(
-        h('div', { class: 'muted play-status' }, h('b', { class: `drill-mode ${learning ? 'learn' : ''}` }, status), ` · ${session.passed} / ${session.total} done · ${card.chapterName}${continued ? ' · continuing the line' : ''}`),
-        lineEl, heading);
+        h('div', { class: 'muted play-status' }, h('b', { class: `drill-mode ${learning ? 'learn' : ''}` }, status), ` · ${session.passed} / ${session.total} done · ${card.chapterName}`),
+        h('div', { class: 'drill-line' }, lineText(card)), heading);
       info.scrollTop = 0;
-      lineEl.scrollLeft = lineEl.scrollWidth; // one line on phones: show its latest moves
       clear(controls);
       const feedback = h('div', { class: 'drill-feedback', 'aria-live': 'polite' });
       const why = h('div', { class: 'drill-why', 'aria-live': 'polite' });
@@ -294,6 +293,10 @@ export function drillView(root, params, navigate) {
         if (revealed) return;
         revealed = true;
         missed = true;
+        resetBoard(card.fen, card.prevUci, color); // a wrong move may still be on the board
+        engine.stop('drill');
+        clear(why);
+        heading.remove();
         cg.set({ drawable: { autoShapes: arrows() } });
         clear(feedback).append(h('div', { class: 'answer' }, `Answer: ${moves.map((m) => m.san).join(' / ')} (play it on the board)`), reasonBox(moves[0].uci));
         const b = controls.querySelector('button');

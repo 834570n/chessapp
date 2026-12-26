@@ -51,7 +51,7 @@ const signKey = () => h('details', { class: 'bk-key muted small' }, h('summary',
 
 // open(id, line) shows an opening's table, on a given line if there is one.
 export function bookContents(book, { open }) {
-  const search = h('input', { class: 'input', type: 'search', placeholder: 'Name, ECO code or moves (Fried Liver, C57, e4 e5 f4)', 'aria-label': 'Search every opening', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
+  const search = h('input', { class: 'input', type: 'search', placeholder: 'Name, ECO code or moves (e4 e5 f4)', 'aria-label': 'Search every opening', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
   const body = h('div');
   const contents = () => h('div', { class: 'bk-contents' }, ...GROUPS.map((g) => h('section', { class: 'bk-group' },
     h('h3', {}, g.name),

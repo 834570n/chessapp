@@ -1,10 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// The main paths through the built app (dist/) on a phone-sized screen: npm run build first.
+// The main paths through the built app (dist/) on a phone-sized screen, and the layout of every
+// screen on several phones: npm run build first.
+const layout = (phone, browserName = 'chromium') => ({ name: `layout ${phone}${browserName === 'webkit' ? ' (Safari)' : ''}`, testMatch: 'layout.spec.js', metadata: { phone }, use: { browserName } });
+
 export default defineConfig({
   testDir: 'browser-tests',
-  timeout: 45000,
+  timeout: 90000,
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  use: { ...devices['Pixel 7'], baseURL: 'http://localhost:4173/', serviceWorkers: 'block' },
+  use: { baseURL: 'http://localhost:4173/', serviceWorkers: 'block' },
+  projects: [
+    { name: 'app', testMatch: 'app.spec.js', use: { ...devices['Pixel 7'] } },
+    layout('iphone'), layout('small'), layout('sideways'),
+    // Safari's engine, as on an iPhone. Only where it is installed, as in the checks on GitHub.
+    ...(process.env.WEBKIT ? [layout('iphone', 'webkit')] : []),
+  ],
   webServer: { command: 'npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
 });

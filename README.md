@@ -105,6 +105,7 @@ npm run build     # production build in dist/
 npm run preview   # serve dist/ locally (offline mode works on localhost)
 npm test          # unit tests (Vitest)
 npm run test:browser  # the main paths in a real browser (Playwright), against dist/
+                      # and the layout of every screen on several phones (LAYOUT_SHOTS=folder saves pictures)
 ```
 
 Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/learnOrder.js` (which new moves come first), `src/session.js` (order of a drill session), `src/guideDrills.js` (guides to drills), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
