@@ -3,19 +3,27 @@
 // public/data/book.json is built by scripts/book/build-book.mjs.
 import { sansOf } from './bookChapters.js';
 
-let promise = null;
-export function loadBook() {
-  if (!promise) {
-    promise = fetch('data/book.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(readBook).catch(() => {
-      promise = null;
-      throw new Error('The opening tables could not be loaded. Open the app online once, then try again.');
-    });
-  }
-  return promise;
+const file = (name) => {
+  let promise = null;
+  return () => {
+    if (!promise) promise = fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { promise = null; throw e; });
+    return promise;
+  };
+};
+const bookFile = file('book');
+// Extras for a table: the moves masters play from each position, and games to play through.
+export const loadTree = file('book-tree');
+export const loadGames = file('book-games');
+
+let read = null;
+export async function loadBook() {
+  try { read ||= readBook(await bookFile()); } catch (e) { throw new Error('The opening tables could not be loaded. Open the app online once, then try again.'); }
+  return read;
 }
 
-// From the compact file to { chapters: Map(id -> { columns, named }), named, evals }, where a
-// line is { sans, name, idea, cp } and evals maps the moves so far to White's score.
+// From the compact file to { chapters: Map(id -> { columns, named, keys }), named, evals }, where
+// a line is { sans, name, idea, cp } and evals maps the moves so far to White's score. `keys` are
+// the positions to know, as lines with drawings (`shapes`).
 export function readBook(data) {
   const chapters = new Map();
   const evals = new Map();
@@ -30,11 +38,31 @@ export function readBook(data) {
       evals.set(moves, cp);
       return { chapter: id, eco, name, sans: moves.split(' '), cp };
     });
+    const keys = (c.keys || []).map(([moves, name, idea, shapes, cp]) => {
+      evals.set(moves, cp);
+      return { chapter: id, key: true, sans: moves.split(' '), name, idea, cp, shapes: shapes.split(',').map(shape) };
+    });
     all.push(...named);
-    chapters.set(id, { columns, named });
+    chapters.set(id, { columns, named, keys });
   }
   return { chapters, named: all, evals };
 }
+
+// "Gc4f7" is a green arrow and "Yf7" a yellow square.
+const BRUSH = { G: 'green', R: 'red', B: 'blue', Y: 'yellow' };
+const shape = (t) => ({ brush: BRUSH[t[0]], orig: t.slice(1, 3), ...(t.length > 3 ? { dest: t.slice(3) } : {}) });
+
+// The games of each line of an opening, as lines to play through:
+// [[{ sans, white, black, event, year, result, until }]], where `until` is the last move of the
+// table's line the game has in common.
+export function gamesFor(data, id) {
+  return (data.lines[id] || []).map((list) => list.map(([game, until]) => {
+    const [white, black, event, site, year, result, moves] = data.games[game];
+    return { game, sans: moves.split(' '), white: person(white), black: person(black), event: [event, site].filter((x, i, a) => x && a.indexOf(x) === i).join(', '), year, result, until };
+  }));
+}
+// "Karpov, Anatoly" -> "Karpov"
+const person = (name) => name.split(',')[0].trim();
 
 export const scoreAt = (book, sans) => book.evals.get(sans.join(' ')) ?? null;
 

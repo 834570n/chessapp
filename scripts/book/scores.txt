@@ -1,0 +1,206 @@
+# Positions where Lichess's cloud analysis (depth 30 or more) gives another verdict than our
+# shorter search, checked 2026-12-26: moves | White's score in centipawns | depth. These win.
+c4 Nf6 Nc3 g6 Nf3 | 21 | 44
+d4 Nc6 e4 e5 dxe5 Nxe5 Nf3 Nxf3+ | 53 | 39
+d4 Nf6 Bg5 Ne4 Bf4 c5 f3 Qa5+ c3 Nf6 | 29 | 44
+d4 Nf6 Bg5 Ne4 Bf4 c5 f3 Qa5+ c3 Nf6 d5 Qb6 Bc1 e6 | 70 | 32
+d4 Nf6 Nf3 c5 d5 | 37 | 52
+d4 Nf6 Nf3 c5 d5 b5 | 38 | 39
+d4 Nf6 Nf3 c5 d5 b5 Bg5 | 33 | 50
+d4 Nf6 c4 c5 Nf3 cxd4 Nxd4 e5 Nb5 d5 cxd5 | 27 | 55
+d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 | 52 | 54
+d4 Nf6 c4 c5 d5 b5 cxb5 a6 e3 g6 | 100 | 38
+d4 Nf6 c4 c5 d5 e6 Nc3 exd5 | 70 | 40
+d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 | 64 | 55
+d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 f4 | 73 | 38
+d4 Nf6 c4 d6 Nc3 Nbd7 e4 e5 Nf3 Be7 Be2 O-O O-O | 66 | 36
+d4 Nf6 c4 e5 dxe5 Ne4 Nf3 | 73 | 42
+d4 Nf6 c4 e5 dxe5 Ne4 Nf3 Bb4+ Nbd2 Nc6 | 70 | 38
+d4 Nf6 c4 e5 dxe5 Ne4 Nf3 Bb4+ Nbd2 Nc6 a3 Nxd2 Bxd2 Bxd2+ Qxd2 | 64 | 37
+d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Qe7 g3 Nc6 Nc3 | 37 | 50
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 | 42 | 50
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 O-O Bg5 | 18 | 51
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 | 40 | 32
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 | 42 | 36
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 Rc1 | 34 | 34
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 b4 Nh5 Re1 f5 Ng5 | 47 | 34
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 d5 a5 Bg5 h6 Bh4 Na6 Nd2 Qe8 | 50 | 36
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 Nc6 Nge2 a6 Qd2 | 29 | 32
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 e5 Nge2 | 20 | 48
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 Na6 Bd3 | 33 | 30
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 Na6 Bd3 e5 fxe5 dxe5 d5 c6 | 43 | 30
+d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 h3 O-O Be3 e5 d5 Na6 g4 Nc5 f3 a5 Qd2 c6 | 49 | 40
+d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O Nc6 Nc3 a6 d5 Na5 Nd2 | 32 | 44
+d4 b5 e4 | 84 | 42
+d4 b5 e4 Bb7 | 79 | 30
+d4 d5 c4 Nc6 Nc3 | 35 | 54
+d4 d5 c4 Nc6 Nc3 dxc4 Nf3 Nf6 | 43 | 55
+d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 Ne5 Nbd7 Nxc4 Qc7 | 33 | 44
+d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 Ne5 Nbd7 Nxc4 Qc7 g3 | 28 | 30
+d4 d5 c4 dxc4 e3 b5 | 67 | 44
+d4 d5 c4 dxc4 e3 b5 a4 | 71 | 48
+d4 d5 c4 dxc4 e3 b5 a4 c6 | 136 | 50
+d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 | 132 | 36
+d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 Nbd2 Nge7 Nb3 | 58 | 44
+d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Nge7 Bg2 | 68 | 36
+d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Nge7 Bg2 Ng6 O-O Ngxe5 Nxe5 | 59 | 30
+d4 d5 c4 e6 Nc3 c5 cxd5 cxd4 Qa4+ Bd7 Qxd4 exd5 Qxd5 Nc6 Nf3 Nf6 Qd1 | 31 | 40
+d4 d5 c4 e6 Nc3 c6 | 25 | 50
+d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 | 159 | 38
+d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 | 152 | 34
+d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 | 175 | 34
+d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Rb3 Qa5 | 176 | 32
+d4 e6 c4 Bb4+ | 56 | 46
+d4 f5 Bg5 h6 | 39 | 48
+d4 f5 Nc3 Nf6 Bg5 d5 Bxf6 exf6 e3 | 26 | 35
+d4 g6 | 47 | 55
+e4 Nc6 Nf3 Nf6 | 75 | 50
+e4 Nc6 Nf3 Nf6 e5 | 79 | 30
+e4 Nc6 Nf3 d6 d4 Nf6 Nc3 Bg4 Be3 | 58 | 39
+e4 Nc6 d4 | 25 | 48
+e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7 | 75 | 32
+e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 e6 O-O Be7 c4 | 69 | 32
+e4 Nf6 e5 Nd5 d4 d6 Nf3 dxe5 | 37 | 40
+e4 Nf6 e5 Nd5 d4 d6 Nf3 dxe5 Nxe5 | 44 | 42
+e4 Nf6 e5 Nd5 d4 d6 Nf3 dxe5 Nxe5 c6 | 46 | 48
+e4 Nf6 e5 Nd5 d4 d6 Nf3 dxe5 Nxe5 c6 Be2 | 42 | 38
+e4 Nf6 e5 Nd5 d4 d6 Nf3 g6 Bc4 Nb6 Bb3 Bg7 | 49 | 38
+e4 Nf6 e5 Nd5 d4 d6 Nf3 g6 Bc4 Nb6 Bb3 Bg7 Ng5 | 28 | 50
+e4 a6 d4 b5 Bd3 | 80 | 32
+e4 a6 d4 b5 Bd3 Bb7 Nf3 e6 O-O | 76 | 34
+e4 b6 d4 Bb7 | 69 | 47
+e4 b6 d4 Bb7 Bd3 Nf6 | 85 | 42
+e4 b6 d4 Bb7 Bd3 Nf6 Qe2 Nc6 | 86 | 34
+e4 b6 d4 Bb7 Bd3 Nf6 Qe2 Nc6 c3 | 78 | 37
+e4 b6 d4 Bb7 Bd3 Nf6 Qe2 Nc6 c3 e5 Nf3 d6 O-O | 85 | 34
+e4 b6 d4 Bb7 Bd3 Nf6 Qe2 Nc6 c3 e5 Nf3 d6 O-O Be7 | 86 | 31
+e4 b6 d4 Bb7 Bd3 Nf6 Qe2 Nc6 c3 e5 Nf3 d6 O-O Be7 d5 Nb8 | 81 | 31
+e4 b6 d4 Bb7 Bd3 e6 | 64 | 40
+e4 b6 d4 Bb7 Bd3 e6 Nf3 c5 c3 Nf6 | 71 | 42
+e4 b6 d4 Bb7 Bd3 e6 Nf3 c5 c3 Nf6 Qe2 | 75 | 36
+e4 b6 d4 Bb7 Nc3 e6 Nf3 | 43 | 40
+e4 b6 d4 Bb7 Nc3 e6 Nf3 Bb4 Bd3 Nf6 | 43 | 50
+e4 b6 d4 Bb7 Nc3 e6 Nf3 Bb4 Bd3 Nf6 Qe2 d5 | 31 | 41
+e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Nf6 Nc3 d6 Be2 Nxd4 Qxd4 Bg7 Be3 O-O | 33 | 55
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e6 f3 b5 | 18 | 41
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e6 f3 b5 Qd2 | 17 | 42
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e6 f3 b5 Qd2 Nbd7 | 36 | 36
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Be7 Qf3 Qc7 O-O-O Nbd7 | 32 | 44
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 Be3 | 33 | 30
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 | 42 | 40
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 | 32 | 53
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 | 41 | 47
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 | 39 | 36
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 h4 | 30 | 36
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O | 42 | 52
+e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 g4 Be6 | 28 | 46
+e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 d6 g4 | 45 | 38
+e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 d6 g4 h6 | 45 | 50
+e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 | 30 | 50
+e4 c5 c3 Nf6 e5 Nd5 Nf3 Nc6 Bc4 Nb6 Bb3 c4 Bc2 Qc7 | 38 | 48
+e4 c5 c3 d6 d4 Nf6 Bd3 | 45 | 42
+e4 c5 d4 cxd4 c3 d3 Bxd3 | 62 | 42
+e4 c5 d4 cxd4 c3 d3 Bxd3 Nc6 | 40 | 34
+e4 c6 Nc3 d5 Nf3 Nf6 e5 | 45 | 34
+e4 c6 Nc3 d5 Nf3 Nf6 e5 Ne4 | 40 | 50
+e4 c6 Nc3 d5 Nf3 Nf6 e5 Ne4 Ne2 | 34 | 38
+e4 c6 Nc3 d5 Nf3 Nf6 e5 Ne4 Ne2 Qb6 | 42 | 44
+e4 c6 Nc3 d5 Nf3 Nf6 e5 Ne4 Ne2 Qb6 d4 e6 Ng3 | 41 | 34
+e4 c6 Nc3 d5 Nf3 Nf6 e5 Ne4 Ne2 Qb6 d4 e6 Ng3 c5 Bd3 | 42 | 34
+e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 e6 Ne5 Bh7 | 16 | 44
+e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Ng5 Ngf6 Bd3 e6 N1f3 Bd6 | 32 | 40
+e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 | 27 | 48
+e4 c6 d4 d5 e5 c5 dxc5 e6 a3 Bxc5 b4 Be7 Nf3 a5 b5 Nd7 | 15 | 30
+e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6 c4 Nb6 Nc3 Bg7 c5 | 56 | 46
+e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 | 43 | 55
+e4 d5 exd5 Qxd5 Nc3 Qd6 d4 | 47 | 40
+e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 a6 | 84 | 46
+e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 a6 g3 | 69 | 46
+e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 a6 g3 Bg4 | 71 | 50
+e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 a6 g3 Bg4 Bg2 | 60 | 30
+e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 a6 g3 Bg4 Bg2 Nc6 O-O O-O-O | 68 | 48
+e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 | 46 | 38
+e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 Bg4 | 55 | 48
+e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 Bg4 h3 | 54 | 34
+e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 Bg4 h3 Bxf3 | 66 | 30
+e4 d6 d4 Nf6 Nc3 g6 Be3 | 47 | 46
+e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7 Qd2 | 45 | 50
+e4 d6 d4 Nf6 Nc3 g6 Be3 c6 Qd2 b5 Bd3 | 39 | 30
+e4 d6 d4 Nf6 Nc3 g6 Be3 c6 Qd2 b5 Bd3 Nbd7 Nf3 e5 | 42 | 40
+e4 d6 d4 Nf6 Nc3 g6 Bg5 Bg7 Qd2 | 28 | 34
+e4 d6 d4 Nf6 Nc3 g6 f4 | 37 | 43
+e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 | 42 | 43
+e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 | 44 | 48
+e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O | 35 | 55
+e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O Bd3 | 39 | 46
+e4 e5 Bc4 Nf6 d4 | -18 | 55
+e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 | 50 | 42
+e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 Nb5 | 63 | 36
+e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 Nb5 g6 Qf3 | 65 | 40
+e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 Nb5 g6 Qf3 f5 Qd5 Qe7 Nxc7+ Kd8 | 55 | 32
+e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 Ng8 | 175 | 38
+e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 Ng8 Nf3 | 165 | 50
+e4 e5 Nf3 Bc5 Nxe5 Nc6 | 156 | 50
+e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O Qd6 Na3 Be6 Qe2 f6 Rd1 Bg4 d4 exd4 | 55 | 34
+e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 | -46 | 42
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Bxf7+ | 79 | 59
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 | 69 | 55
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 | 60 | 34
+e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nb4 O-O | 81 | 32
+e4 e5 Nf3 Nc6 c3 Nf6 d4 Nxe4 d5 Bc5 | -58 | 40
+e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 O-O d6 c3 | -27 | 34
+e4 e5 Nf3 Nf6 Nxe5 Nc6 | 147 | 40
+e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 | 132 | 38
+e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 | 142 | 48
+e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 | 149 | 36
+e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 | 71 | 42
+e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Qe7 | 41 | 46
+e4 e5 Nf3 d5 | 81 | 50
+e4 e5 Nf3 d5 d4 dxe4 Nxe5 Nd7 | 75 | 30
+e4 e5 Nf3 d5 exd5 e4 Qe2 Nf6 d3 Qxd5 | 83 | 42
+e4 e5 Nf3 d5 exd5 e4 Qe2 Nf6 d3 Qxd5 Nbd2 Nc6 dxe4 Qe6 h3 | 105 | 40
+e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 | 156 | 32
+e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 | 149 | 30
+e4 e5 Nf3 d6 d4 Nd7 Bc4 c6 O-O | 68 | 34
+e4 e5 Nf3 d6 d4 Nd7 Bc4 c6 O-O Be7 | 89 | 49
+e4 e5 Nf3 d6 d4 exd4 Qxd4 | 24 | 42
+e4 e5 Nf3 f5 Nxe5 Qf6 Nc4 fxe4 Nc3 Qf7 Ne3 c6 d3 | 165 | 30
+e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Nc3 Qg6 Ne3 | 191 | 46
+e4 e5 Nf3 f6 | 155 | 40
+e4 e5 Nf3 f6 Nxe5 | 157 | 40
+e4 e5 Nf3 f6 Nxe5 Qe7 | 157 | 42
+e4 e5 Nf3 f6 Nxe5 Qe7 Nf3 Qxe4+ Be2 | 165 | 34
+e4 e5 f4 d5 exd5 exf4 Nf3 Nf6 Bc4 Nxd5 O-O | -28 | 34
+e4 e5 f4 exf4 Nf3 | -28 | 55
+e4 e5 f4 exf4 Nf3 d6 d4 g5 h4 g4 Ng1 | -33 | 42
+e4 e5 f4 exf4 Nf3 d6 d4 g5 h4 g4 Ng1 Bh6 Nc3 | -20 | 30
+e4 e5 f4 exf4 Nf3 d6 d4 g5 h4 g4 Ng1 Bh6 Nc3 c6 | -16 | 40
+e4 e5 f4 exf4 Nf3 g5 | -13 | 50
+e4 e5 f4 exf4 Nf3 g5 h4 | -27 | 44
+e4 e5 f4 exf4 Nf3 g5 h4 g4 | -43 | 32
+e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 | -31 | 50
+e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6 | -18 | 46
+e4 e6 d4 a6 Nf3 b5 Bd3 c5 c3 Bb7 O-O | 61 | 55
+e4 e6 d4 d5 Nc3 Bb4 e5 b6 a3 | 65 | 38
+e4 e6 d4 d5 Nc3 Bb4 e5 b6 a3 Bf8 | 78 | 37
+e4 e6 d4 d5 Nc3 Bb4 e5 b6 a3 Bf8 Nf3 | 67 | 36
+e4 e6 d4 d5 Nc3 Bb4 e5 b6 a3 Bf8 Nf3 Ne7 h4 h6 h5 | 71 | 43
+e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ | 45 | 50
+e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4 O-O Bd3 Nbc6 | 78 | 38
+e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4 O-O Bd3 Nbc6 Qh5 | 91 | 30
+e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4 Qc7 Qxg7 Rg8 | 35 | 44
+e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4 Qc7 Qxg7 Rg8 Qxh7 cxd4 | 73 | 40
+e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 a4 Nbc6 Nf3 Qa5 Bd2 Bd7 | 28 | 34
+e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Qa5 Bd2 Qa4 Qg4 Kf8 | 47 | 50
+e4 e6 d4 d5 Nc3 Nf6 Bg5 Bb4 e5 h6 Bd2 Bxc3 | 34 | 45
+e4 e6 d4 d5 Nc3 Nf6 Bg5 Bb4 e5 h6 Bd2 Bxc3 bxc3 Ne4 Qg4 | 30 | 32
+e4 e6 d4 d5 Nd2 Nf6 e5 | 73 | 36
+e4 e6 d4 d5 e5 c5 c3 Qb6 Nf3 Bd7 | 32 | 45
+e4 e6 d4 d5 e5 c5 c3 Qb6 Nf3 Bd7 Be2 Bb5 | 60 | 42
+e4 g5 d4 | 142 | 30
+e4 g5 d4 Bg7 | 170 | 34
+e4 g6 d4 Bg7 Nc3 d6 | 48 | 50
+e4 g6 d4 Bg7 Nc3 d6 Be3 a6 Qd2 b5 f3 | 65 | 38
+e4 g6 d4 Bg7 Nf3 | 32 | 50
+f4 e5 fxe5 d6 exd6 | 53 | 46
+g4 e5 | -72 | 44

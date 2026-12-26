@@ -348,6 +348,9 @@ test('all openings', async ({ app }) => {
   await app.open();
   await app.tab('study');
   await app.button('All openings').click();
+  await expect(app.page.locator('.bk-card').first()).toBeVisible();
+  await app.check('main-openings');
+  await app.button('Every opening').click();
   await expect(app.page.locator('.bk-contents')).toBeVisible();
   await app.check('contents');
   await app.page.getByLabel('Search every opening').fill('sicilian');
@@ -356,7 +359,16 @@ test('all openings', async ({ app }) => {
   for (const name of [/^Evans Gambit/, /^Sicilian/, /^King’s Indian|^King's Indian/]) {
     await app.page.locator('.bk-entry', { hasText: name }).first().click();
     await expect(app.page.locator('.bk-table')).toBeVisible();
+    await expect(app.page.locator('.bk-next-mv').first()).toBeVisible();
+    await expect(app.page.locator('.bk-game').first()).toBeAttached();
     await app.check(`table-${name.source.slice(1, 6)}`);
+    if (await app.page.locator('.bk-keys .chip').count()) {
+      await app.page.locator('.bk-keys .chip').first().click();
+      await app.check(`table-${name.source.slice(1, 6)}-key`);
+    }
+    await app.page.locator('.bk-game').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await app.page.locator('.bk-game').first().click();
+    await app.check(`table-${name.source.slice(1, 6)}-game`);
     await app.page.locator('.bk-table thead button').last().click();
     await app.check(`table-${name.source.slice(1, 6)}-last`);
     if (await app.page.locator('.bk-panel').evaluate((el) => getComputedStyle(el).position === 'sticky' && innerWidth < 900)) {

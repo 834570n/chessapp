@@ -3,41 +3,27 @@
 //   node scripts/book/build-book.mjs <folder with a.tsv … e.tsv>
 //
 // The folder holds the Lichess chess-openings dataset (CC0, see scripts/build-openings.mjs).
-// The table columns, with their names and ideas, are written by hand in scripts/book/lines.txt:
-//
-//   # chapter id
-//   1. e4 e5 2. Nf3 … | Name of the line | What it is about.
+// The table columns, with their names and ideas, are written by hand in scripts/book/lines.txt
+// (see lines.mjs).
 //
 // Every position is judged by Stockfish 19; scores are kept in .book-evals.json, so a rebuild
 // only looks at what is new.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Chess } from 'chess.js';
 import { fenKey } from '../../src/pgn.js';
-import { CHAPTERS, FILE_UNDER, chapter, sansOf } from '../../src/bookChapters.js';
-import { evaluateAll } from './engine.mjs';
+import { CHAPTERS, FILE_UNDER, sansOf } from '../../src/bookChapters.js';
+import { DEEP_NODES, evaluateAll } from './engine.mjs';
+import { fensOf, readLines, readRows } from './lines.mjs';
 
 const dir = process.argv[2];
 if (!dir) { console.error('usage: node scripts/book/build-book.mjs <tsv folder>'); process.exit(1); }
 
-// The position after each move; throws on an illegal one.
-function fensOf(sans) {
-  const g = new Chess();
-  return sans.map((san) => { g.move(san); return g.fen(); });
-}
-
-const columns = new Map(CHAPTERS.map((c) => [c.id, []]));
-let current = null;
-for (const raw of readFileSync('scripts/book/lines.txt', 'utf8').split('\n')) {
-  const line = raw.trim();
-  if (!line) continue;
-  if (line.startsWith('#')) { current = line.slice(1).trim(); if (!chapter(current)) throw new Error(`No chapter "${current}"`); continue; }
-  const [moves, name, idea] = line.split('|').map((x) => x.trim());
-  if (!name || !idea) throw new Error(`Needs a name and an idea: ${line}`);
+const columns = readLines();
+// Positions to know in the main openings: moves | title | what to see | arrows and squares.
+const keys = new Map([...readRows('scripts/book/keys.txt', 4)].map(([id, rows]) => [id, rows.map(([moves, name, idea, shapes]) => {
   const sans = sansOf(moves);
-  columns.get(current).push({ sans, name, idea, fens: fensOf(sans) });
-}
-
+  return { sans, name, idea, shapes, fen: fensOf(sans).at(-1) };
+})]));
 const chapterAt = new Map();
 for (const c of CHAPTERS) for (const m of [c.moves, ...(c.also || [])]) chapterAt.set(fenKey(fensOf(sansOf(m)).at(-1)), c.id);
 const named = [];
@@ -54,13 +40,20 @@ for (const f of ['a', 'b', 'c', 'd', 'e']) {
 }
 named.sort((a, b) => a.name.localeCompare(b.name) || a.sans.length - b.sans.length);
 
-const evals = await evaluateAll([...[...columns.values()].flat().flatMap((c) => c.fens), ...named.map((n) => n.fen)]);
+await evaluateAll([...[...columns.values()].flat().flatMap((c) => c.fens), ...[...keys.values()].flat().map((k) => k.fen), ...named.map((n) => n.fen)]);
+// The ends of lines carry the verdict: where one is close to the line between two verdicts,
+// judge it again with a much deeper search.
+const ends = [...[...columns.values()].flat().map((l) => l.fens.at(-1)), ...[...keys.values()].flat().map((k) => k.fen), ...named.map((n) => n.fen)];
+const shallow = await evaluateAll([]);
+const close = ends.filter((f) => [50, 90, 180].some((t) => Math.abs(Math.abs(shallow[fenKey(f)].cp) - t) <= 12));
+const evals = await evaluateAll(close, DEEP_NODES);
 const cp = (fen) => evals[fenKey(fen)].cp;
 const out = {};
 for (const c of CHAPTERS) {
   out[c.id] = {
     columns: columns.get(c.id).map((l) => [l.sans.join(' '), l.name, l.idea, l.fens.map(cp)]),
     named: named.filter((n) => n.id === c.id).map((n) => [n.eco, n.name, n.sans.join(' '), cp(n.fen)]),
+    ...(keys.get(c.id).length ? { keys: keys.get(c.id).map((k) => [k.sans.join(' '), k.name, k.idea, k.shapes, cp(k.fen)]) } : {}),
   };
 }
 writeFileSync('public/data/book.json', JSON.stringify(out));

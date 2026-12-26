@@ -46,7 +46,13 @@ export function audit() {
         if (cutY || (outY && !scrollsY)) found.add(`cut off: "${short(node.data)}" in ${name(p)}`);
         if (outY || r.left >= c.right || r.right <= c.left) shown = false;
         // Scrolled out of view here: what lies further out doesn't matter.
-        if ((outY && scrollsY) || (scrollsX && (r.right > c.right || r.left < c.left))) break;
+        if (outY && scrollsY) break;
+        if (scrollsX && (r.right > c.right || r.left < c.left)) {
+          // Half out of view: only the part inside can lie on top of something.
+          const left = Math.max(r.left, c.left);
+          r = new DOMRect(left, r.top, Math.max(0, Math.min(r.right, c.right) - left), r.height);
+          break;
+        }
         if (s.textOverflow === 'ellipsis' && r.right > c.right) r = new DOMRect(r.left, r.top, c.right - r.left, r.height);
         if (!scrollsX && s.textOverflow !== 'ellipsis' && (r.right > c.right + 2 || r.left < c.left - 2)) found.add(`cut off sideways: "${short(node.data)}" in ${name(p)}`);
       }
