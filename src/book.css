@@ -1,0 +1,102 @@
+/* The opening book. Phones: board and explanation side by side on top, the table below them.
+   From 900px the board has its own column beside the table; from 1300px the list of openings
+   joins on the left. */
+.book button { font: inherit; color: inherit; }
+.book h3 { margin: 0; font-size: 16px; }
+.verdict { display: inline-block; min-width: 26px; padding: 0 5px; border-radius: 5px; font-weight: 700; font-size: 16px; line-height: 21px; text-align: center; background: var(--panel2); color: var(--muted); }
+.verdict.white { background: #e8e8e8; color: #222; }
+.verdict.black { background: #08090b; color: #f0f0f0; box-shadow: inset 0 0 0 1px #5a6070; }
+.bk-key { margin: 10px 0; }
+.bk-key summary { cursor: pointer; padding: 4px 0; }
+.bk-key div { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.bk-key b { color: var(--text); }
+
+/* Contents and lists of lines */
+.bk-contents { columns: 340px; column-gap: 16px; }
+.bk-group { margin-bottom: 18px; }
+.bk-group h3 { padding: 4px 8px 6px; border-bottom: 1px solid var(--line); break-after: avoid; }
+.bk-entry, .bk-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; width: 100%; padding: 7px 8px; background: none; border: 0; border-bottom: 1px solid var(--panel2); text-align: left; cursor: pointer; break-inside: avoid; }
+.bk-entry:hover, .bk-line:hover, .bk-line.on { background: var(--panel2); }
+.bk-entry-name { font-weight: 600; }
+.bk-entry.sub { padding-left: 24px; }
+.bk-entry.sub .bk-entry-name { font-weight: 400; }
+.bk-line-moves { grid-column: 1; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.bk-lines > .btn { margin-top: 8px; }
+
+/* The table */
+.bk-title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.bk-title h2 { margin: 0; font-size: 20px; }
+.bk-table-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.bk-shared { padding: 5px 10px; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.bk-scroll { overflow-x: auto; overscroll-behavior-x: contain; position: relative; }
+.bk-table { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.bk-table th, .bk-table td { padding: 0; min-width: 112px; border-left: 1px solid var(--line); font-weight: 400; vertical-align: top; }
+.bk-table .bk-num { position: sticky; left: 0; z-index: 1; min-width: 28px; width: 28px; border-left: 0; background: var(--panel); color: var(--muted); font-size: 12.5px; text-align: center; vertical-align: middle; }
+.bk-table thead button { display: flex; gap: 5px; width: 100%; height: 100%; min-height: 44px; padding: 5px 6px; background: none; border: 0; text-align: left; font-size: 12.5px; line-height: 1.3; cursor: pointer; }
+.bk-table thead b { color: var(--accent2); }
+.bk-table thead th, .bk-table thead td { border-bottom: 1px solid var(--line); }
+.bk-table tbody tr:nth-child(even) > * { background: #232730; }
+.bk-table tbody tr:nth-child(even) > .bk-num { background: #232730; }
+.bk-pair { display: grid; grid-template-columns: 1fr 1fr; }
+.bk-mv { background: none; border: 0; border-radius: 4px; padding: 5px 4px 5px 6px; font-size: 14px; line-height: 20px; text-align: left; white-space: nowrap; cursor: pointer; }
+.bk-shared .bk-mv { padding: 2px 4px; }
+.bk-mv.same { color: #858c99; }
+.bk-mv:hover { background: var(--line); }
+.book .bk-mv.on { background: var(--accent); color: #0d1a10; font-weight: 600; }
+.bk-table thead th.on, .bk-table tfoot td.on { background: #1f3326; }
+.bk-table tbody td.on { box-shadow: inset 2px 0 var(--accent); }
+.bk-table tfoot td, .bk-table tfoot th { border-top: 1px solid var(--line); }
+.bk-foot { display: flex; align-items: baseline; gap: 6px; width: 100%; padding: 6px; background: none; border: 0; text-align: left; font-size: 12px; line-height: 1.25; cursor: pointer; }
+.bk-foot b { font-size: 16px; line-height: 1; }
+.bk-more { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+.bk-notes { margin-top: 14px; }
+.bk-note { display: flex; gap: 10px; width: 100%; padding: 8px; background: none; border: 0; border-bottom: 1px solid var(--panel2); text-align: left; cursor: pointer; }
+.bk-note:hover, .bk-note.on { background: var(--panel2); }
+.bk-note-n { color: var(--accent2); min-width: 14px; }
+.bk-note-text { display: block; color: #c9ced6; }
+.bk-named { margin-top: 18px; }
+.bk-named .input { margin: 8px 0 4px; }
+
+/* The board and what is on it */
+.bk-panel { display: grid; grid-template-columns: minmax(150px, 46%) minmax(0, 1fr); gap: 0 10px; position: sticky; top: calc(43px + env(safe-area-inset-top, 0px)); z-index: 4; background: var(--bg); padding: 4px 0 8px; box-shadow: 0 8px 12px -10px rgba(0, 0, 0, .7); }
+.bk-board-box { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: zoom-in; align-self: start; }
+.bk-board, .bk-board.cg-wrap { width: 100%; height: 100%; border-radius: 4px; overflow: hidden; pointer-events: none; }
+.bk-panel .nav { grid-column: 1 / -1; }
+.bk-panel .nav .btn { padding: 7px 0; }
+.bk-panel .nav .btn:not(.icon) { flex: 1.6; font-size: 13.5px; }
+.bk-info h3 { font-size: 15px; line-height: 1.25; margin: 1px 0 3px; }
+.bk-info p { margin: 6px 0 0; font-size: 13px; line-height: 1.35; }
+.bk-verdict { font-size: 13.5px; }
+.bk-bar { height: 7px; margin-top: 4px; border-radius: 4px; background: #08090b; box-shadow: inset 0 0 0 1px #5a6070; overflow: hidden; }
+.bk-bar i { display: block; height: 100%; background: #e8e8e8; transition: width .2s; }
+.bk-panel.large { grid-template-columns: 1fr; }
+.bk-panel.large .bk-board-box { cursor: zoom-out; max-width: min(100%, 55dvh); margin: 0 auto 6px; }
+.bk-rail { display: none; }
+
+@media (min-width: 900px) {
+  main:has(.bk-page) { max-width: 1560px; }
+  .bk-page { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 420px); gap: 20px; align-items: start; }
+  .bk-main { grid-column: 1; grid-row: 1; }
+  .bk-panel, .bk-panel.large { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; top: 60px; z-index: 1; padding: 0; box-shadow: none; }
+  .bk-panel .bk-board-box { cursor: default; pointer-events: none; max-width: none; margin: 0; }
+  .bk-panel .nav { grid-row: 2; }
+  .bk-info { margin-top: 12px; }
+  .bk-info h3 { font-size: 19px; }
+  .bk-info p { font-size: 15px; line-height: 1.5; }
+  .bk-verdict { font-size: 15.5px; }
+  .bk-mv { font-size: 15px; }
+  .bk-table thead button, .bk-foot { font-size: 13.5px; }
+  /* Equal columns while they fit; each keeps at least the room two long moves need. */
+  .bk-table { table-layout: fixed; min-width: calc(28px + var(--cols) * 122px); }
+}
+@media (min-width: 1300px) {
+  .bk-page { grid-template-columns: 210px minmax(0, 1fr) clamp(360px, 27vw, 430px); }
+  .bk-main { grid-column: 2; }
+  .bk-panel, .bk-panel.large { grid-column: 3; }
+  .bk-rail { display: block; position: sticky; top: 60px; max-height: calc(100dvh - 60px - 84px); overflow-y: auto; scrollbar-width: thin; }
+  .bk-rail-head { padding: 10px 8px 4px; font-size: 13px; font-weight: 700; color: var(--accent2); }
+  .bk-rail button { display: block; width: 100%; padding: 4px 8px; background: none; border: 0; border-radius: 6px; text-align: left; font-size: 13.5px; cursor: pointer; }
+  .bk-rail button.sub { padding-left: 20px; color: #b6bcc7; }
+  .bk-rail button:hover, .bk-rail button.here { background: var(--panel2); color: var(--text); }
+  .bk-rail button.here { font-weight: 600; }
+}

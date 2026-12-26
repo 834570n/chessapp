@@ -1,0 +1,650 @@
+# italian
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 a5 8. h3 h6 | Giuoco Pianissimo | The slow main line. Both sides castle first; White keeps d4 in reserve and brings the b1 knight round to g3 or f5.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. a4 Na5 8. Ba2 c5 | Two Knights, quiet 4.d3 Be7 | Black attacks e4, White calmly guards it. Black chases the c4 bishop with ...Na5 and gains space with ...c5.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Bd3 Nd5 | Two Knights, 4.Ng5 | White attacks f7 twice. Black blocks with ...d5 and ...Na5, giving a pawn for fast development.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. e5 d5 7. Bb5 Ne4 8. cxd4 Bb6 | Centre attack (5.d4) | White opens the centre at once. After 6.e5 Black must hit back with 6...d5!, not move the knight away first.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 h6 5. O-O d6 6. c3 g6 7. d4 Qe7 8. Re1 Bg7 | Two Knights, 4...h6 | Black spends a move to stop Ng5 and sets up solidly with ...d6 and ...g6. White takes the centre with c3 and d4.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 a6 6. O-O Ba7 7. Bb3 d6 8. Nbd2 O-O | Pianissimo with ...a6 and ...Ba7 | Black tucks the bishop on a7, safe from b4 and d4, while keeping an eye on f2.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# | Blackburne Shilling trap | 3...Nd4 baits White into 4.Nxe5?, which loses to ...Qg5. Just play 4.Nxd4 or 4.O-O and White stands better.
+
+# giuoco
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. Re1 a5 8. h3 h6 9. Nbd2 | Giuoco Pianissimo | The slow main line: castle, support the centre with c3 and Re1, then bring the b1 knight over to the kingside.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. e5 d5 7. Bb5 Ne4 8. cxd4 Bb6 9. Nc3 | 5.d4 and 6.e5 | White pushes in the centre. 6...d5! is the key reply: it hits the bishop and frees Black's own game.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 a6 6. O-O Ba7 7. Bb3 d6 8. Nbd2 O-O 9. h3 | ...a6 and ...Ba7 setup | Black gives the bishop a safe square early. White copies with Bb3 and both sides build slowly.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Bxd2+ 8. Nbxd2 d5 9. exd5 | 5.d4 with 6.cxd4 | White gets the ideal pawn centre, but ...Bb4+ and ...d5 break it up in time. The centre opens and trades follow.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O a6 7. a4 Ba7 8. Re1 O-O 9. h3 | White gains space with a4 | a4 stops ...b5 and leaves the c4 bishop a retreat. A calm game where plans matter more than exact moves.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. Bb3 a6 7. Nbd2 O-O 8. h3 Ba7 9. Nf1 | Early Bb3 and Nbd2-f1 | White delays castling to send the knight to f1 and then g3 or e3, heading for f5.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Bxc3 9. d5 Bf6 10. Re1 Ne7 11. Rxe4 d6 | Møller Attack | White gives pawns to keep Black's king in the centre. Exciting, but Black holds with 9...Bf6! and 11...d6.
+
+# evans
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 d6 7. Qb3 Qd7 8. O-O Bb6 9. Nbd2 Na5 | 6...d6 7.Qb3 | Black gives the pawn's worth back in safety. White points Qb3 and Bc4 at f7 and keeps a big centre.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Be7 6. d4 Na5 7. Be2 d6 8. Qa4+ c6 9. dxe5 dxe5 | 5...Be7 | The bishop steps back and ...Na5 hits the c4 bishop. White wins the pawn back with Qa4+ and has easy play.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O Nge7 8. Ng5 d5 9. exd5 Ne5 | 6...exd4 7.O-O Nge7 | Black takes more and develops the knight to e7, so that ...d5 can meet the attack on f7.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6 5. a4 a6 6. Nc3 Nf6 7. Nd5 Nxd5 8. exd5 Nd4 9. a5 Ba7 | Declined, 4...Bb6 | Black refuses the pawn. White has gained space on the queenside for free and follows up with a4 and Nc3.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. Qb3 Qe7 8. O-O Bb6 9. cxd4 Nxd4 | 6...exd4 7.Qb3 | White lines up queen and bishop against f7 at once. Black defends with ...Qe7 and tucks the bishop on b6.
+
+# twoknights
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5 5. c3 d6 6. O-O O-O 7. Re1 a5 8. h3 h6 9. Nbd2 | 4.d3 Bc5 | The calm version. White guards e4 and it becomes a slow Italian where both sides castle and manoeuvre.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. a4 Na5 8. Ba2 c5 9. c3 | 4.d3 Be7 | Black keeps the bishop at home, castles quickly and gains space with ...Na5 and ...c5.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Bd3 Nd5 9. Nf3 | 4.Ng5, main line | Black gives a pawn: the white pieces get pushed around while Black develops. White tries to keep the extra pawn.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 h6 5. O-O d6 6. c3 g6 7. d4 Qe7 8. Re1 Bg7 9. Nbd2 | 4.d3 h6 | ...h6 stops Ng5 for good. White answers with c3 and d4 to take the centre.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d4 exd4 5. e5 d5 6. Bb5 Ne4 7. Nxd4 Bd7 8. Bxc6 bxc6 9. O-O | 4.d4 exd4 5.e5 | White opens the game. 5...d5! is the move to know; after the trades both sides have active pieces.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3 Nb4 9. O-O | Fried Liver Attack | Taking back with 5...Nxd5? lets White give a knight to drag the king to e6. Very hard to defend: play 5...Na5 instead.
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 5. Bxf7+ Ke7 6. Bb3 Rf8 7. O-O d6 8. Nc3 Qe8 | Traxler Counterattack | Black ignores f7 and goes after f2. White's safest answer is 5.Bxf7+, taking a pawn and keeping the king covered.
+
+# ruy
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O | Closed Main Line | White prepares d4 with c3 and Re1. Black has a solid e5 pawn and queenside space.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8 | Berlin endgame | The queens come off and Black can't castle, but has two bishops and no weaknesses. Very hard to beat.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. c3 d5 | Marshall Attack | Black gives the e5 pawn for a direct attack on the king. Many White players dodge it with 8.a4 or 8.h3.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Bc5 5. c3 O-O 6. O-O d6 7. Nbd2 a6 8. Ba4 Ba7 | Berlin with 4.d3 | White guards e4 and avoids the queen trade. A slow game, much like the quiet Italian.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O b5 6. Bb3 Bc5 7. a4 Rb8 8. c3 d6 | Arkhangelsk (6...Bc5) | Black puts the bishop on its most active square. White hits the b5 pawn with a4 and builds with c3 and d4.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. Re1 Nd6 6. Nxe5 Be7 7. Bf1 Nxe5 8. Rxe5 O-O | Berlin, 5.Re1 | White wins the pawn back at once and the e-file opens. Even and easy to play for both sides.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4 c5 9. Qd5 Be6 10. Qc6+ Bd7 11. Qd5 c4 | Noah's Ark trap | Don't recapture with 8.Qxd4?: ...c5 and ...c4 trap the b3 bishop behind Black's pawns. Play 8.Bd5 or 8.c3.
+
+# ruy-berlin
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8 9. Nc3 | Berlin endgame | White has a pawn majority on the kingside. Black has the two bishops and a hard shell; the king is fine without queens.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Bc5 5. c3 O-O 6. O-O d6 7. Nbd2 a6 8. Ba4 Ba7 9. h3 | 4.d3 Bc5 | White keeps the tension, then plays c3, Nbd2 and a later d4. Good if you don't want an early endgame.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. Re1 Nd6 6. Nxe5 Be7 7. Bf1 Nxe5 8. Rxe5 O-O 9. d4 | 5.Re1 | White wins the pawn back and opens the e-file. Little can go wrong for either side.
+
+# ruy-exchange
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1 Bg4 | 5.O-O f6 | Black guards e5. White plays d4 to trade queens and use the extra kingside pawn in the ending.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O Bg4 6. h3 h5 7. d3 Qf6 8. Nbd2 Ne7 9. Re1 Ng6 | 5.O-O Bg4 | Black pins the knight and dares White to take on g4, which opens the h-file. White keeps cool with d3.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O Qd6 6. Na3 Be6 7. Qe2 f6 8. Rd1 Bg4 9. d4 exd4 | 5.O-O Qd6 | The queen guards e5 and Black plans to castle long. White presses with Rd1 and d4.
+
+# ruy-open
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. Nbd2 Nc5 10. c3 Be7 11. Bc2 | 9.Nbd2 Nc5 | Black drops the knight back to c5, where it eyes the b3 bishop. White keeps it with c3 and Bc2.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. c3 Bc5 10. Nbd2 O-O 11. Bc2 | 9.c3 Bc5 | Black takes the active diagonal towards f2. White challenges the e4 knight with Nbd2 and Bc2.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 b5 7. Bb3 d5 8. dxe5 Be6 9. Be3 Be7 10. c3 O-O 11. Nbd2 | 9.Be3 Be7 | White guards d4 and stops ...Bc5. Black castles and looks for ...c5.
+
+# ruy-closed
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 11. d4 Qc7 | Chigorin (9...Na5) | Black chases the bishop and grabs space with ...c5. White holds d4 and later attacks on the kingside.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Bb7 10. d4 Re8 11. Nbd2 Bf8 | Zaitsev (9...Bb7) | Bishop and rook both aim at e4, making White's centre hard to hold. White brings Nbd2-f1-g3.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 11. Nbd2 Bb7 | Breyer (9...Nb8) | The knight goes back so it can come out better on d7, freeing the c-pawn and the b7 bishop.
+
+# ruy-marshall
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. c3 d5 9. exd5 Nxd5 10. Nxe5 Nxe5 11. Rxe5 c6 12. d4 Bd6 13. Re1 Qh4 14. g3 Qh3 | Main line (11...c6) | Black's queen and bishops aim at the king. White blocks with g3, then develops with Be3 and Qd3 or Qf3.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. c3 d5 9. exd5 Nxd5 10. Nxe5 Nxe5 11. Rxe5 Bb7 12. Qf3 Bd6 13. Bxd5 c6 | 11...Bb7 | Black puts the bishop on the long diagonal first. White should not grab more than one extra pawn.
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O 8. c3 d5 9. exd5 Nxd5 10. Nxe5 Nxe5 11. Rxe5 Nf6 12. d4 Bd6 13. Re1 Ng4 14. h3 Qh4 | Marshall's original 11...Nf6 | The knight joins the attack on h2. White defends with Qf3! and comes out ahead.
+
+# scotch
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 bxc6 6. e5 Qe7 7. Qe2 Nd5 8. c4 Ba6 | Mieses (5.Nxc6, 6.e5) | White pushes the knight away and both queens land on the e-file. Awkward for both sides, a little more space for White.
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. c3 Nge7 7. Bc4 Ne5 8. Be2 Qg6 | Classical (4...Bc5 5.Be3) | Black piles up on d4 with ...Bc5 and ...Qf6. White holds with c3 and develops.
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. e5 d5 6. Bb5 Ne4 7. Nxd4 Bd7 8. Bxc6 bxc6 | Scotch Gambit (4.Bc4) | White develops instead of taking back on d4. After 5.e5, 5...d5! gives Black an equal game.
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Nxc6 Qf6 6. Qd2 dxc6 7. Nc3 Be6 8. Na4 Rd8 | 4...Bc5 5.Nxc6 | 5...Qf6! threatens mate on f2 before taking back. White guards with 6.Qd2 and trades.
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Nb3 Bb6 6. Nc3 Nf6 7. Qe2 O-O 8. Bg5 h6 | 4...Bc5 5.Nb3 | The knight steps back and hits the bishop. White wants long castling and a kingside attack.
+
+# knights
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bb4 5. O-O O-O 6. d3 d6 7. Bg5 Bxc3 8. bxc3 Qe7 | Spanish Four Knights | Everything is symmetrical. White pins with Bg5; Black takes on c3 and unpins with ...Qe7.
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. d4 exd4 5. Nxd4 Bb4 6. Nxc6 bxc6 7. Bd3 d5 8. exd5 cxd5 | Scotch Four Knights | White opens the centre. Black pins with ...Bb4, then frees the game with ...d5 and stands well.
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Nd4 5. Ba4 c6 6. Nxe5 d6 7. Nf3 Bg4 8. d3 d5 | 4.Bb5 Nd4 | Black jumps into the centre instead of copying. After ...c6 and ...Bg4 Black gets good play for a pawn.
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. g3 Bc5 5. Bg2 d6 6. d3 a6 7. O-O O-O 8. h3 h6 | 4.g3 (Glek) | White fianchettoes and plays slowly. Black takes the active square c5 for the bishop.
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bd6 5. d3 h6 6. a3 a6 7. Bc4 Bc5 8. Be3 d6 | 4.Bb5 Bd6 | It looks odd to block the d-pawn, but it guards e5 firmly. The bishop moves on to c5 or f8 later.
+
+# ponziani
+1. e4 e5 2. Nf3 Nc6 3. c3 Nf6 4. d4 Nxe4 5. d5 Ne7 6. Nxe5 Ng6 7. Nxg6 hxg6 8. Bd3 Nf6 | 3...Nf6 4.d4 Nxe4 | Black takes on e4 while White is busy with pawns. After the trades the h-file is open for Black.
+1. e4 e5 2. Nf3 Nc6 3. c3 d5 4. Qa4 f6 5. d3 Be6 6. Be2 Ne7 7. O-O Qd7 8. Nbd2 a6 | 3...d5 4.Qa4 | Black hits the centre at once. White pins the c6 knight with the queen; Black props up e5 with ...f6.
+1. e4 e5 2. Nf3 Nc6 3. c3 Nf6 4. d3 d5 5. Nbd2 a5 6. Be2 Bc5 7. O-O O-O 8. b3 Re8 | 4.d3 d5 | If White plays quietly, Black simply takes the centre and has an easy game.
+
+# petrov
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7 8. c4 Nb4 | Classical (5.d4 d5) | Black's knight sits on e4 and White tries to shake it with Bd3 and c4. Very solid for Black.
+1. e4 e5 2. Nf3 Nf6 3. d4 Nxe4 4. Bd3 d5 5. Nxe5 Nd7 6. Nxd7 Bxd7 7. O-O Bd6 8. c4 c6 | 3.d4 | White strikes in the centre first. The knights get traded and both sides castle: equal and simple.
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. Nc3 Nxc3 6. dxc3 Be7 7. Be3 O-O 8. Qd2 Nd7 | 5.Nc3 | White lets the pawns be doubled for quick development, then castles long and attacks.
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Bd6 7. O-O O-O 8. c4 c6 | Classical with 6...Bd6 | Black puts the bishop on a more active square and castles. White plays c4 to loosen the e4 knight.
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 Nf6 5. Nc6+ Be7 6. Nxd8 | The copycat trap | Never copy with 3...Nxe4?. After 4.Qe2 the knight can't move away: 5.Nc6+ is a discovered check that wins the queen.
+
+# philidor
+1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Be2 O-O 7. O-O Re8 8. f4 Bf8 | Exchange (3...exd4 4.Nxd4) | Black gives up the centre for easy development and lines the rook up against e4. White has more space.
+1. e4 e5 2. Nf3 d6 3. d4 Nf6 4. Nc3 Nbd7 5. Bc4 Be7 6. O-O O-O 7. Re1 c6 8. a4 b6 | Hanham (3...Nf6, 4...Nbd7) | Black keeps the e5 pawn and builds a compact shell. White gains space with a4 and waits for a break.
+1. e4 e5 2. Nf3 d6 3. d4 Nd7 4. Bc4 c6 5. O-O Be7 6. dxe5 dxe5 7. Ng5 Bxg5 8. Qh5 Qe7 | 3...Nd7 | This move order lets White attack f7 with Ng5 and Qh5. Black must know the defence.
+1. e4 e5 2. Nf3 d6 3. Bc4 Be7 4. d4 exd4 5. Nxd4 Nf6 6. Nc3 O-O 7. O-O c6 8. a4 Nxe4 | 3.Bc4 Be7 | Black avoids early tricks against f7. After ...Nxe4 at the right moment Black frees the game.
+1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Qxd4 Nf6 5. Nc3 Be7 6. Bg5 O-O 7. O-O-O Nc6 8. Qd2 Be6 | 4.Qxd4 | White takes back with the queen and castles long, planning a kingside attack.
+1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# | Légal's mate | A pin on the queen isn't always real: if Black grabs it, three light pieces give mate.
+
+# latvian
+1. e4 e5 2. Nf3 f5 3. Nxe5 Qf6 4. d4 d6 5. Nc4 fxe4 6. Nc3 Qg6 7. Ne3 Nf6 8. Be2 c6 | 3.Nxe5 Qf6 4.d4 | White takes the pawn and develops. Black's king is loose and White is simply better.
+1. e4 e5 2. Nf3 f5 3. Nxe5 Nc6 4. Nxc6 dxc6 5. Nc3 Bc5 6. Be2 | 3...Nc6 | Black offers more material for quick play. White takes, develops and stays a pawn up.
+1. e4 e5 2. Nf3 f5 3. Nxe5 Qf6 4. Nc4 fxe4 5. Nc3 Qf7 6. Ne3 c6 7. d3 exd3 8. Bxd3 d5 | 4.Nc4 | The knight steps back at once so that d3 can open the centre while Black's queen is exposed.
+
+# elephant
+1. e4 e5 2. Nf3 d5 3. exd5 e4 4. Qe2 Nf6 5. d3 Qxd5 6. Nbd2 Nc6 7. dxe4 Qe6 8. h3 | 3.exd5 e4 | Black pushes the knight, White pins the e-pawn with Qe2 and hits it with d3, winning a pawn.
+1. e4 e5 2. Nf3 d5 3. Nxe5 Bd6 4. d4 dxe4 5. Nc4 Nf6 6. Be2 O-O 7. O-O Nc6 | 3.Nxe5 | The simple reply: take the pawn, then d4. Black wins it back on e4 with quick development, so 3.exd5 is stronger.
+1. e4 e5 2. Nf3 d5 3. d4 dxe4 4. Nxe5 Nd7 5. Nd2 Nxe5 6. dxe5 Bf5 | 3.d4 | White opens the centre instead of taking on d5. Black has no problems, so 3.exd5 is the better choice.
+
+# weaksecond
+1. e4 e5 2. Nf3 f6 3. Nxe5 fxe5 4. Qh5+ Ke7 5. Qxe5+ Kf7 6. Bc4+ d5 7. Bxd5+ Kg6 8. h4 | 2...f6? 3.Nxe5! | The pawn on f6 weakens the king's diagonal. Taking the knight lets Qh5+ in and the king is hunted down.
+1. e4 e5 2. Nf3 f6 3. Nxe5 Qe7 4. Nf3 Qxe4+ 5. Be2 Nc6 6. O-O d5 7. d4 Bd6 | 2...f6, declining | Black doesn't take the knight and wins the pawn back, but the queen is out early and White castles first.
+1. e4 e5 2. Nf3 Qf6 3. Bc4 Qg6 4. O-O Qxe4 5. Bxf7+ Ke7 6. Re1 Qf4 7. Rxe5+ Kxf7 8. d4 | 2...Qf6? | The queen comes out too early and grabs a pawn. White castles, opens the e-file and wins the queen or mates.
+1. e4 e5 2. Nf3 Bc5 3. Nxe5 Qe7 4. d4 Bb6 5. Nc3 Nf6 6. Bc4 | 2...Bc5? | Black simply leaves the e5 pawn hanging. Take it, play d4 with tempo on the bishop, and develop.
+
+# kingsgambit
+1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4 5. Ne5 Nf6 6. Bc4 d5 7. exd5 Bd6 8. d4 Nh5 | Kieseritzky (3...g5 4.h4) | Black holds the pawn with ...g5, White breaks the chain with h4. Wild, but Black stands a little better with exact play.
+1. e4 e5 2. f4 d5 3. exd5 exf4 4. Nf3 Nf6 5. Bc4 Nxd5 6. O-O Be6 7. Bb3 Be7 8. c4 Nb6 | 2...d5 | Black opens the centre straight away and develops with easy equality. A good practical choice.
+1. e4 e5 2. f4 exf4 3. Bc4 Nf6 4. Nc3 c6 5. Bb3 d5 6. exd5 cxd5 7. d4 Bd6 8. Nge2 O-O | Bishop's Gambit (3.Bc4) | White allows ...Qh4+ to get the bishop out. Black answers with ...Nf6, ...c6 and ...d5.
+1. e4 e5 2. f4 Bc5 3. Nf3 d6 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb6 7. Nc3 O-O | Declined, 2...Bc5 | The bishop stops White castling. If 3.fxe5?, then 3...Qh4+ wins the rook or mates.
+1. e4 e5 2. f4 exf4 3. Nf3 d6 4. d4 g5 5. h4 g4 6. Ng1 Bh6 7. Nc3 c6 8. Nge2 Qf6 | Fischer Defence (3...d6) | Black prepares ...g5 without allowing Ne5. White gets a big centre, but Black's extra pawn counts.
+
+# vienna
+1. e4 e5 2. Nc3 Nf6 3. g3 d5 4. exd5 Nxd5 5. Bg2 Nxc3 6. bxc3 Bd6 7. Nf3 O-O 8. O-O Nc6 | 3.g3 | A quiet setup with the bishop on g2. Black frees the game at once with ...d5.
+1. e4 e5 2. Nc3 Nc6 3. Bc4 Nf6 4. d3 Na5 5. Nge2 Nxc4 6. dxc4 Bc5 7. O-O d6 8. Qd3 Be6 | 2...Nc6 3.Bc4 | White aims at f7 as in the Italian. Black trades the bishop with ...Na5 and is comfortable.
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. Qe2 Nxc3 7. dxc3 c5 8. Bf4 Nc6 | Vienna Gambit (3.f4 d5) | Meet f4 with ...d5! instead of taking. Black gets a strong knight on e4 and a good game.
+1. e4 e5 2. Nc3 Nf6 3. g3 Bc5 4. Bg2 Nc6 5. Nge2 a6 6. O-O d6 7. d3 Be6 8. Nd5 h6 | 3.g3 Bc5 | Black develops actively and keeps the centre closed. White looks for Nd5 or f4.
+1. e4 e5 2. Nc3 Nf6 3. f4 exf4 4. e5 Qe7 5. Qe2 Ng8 6. Nf3 | Vienna Gambit accepted | Taking on f4 is a mistake: 4.e5 sends the knight back home and White gets a big centre for free.
+1. e4 e5 2. Nc3 Nf6 3. Bc4 Nxe4 4. Qh5 Nd6 5. Bb3 Nc6 6. Nb5 g6 7. Qf3 f5 8. Qd5 Qe7 9. Nxc7+ Kd8 10. Nxa8 b6 | Frankenstein-Dracula | White wins a rook, Black gets a big lead in development. To avoid the chaos Black can play 5...Be7.
+
+# bishops
+1. e4 e5 2. Bc4 Nf6 3. d3 c6 4. Nf3 d5 5. Bb3 Bd6 6. Nc3 dxe4 7. Ng5 O-O 8. Ncxe4 Nxe4 | 2...Nf6 3.d3 c6 | Black builds a pawn centre with ...c6 and ...d5. White hits e5 and the centre soon opens up.
+1. e4 e5 2. Bc4 Nf6 3. d3 Nc6 4. Nf3 Bc5 5. c3 d6 6. O-O O-O 7. Re1 a5 8. h3 h6 | Into the quiet Italian | With ...Nc6 and Nf3 the game becomes a slow Italian; White has simply avoided the Petrov.
+1. e4 e5 2. Bc4 Nf6 3. d3 Nc6 4. Nc3 Na5 5. Nge2 Nxc4 6. dxc4 Bc5 7. O-O d6 8. Qd3 Be6 | 3.d3 Nc6 4.Nc3 | Black trades the c4 bishop for a knight with ...Na5. White gets a grip on d5 in return.
+
+# centergame
+1. e4 e5 2. d4 exd4 3. Qxd4 Nc6 4. Qe3 Nf6 5. Nc3 Bb4 6. Bd2 O-O 7. O-O-O Re8 8. Qg3 Rxe4 | 3.Qxd4 Nc6 4.Qe3 | The queen comes out early and loses time. White castles long; Black puts a rook on the e-file and hits e4.
+1. e4 e5 2. d4 exd4 3. Nf3 Nc6 4. Nxd4 Nf6 5. Nxc6 bxc6 6. e5 Qe7 7. Qe2 Nd5 8. c4 Ba6 | 3.Nf3 (into the Scotch) | White doesn't rush to recapture. After ...Nc6 it is a normal Scotch Game.
+1. e4 e5 2. d4 exd4 3. c3 d5 4. exd5 Qxd5 5. cxd4 Nc6 6. Nf3 Bg4 7. Be2 Bb4+ 8. Nc3 Bxf3 | Danish declined (3...d5) | The easy answer to the gambit: give the pawn back with ...d5 and develop with no trouble.
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 d5 6. Bxd5 Nf6 7. Bxf7+ Kxf7 8. Qxd8 Bb4+ 9. Qd2 Bxd2+ 10. Nxd2 | Danish accepted | Two pawns for two strong bishops. 5...d5! gives a pawn back, and the queens come off with an even game.
+
+# quiet
+1. e4 e5 2. d3 Nc6 3. Nf3 Nf6 4. Be2 d5 5. Nbd2 Bc5 6. O-O O-O 7. c3 a5 8. b3 Re8 | 2.d3 Nc6 3.Nf3 | White plays like Black in a Philidor, a move ahead. Take the centre with ...Nf6 and ...d5.
+1. e4 e5 2. d3 Bc5 3. Nf3 d6 4. Nc3 | 2...Bc5 | Black develops the bishop to its best square first. Nothing is attacked, so both sides just develop.
+1. e4 e5 2. d3 Nc6 3. g3 Bc5 4. Bg2 Nf6 | 2.d3 with 3.g3 | White fianchettoes behind small pawns. Black has a free hand in the centre.
+1. e4 e5 2. c3 Nf6 3. d4 Nxe4 4. dxe5 d5 5. exd6 Nxd6 6. Nf3 Be7 | 2.c3 | White wants d4 next. Attack e4 at once with ...Nf6 while c3 keeps the white knight off that square.
+1. e4 e5 2. h3 Nf6 3. Nc3 d5 4. exd5 Nxd5 5. Nxd5 Qxd5 6. d3 Nc6 7. Nf3 | 2.h3 | A wasted move in the opening. Black develops, plays ...d5 and is already better.
+
+# qh5
+1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. Ne2 Bg7 6. d3 d6 7. h3 Na5 | 3.Bc4 g6 4.Qf3 Nf6 | Block the mate threat with ...g6, then the knight covers f7. Black finishes ...Bg7 with a good game.
+1. e4 e5 2. Qh5 d6 3. Bc4 g6 4. Qf3 Nf6 | 2...d6 | A slower way to guard e5. It also works, but ...Nc6 develops a piece while doing the same job.
+1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# | Scholar's mate | Queen and bishop both hit f7. After 3.Bc4 always deal with the threat first: 3...g6 or 3...Qe7.
+1. e4 e5 2. Qh5 g6 3. Qxe5+ Qe7 4. Qxh8 Qxe4+ 5. Kd1 Nc6 | 2...g6? | Kicking the queen at once drops the e5 pawn with check and then the h8 rook. Guard e5 first.
+
+# sicilian
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 h5 | Najdorf | 5...a6 keeps white pieces off b5 and prepares ...e5. White castles long and attacks with f3 and g4.
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 | Sveshnikov | Black pushes ...e5 and accepts a hole on d5 for active play and quick queenside space.
+1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 a6 5. Bd3 Bc5 6. Nb3 Be7 7. Qg4 g6 8. Qe2 d6 | Kan (2...e6, 4...a6) | A flexible shell. Black hits the d4 knight with ...Bc5, then settles into a small-pawn setup.
+1. e4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. d3 d6 6. Be3 Rb8 7. Qd2 b5 8. Nge2 b4 | Closed (2.Nc3, 3.g3) | White keeps the centre shut and builds a kingside attack. Black runs the b-pawn on the other side.
+1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be3 a6 7. Qd2 Nf6 8. O-O-O Bb4 | Taimanov (2...e6, 4...Nc6) | Black develops the queen to c7 and pins with ...Bb4. White castles long and attacks.
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. O-O Bg7 5. Re1 Nf6 6. e5 Nd5 7. Nc3 Nc7 8. Bxc6 dxc6 | Rossolimo (3.Bb5) | White avoids the big theory: castle, Re1, and trade on c6 to damage Black's pawns.
+
+# alapin
+1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. d4 cxd4 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Bb5 dxe5 | 2...Nf6 3.e5 Nd5 | Black lets the pawn advance and then attacks it with ...d6. White has space and quick development.
+1. e4 c5 2. c3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nf3 e6 6. Na3 Nc6 7. Be3 cxd4 8. Nb5 Qd8 | 2...d5 | Black takes the centre at once. With c3 occupied, White can't chase the queen with Nc3.
+1. e4 c5 2. c3 Nf6 3. e5 Nd5 4. Nf3 Nc6 5. Bc4 Nb6 6. Bb3 c4 7. Bc2 Qc7 8. Qe2 g5 | 4.Nf3 and 5.Bc4 | White delays d4 and hits the knight. Black gains space with ...c4 and chases the e5 pawn.
+1. e4 c5 2. c3 e6 3. d4 d5 4. exd5 exd5 5. Nf3 Nc6 6. Bb5 Bd6 7. dxc5 Bxc5 8. O-O Ne7 | 2...e6 3.d4 d5 | Like a French. White takes on d5 and c5 and plays against Black's lone d-pawn.
+1. e4 c5 2. c3 d6 3. d4 Nf6 4. Bd3 g6 5. Nf3 Bg7 6. O-O O-O 7. h3 Nc6 8. d5 Ne5 | 2...d6 | White gets the full pawn centre for free. Black sets up as in the King's Indian.
+
+# closedsicilian
+1. e4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. d3 d6 6. Be3 Rb8 7. Qd2 b5 8. Nge2 b4 | 3.g3 main line | White lines up Be3 and Qd2 to trade bishops with Bh6. Black attacks with ...Rb8, ...b5 and ...b4.
+1. e4 c5 2. Nc3 d6 3. f4 g6 4. Nf3 Bg7 5. Bb5+ Bd7 6. Bc4 Nc6 7. O-O e6 8. d3 Nge7 | Grand Prix (3.f4) | White wants Nf3, Bc4 and f5 against the king. Black blunts the bishop with ...e6 and ...Nge7.
+1. e4 c5 2. Nc3 e6 3. Nf3 a6 4. d4 cxd4 5. Nxd4 Qc7 6. Bd3 Nf6 7. O-O Bc5 8. Nb3 Be7 | 3.Nf3 and 4.d4 | White changes plans and opens the centre after all, reaching a normal Open Sicilian.
+
+# najdorf
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 h5 9. Nd5 Bxd5 10. exd5 Nbd7 11. Qd2 | English Attack (6.Be3 e5) | White plays f3, Qd2 and long castling. Black's ...h5 slows g4, and Nd5 changes the pawn structure.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 7. f4 Qb6 8. Qd2 Qxb2 9. Rb1 Qa3 10. e5 h6 11. Bh4 | Poisoned Pawn (6.Bg5) | Black grabs b2 and White gets a huge lead in development. Only for players who know it by heart.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be2 e5 7. Nb3 Be7 8. O-O O-O 9. Be3 Be6 10. Qd2 Nbd7 11. a4 | 6.Be2 | The calm way: castle short and fight for the d5 square. Black completes development with ...Be6 and ...Nbd7.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. h3 e5 7. Nde2 h5 8. g3 Be6 9. Bg2 b5 10. O-O Nbd7 11. Be3 | 6.h3 | White prepares g4 and Bg2 to control d5. Black stops it with ...h5 and gains space with ...b5.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e6 7. f3 b5 8. Qd2 Nbd7 9. g4 b4 10. Nce2 h6 11. O-O-O | 6.Be3 e6 | Black builds small pawns instead of ...e5. Both sides race: g4 and h4 against ...b5 and ...b4.
+
+# dragon
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. O-O-O d5 10. exd5 Nxd5 11. Nxc6 | Yugoslav, 9.O-O-O d5 | When White castles without Bc4, Black strikes with ...d5! and opens the centre.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be2 Bg7 7. O-O O-O 8. Bg5 Nc6 9. Nb3 Be6 10. Kh1 Rc8 11. f4 | Classical (6.Be2) | White castles short and plays f4. Calmer than the race with castling on opposite sides.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. Bc4 Bd7 10. O-O-O Rc8 11. Bb3 | Yugoslav, 9.Bc4 | The bishop stops ...d5. White plays h4-h5 to open the h-file, Black attacks down the c-file.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. g4 Be6 10. Nxe6 fxe6 11. O-O-O | 9.g4 | White stops ...Be6 ideas from hurting and gains space. Trades on e6 give Black the f-file.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Bg7 7. f3 O-O 8. Qd2 Nc6 9. Bc4 Bd7 10. h4 Rc8 11. Bb3 | 9.Bc4 with 10.h4 | The attack comes first, castling later. Black must be quick with ...Rc8 and ...Ne5.
+
+# sveshnikov
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 9. Nd5 Be7 10. Bxf6 Bxf6 11. c3 | 9.Nd5, 11.c3 | White plants a knight on d5 and brings the other back from a3 with c2. Black gets the two bishops.
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 9. Bxf6 gxf6 10. Nd5 f5 11. Bd3 | 9.Bxf6 gxf6 | White wrecks the pawns; Black gets the f-file and two bishops. Sharp and well studied.
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Nd5 Nxd5 8. exd5 Nb8 9. a4 Be7 10. Be2 O-O 11. O-O | 7.Nd5 | White avoids the main lines. After the trade White plays on the queenside, Black on the kingside.
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 9. Nd5 Be7 10. Bxf6 Bxf6 11. c4 | 11.c4 | White attacks the b5 pawn at once to win control of the light squares.
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 9. Bxf6 gxf6 10. Nd5 Bg7 11. Bd3 | 10...Bg7 | Black delays ...f5 and plans ...Ne7 to trade the strong d5 knight.
+
+# sicilian-e6
+1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 a6 5. Bd3 Bc5 6. Nb3 Be7 7. Qg4 g6 8. Qe2 d6 9. O-O Nd7 | Kan (4...a6) | Black teases the knight with ...Bc5 and sets up behind small pawns. White takes space.
+1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nc3 Qc7 6. Be3 a6 7. Qd2 Nf6 8. O-O-O Bb4 9. f3 Ne5 | Taimanov (4...Nc6) | Black develops fast with ...Qc7 and ...Bb4. White castles long for a sharp game.
+1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 d6 6. g4 h6 7. h4 Nc6 8. Rg1 h5 9. gxh5 Nxh5 | With ...d6 and ...Nf6 | This becomes a Scheveningen; White attacks at once with g4, the Keres Attack.
+
+# smithmorra
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6 6. Bc4 a6 7. O-O Nge7 8. Bg5 f6 | Accepted, ...e6 and ...a6 | White has open files and quick play for the pawn. Black keeps the king safe with ...Nge7.
+1. e4 c5 2. d4 cxd4 3. c3 Nf6 4. e5 Nd5 5. Nf3 Nc6 6. cxd4 d6 7. Bc4 Nb6 8. Bb5 dxe5 | Declined, 3...Nf6 | The safe choice: Black attacks e4 and reaches a good version of the 2.c3 Sicilian.
+1. e4 c5 2. d4 cxd4 3. c3 d3 4. Bxd3 Nc6 5. c4 g6 6. Nf3 Bg7 7. O-O d6 8. h3 Nf6 | Declined, 3...d3 | Black gives the pawn back to keep lines closed. White gets space with c4.
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6 6. Bc4 Qc7 7. O-O Nf6 8. Qe2 Ng4 9. h3 Nd4 | Siberian Trap | After 8...Ng4 the natural 9.h3?? loses the queen: ...Nd4! threatens both the queen and mate on h2.
+
+# rossolimo
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. O-O Bg7 5. Re1 Nf6 6. e5 Nd5 7. Nc3 Nc7 8. Bxc6 dxc6 | 3...g6 4.O-O | Black fianchettoes. White plays Re1 and e5, or takes on c6 to double the pawns.
+1. e4 c5 2. Nf3 Nc6 3. Bb5 e6 4. O-O Nge7 5. Re1 a6 6. Bf1 d5 7. exd5 Nxd5 8. d4 Nf6 | 3...e6 | Black prepares ...Nge7 so that a trade on c6 leaves healthy pawns, then plays ...d5.
+1. e4 c5 2. Nf3 Nc6 3. Bb5 g6 4. Bxc6 dxc6 5. d3 Bg7 6. h3 Nf6 7. Nc3 O-O 8. Be3 b6 | 3...g6 4.Bxc6 | White trades at once, keeps the centre closed with d3 and plays against the doubled pawns.
+
+# moscow
+1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Qxd7 5. O-O Nc6 6. c3 Nf6 7. d4 Nxe4 8. d5 Ne5 | 3...Bd7 | The bishops come off and both sides castle. White may give a pawn for space with d5.
+1. e4 c5 2. Nf3 d6 3. Bb5+ Nd7 4. d4 cxd4 5. Qxd4 a6 6. Bxd7+ Bxd7 7. c4 Nf6 8. Bg5 e6 | 3...Nd7 4.d4 | Black keeps the bishops. White takes back with the queen and sets up a grip with c4.
+1. e4 c5 2. Nf3 d6 3. Bb5+ Nd7 4. O-O a6 5. Bd3 Ngf6 6. Re1 e6 7. c3 b5 8. Bc2 c4 | 3...Nd7 4.O-O | White castles and drops the bishop back to d3 and c2, preparing d4.
+
+# accelerateddragon
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 d6 7. Be2 Nxd4 8. Qxd4 Bg7 9. Be3 O-O 10. Qd2 | Maroczy Bind, 7...Nxd4 | White's pawns on c4 and e4 squeeze the centre. Black trades a knight to get breathing room.
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4 O-O 8. Bb3 d6 9. f3 Bd7 10. Qd2 | 5.Nc3 with 7.Bc4 | White sets up as against the normal Dragon. The bishop on b3 keeps an eye on f7 and stops ...d5.
+1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Bg7 6. Be3 Nf6 7. Nc3 O-O 8. Be2 d6 9. O-O Bd7 10. Qd2 | Maroczy Bind, 5...Bg7 | Black develops first and trades later. White has space, Black looks for ...a5 and ...a6 with ...b5.
+
+# scheveningen
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e6 6. g4 h6 7. h4 Nc6 8. Rg1 h5 9. gxh5 Nxh5 10. Bg5 Nf6 11. Qd2 | Keres Attack (6.g4) | White kicks the f6 knight at once. Black slows it with ...h6 and ...h5, but the king has no easy home.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e6 6. Be2 Be7 7. O-O O-O 8. f4 Nc6 9. Be3 e5 10. Nb3 exf4 11. Bxf4 | Classical (6.Be2) | White castles short and plays f4. Black frees the game with ...Nc6 and ...e5.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e6 6. Be3 a6 7. f3 b5 8. Qd2 Nbd7 9. g4 b4 10. Nce2 h6 11. O-O-O | English Attack (6.Be3) | White plays f3, Qd2, g4 and castles long; Black races with ...b5 and ...b4.
+
+# classicalsicilian
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Bg5 e6 7. Qd2 a6 8. O-O-O Bd7 9. f4 b5 10. Bxf6 gxf6 11. Kb1 | Richter-Rauzer (6.Bg5) | White pins the knight, plays Qd2 and castles long. Black accepts doubled pawns for the two bishops.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Bc4 e6 7. Be3 Be7 8. Qe2 a6 9. O-O-O Qc7 10. Bb3 O-O 11. g4 | Velimirovic Attack (6.Bc4) | White castles long and throws g4-g5 at the king. Sharp for both sides.
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Be2 e5 7. Nf3 h6 8. O-O Be7 9. Re1 O-O 10. h3 Be6 11. Bf1 | 6.Be2 e5 | Black takes space in the centre and stops g4 with ...h6. White manoeuvres to control d5.
+
+# french
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Qg4 O-O 8. Bd3 Nbc6 | Winawer, 7.Qg4 | Black doubled White's pawns; White goes straight for g7 and the king. The sharpest French.
+1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 Qxd5 5. Ngf3 cxd4 6. Bc4 Qd6 7. O-O Nf6 8. Nb3 Nc6 | Tarrasch, 3...c5 | Black trades pawns early, then gains time by hitting the bishop. Open play and quick castling.
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5 6. Nf3 Nc6 7. Be3 a6 8. Qd2 b5 | Steinitz (4.e5 and f4) | White holds a big pawn chain. Black attacks its base with ...c5, then gains space with ...b5.
+1. e4 e6 2. d4 d5 3. Nd2 Nf6 4. e5 Nfd7 5. Bd3 c5 6. c3 Nc6 7. Ne2 cxd4 8. cxd4 f6 | Tarrasch, 3...Nf6 | White closes the centre. Black attacks both ends of the chain: ...c5 and then ...f6.
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 dxe4 5. Nxe4 Be7 6. Bxf6 gxf6 7. Nf3 f5 8. Nc3 a6 | Classical, 4.Bg5 dxe4 | Black gives up the centre, takes back on f6 with the pawn and keeps two bishops.
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Nge7 7. Na3 cxd4 8. cxd4 Nf5 | Advance (3.e5) | White has space, Black aims everything at d4: ...c5, ...Nc6 and ...Nf5.
+
+# frenchadvance
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. Be2 Nge7 7. Na3 cxd4 8. cxd4 Nf5 | 5...Bd7 | Black waits with the queen and brings the knight to f5 to attack d4.
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. a3 c4 7. Nbd2 Na5 8. Be2 Bd7 | 5...Qb6 6.a3 c4 | Black locks the queenside and plans ...Na5-b3. White turns to the kingside.
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Qb6 5. Nf3 Bd7 6. Be2 Bb5 7. c4 Bxc4 8. Bxc4 dxc4 | 4...Qb6 with ...Bb5 | Black trades off the bad bishop, the piece that usually gives French players trouble. White uses the lead in development.
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 6. a3 f6 7. Bd3 Qc7 8. O-O O-O-O | 5...Bd7 with ...f6 | Black hits the front of the chain and castles long. White keeps the e5 point.
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. a3 Nh6 7. b4 cxd4 8. cxd4 Nf5 | 5...Qb6 6.a3 Nh6 | White takes queenside space with b4; Black's knight lands on f5 against d4.
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 cxd4 7. cxd4 Nxd4 8. Nxd4 Qxd4 9. Bb5+ Bd7 10. Bxd7+ Kxd7 11. Qxd4 | The d4 pawn trap | Taking d4 a move too early loses the queen to Bb5+. Black must play 7...Bd7 first; then d4 really hangs.
+
+# winawer
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Qg4 O-O 8. Bd3 Nbc6 9. Qh5 | 7.Qg4 O-O | Black castles into it and trusts the counterplay with ...f5 and ...c4. White piles up on h7.
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. exd5 exd5 5. Bd3 Nc6 6. a3 Bxc3+ 7. bxc3 Nge7 8. Qh5 Be6 9. Rb1 | 4.exd5 | White opens the centre to avoid the theory. Black is comfortable; White has the two bishops.
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. Ne2 dxe4 5. a3 Be7 6. Nxe4 Nf6 7. Qd3 Nbd7 8. Bf4 Nxe4 9. Qxe4 | 4.Ne2 | White offers a pawn for quick development. Black can give it back and reach an even game.
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 b6 5. a3 Bf8 6. Nf3 Ne7 7. h4 h6 8. h5 a5 9. Bb5+ | 4...b6 | Black keeps the bishop by dropping it to f8 and plans ...Ba6. Slow, so White grabs kingside space with h4-h5.
+1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Qa5 7. Bd2 Qa4 8. Qg4 Kf8 9. Qd1 | 6...Qa5 and ...Qa4 | Black's queen blocks the queenside and hits c2. White has the two bishops and more space.
+
+# frenchclassical
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5 6. Nf3 Nc6 7. Be3 a6 8. Qd2 b5 9. a3 | Steinitz (4.e5 Nfd7 5.f4) | White backs up e5; Black expands on the queenside with ...a6 and ...b5.
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 dxe4 5. Nxe4 Be7 6. Bxf6 gxf6 7. Nf3 f5 8. Nc3 a6 9. g3 | Burn (4.Bg5 dxe4) | Black trades in the centre and keeps the bishop pair with ...gxf6. Solid but unusual.
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bg5 Bb4 5. e5 h6 6. Bd2 Bxc3 7. bxc3 Ne4 8. Qg4 g6 9. Bd3 | McCutcheon (4...Bb4) | Black counterpins instead of retreating. White gets the kingside, Black the e4 square.
+
+# tarrasch
+1. e4 e6 2. d4 d5 3. Nd2 c5 4. exd5 Qxd5 5. Ngf3 cxd4 6. Bc4 Qd6 7. O-O Nf6 8. Nb3 Nc6 | 3...c5 4.exd5 Qxd5 | Black avoids a weak d-pawn. White gains time on the queen and gets lively pieces.
+1. e4 e6 2. d4 d5 3. Nd2 Nf6 4. e5 Nfd7 5. Bd3 c5 6. c3 Nc6 7. Ne2 cxd4 8. cxd4 f6 | 3...Nf6 4.e5 | A closed centre. White supports d4 and Black breaks with ...f6.
+1. e4 e6 2. d4 d5 3. Nd2 c5 4. Ngf3 cxd4 5. Nxd4 Nc6 6. Bb5 Bd7 7. Nxc6 bxc6 8. Bd3 Bd6 | 3...c5 4.Ngf3 | White keeps the tension and trades knights on c6. Black's extra centre pawns make up for a loose structure.
+1. e4 e6 2. d4 d5 3. Nd2 Be7 4. Ngf3 Nf6 5. e5 Nfd7 6. Bd3 c5 7. c3 Nc6 8. O-O a5 | 3...Be7 | A waiting move that asks White to commit first. It usually becomes a closed centre.
+1. e4 e6 2. d4 d5 3. Nd2 dxe4 4. Nxe4 Nd7 5. Nf3 Ngf6 6. Nxf6+ Nxf6 7. Bd3 c5 8. dxc5 Bxc5 | Rubinstein (3...dxe4) | Black clears the centre and develops quickly. Simple, solid and easy to learn.
+
+# frenchexchange
+1. e4 e6 2. d4 d5 3. exd5 exd5 4. Nf3 Nf6 5. Bd3 Bd6 6. O-O O-O 7. Bg5 Bg4 8. Nbd2 Nbd7 | Symmetrical, 4.Nf3 | Both sides pin the enemy knight. Very even; the better player usually wins.
+1. e4 e6 2. d4 d5 3. exd5 exd5 4. Bd3 Bd6 5. Ne2 Ne7 6. O-O O-O 7. Bf4 Bf5 8. c3 c6 | 4.Bd3 with Ne2 | White avoids the pin by putting the knight on e2. Both sides offer a bishop trade.
+1. e4 e6 2. d4 d5 3. exd5 exd5 4. Nf3 Bd6 5. c4 Nf6 6. Nc3 O-O 7. cxd5 Nbd7 8. Be2 Nb6 | 5.c4 | White puts pressure on d5 and accepts a lone d-pawn to make the game livelier.
+
+# carokann
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 Nd7 6. O-O Ne7 7. Nbd2 h6 8. Nb3 g5 | Advance, Short system | White castles quickly behind the space gained by e5. Black's bishop is outside the pawns on f5.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 | Classical (4...Bf5) | White chases the bishop and gains space with h4-h5. Black is rock solid.
+1. e4 c6 2. Nc3 d5 3. Nf3 Bg4 4. h3 Bxf3 5. Qxf3 e6 6. Be2 Nf6 7. O-O Nbd7 8. d4 dxe4 | Two Knights (2.Nc3, 3.Nf3) | White develops first. Black pins with ...Bg4 and trades on f3 for a firm structure.
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Bb4 7. cxd5 Nxd5 8. Bd2 Nc6 | Panov (4.c4) | White opens the game and often gets a lone d-pawn with active pieces. Black pins with ...Bb4.
+1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 e6 5. a3 Bxc5 6. b4 Be7 7. Nf3 a5 8. b5 Nd7 | Advance, 3...c5 | Black attacks the centre at once. White takes on c5 and expands; Black wins time on the pawns.
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. Bf4 Bg4 7. Qb3 Qd7 8. Nd2 e6 | Exchange with 4.Bd3 | White stops ...Bf5 and plays Bf4 and Qb3. A calm game with clear plans for both.
+
+# ckadvance
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 Nd7 6. O-O Ne7 7. Nbd2 h6 8. Nb3 g5 | Short system (4.Nf3, 5.Be2) | White castles and prepares c4 or Nb3-c5. Black develops with ...Nd7 and ...Ne7.
+1. e4 c6 2. d4 d5 3. e5 c5 4. dxc5 e6 5. a3 Bxc5 6. b4 Be7 7. Nf3 a5 8. b5 Nd7 | 3...c5 | Black strikes before White is ready. The game opens up on the queenside.
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4 h5 5. Bd3 Bxd3 6. Qxd3 Qa5+ 7. Nd2 e6 8. Nf3 Nh6 | Tal (4.h4 h5) | h4 threatens to trap the bishop with g4. Black stops it with ...h5 and trades bishops.
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4 Ne7 8. Nd2 Nbc6 | 5...c5 | Black hits d4 right away. White opens the centre and develops quickly.
+1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3 e6 5. g4 Bg6 6. Nge2 c5 7. h4 h5 8. Nf4 Bh7 | 4.Nc3 and 5.g4 | White chases the bishop across the board. Black hits back in the centre with ...c5!.
+
+# ckclassical
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 | 7...Nd7 main line | White gains space with h5 and trades bishops. Black has no weaknesses and castles either side.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 e6 8. Ne5 Bh7 9. Bd3 Bxd3 10. Qxd3 | 7...e6 8.Ne5 | The knight jumps in to hit the bishop. After the trade White has a strong knight on e5.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Nf3 Nd7 7. Bd3 e6 8. O-O Ngf6 9. Re1 Be7 10. c4 | 6.Nf3 without h4 | The quiet version: both sides castle short and White takes space with c4.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nf6 8. Ne5 Bh7 9. Bd3 Bxd3 10. Qxd3 | 7...Nf6 8.Ne5 | Black allows Ne5 to develop faster. White trades bishops and keeps a little more space.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 e6 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 | 7...e6 8.h5 | White fixes the kingside pawns first, then trades bishops. Black castles and plays ...c5 later.
+
+# ckkarpov
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Ng5 Ngf6 6. Bd3 e6 7. N1f3 Bd6 8. Qe2 h6 9. Ne4 Nxe4 10. Qxe4 | 5.Ng5 | White eyes e6 and f7. Black must play ...e6 before kicking the knight with ...h6.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Nf3 Ngf6 6. Nxf6+ Nxf6 7. Ne5 Be6 8. Be2 g6 9. O-O Bg7 10. c4 | 5.Nf3 | Simple development. After the trade on f6 White gets a good knight on e5 and more space.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Bc4 Ngf6 6. Ng5 e6 7. Qe2 Nb6 8. Bd3 h6 9. N5f3 c5 10. dxc5 | 5.Bc4 | White aims at f7 with Bc4 and Ng5. Black defends with ...e6 and wins time with ...Nb6.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Qe2 Ngf6 6. Nd6# | Smothered mate trap | With the queen on e2 the e7 pawn is pinned, so Nd6 is mate. Answer 5.Qe2 with 5...Ndf6 or 5...e6.
+
+# cktartakower
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6 6. c3 Bd6 7. Bd3 O-O 8. Qc2 Re8+ 9. Ne2 h5 10. O-O h4 11. h3 | 6.c3 and 7.Bd3 | White plans Qc2 and long castling or a slow squeeze. Black uses the e-file and pushes the h-pawn.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6 6. Bc4 Bd6 7. Qe2+ Qe7 8. Qxe7+ Kxe7 9. Ne2 Be6 10. Bd3 Nd7 11. Bf4 | 6.Bc4 | White trades queens early. The queenside majority matters most in the ending.
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6 6. Be3 Bd6 7. Bd3 O-O 8. Ne2 Re8 9. O-O Nd7 10. c4 Nf8 11. Qc2 | 6.Be3 | White castles short and plays c4. Black's pieces come out easily and the king is well covered.
+
+# ckexchange
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Bb4 7. cxd5 Nxd5 8. Bd2 Nc6 | Into the Panov (4.c4) | White opens the game. Black pins with ...Bb4 and plays against the lone d-pawn. See the Panov table.
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. Bf4 Bg4 7. Qb3 Qd7 8. Nd2 e6 | 4.Bd3 Nc6 5.c3 | White stops ...Bf5 and develops with Bf4 and Qb3. Black pins on g4 and later pushes ...b5-b4.
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 Nc6 6. Nf3 Bg4 7. cxd5 Nxd5 8. Qb3 Bxf3 | Panov, 5...Nc6 | Black pins the f3 knight to pressure d4. White hits b7 with Qb3 and both pawn structures get damaged.
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Qc7 6. Ne2 Bg4 7. O-O e6 8. Qe1 Bxe2 | 4.Bd3 with 5...Qc7 | Black stops Bf4. White puts the knight on e2 to avoid the pin and plans f4.
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 g6 6. Qb3 Bg7 7. cxd5 O-O 8. Be2 Nbd7 | Panov, 5...g6 | Black gives up d5 for a while and wins it back by piling up on it with ...Nbd7-b6.
+
+# ckpanov
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Bb4 7. cxd5 Nxd5 8. Bd2 Nc6 9. Bd3 O-O | 5...e6 | Solid: Black pins with ...Bb4 and blocks the lone d-pawn. White has active pieces and e5.
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 Nc6 6. Nf3 Bg4 7. cxd5 Nxd5 8. Qb3 Bxf3 9. gxf3 e6 | 5...Nc6 | Black pins with ...Bg4. After Qb3 and the trade on f3 it soon becomes an endgame.
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 g6 6. Qb3 Bg7 7. cxd5 O-O 8. Be2 Nbd7 9. Bf3 Nb6 | 5...g6 | Black fianchettoes and rounds up the d5 pawn later. White holds it as long as possible.
+
+# cktwoknights
+1. e4 c6 2. Nc3 d5 3. Nf3 Bg4 4. h3 Bxf3 5. Qxf3 e6 6. Be2 Nf6 7. O-O Nbd7 8. d4 dxe4 | 3...Bg4 | The most reliable answer. Black trades the bishop, then builds a wall with ...e6.
+1. e4 c6 2. Nc3 d5 3. Nf3 dxe4 4. Nxe4 Nf6 5. Qe2 Nxe4 6. Qxe4 Nd7 7. Bc4 Nf6 8. Ne5 e6 | 3...dxe4 | Black trades knights instead. Don't follow with ...Bf5: White gains time with the queen and Ne5.
+1. e4 c6 2. Nc3 d5 3. Nf3 Nf6 4. e5 Ne4 5. Ne2 Qb6 6. d4 e6 7. Ng3 c5 8. Bd3 Nxg3 | 3...Nf6 4.e5 Ne4 | Black jumps into e4. White undermines the knight with Ne2 and d3 or Ng3.
+
+# ckfantasy
+1. e4 c6 2. d4 d5 3. f3 e6 4. Nc3 Bb4 5. Bf4 Ne7 6. Qd3 b6 7. Ne2 Ba6 8. Qe3 O-O | 3...e6 | Black keeps the tension and pins with ...Bb4. A French-like game where White's f3 looks odd.
+1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 e5 5. Nf3 Bg4 6. Bc4 Nd7 7. O-O Ngf6 8. c3 Bd6 | 3...dxe4 4.fxe4 e5 | Black strikes in the centre while White's king is loose. White gets the open f-file.
+1. e4 c6 2. d4 d5 3. f3 g6 4. Nc3 Bg7 5. Be3 Qb6 6. Qd2 Qxb2 7. Rb1 Qa3 8. exd5 Nf6 | 3...g6 | Black hits d4 with ...Bg7 and ...Qb6, even at the cost of a sharp pawn grab on b2.
+
+# scandinavian
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 c6 6. Bc4 Bf5 7. Bd2 e6 8. Nd5 Qd8 | 3...Qa5 | The queen stays active and Black builds with ...c6, ...Bf5 and ...e6. White gains time on the queen.
+1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. c4 Nb6 6. Nc3 Bg7 7. c5 Nd5 8. Bc4 c6 | 2...Nf6 | Black takes back with the knight. White grabs space with c4 and c5.
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 4. d4 Nf6 5. Nf3 a6 6. g3 Bg4 7. Bg2 Nc6 8. O-O O-O-O | 3...Qd6 | The queen eyes the centre and Black can castle long. White fianchettoes or plays Ne5.
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd8 4. d4 Nf6 5. Nf3 Bg4 6. h3 Bxf3 7. Qxf3 c6 8. Be3 e6 | 3...Qd8 | Safe but slow: the queen goes home. White has more space and an extra move.
+1. e4 d5 2. exd5 Qxd5 3. Nf3 Bg4 4. Be2 Nc6 5. d4 O-O-O 6. c4 Qf5 7. Be3 Bxf3 8. Bxf3 Nxd4 | 3.Nf3 Bg4 | Black pins and castles long at speed. White castles short and pushes c4 and d5.
+
+# pirc
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 Bg7 5. Nf3 O-O 6. Bd3 Na6 7. O-O c5 8. d5 Bg4 9. Bc4 | Austrian Attack (4.f4) | White builds a three-pawn centre. Black attacks it with ...c5 before e5 comes.
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6 7. a4 Nbd7 8. h3 e5 9. dxe5 | Classical (4.Nf3, 5.Be2) | White develops and castles. Black prepares ...e5 with ...c6 and ...Nbd7.
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 c6 5. Qd2 b5 6. Bd3 Nbd7 7. Nf3 e5 8. O-O Bb7 9. dxe5 | 150 Attack (4.Be3) | White wants Qd2, Bh6 and h4. Black gets going on the queenside with ...c6 and ...b5.
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Bg5 Bg7 5. Qd2 h6 6. Bh4 g5 7. Bg3 Nh5 8. O-O-O Nc6 9. Qe3 | 4.Bg5 | White lines up Qd2 and long castling. Black chases the bishop with ...h6 and ...g5.
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. g3 Bg7 5. Bg2 O-O 6. Nge2 e5 7. h3 Nc6 8. Be3 exd4 9. Nxd4 | 4.g3 | A quiet setup that supports the centre from g2. Black gets in ...e5 without trouble.
+
+# modern
+1. e4 g6 2. d4 Bg7 3. Nc3 d6 4. Be3 a6 5. Qd2 b5 6. f3 Nd7 7. h4 h5 8. Nh3 Bb7 | 3...d6 4.Be3 a6 | Black expands with ...b5 before showing where the king goes. White attacks with h4.
+1. e4 g6 2. d4 Bg7 3. Nf3 d6 4. Nc3 Nf6 5. Be2 O-O 6. O-O c6 7. a4 Nbd7 8. h3 e5 | Into the Pirc (3.Nf3) | With ...Nf6 and ...d6 it becomes a normal Pirc. White has space and castles.
+1. e4 g6 2. d4 Bg7 3. Nc3 c6 4. Nf3 d5 5. h3 dxe4 6. Nxe4 Nd7 7. Bc4 Ngf6 8. Nxf6+ Nxf6 | 3...c6 with ...d5 | Black holds the centre in Caro-Kann style. White develops with a small plus.
+
+# alekhine
+1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 Bg4 5. Be2 e6 6. O-O Be7 7. c4 Nb6 8. Nc3 O-O | Modern, 4...Bg4 | Black pins the knight that supports e5. White castles, plays c4 and enjoys more space.
+1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 5. exd6 cxd6 6. Nc3 g6 7. Be3 Bg7 8. Rc1 O-O | Exchange (5.exd6) | White trades to keep things simple. Black fianchettoes and presses on d4.
+1. e4 Nf6 2. Nc3 d5 3. e5 Nfd7 4. d4 c5 5. f4 cxd4 6. Nb5 Nc6 7. Nf3 Ndb8 8. Nbxd4 Bg4 | 2.Nc3 d5 | White avoids chasing the knight. The centre looks like a French with extra options for Black.
+1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 dxe5 5. Nxe5 c6 6. Be2 Bf5 7. O-O Nd7 8. Nf3 e6 | 4...dxe5 5.Nxe5 c6 | Black trades one centre pawn and develops the bishop to f5. Solid and easy to understand.
+1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 g6 5. Bc4 Nb6 6. Bb3 Bg7 7. Ng5 e6 8. Qf3 Qe7 | Modern, 4...g6 | Black fianchettoes against e5. White hits f7 with Bb3, Ng5 and Qf3.
+
+# nimzowitsch
+1. e4 Nc6 2. Nf3 d6 3. d4 Nf6 4. Nc3 Bg4 5. Be3 e6 6. h3 Bxf3 7. Qxf3 | 1...Nc6 2.Nf3 d6 | Black pins with ...Bg4. White supports the centre, wins the two bishops and has more space.
+1. e4 Nc6 2. d4 d5 3. e5 Bf5 4. c3 e6 5. Bd3 Nge7 6. Ne2 Qd7 7. O-O f6 8. f4 h5 | 1...Nc6 2.d4 d5 | Black strikes in the centre and gets the bishop out before ...e6, a bit like the Caro-Kann.
+1. e4 a6 2. d4 b5 3. Bd3 Bb7 4. Nf3 e6 5. O-O c5 6. c3 Nf6 7. Re1 | St. George (1...a6) | Black goes for ...b5 and ...Bb7 and gives up the centre. White holds e4 with Bd3 and Re1 and is better.
+1. e4 g5 2. d4 Bg7 3. Nc3 h6 4. h4 | Borg (1...g5) | Black weakens the kingside for nothing. White takes the centre and hits g5 with h4.
+1. e4 f6 2. d4 e6 3. Nf3 d5 4. Nc3 | 1...f6 | The worst square for this pawn: it takes f6 from the knight and opens the king's diagonal.
+
+# owen
+1. e4 b6 2. d4 Bb7 3. Bd3 e6 4. Nf3 c5 5. c3 Nf6 6. Qe2 Be7 7. O-O Nc6 8. a3 Na5 | 3.Bd3 e6 | White holds e4 with Bd3 and Qe2, and d4 with c3. Black nibbles with ...c5 but has less space.
+1. e4 b6 2. d4 Bb7 3. Nc3 e6 4. Nf3 Bb4 5. Bd3 Nf6 6. Qe2 d5 7. exd5 Qxd5 8. O-O Bxc3 | 3.Nc3 | Black pins the knight to win e4. White defends with Bd3 and Qe2, then opens the centre.
+1. e4 b6 2. d4 Bb7 3. Bd3 Nf6 4. Qe2 Nc6 5. c3 e5 6. Nf3 d6 7. O-O Be7 8. d5 Nb8 | 3...Nf6 and ...e5 | Black hits the centre with pieces first. White closes it with d5 and has more space.
+
+# qg
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. Bg5 h6 6. Bh4 dxc4 7. e4 g5 8. Bg3 b5 | Semi-Slav with 5.Bg5 | Black grabs c4 and hangs on with ...g5 and ...b5. White gets a centre and attack for the pawn.
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 Be7 7. Bd3 Nbd7 8. Qc2 O-O | Exchange Variation | The centre is fixed. White can push b4-b5 or attack on the kingside; Black seeks trades and e4.
+1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. Nc3 Be7 5. Bg5 h6 6. Bh4 O-O 7. e3 b6 8. Be2 Bb7 | Tartakower | Black solves the problem bishop with ...b6 and ...Bb7. Very sound.
+1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 e6 5. Nf3 Nbd7 6. Qc2 Bd6 7. Bd3 O-O 8. O-O dxc4 | Semi-Slav, 4.e3 | White develops quietly; Black takes on c4 at the right time and frees the game with ...e5.
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Nc3 e6 6. Nh4 Bg6 7. Nxg6 hxg6 8. Bd2 Nbd7 | Slav with 4...Bf5 | The bishop gets out before ...e6. White takes it with Nh4 for the two bishops.
+1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 6. O-O a6 7. dxc5 Bxc5 8. Qxd8+ Kxd8 | Accepted | Black takes, then lets White have c4 back. The queens come off early and the game is balanced.
+
+# qgd
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 Be7 7. Bd3 Nbd7 8. Qc2 O-O | Exchange Variation | White fixes the centre and gets easy plans: b4-b5 against c6, or a kingside attack.
+1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. Nc3 Be7 5. Bg5 h6 6. Bh4 O-O 7. e3 b6 8. Be2 Bb7 | Tartakower (7...b6) | Black kicks the bishop, castles and frees the c8 bishop through b7. Very solid.
+1. d4 d5 2. c4 e6 3. Nc3 c6 4. e3 Nf6 5. Nf3 Nbd7 6. Qc2 Bd6 7. Bd3 O-O 8. O-O dxc4 | Triangle setup (3...c6) | Black props up d5 twice and waits. It becomes a Semi-Slav; ...dxc4 and ...e5 free the game.
+1. d4 d5 2. c4 e6 3. Nf3 c6 4. e3 Nf6 5. Bd3 Nbd7 6. O-O Bd6 7. Nc3 O-O 8. e4 dxc4 | 3.Nf3 c6 | White castles first and then opens the centre with e4. Black takes and hits back with ...e5.
+1. d4 d5 2. c4 e6 3. Nf3 Nf6 4. g3 Bb4+ 5. Bd2 Be7 6. Bg2 O-O 7. O-O c6 8. Qc2 b6 | Catalan style (4.g3) | White's bishop on g2 presses the long diagonal. Black's check on b4 only lures White's bishop to d2.
+1. d4 d5 2. c4 e6 3. Nf3 c5 4. cxd5 exd5 5. g3 Nc6 6. Bg2 Nf6 7. O-O Be7 8. Nc3 O-O | 3...c5 | Black takes a lone d-pawn in return for active pieces. White blocks it and piles up on d5.
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. cxd5 exd5 6. Nxd5 Nxd5 7. Bxd8 Bb4+ 8. Qd2 Bxd2+ 9. Kxd2 Kxd8 | Elephant Trap | The f6 knight isn't really pinned: if White grabs d5, ...Nxd5! and ...Bb4+ win a piece.
+
+# qgdexchange
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 Be7 7. Bd3 Nbd7 8. Qc2 O-O 9. Nf3 Re8 10. O-O | 5...c6 with Nf3 | White castles short and prepares the queenside pawn push b4-b5. Black aims pieces at e4 and the king.
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 Be7 6. e3 O-O 7. Bd3 Nbd7 8. Nge2 Re8 9. O-O Nf8 10. b4 | 5...Be7 with Nge2 | White keeps f3 and e4 as options, or starts at once with b4 on the queenside.
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 h6 7. Bh4 Be7 8. Bd3 O-O 9. Nge2 Re8 10. O-O | 5...c6 with Nge2 | With the knight on e2 White can build a centre with f3 and e4. Black looks for trades.
+
+# qga
+1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. e3 e6 5. Bxc4 c5 6. O-O a6 7. dxc5 Bxc5 8. Qxd8+ Kxd8 | 3.Nf3 main line | White wins the pawn back and castles; Black plays ...c5. The queen trade gives a level ending.
+1. d4 d5 2. c4 dxc4 3. e4 e5 4. Nf3 exd4 5. Bxc4 Nc6 6. O-O Be6 7. Bb5 Bc5 8. b4 Bb6 | 3.e4 e5 | White takes the whole centre, Black hits it at once. Open and lively, with chances for both.
+1. d4 d5 2. c4 dxc4 3. e3 e5 4. Bxc4 exd4 5. exd4 Nf6 6. Nf3 Bd6 7. O-O O-O 8. Nc3 Nc6 | 3.e3 e5 | Black frees the game right away. White gets a lone d-pawn, open lines and quick development.
+1. d4 d5 2. c4 dxc4 3. Nf3 Nf6 4. Nc3 a6 5. e4 b5 6. e5 Nd5 7. a4 e6 8. axb5 Nb6 | 4.Nc3 a6 | Black really holds on to the pawn with ...b5. White gets a big centre and an attack.
+1. d4 d5 2. c4 dxc4 3. e3 b5 4. a4 c6 5. axb5 cxb5 6. Qf3 | Holding the pawn too long | Protecting c4 with ...b5 loses material: after a4 and Qf3 the queen attacks a8 and there is no good defence.
+
+# slav
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. Bg5 h6 6. Bh4 dxc4 7. e4 g5 8. Bg3 b5 | Semi-Slav, 5.Bg5 h6 | Black wins a pawn and holds it with ...g5 and ...b5. White gets the centre and an attack.
+1. d4 d5 2. c4 c6 3. Nc3 Nf6 4. e3 e6 5. Nf3 Nbd7 6. Qc2 Bd6 7. Bd3 O-O 8. O-O dxc4 | 3.Nc3 with 4.e3 e6 | White develops behind the pawns. Black frees the game with ...dxc4 and ...e5.
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5 5. Nc3 e6 6. Nh4 Bg6 7. Nxg6 hxg6 8. Bd2 Nbd7 | 4.e3 Bf5 | Black gets the bishop out first. White hunts it with Nh4 to win the two bishops.
+1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 a6 7. Bd3 Bg4 8. Nge2 e6 | Exchange (3.cxd5) | Symmetrical and calm. Pieces matter: the first to use the c-file gets the edge.
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. Ne5 Nbd7 7. Nxc4 Qc7 8. g3 e5 | Main line (4...dxc4 5.a4) | Black takes c4 and develops the bishop to f5. White wins the pawn back with Ne5 or e3.
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 e6 5. Bd3 Nbd7 6. O-O Bd6 7. Nc3 O-O 8. e4 dxc4 | 4.e3 e6 5.Bd3 | White castles and breaks with e4. Black answers with ...dxc4 and ...e5.
+
+# tarraschdefence
+1. d4 d5 2. c4 e6 3. Nc3 c5 4. cxd5 exd5 5. Nf3 Nc6 6. g3 Nf6 7. Bg2 Be7 8. O-O O-O 9. Bg5 | Main line (6.g3) | White aims the g2 bishop and Bg5 at the lone d-pawn. Black uses the open lines around it.
+1. d4 d5 2. c4 e6 3. Nc3 c5 4. cxd5 cxd4 5. Qa4+ Bd7 6. Qxd4 exd5 7. Qxd5 Nc6 8. Nf3 Nf6 9. Qd1 | Schara Gambit (4...cxd4) | Black gives a pawn to chase the queen and win time. White is a pawn up if careful.
+1. d4 d5 2. c4 e6 3. Nc3 c5 4. e3 Nf6 5. Nf3 Nc6 6. a3 a6 7. dxc5 Bxc5 8. b4 Ba7 9. Bb2 | 4.e3 | Both sides build the same way. White gains queenside space with dxc5 and b4.
+
+# chigorin
+1. d4 d5 2. c4 Nc6 3. Nc3 dxc4 4. Nf3 Nf6 5. e4 Bg4 6. Be3 e6 7. Bxc4 Bb4 8. Qc2 O-O | 3.Nc3 dxc4 | Black pressures d4 with ...Bg4 and ...Bb4. White has a fine centre and wins the pawn back.
+1. d4 d5 2. c4 Nc6 3. Nf3 Bg4 4. Nc3 e6 5. cxd5 exd5 6. Bf4 Bd6 7. Bg3 Nge7 8. e3 O-O | 3.Nf3 Bg4 | Black is ready to swap bishop for knight. White calmly develops the c1 bishop to g3.
+1. d4 d5 2. c4 Nc6 3. cxd5 Qxd5 4. e3 e5 5. Nc3 Bb4 6. Bd2 Bxc3 7. bxc3 Nf6 8. f3 O-O | 3.cxd5 Qxd5 | The queen stands well because ...Bb4 removes the knight that attacks it. White gets a wide centre.
+
+# albin
+1. d4 d5 2. c4 e5 3. dxe5 d4 4. Nf3 Nc6 5. g3 Nge7 6. Bg2 Ng6 7. O-O Ngxe5 8. Nxe5 Nxe5 | 5.g3 | The easiest plan: castle behind the g2 bishop. Black wins the pawn back but White's bishop is strong.
+1. d4 d5 2. c4 e5 3. dxe5 d4 4. Nf3 Nc6 5. a3 Nge7 6. b4 Ng6 7. Bb2 a5 8. b5 Ncxe5 | 5.a3 | White prevents ...Bb4+ and expands with b4. Black regains e5 and the game stays unclear.
+1. d4 d5 2. c4 e5 3. dxe5 d4 4. Nf3 Nc6 5. Nbd2 Nge7 6. Nb3 Nf5 7. e4 dxe3 8. Qxd8+ Nxd8 | 5.Nbd2 | White heads for b3 to attack the d4 pawn, then gives back material for a better ending.
+1. d4 d5 2. c4 e5 3. dxe5 d4 4. e3 Bb4+ 5. Bd2 dxe3 6. Bxb4 exf2+ 7. Ke2 fxg1=N+ 8. Rxg1 Bg4+ | Lasker Trap | 4.e3? is the natural mistake. If White takes the b4 bishop, Black promotes to a knight with check and wins the queen.
+
+# semislav
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. Bg5 h6 6. Bh4 dxc4 7. e4 g5 8. Bg3 b5 9. Be2 Bb7 10. O-O | Anti-Moscow Gambit (6.Bh4) | White gives the c-pawn for a big centre and dark-square play. Black's king has no easy home.
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Qc2 Bd6 7. Bd3 O-O 8. O-O dxc4 9. Bxc4 b5 10. Be2 | 5.e3 with 6.Qc2 | White waits for ...dxc4 before moving the f1 bishop. Black castles and plays ...b5 and ...e5.
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bb7 9. O-O a6 10. e4 | Meran (6.Bd3 dxc4) | Black gains time on the bishop with ...b5 and prepares ...c5. White breaks with e4-e5.
+
+# londond5
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 Bf5 6. Ngf3 Qb6 7. Nh4 Bd7 8. Qb3 c4 | London, 2...Nf6 and ...c5 | Black attacks d4 and b2 with ...c5 and ...Qb6. White defends with Qb3 and trades.
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 5. Bg3 O-O 6. Nbd2 c5 7. c3 Qc7 8. dxc5 Qxc5 | London, 3...e6 and ...Bd6 | Black offers a bishop trade and castles. White wants a knight on e5 and a kingside attack.
+1. d4 d5 2. Bf4 c5 3. e3 cxd4 4. exd4 Nc6 5. c3 Bf5 6. Nf3 e6 7. Qb3 Qd7 8. Nbd2 f6 | 2...c5 with ...cxd4 | An Exchange Caro-Kann with Black's bishop out on f5. Even and simple.
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. Nf3 Nc6 5. Nbd2 Qb6 6. dxc5 Qxb2 7. Rb1 Qc3 8. Bb5 e6 | London, 5...Qb6 | Black goes after b2. White lets it go for quick development and open lines.
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3 b6 | London, 4...c5 main setup | The structure you will see most: White has c3, Nbd2, Bd3; Black castles and plays ...b6 and ...Bb7.
+1. d4 d5 2. Nf3 Nf6 3. e3 e6 4. Bd3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. O-O O-O 8. dxc5 Bxc5 9. e4 | Colle System | White hides the c1 bishop for now and builds up to the push e4, which opens everything at once.
+1. d4 d5 2. Nc3 Nf6 3. Bf4 c5 4. e3 cxd4 5. exd4 a6 6. Nf3 Nc6 | Jobava London | Nc3 and Bf4 threaten Nb5 against c7. Black meets it with ...c5 and ...a6 in good time.
+1. d4 d5 2. e3 Nf6 3. Bd3 c5 4. c3 Nc6 5. f4 Bg4 6. Nf3 e6 | Stonewall Attack | White sets pawns on d4, e3 and f4 and wants Ne5 and an attack. Black pins the knight, swaps it off and stands better.
+
+# bdg
+1. d4 d5 2. e4 dxe4 3. Nc3 Nf6 4. f3 exf3 5. Nxf3 g6 6. Bc4 Bg7 7. O-O O-O 8. Qe1 Nc6 | Accepted, 5...g6 | White has open lines and quick attack for the pawn. Black castles behind the g7 bishop and keeps the pawn with a good game.
+1. d4 d5 2. e4 e6 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ 6. bxc3 Ne7 7. Qg4 O-O 8. Bd3 Nbc6 | Declined into the French | 2...e6 turns it into a French Defence, here the sharp Winawer.
+1. d4 d5 2. e4 c6 3. e5 Bf5 4. Nf3 e6 5. Be2 Nd7 6. O-O Ne7 7. Nbd2 h6 8. Nb3 g5 | Declined into the Caro-Kann | 2...c6 turns it into a Caro-Kann, here the Advance Variation.
+
+# kid
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. b4 Nh5 10. Re1 | Classical, Bayonet (9.b4) | White storms the queenside. Black jumps to h5 and f4 and answers with ...f5 on the king's side.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 c5 7. Nge2 Nc6 8. d5 Ne5 9. Ng3 e6 10. Be2 | Sämisch with 6...c5 | Black offers a pawn to open the long diagonal and puts a strong knight on e5.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. h3 e5 7. d5 a5 8. Bg5 Na6 9. Be2 Qe8 10. Nd2 | 6.h3 | White stops ...Ng4 and closes the centre. Black fixes the queenside with ...a5 and finds c5 for a knight.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O 6. Be3 e5 7. d5 Na6 8. g4 Nc5 9. f3 a5 10. Qd2 | 5.h3 with g4 | White slows ...f5 by gaining kingside space. Black's knight on c5 presses e4.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Bg5 c5 7. d5 h6 8. Bf4 e6 9. dxe6 Bxe6 10. Bxd6 | Averbakh (6.Bg5) | The pin makes ...e5 hard, so Black plays ...c5 and gives a pawn for quick development.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Be3 e5 7. d5 Na6 8. g4 Nc5 9. f3 a5 10. h4 | 5.Be2 with Be3 and g4 | White takes space on both wings. Black calmly puts a knight on c5 and holds h5.
+
+# kid-classical
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. b4 Nh5 10. Re1 f5 11. Ng5 Nf6 | Bayonet (9.b4) | White rushes c4-c5. Black plays ...Nh5 and ...f5; Ng5 aims at the hole on e6.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 Ng4 8. Bg5 f6 9. Bh4 g5 10. Bg3 Nh6 11. dxe5 dxe5 | 7.Be3 | White keeps the tension. Black chases the bishop with ...Ng4, ...f6 and ...g5.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. Be3 f5 11. f3 f4 | Mar del Plata (9.Ne1) | The famous race: Black throws ...f5-f4 and ...g5-g4 at the king while White breaks in on the c-file.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 a5 8. Bg5 h6 9. Bh4 Na6 10. Nd2 Qe8 11. O-O Nh7 | Petrosian (7.d5) | White closes the centre early and pins with Bg5. Black breaks the pin with ...Qe8 and ...Nh7.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Na6 8. Be3 Ng4 9. Bg5 Qe8 10. dxe5 dxe5 11. h3 h6 | 7...Na6 | Black avoids the long race and keeps the centre fluid, using ...Ng4 to win time.
+
+# kid-samisch
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 c5 7. Nge2 Nc6 8. d5 Ne5 9. Ng3 e6 10. Be2 exd5 | 6.Be3 c5 | Black hits d4 at once. White closes with d5; Black's e5 knight and open e-file give good play.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Bg5 c5 7. d5 e6 8. Qd2 exd5 9. cxd5 a6 10. a4 Re8 | 6.Bg5 c5 | White stops ...e5 with the bishop. Black goes for a Benoni with ...e6 and ...a6.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Nge2 c5 7. d5 e6 8. Ng3 exd5 9. cxd5 a6 10. a4 Nbd7 | 6.Nge2 c5 | White heads for g3 with the knight. Black trades on d5 and expands with ...a6 and ...b5.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 Nc6 7. Nge2 a6 8. Qd2 Rb8 9. Rc1 Bd7 10. Nd1 b5 | 6...Nc6 and ...a6 | Black prepares ...b5 with ...Rb8, attacking the side where White would like to castle.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. d5 c6 8. Bd3 cxd5 9. cxd5 Nh5 10. Nge2 f5 | 6...e5 7.d5 c6 | The classic fight: Black opens the c-file, plays ...Nh5 and ...f5, and gets kingside chances.
+
+# kid-fourpawns
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O 6. Nf3 c5 7. d5 e6 8. Be2 exd5 9. cxd5 Bg4 10. O-O Nbd7 | 6...c5 7.d5 e6 | Black breaks the big centre from the side. White wants e4-e5; Black pins with ...Bg4.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O 6. Nf3 Na6 7. Bd3 e5 8. fxe5 dxe5 9. d5 c6 10. O-O cxd5 | 6...Na6 | Black prepares ...e5 even as a pawn sacrifice, with the knight ready for c5.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O 6. Nf3 c5 7. dxc5 Qa5 8. Bd3 Qxc5 9. Qe2 Nc6 10. Be3 Qa5 | 7.dxc5 Qa5 | White avoids a Benoni. Black wins the pawn back with the queen and stands comfortably.
+
+# kid-averbakh
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Bg5 c5 7. d5 h6 8. Bf4 e6 9. dxe6 Bxe6 10. Bxd6 Re8 11. Nf3 Nc6 | 6...c5 7.d5 h6 | Black opens the centre while White's king is still on e1, giving up the d6 pawn for activity.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Bg5 Na6 7. Qd2 e5 8. d5 c6 9. f3 cxd5 10. cxd5 Bd7 11. g4 h6 | 6...Na6 | Black gets ...e5 in after all, with the knight heading to c5. White gains space with g4.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Be2 O-O 6. Bg5 h6 7. Be3 e5 8. d5 Nbd7 9. Qd2 Nc5 10. f3 a5 11. O-O-O Kh7 | 6...h6 7.Be3 e5 | Kick the bishop first, then play ...e5. White wins a move with Qd2 against h6.
+
+# kid-h3
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O 6. Be3 e5 7. d5 Na6 8. g4 Nc5 9. f3 a5 10. Qd2 c6 | 6.Be3 e5 | White plays g4 to hold back ...f5. Black puts a knight on c5 and chips away with ...c6.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O 6. Bg5 c5 7. d5 e6 8. Bd3 exd5 9. cxd5 Re8 10. Nf3 c4 | 6.Bg5 c5 | White stops ...e5. Black opens the e-file and gains space with ...c4.
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O 6. Nf3 e5 7. d5 a5 8. Bg5 Na6 9. Be2 Qe8 10. Nd2 Nd7 | 6.Nf3 e5 | White closes the centre and pins. Black holds the queenside with ...a5 and prepares ...f5.
+
+# kid-fianchetto
+1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 O-O 5. Bg2 d6 6. O-O Nc6 7. Nc3 a6 8. h3 Rb8 9. e4 b5 | Panno (6...Nc6, 7...a6) | Black prepares ...b5 with ...Rb8. White takes the centre with e4 and watches the long diagonal.
+1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nb6 7. Nc3 Nc6 8. e3 O-O 9. O-O Re8 | 4...d5 | Black switches to a Grünfeld and trades in the centre. White presses with the g2 bishop.
+1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 O-O 5. Bg2 d6 6. O-O Nbd7 7. Nc3 e5 8. e4 c6 9. h3 Qb6 | 6...Nbd7 with ...e5 | The classic plan: ...e5, ...c6 and ...Qb6 to hit d4 and b2.
+1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 c6 5. Bg2 d5 6. O-O O-O 7. cxd5 cxd5 8. Nc3 Ne4 9. Ne5 Nxc3 | 4...c6 and ...d5 | The solid choice: a symmetrical centre that is very hard to break.
+1. d4 Nf6 2. c4 g6 3. Nf3 Bg7 4. g3 O-O 5. Bg2 d6 6. O-O c6 7. Nc3 Qa5 8. e4 e5 9. h3 Nbd7 | 6...c6 7.Nc3 Qa5 | Black's queen eyes the queenside and slides to h5 or b4 later. ...e5 follows.
+
+# kid-english
+1. c4 Nf6 2. Nc3 g6 3. e4 d6 4. d4 Bg7 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 | Into the main lines | If White plays e4 and d4 after all, you are in the Classical King's Indian.
+1. c4 Nf6 2. Nc3 g6 3. g3 Bg7 4. Bg2 O-O 5. e4 d6 6. Nge2 c5 7. O-O Nc6 8. d3 a6 | Botvinnik setup (e4, Nge2) | White locks d5 with pawns on c4 and e4. Black mirrors with ...c5, then plays ...a6 and ...b5.
+1. c4 Nf6 2. Nc3 g6 3. g3 Bg7 4. Bg2 O-O 5. Nf3 d6 6. O-O e5 7. d3 Nc6 8. Rb1 a5 | 5.Nf3 d6 with ...e5 | A reversed Closed Sicilian. White pushes b4 on the queenside; Black plays for ...f5.
+
+# d4-systems
+1. d4 Nf6 2. Nf3 g6 3. c4 Bg7 4. Nc3 O-O 5. e4 d6 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 | Into the King's Indian | White can still play c4 a move later. Then you are in the main King's Indian tables.
+1. d4 Nf6 2. Nf3 c5 3. d5 b5 4. Bg5 Qb6 5. Bxf6 Qxf6 6. c3 d6 7. e4 a6 8. a4 b4 | 2...c5 3.d5 b5 | Black grabs queenside space before White plays c4. White takes on f6 and holds the centre with e4.
+1. d4 Nf6 2. Nf3 g6 3. g3 Bg7 4. Bg2 O-O 5. O-O d6 6. c4 Nc6 7. Nc3 a6 8. h3 Rb8 | 2...g6 3.g3 | Both sides fianchetto. With c4 it becomes the Fianchetto King's Indian.
+1. d4 Nf6 2. Nf3 e6 3. g3 b5 4. Bg2 Bb7 5. O-O c5 6. c3 Be7 7. Bg5 Na6 8. Nbd2 O-O | 2...e6 3.g3 b5 | Black stops c4 and puts the bishop on b7 to fight for e4.
+1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 O-O 5. Be2 d6 6. h3 c5 7. c3 Qb6 | London against ...g6 | White keeps the same setup against everything. Black hits d4 with ...c5 and b2 with ...Qb6.
+1. d4 Nf6 2. Nf3 g6 3. Bg5 Bg7 4. Nbd2 O-O 5. c3 d6 6. e4 h6 7. Bh4 Nbd7 | Torre Attack (3.Bg5) | White supports a pawn centre with Nbd2 and c3. Black kicks the bishop and prepares ...e5.
+1. d4 Nf6 2. Nf3 g6 3. e3 Bg7 4. Bd3 O-O 5. O-O d6 6. c3 Nbd7 7. e4 e5 | Colle against ...g6 | The bishop on d3 runs into a wall on g6. Black gets in ...e5 and has nothing to fear.
+
+# london
+1. d4 Nf6 2. Bf4 d5 3. e3 c5 4. c3 Nc6 5. Nd2 Bf5 6. Ngf3 Qb6 7. Nh4 Bd7 8. Qb3 c4 | 2...d5 with ...c5 | Black attacks d4 and b2 with ...c5 and ...Qb6. White meets ...Bf5 with Nh4 and Qb3.
+1. d4 Nf6 2. Bf4 g6 3. Nc3 d5 4. e3 Bg7 5. h4 h5 6. Nf3 O-O 7. Ne5 c5 8. Qd2 Nc6 | 2...g6 3.Nc3 d5 | White plays the Jobava way with h4 and Ne5. Black castles and strikes with ...c5.
+1. d4 Nf6 2. Bf4 e6 3. e3 c5 4. c3 Nc6 5. Nd2 d5 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 b6 | 2...e6 3.e3 c5 | The standard London: White has c3, Nbd2 and Bd3; Black offers a bishop trade on d6.
+1. d4 Nf6 2. Bf4 c5 3. e3 Qb6 4. Nc3 d6 5. Bb5+ Bd7 6. a4 a6 7. a5 Qc7 8. Bxd7+ Nbxd7 | 2...c5 3.e3 Qb6 | Black hits b2 right away. White answers with Nc3 and gains space with the a-pawn.
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 c5 7. c3 b6 8. O-O Bb7 | King's Indian setup | White castles behind h3 and c3. Black plays ...c5, or ...Nbd7 and ...e5.
+
+# jobava
+1. d4 Nf6 2. Nc3 d5 3. Bf4 e6 4. Nb5 Na6 5. e3 Be7 6. Nf3 O-O 7. h4 c6 8. Nc3 Qb6 | 3.Bf4 e6 4.Nb5 | White hits c7 at once. Black guards it with ...Na6, then sends the knight home with ...c6.
+1. d4 Nf6 2. Nc3 d5 3. Bg5 Nbd7 4. Nf3 h6 5. Bh4 e6 6. e3 Be7 7. Bd3 c5 8. O-O O-O | Veresov (3.Bg5) | White pins and hopes for e4. Black supports with ...Nbd7 and ...e6 and hits back with ...c5.
+1. d4 Nf6 2. Nc3 d5 3. Bf4 c5 4. e3 cxd4 5. exd4 a6 6. Nf3 Nc6 7. Ne5 Bd7 8. g4 h6 | 3.Bf4 c5 | Black strikes first and stops Nb5 with ...a6. White looks for Ne5 and g4.
+
+# trompowsky
+1. d4 Nf6 2. Bg5 Ne4 3. Bf4 c5 4. f3 Qa5+ 5. c3 Nf6 6. d5 Qb6 7. Bc1 e6 8. e4 exd5 | 2...Ne4 3.Bf4 | Black gains time on the bishop, White gains it back with f3. The check on a5 disturbs White's setup.
+1. d4 Nf6 2. Bg5 d5 3. Bxf6 exf6 4. e3 Bd6 5. c4 dxc4 6. Bxc4 O-O 7. Nc3 f5 8. Nf3 Nd7 | 2...d5 3.Bxf6 exf6 | Black takes the doubled pawns calmly: the two bishops and open e-file make up for them.
+1. d4 Nf6 2. Bg5 e6 3. e4 h6 4. Bxf6 Qxf6 5. Nc3 d6 6. Qd2 g5 7. O-O-O Bg7 8. g3 Nc6 | 2...e6 3.e4 h6 | White gets the full centre, Black the two bishops. White castles long and attacks.
+1. d4 Nf6 2. Bg5 c5 3. Bxf6 gxf6 4. d5 Qb6 5. Qc1 f5 6. c4 Bg7 7. Nc3 d6 8. e3 Nd7 | 2...c5 3.Bxf6 gxf6 | Unbalanced: Black hits b2 with ...Qb6 and has dark-square control on g7.
+1. d4 Nf6 2. Bg5 d5 3. e3 c5 4. Bxf6 gxf6 5. dxc5 e6 6. Nf3 Bxc5 7. Be2 Nc6 8. O-O O-O | 2...d5 3.e3 c5 | Black opens lines quickly and castles behind slightly broken pawns with active pieces.
+
+# grunfeld
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Bc4 c5 8. Ne2 Nc6 9. Be3 | Exchange with Bc4 and Ne2 | White builds the big centre and guards d4. Black attacks it with ...c5, ...Nc6 and ...Bg4.
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3 dxc4 6. Qxc4 O-O 7. e4 a6 8. Be2 b5 9. Qb3 | Russian (5.Qb3) | White wins the d5 pawn's guard away and gets the centre. Black chases the queen with ...a6 and ...b5.
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 8. Rb1 O-O 9. Be2 | Modern Exchange (8.Rb1) | The rook leaves the long diagonal. White may give the a2 pawn to keep the centre rolling.
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Bf4 Bg7 5. e3 O-O 6. Rc1 Be6 7. c5 c6 8. Bd3 Bc8 9. h3 | 4.Bf4 | White develops and eyes c7. Black castles and looks for ...c5 or ...b6 to break the centre.
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. Bd2 Bg7 6. e4 Nb6 7. Be3 O-O 8. h3 e5 9. Nf3 | 5.Bd2 | White takes back on c3 with the bishop, so ...Nxc3 no longer helps Black. Black hits with ...e5.
+
+# nimzo
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd3 d5 6. Nf3 c5 7. O-O Nc6 8. a3 Bxc3 9. bxc3 | Rubinstein (4.e3) main line | White develops soundly and gets the bishop pair. Black fights the centre with ...c5 and ...dxc4.
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 O-O 5. a3 Bxc3+ 6. Qxc3 b6 7. Bg5 Bb7 8. f3 h6 9. Bh4 | Classical (4.Qc2) | White avoids doubled pawns and wins the two bishops. Black is ahead in development and plays ...Bb7.
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. f3 d5 5. a3 Bxc3+ 6. bxc3 c5 7. cxd5 Nxd5 8. dxc5 Qa5 9. e4 | 4.f3 | White wants e4 at any price. Black opens the centre with ...d5 and ...c5 before White is castled.
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Nf3 b6 5. Bg5 Bb7 6. e3 h6 7. Bh4 g5 8. Bg3 Ne4 9. Qc2 | 4.Nf3 b6 with Bg5 | Black kicks the bishop with ...h6 and ...g5, then jumps into e4. Sharp for both kings.
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 c5 5. Bd3 Nc6 6. Nf3 Bxc3+ 7. bxc3 d6 8. O-O e5 9. Nd2 | Hübner (6...Bxc3+) | Black doubles the c-pawns, then locks the centre with ...d6 and ...e5 so the bishops are shut in.
+
+# qid
+1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Ba6 5. b3 Bb4+ 6. Bd2 Be7 7. Bg2 c6 8. Bc3 d5 9. Ne5 | 4.g3 Ba6 | Black hits c4 before settling. The check on b4 lures White's bishop to a clumsy square.
+1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. a3 Bb7 5. Nc3 d5 6. cxd5 Nxd5 7. Qc2 Nxc3 8. bxc3 Be7 9. e4 | Petrosian (4.a3) | White stops ...Bb4 so that Nc3 and e4 become possible. Black takes on c3 and plays ...c5.
+1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Bb7 5. Bg2 Be7 6. O-O O-O 7. Nc3 Ne4 8. Bd2 f5 9. d5 | 4.g3 Bb7 | The old main line: both bishops share the diagonal and Black holds e4 with ...Ne4 and ...f5.
+1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Ba6 5. Qc2 c5 6. d5 exd5 7. cxd5 Bb7 8. Bg2 Nxd5 9. O-O | 5.Qc2 c5 6.d5 | White gives a pawn for quick development and pressure on the d-file.
+1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. a3 Ba6 5. Qc2 Bb7 6. Nc3 c5 7. e4 cxd4 8. Nxd4 Bc5 9. Nb3 | 4.a3 Ba6 | Black provokes Qc2, then returns to b7 and opens the centre against the e4 pawn.
+
+# catalan
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 a6 8. a4 Bd7 | Open, 6...dxc4 | Black takes on c4 and White wins it back with the queen. The g2 bishop keeps pressing b7.
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Nf3 Bb4+ 5. Bd2 Be7 6. Bg2 O-O 7. O-O c6 8. Qc2 b6 | Closed, with ...Bb4+ | The check lures the bishop to d2. Black builds a wall with ...c6 and ...b6.
+1. d4 Nf6 2. c4 e6 3. g3 c5 4. d5 exd5 5. cxd5 d6 6. Nc3 g6 7. Bg2 Bg7 8. Nf3 O-O | 3...c5 4.d5 | The game turns into a Benoni with White's bishop on g2. Black uses the e-file and queenside.
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 a6 6. O-O Nc6 7. e3 Bd7 8. Qe2 b5 | Open, 4...dxc4 5...a6 | Black tries to hold the pawn with ...b5. White gets a strong centre and long diagonal for it.
+1. d4 Nf6 2. c4 e6 3. g3 c5 4. Nf3 cxd4 5. Nxd4 d5 6. Bg2 e5 7. Nf3 d4 8. O-O Nc6 | 3...c5 4.Nf3 | Black takes on d4 and builds a centre with ...d5 and ...e5. White attacks it with pieces.
+
+# benoni
+1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. bxa6 g6 6. Nc3 Bxa6 7. e4 Bxf1 8. Kxf1 d6 | Benko Gambit | Black gives the b-pawn for pressure on two open files. White's king walks to g2 and hangs on to the pawn.
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. f4 Bg7 8. Bb5+ Nfd7 | Modern Benoni with f4 | White builds a pawn roller aimed at e5. The check on b5 forces Black's knight to a poor square.
+1. d4 Nf6 2. c4 c5 3. d5 g6 4. Nc3 Bg7 5. e4 d6 6. Nf3 O-O 7. Be2 e6 8. O-O exd5 | King's Indian style | Black fianchettoes first and trades on d5 later. White has space, Black the e-file and queenside.
+1. d4 Nf6 2. c4 c5 3. Nf3 cxd4 4. Nxd4 e5 5. Nb5 d5 6. cxd5 Bc5 7. N5c3 O-O 8. g3 Qb6 | 3.Nf3 | White avoids d5. Black takes on d4 and can offer a pawn with ...e5 and ...d5 for quick development.
+1. d4 Nf6 2. c4 c5 3. d5 e5 4. Nc3 d6 5. e4 Be7 6. g3 O-O 7. Bg2 Ne8 8. Nge2 Nd7 | Czech Benoni (3...e5) | Black locks the centre completely. Safe but cramped: White has all the space.
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 7. Bf4 a6 8. a4 Bg7 | Modern Benoni with Bf4 | White aims at the d6 pawn and slows ...b5 with a4.
+
+# modernbenoni
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. f4 Bg7 8. Bb5+ Nfd7 9. a4 | 7.f4 with 8.Bb5+ | White's most dangerous try. The check disturbs Black before the centre pawns roll.
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 7. Bf4 a6 8. a4 Bg7 9. h3 | 7.Bf4 | White presses d6 and stops ...b5. Black castles and prepares ...Re8 and ...Ne4.
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. Nf3 Bg7 8. Be2 O-O 9. O-O | Classical (8.Be2) | White castles and sends a knight to c4. Black uses the e-file and pushes ...b5.
+
+# benko
+1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. bxa6 g6 6. Nc3 Bxa6 7. e4 Bxf1 8. Kxf1 d6 9. Nf3 | Accepted, 7.e4 | White gets the centre but loses castling. Black's rooks press down the a- and b-files.
+1. d4 Nf6 2. c4 c5 3. d5 b5 4. Nf3 g6 5. cxb5 a6 6. b6 d6 7. Nc3 Nbd7 8. e4 Bg7 9. Be2 | 4.Nf3 and 6.b6 | White gives the pawn back to keep the queenside closed and Black's rooks quiet.
+1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6 5. e3 g6 6. Nc3 Bg7 7. a4 O-O 8. Nf3 Bb7 9. Ra3 | 5.e3 | White keeps the b5 pawn guarded and develops. Black hits d5 with ...Bb7 and ...e6.
+
+# bogo
+1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2 Qe7 5. g3 Nc6 6. Nc3 Bxc3 7. Bxc3 Ne4 8. Rc1 O-O 9. Bg2 | 4.Bd2 Qe7 | Black guards the bishop and develops. Trades on c3 leave a simple game with few weaknesses.
+1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Nbd2 b6 5. a3 Bxd2+ 6. Qxd2 Bb7 7. e3 O-O 8. Be2 d6 9. O-O | 4.Nbd2 b6 | Black gives up the bishop and builds a Queen's Indian. White has the bishop pair and a quiet plus.
+1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Nbd2 O-O 5. a3 Be7 6. e4 d6 7. Be2 Nfd7 8. b4 e5 9. d5 | 4.Nbd2 O-O 5.a3 Be7 | Black retreats after White's knight has gone to a passive square. White gets the full centre.
+
+# budapest
+1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Bf4 Nc6 5. Nf3 Bb4+ 6. Nbd2 Qe7 7. e3 Ngxe5 8. Nxe5 Nxe5 | 4.Bf4 | White holds e5 for a moment. Black wins the pawn back with check and ...Qe7; White has the two bishops.
+1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Nf3 Bc5 5. e3 Nc6 6. Be2 O-O 7. O-O Re8 8. Nc3 Ngxe5 | 4.Nf3 Bc5 | Black aims at f2 and wins the pawn back. White castles and has a small space edge.
+1. d4 Nf6 2. c4 e5 3. dxe5 Ne4 4. Nf3 Bb4+ 5. Nbd2 Nc6 6. a3 Nxd2 7. Bxd2 Bxd2+ 8. Qxd2 Qe7 | Fajarowicz (3...Ne4) | Black doesn't rush to regain the pawn and plays for tricks with ...Bb4+. White stays a pawn up.
+1. d4 Nf6 2. c4 e5 3. dxe5 Ng4 4. Bf4 Nc6 5. Nf3 Bb4+ 6. Nbd2 Qe7 7. a3 Ngxe5 8. axb4 Nd3# | Kieninger Trap | White takes the bishop and is mated: the e2 pawn is pinned by the queen on e7. Play 7.e3 instead.
+
+# oldindian
+1. d4 Nf6 2. c4 d6 3. Nc3 Nbd7 4. e4 e5 5. Nf3 Be7 6. Be2 O-O 7. O-O c6 8. Re1 a6 | 3.Nc3 Nbd7 with ...Be7 | A King's Indian with the bishop on e7: solid, but Black has less space.
+1. d4 Nf6 2. c4 d6 3. Nf3 g6 4. Nc3 Bg7 5. e4 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 | Into the King's Indian | With ...g6 and ...Bg7 it simply becomes the King's Indian.
+1. d4 Nf6 2. c4 d6 3. Nc3 Bf5 4. f3 e5 5. e4 exd4 6. Qxd4 Nc6 7. Qd2 Be6 8. b3 g6 | Janowski (3...Bf5) | The bishop covers e4 so White must spend a move on f3. Black then breaks with ...e5.
+
+# english
+1. c4 Nf6 2. Nc3 g6 3. e4 d6 4. d4 Bg7 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 | Into the King's Indian | White adds d4 and e4, and the usual King's Indian plans apply.
+1. c4 e6 2. Nf3 d5 3. g3 Nf6 4. Bg2 Be7 5. O-O O-O 6. b3 c5 7. Bb2 Nc6 8. e3 b6 | 1...e6 with ...d5 | Black sets up a Queen's Gambit centre. White fianchettoes both bishops and waits.
+1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nb6 7. O-O Be7 8. a3 O-O | Four Knights (1...e5) | A Sicilian with colours reversed. White uses the extra move for pressure on the long diagonal.
+1. c4 c6 2. Nf3 d5 3. e3 Nf6 4. Nc3 e6 5. b3 Bd6 6. Bb2 O-O 7. Be2 Nbd7 8. Qc2 Re8 | 1...c6 | Black builds a Slav wall. White fianchettoes on b2 and develops without rushing.
+1. c4 g6 2. Nc3 Bg7 3. g3 e5 4. Bg2 d6 5. d3 f5 6. e4 Nf6 7. Nge2 O-O 8. O-O c6 | 1...g6 | Black fianchettoes, takes the centre with ...e5 and gets ready for ...f5. White plays Rb1 and b4.
+1. c4 c5 2. Nf3 Nc6 3. Nc3 g6 4. e3 Nf6 5. d4 cxd4 6. exd4 d5 7. cxd5 Nxd5 8. Qb3 Nxc3 | Symmetrical (1...c5) | Both sides copy until White breaks with d4 and accepts a lone d-pawn.
+
+# englishsym
+1. c4 c5 2. Nf3 Nc6 3. Nc3 g6 4. e3 Nf6 5. d4 cxd4 6. exd4 d5 7. cxd5 Nxd5 8. Qb3 Nxc3 | 4.e3 and 5.d4 | White breaks symmetry with d4. The centre opens and White gets quick piece play.
+1. c4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. Nf3 d6 6. O-O e5 7. a3 a5 8. Ne1 Be6 | Double fianchetto | Black grabs d4 with ...e5. White prepares b4 and brings a knight round to e3 to eye d5.
+1. c4 c5 2. Nf3 Nf6 3. Nc3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nc7 7. O-O e5 8. d3 Be7 | Rubinstein (4...d5) | Black takes the centre and builds the Maroczy Bind with colours reversed. White hits it with pieces.
+
+# englishe5
+1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nb6 7. O-O Be7 8. a3 O-O | Four Knights, 4.g3 d5 | A Dragon with colours reversed. White uses the extra move for queenside pressure.
+1. c4 e5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. d3 d6 6. e4 Nge7 7. Nge2 O-O 8. O-O Be6 | Botvinnik setup (e4) | White clamps d5 with c4 and e4. Both sides then push the f-pawn.
+1. c4 e5 2. Nc3 Nf6 3. g3 Bb4 4. Bg2 O-O 5. Nf3 Re8 6. O-O e4 7. Nd4 Nc6 8. Nc2 Bxc3 | 3.g3 Bb4 | Black castles fast, gains space with ...e4 and trades on c3.
+
+# reti
+1. Nf3 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. O-O O-O 6. b3 c5 7. Bb2 Nc6 8. e3 b6 | 1...Nf6 with ...e6 and ...d5 | White fianchettoes both bishops and leaves the centre pawns until later.
+1. Nf3 d5 2. g3 Nf6 3. Bg2 c6 4. O-O Bg4 5. d3 Nbd7 6. Nbd2 e5 7. e4 dxe4 8. dxe4 Bc5 | King's Indian Attack | White plays a King's Indian with an extra move: d3, Nbd2 and e4 against any setup.
+1. Nf3 Nf6 2. g3 g6 3. Bg2 Bg7 4. O-O O-O 5. d4 d6 6. c4 Nc6 7. Nc3 a6 8. h3 Rb8 | Into the Fianchetto King's Indian | With d4 and c4 White reaches a well-known main line.
+1. Nf3 c5 2. c4 Nc6 3. Nc3 g6 4. e3 Nf6 5. d4 cxd4 6. exd4 d5 7. cxd5 Nxd5 8. Qb3 Nxc3 | 1...c5 2.c4 | It becomes a Symmetrical English, where White breaks with d4.
+1. Nf3 d5 2. d4 Nf6 3. c4 e6 4. Nc3 Be7 5. Bg5 h6 6. Bh4 O-O 7. e3 b6 8. Be2 Bb7 | 1...d5 2.d4 | White goes back to the Queen's Gambit, having avoided some of Black's sidelines.
+
+# dutch
+1. d4 f5 2. g3 Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6 7. Nc3 c6 8. d5 e5 | Leningrad (...g6) | Like a King's Indian with the f-pawn already moved. Black wants ...e5; White strikes with d5.
+1. d4 f5 2. Nc3 Nf6 3. Bg5 d5 4. Bxf6 exf6 5. e3 Be6 6. Bd3 Nc6 7. a3 Qd7 8. Nge2 Ne7 | 2.Nc3 and 3.Bg5 | White hurries to trade on f6 and spoil Black's pawns. Solid for Black, with little winning play.
+1. d4 f5 2. Bg5 g6 3. Nc3 Bg7 4. e3 d5 5. h4 c6 6. Bd3 Nh6 7. Bxh6 Bxh6 8. f4 Qb6 | 2.Bg5 g6 | White annoys Black before development starts, then pushes h4 against the kingside.
+1. d4 f5 2. g3 Nf6 3. Bg2 e6 4. c4 d5 5. Nf3 c6 6. O-O Bd6 7. b3 Qe7 8. Bb2 O-O | Stonewall (...d5, ...c6) | Black fixes a wall of pawns and owns e4. White trades dark-squared bishops to use the hole on e5.
+1. d4 f5 2. Bg5 h6 3. Bh4 g5 4. e3 Nf6 5. Bg3 d6 6. h4 g4 7. h5 Be6 8. Ne2 Bf7 | 2.Bg5 h6 3.Bh4 g5 | Black wins space, but 4.e3! threatens Qh5 mate. Black must answer with 4...Nf6.
+
+# bird
+1. f4 d5 2. Nf3 g6 3. g3 Bg7 4. Bg2 Nf6 5. O-O O-O 6. d3 c5 7. c3 Nc6 8. Na3 Rb8 | Leningrad setup | A Dutch with colours reversed and an extra move. Black takes the centre with ...d5 and ...c5.
+1. f4 c5 2. Nf3 Nc6 3. g3 g6 4. Bg2 Bg7 5. O-O d6 6. d3 e6 7. e4 Nge7 8. c3 O-O | 1...c5 | Black fianchettoes and keeps e5 covered. White builds with d3, e4 and c3.
+1. f4 d5 2. Nf3 g6 3. e3 Bg7 4. Be2 Nf6 5. O-O O-O 6. d3 c5 7. Qe1 Nc6 8. Qh4 Bg4 | Classical setup (e3, Be2) | White swings the queen to h4 to attack. Black calmly plays ...Bg4 and ...Nc6.
+1. f4 e5 2. fxe5 d6 3. exd6 Bxd6 4. Nf3 g5 5. d4 g4 6. Ne5 Bxe5 7. dxe5 Qxd1+ 8. Kxd1 Nc6 | From's Gambit (1...e5) | Black gives a pawn to open lines at the king. If White is careless, ...Qh4+ mates: always play 4.Nf3.
+
+# larsen
+1. b3 e5 2. Bb2 Nc6 3. e3 Nf6 4. Bb5 Bd6 5. Na3 Na5 6. Be2 a6 7. c4 O-O 8. Nc2 Re8 | 1...e5 | White hits e5 with Bb2 and Bb5. Black guards it with ...Bd6 and castles comfortably.
+1. b3 d5 2. Bb2 Nf6 3. e3 g6 4. c4 Bg7 5. cxd5 O-O 6. Nf3 Nxd5 7. Bxg7 Kxg7 8. Be2 c5 | 1...d5 | Black takes the centre and fianchettoes against the b2 bishop. Trades follow and the game is level.
+1. b3 Nf6 2. Bb2 g6 3. Bxf6 exf6 4. c4 Bg7 5. Nc3 f5 6. Rc1 O-O 7. g3 d6 8. Bg2 Nd7 | 1...Nf6 2.Bb2 g6 | White gives the bishop to double Black's pawns and plays for d5. Black gets the two bishops.
+
+# rarefirst
+1. g3 d5 2. Bg2 Nf6 3. Nf3 c6 4. O-O Bg4 5. d3 Nbd7 6. Nbd2 e5 7. e4 dxe4 8. dxe4 Bc5 | 1.g3 d5 | A King's Indian Attack: White lets Black take the centre and hits it with e4.
+1. g3 g6 2. Bg2 Bg7 3. c4 c5 4. Nc3 Nc6 5. Nf3 d6 6. O-O e5 7. a3 a5 8. Ne1 Be6 | 1.g3 g6 | Everyone fianchettoes. With c4 it becomes a Symmetrical English.
+1. g3 e5 2. Bg2 d5 3. d3 Nf6 4. Nf3 Nc6 5. O-O Be7 6. c3 O-O 7. Qc2 Bf5 8. Nbd2 e4 | 1.g3 e5 | Black takes the whole centre. White plays a King's Indian with an extra move.
+1. Nc3 d5 2. e4 d4 3. Nce2 e5 4. Ng3 Be6 5. Nf3 Nc6 | 1.Nc3 (Van Geet) | White tempts the d-pawn forward. Black takes the space, supports it and stands well.
+1. d3 e5 2. Nf3 Nc6 3. g3 d5 4. Bg2 Nf6 5. O-O Be7 6. c3 O-O | 1.d3 | A slow start. Black builds the ideal centre with ...e5 and ...d5 and develops behind it.
+1. e3 e5 2. d4 exd4 3. exd4 d5 4. Nf3 Nf6 5. Bd3 Bd6 6. O-O O-O | 1.e3 | White keeps the bishop on c1 shut in for no gain. Here it becomes an Exchange French.
+1. h4 d5 2. d4 c5 3. e3 Nc6 4. c3 Nf6 5. Nf3 Bg4 | 1.h4 | A pawn move at the edge does nothing for the centre. Take it with ...d5 and ...c5 and develop.
+1. f3 e5 2. g4 Qh4# | Fool's Mate | The fastest mate in chess. Moving the f- and g-pawns opens the king's diagonal.
+
+# polish
+1. b4 e5 2. Bb2 Bxb4 3. Bxe5 Nf6 4. Nf3 O-O 5. e3 d5 6. c4 c5 7. a3 Ba5 8. cxd5 Nxd5 | 1...e5 2.Bb2 Bxb4 | White trades the b-pawn for the e5 pawn. Black gains time on the bishop and castles first.
+1. b4 d5 2. Bb2 Nf6 3. e3 Bf5 4. Nf3 e6 5. a3 Nbd7 6. Be2 Bd6 7. Nh4 | 1...d5 | Black develops the bishop to f5 and then the rest naturally. White has some queenside space.
+1. b4 Nf6 2. Bb2 e6 3. b5 d5 4. e3 c5 5. Nf3 Bd6 6. c4 O-O 7. Be2 Nbd7 8. O-O b6 | 1...Nf6 with ...e6 | Black hits b4, White pushes b5 and gains space. Black builds a sound centre with ...d5 and ...c5.
+
+# grob
+1. g4 d5 2. Bg2 c6 3. h3 e5 4. d4 e4 5. c4 Bd6 6. Nc3 Ne7 7. Bg5 f6 8. Bd2 O-O | 1...d5 2.Bg2 c6 | The solid answer: ...c6 shuts the diagonal, then ...e5 takes the whole centre.
+1. g4 e5 2. Bg2 h5 3. gxh5 d5 | 1...e5 with ...h5 | Black attacks the weak g-pawn at once and keeps a big lead in the centre.
+1. g4 d5 2. Bg2 Bxg4 3. c4 c6 4. cxd5 cxd5 5. Qb3 Nf6 | Taking on g4 | The trick: 3.c4 hits d5 and b7 at the same time. Black survives, but 2...c6 is simpler.
+
+# d4other
+1. d4 d6 2. e4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6 | 1...d6 | If White answers e4 it is a Pirc; with c4 it is a King's Indian or Old Indian.
+1. d4 g6 2. c4 Bg7 3. Nc3 d6 4. e4 Nc6 5. Be3 e5 6. d5 Nce7 | 1...g6 | Black delays ...Nf6 to push the f-pawn sooner. White takes the centre and closes it with d5.
+1. d4 e6 2. c4 Bb4+ 3. Bd2 a5 4. Nf3 Nf6 5. g3 d6 6. Bg2 Nbd7 | 1...e6 2.c4 Bb4+ | Black checks early and builds with ...d6 and ...e5. White gets a little more space.
+1. d4 c5 2. d5 e5 3. e4 d6 4. Nc3 Be7 5. Nf3 Nf6 6. Be2 O-O | Old Benoni (1...c5) | White pushes past and gains space. Black locks the centre and waits with little room.
+1. d4 Nc6 2. e4 e5 3. dxe5 Nxe5 4. Nf3 Nxf3+ 5. Qxf3 Qf6 | 1...Nc6 | Black hits d4 with a piece. After ...e5 and trades White has an easy lead in space.
+1. d4 b5 2. e4 Bb7 3. Bxb5 Bxe4 4. Nf3 Nf6 5. O-O e6 6. Re1 | Polish Defence (1...b5) | Black leaves the centre to White. Trading the b5 pawn for e4 is fine: White castles first and gains time on the bishop.
+1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Nc3 Bb4 7. Rb1 Qa3 8. Rb3 Qa5 | Englund Gambit (1...e5) | A trap line: 6.Bc3?? loses to ...Bb4!. With 6.Nc3 White is far ahead in development.

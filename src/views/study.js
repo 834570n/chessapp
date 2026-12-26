@@ -15,10 +15,14 @@ import { Chessground } from 'chessground';
 import { loadSectionIndex } from '../sectionIndex.js';
 import { loadGuides, linesInSection } from '../guides.js';
 import { prepareGuideDrill } from '../guideDrills.js';
+import { loadBook } from '../book.js';
+import { loadOpenings } from '../openings.js';
+import { bookContents, BookPage } from './book.js';
 import { guideList, guidePage, guideRow, GuidePlayer } from './guide.js';
 
 const SETS = [
   { id: 'map', label: 'Map' },
+  { id: 'book', label: 'All openings' },
   { id: 'guides', label: 'Guides' },
   { id: 'white', label: 'White' },
   { id: 'black', label: 'Black' },
@@ -66,6 +70,40 @@ export function studyView(root, params, navigate) {
     if (t.library + t.myGames) b.push(h('span', { class: 'sbadge', title: 'Library and your games' }, `games ${t.library + t.myGames}`));
     if (t.due) b.push(h('span', { class: 'sbadge due', title: 'Drill positions due' }, `${t.due} due`));
     return h('span', { class: 'sbadges' }, ...b);
+  }
+
+  // ---- All openings (the book's tables) -------------------------------------------------------
+
+  async function showBook() {
+    const bar = h('div', { class: 'toolbar' }, setChips());
+    clear(root).append(bar);
+    let content;
+    try {
+      content = bookContents(await loadBook(), { open: (id, line) => showBookPage(id, { line }) });
+    } catch (e) { content = h('div', { class: 'empty' }, e.message); }
+    if (bar.isConnected) root.append(content); // still on this screen
+  }
+
+  // One opening's table. `back` is where its Back button leads: the list of openings, or the
+  // section page it was opened from.
+  async function showBookPage(id, { line, ply, back = showList } = {}) {
+    const from = root.firstChild;
+    let book;
+    try { book = await loadBook(); } catch (e) { toast(e.message); return; }
+    const names = await loadOpenings();
+    const guide = (await guidesOrNone()).find((g) => g.section === id);
+    if (from && !from.isConnected) return; // moved on while it was loading
+    if (board) board.destroy();
+    const host = h('div');
+    clear(root).append(h('div', { class: 'toolbar' },
+      h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, back === showList ? '‹ All openings' : '‹ Back'),
+      h('div', { class: 'spacer' }),
+      guide ? h('button', { class: 'btn small', onclick: () => showGuide(guide, () => showBookPage(id, { line: page.line, ply: page.ply, back })) }, 'Walk through') : ''), host);
+    window.scrollTo(0, 0);
+    const page = board = new BookPage(host, book, id, { line, ply, names, actions: {
+      open: (other) => showBookPage(other, { back }),
+      explore: (l, at) => openExplore(parseGame(`${l.sans.slice(0, at).join(' ')} *`).root, 'end', () => showBookPage(id, { line: page.line, ply: page.ply, back })),
+    } });
   }
 
   // ---- Guides ------------------------------------------------------------------------------
@@ -297,6 +335,7 @@ export function studyView(root, params, navigate) {
         h('button', { class: 'btn small', 'data-back': true, onclick: () => { state.set = 'map'; remember('map'); showList(); } }, '‹ Map'),
         h('div', { class: 'spacer' }),
         guide ? h('button', { class: 'btn small accent', onclick: () => showGuide(guide, back) }, 'Walk through') : '',
+        h('button', { class: 'btn small', title: 'This opening’s lines in chess notation', onclick: () => showBookPage(id, { back }) }, 'Table'),
         h('button', { class: 'btn small', onclick: () => openExplore(parseGame(`${s.moves} *`).root, 'end', back) }, 'Explore'),
         t.cards ? h('button', { class: 'btn small accent', onclick: () => navigate('drill', { section: id }) }, t.due ? `Drill (${t.due} due)` : 'Drill') : '',
         menu([
@@ -367,6 +406,7 @@ export function studyView(root, params, navigate) {
   async function showList() {
     if (board) { board.destroy(); board = null; }
     if (state.set === 'map') return showMap();
+    if (state.set === 'book') return showBook();
     if (state.set === 'guides') return showGuides();
     clear(root);
     const idx = await loadSectionIndex();
@@ -477,7 +517,7 @@ export function studyView(root, params, navigate) {
   async function saveToChapterPanel(panel) {
     const chapters = (await allChapters()).filter((c) => c.kind !== 'game' && c.set !== 'library');
     const idx = await loadSectionIndex();
-    const sets = SETS.filter((x) => x.id !== 'map' && x.id !== 'guides');
+    const sets = SETS.filter((x) => !['map', 'book', 'guides'].includes(x.id));
     const sel = h('select', { class: 'select' },
       h('option', { value: '' }, '+ New chapter…'),
       ...sets.map((st) => h('optgroup', { label: st.label }, ...chapters.filter((c) => c.set === st.id).map((c) => h('option', { value: c.id }, c.name)))));
