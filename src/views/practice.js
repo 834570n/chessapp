@@ -2,7 +2,7 @@
 // lasts, the coach says when you leave your lines; after that it warns about big mistakes.
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear } from '../ui.js';
+import { h, clear, remeasureOnTouch } from '../ui.js';
 import { getSetting, setSetting, allChapters, putGame } from '../db.js';
 import { legalDests, syncSrsFromChapters } from '../srs.js';
 import { fenKey, treeFromMoves, mainline } from '../pgn.js';
@@ -95,19 +95,16 @@ export function practiceView(root, params, navigate) {
     let over = false;
     let before = null; // the engine's view of the position you are thinking about
     const host = h('div', { class: 'cg-board-host' });
-    const coach = h('div', { class: 'practice-coach', 'aria-live': 'polite' });
+    const coach = h('div', { class: 'practice-coach play-text', 'aria-live': 'polite' });
     const moves = h('div', { class: 'tree practice-moves' });
-    const controls = h('div', { class: 'btnrow' });
+    const controls = h('div', { class: 'btnrow play-controls' });
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stopThinking(); setup(); } }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `${u.name} · ${lv.name}`)),
-      h('div', { class: 'study-grid has-coach' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, coach, controls, moves)));
+      h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, coach, controls, moves)));
     window.scrollTo(0, 0);
     if (cg) cg.destroy();
     cg = Chessground(host, { orientation: me, animation: { duration: 200 }, premovable: { enabled: false }, movable: { free: false, showDests: true, events: { after: (from, to) => onMove(from, to) } }, drawable: { enabled: false } });
-    // chessground caches the board's place on the page, and the page can scroll under it.
-    const remeasure = () => cg.state.dom.bounds.clear();
-    host.addEventListener('mousedown', remeasure, true);
-    host.addEventListener('touchstart', remeasure, { capture: true, passive: true });
+    remeasureOnTouch(host, cg);
 
     const say = (...body) => clear(coach).append(h('div', { class: 'comment' }, ...body));
     const myTurn = () => (chess.turn() === 'w' ? 'white' : 'black') === me;
@@ -131,6 +128,7 @@ export function practiceView(root, params, navigate) {
       clear(moves);
       sans.forEach((s, i) => moves.append(i % 2 ? '' : h('span', { class: 'num muted' }, `${i / 2 + 1}. `), `${s} `));
       if (!sans.length) moves.append(h('span', { class: 'muted' }, 'No moves yet.'));
+      moves.scrollTop = moves.scrollHeight;
     }
 
     function buttons() {

@@ -2,7 +2,7 @@
 // or answer a question. Finishing the last step marks the lesson as done.
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear } from '../ui.js';
+import { h, clear, remeasureOnTouch } from '../ui.js';
 import { getSetting, setSetting } from '../db.js';
 import { legalDests } from '../srs.js';
 import { richText } from '../glossary.js';
@@ -32,17 +32,15 @@ export function playLesson(root, lesson, { exit, open }) {
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
   const host = h('div', { class: 'cg-board-host' });
   const dots = h('div', { class: 'lesson-dots', role: 'img' }, ...lesson.steps.map(() => h('i')));
-  const panel = h('div', { class: 'lesson-panel', 'aria-live': 'polite' });
-  const controls = h('div', { class: 'btnrow' });
+  const panel = h('div', { class: 'lesson-panel play-text', 'aria-live': 'polite' });
+  const controls = h('div', { class: 'btnrow play-controls' });
+  const screen = h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)),
+    h('div', { class: 'side-col' }, h('div', { class: 'lesson-head' }, h('b', {}, lesson.name), dots), panel, controls));
   clear(root).append(
     h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: exit }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}`)),
-    h('div', { class: 'study-grid has-coach' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)),
-      h('div', { class: 'side-col' }, h('div', { class: 'lesson-head' }, h('b', {}, lesson.name), dots), panel, controls)));
+    screen);
   const cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false } });
-  // chessground caches the board's place on the page, and the page can scroll under it.
-  const remeasure = () => cg.state.dom.bounds.clear();
-  host.addEventListener('mousedown', remeasure, true);
-  host.addEventListener('touchstart', remeasure, { capture: true, passive: true });
+  remeasureOnTouch(host, cg);
 
   const drawings = (step) => (step.shapes || []).map(([orig, dest, brush]) => ({ orig, dest: dest || undefined, brush }));
   const back = () => (i ? h('button', { class: 'btn', onclick: () => { i--; show(); } }, 'Back') : '');
@@ -55,6 +53,7 @@ export function playLesson(root, lesson, { exit, open }) {
     const turn = fen.split(' ')[1] === 'w' ? 'white' : 'black';
     [...dots.children].forEach((d, n) => { d.className = n < i ? 'done' : n === i ? 'now' : ''; });
     dots.setAttribute('aria-label', `Step ${i + 1} of ${lesson.steps.length}`);
+    screen.classList.toggle('quiz', !!step.options); // answers need more room than the board does
     const feedback = h('div');
     const reset = () => cg.set({
       fen, lastMove, check: check ? turn : false, turnColor: turn, orientation: step.side || 'white', drawable: { autoShapes: drawings(step) },
@@ -71,13 +70,20 @@ export function playLesson(root, lesson, { exit, open }) {
     };
     clear(controls).append(back());
     if (step.options) {
-      const buttons = step.options.map((o) => h('button', { class: 'btn option', onclick: () => {
-        clear(feedback).append(say(!!o.ok, o.why));
-        buttons[step.options.indexOf(o)].classList.add(o.ok ? 'is-right' : 'is-wrong');
-        if (!o.ok) return;
-        for (const b of buttons) b.disabled = true;
-        controls.append(next());
-      } }, o.text));
+      // A wrong answer turns into the reason it is wrong, and the right one stays alone with its
+      // reason, so the explanation fits on a phone without scrolling.
+      const buttons = step.options.map((o) => {
+        const b = h('button', { class: 'btn option', onclick: () => {
+          if (!o.ok) { b.replaceWith(h('div', { class: 'comment wrong' }, h('b', {}, `✗ ${o.text} `), ...richText(o.why))); return; }
+          b.classList.add('is-right');
+          b.disabled = true;
+          clear(b.parentElement).append(b);
+          clear(feedback).append(say(true, o.why));
+          panel.scrollTop = 0;
+          controls.append(next());
+        } }, o.text);
+        return b;
+      });
       clear(panel).append(h('p', { class: 'lesson-ask' }, ...richText(step.ask)), h('div', { class: 'options' }, ...buttons), feedback);
     } else if (step.answers) {
       clear(panel).append(h('p', { class: 'lesson-ask' }, ...richText(step.ask)), feedback);
@@ -91,6 +97,7 @@ export function playLesson(root, lesson, { exit, open }) {
       controls.append(next());
     }
     reset();
+    panel.scrollTop = 0;
     window.scrollTo(0, 0);
   }
 

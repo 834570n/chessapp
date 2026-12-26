@@ -412,7 +412,6 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .btn.option { text-align: left; font-size: 15px; padding: 11px 13px; line-height: 1.35; }
 .btn.option.is-right { border-color: var(--accent); background: #1f3326; opacity: 1; }
-.btn.option.is-wrong { border-color: #5b2f2c; color: var(--muted); }
 .comment.right { border-color: #2c4d33; background: #1b2a20; } .comment.right > b { color: var(--ok); }
 .comment.wrong { border-color: #5b2f2c; background: #2a1f20; } .comment.wrong > b { color: var(--bad); }
 .term { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted var(--accent2); text-underline-offset: 3px; }
@@ -428,3 +427,42 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 .practice-coach .comment > :first-child { margin-top: 0; }
 .practice-coach h3 { margin: 0; font-size: 17px; }
 .practice-moves { font-size: 14px; }
+
+/* Playing on a phone (drills, lessons, mistakes, practice games): the board, the explanation and
+   the buttons share one screen and the page itself never scrolls. The app's title bar makes way.
+   If an explanation is longer than the space left, only its own area scrolls. */
+@media (max-width: 899px), (max-height: 500px) {
+  #app:has(.play-screen) #top { display: none; }
+  main:has(.play-screen) {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) calc(66px + var(--safe-b)) max(8px, env(safe-area-inset-left, 0px));
+  }
+  main:has(.play-screen) .toolbar { flex: none; flex-wrap: nowrap; margin-bottom: 6px; }
+  .play-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .play-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: size; }
+  .play-screen .board-col { position: static; flex: none; padding: 0; box-shadow: none; }
+  /* As wide as the phone, but always leaving room for the text and buttons below. */
+  .play-screen .cg-wrap-outer { max-width: max(200px, min(560px, calc(100cqh - 236px))); margin: 0 auto; }
+  .play-screen.quiz .cg-wrap-outer { max-width: max(180px, min(560px, calc(100cqh - 340px))); }
+  .lesson-panel.play-text { font-size: 15px; line-height: 1.4; }
+  .lesson-panel p { margin-bottom: 6px; }
+  .play-text .options { gap: 6px; margin-bottom: 6px; }
+  .play-text .btn.option { padding: 8px 11px; font-size: 14px; }
+  .play-screen .side-col { flex: 1; min-height: 0; gap: 8px; }
+  .play-text { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .play-text > * { flex: none; }
+  .drill-info.play-text { gap: 4px; }
+  .play-text h3 { margin: 0; line-height: 1.3; }
+  .play-status, .play-text .drill-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .play-text .drill-line { overflow-x: auto; text-overflow: clip; scrollbar-width: none; }
+  .play-text .comment { padding: 6px 10px; font-size: 14px; line-height: 1.4; }
+  .play-controls { flex: none; order: 1; margin: 0; flex-wrap: nowrap; align-items: center; }
+  .play-controls .btn { flex: 1; min-height: 44px; justify-content: center; }
+  .play-controls > span { flex: 2; }
+  .play-screen .practice-moves { flex: none; max-height: 46px; overflow-y: auto; padding: 8px 12px; }
+}
+/* A phone on its side: the board on the left, everything else beside it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .play-screen { flex-direction: row; }
+  .play-screen .cg-wrap-outer, .play-screen.quiz .cg-wrap-outer { width: 100cqh; max-width: 55cqw; }
+}
