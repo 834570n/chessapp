@@ -22,8 +22,8 @@ export default defineConfig({
         name: 'Chess Study',
         short_name: 'Chess Study',
         description: 'Offline repertoire, drills, game review and Stockfish 19',
-        theme_color: '#1b1d22',
-        background_color: '#16181d',
+        theme_color: '#ff4e3a',
+        background_color: '#ff4e3a',
         display: 'standalone',
         start_url: './',
         scope: './',
@@ -35,7 +35,7 @@ export default defineConfig({
       },
       workbox: {
         // Precache the app shell, bundled PGNs and the lite engine (about 3 MB in all).
-        globPatterns: ['**/*.{js,css,html,png,svg,pgn,txt,json}', 'engine/stockfish-19-lite-single.wasm'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,pgn,txt,json}', 'engine/stockfish-19-lite-single.wasm'],
         globIgnores: ['engine/stockfish-19-single.*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',

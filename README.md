@@ -105,6 +105,12 @@ Before a trip: open the app online once (to pick up updates), tap **Sync games**
 
 Each device keeps its own local database. With a GitHub token saved in Settings > **Sync between devices** on each device, they keep each other up to date: when the app opens, every few minutes, and after you practise. Without one, Settings > **Export backup** produces one JSON file (chapters, edits, drill progress, games, settings); **Import backup** on the other device merges it and keeps whatever is newer. Chess.com games can simply be re-synced on each device.
 
+## Themes
+
+Settings (top right) > **Theme** has eight looks: Punk poster (the default), Neon grid, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.
+
+To add one: copy a file in `src/themes/`, change its colours, lettering and shapes, and add it to `src/themes/index.js` (name, piece colours) and `src/themes/ids.js`. The tests then check that it sets every colour, that its text can be read, and that nothing overlaps on a phone.
+
 ## Updating your repertoire
 
 How the content is organized, and why: [docs/REPERTOIRE.md](docs/REPERTOIRE.md). `node scripts/qa-lines.mjs file.pgn` checks lines against the Lichess masters database.
@@ -123,7 +129,8 @@ npm run build     # production build in dist/
 npm run preview   # serve dist/ locally (offline mode works on localhost)
 npm test          # unit tests (Vitest)
 npm run test:browser  # the main paths in a real browser (Playwright), against dist/
-                      # and the layout of every screen on several phones (LAYOUT_SHOTS=folder saves pictures)
+                      # and the layout of every screen on several phones (LAYOUT_SHOTS=folder saves pictures),
+                      # then every theme (THEME=neon runs the layout checks in one theme)
 ```
 
 Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/learnOrder.js` (which new moves come first), `src/session.js` (order of a drill session), `src/guideDrills.js` (guides to drills), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).

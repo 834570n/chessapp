@@ -1,0 +1,46 @@
+@font-face { font-family: Circuit; src: url(@fontsource-variable/orbitron/files/orbitron-latin-wght-normal.woff2); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Relay; src: url(@fontsource-variable/exo-2/files/exo-2-latin-wght-normal.woff2); font-weight: 100 900; font-display: swap; }
+[data-theme="neon"] {
+  --bg: #02060d; --panel: #061422; --panel2: #0b2134; --line: #12506a; --line2: #19e3ff;
+  --text: #e2fbff; --soft: #b5dbe6; --muted: #86b4c4;
+  --accent: #19e3ff; --on-accent: #001318; --accent2: #5ceeff; --ok: #4dffb8; --bad: #ff6a6a; --warn: #ffa23d; --blue: #8fb4ff;
+  --tint: #0a3d52; --note: #071c2c; --note-line: #19e3ff; --radius: 4px; --graph-w: #19e3ff; --graph-b: #04101b;
+  --hero: linear-gradient(115deg, #0000 84%, #ff8a1f 84% 84.7%, #0000 84.7%), linear-gradient(115deg, #0000 88%, #19e3ff 88% 88.7%, #0000 88.7%), #04111d; --hero-text: #e2fbff; --hero-btn: #19e3ff; --focus: var(--panel); --strip: #02060d;
+  --sq-l: #123a4f; --sq-d: #061521; --sq-last: rgba(25, 227, 255, .34); --sq-sel: rgba(255, 138, 31, .45); --sq-text: #9fe9f7;
+  --ar: #3dff9e; --ar-b: #6f9bff; --ar-r: #ff4b5c; --ar-y: #ffd23d;
+  --tab-on: #0a3d52; --tab-ink: #7df4ff; --tab-r: 4px; --f-body: Relay; --f-head: Circuit; --glow: 0 0 0 1px #19e3ff66, 0 0 18px #19e3ff2e;
+  color-scheme: dark;
+}
+/* The grid runs to the horizon behind everything. */
+[data-theme="neon"] body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(#02060d 25%, #02060d00 95%), repeating-linear-gradient(90deg, #19e3ff2b 0 1px, #0000 1px 44px), repeating-linear-gradient(#19e3ff2b 0 1px, #0000 1px 44px); }
+[data-theme="neon"] body { background: none; }
+[data-theme="neon"] #top { background: none; border: 0; }
+[data-theme="neon"] .brand { font-size: 16px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; text-shadow: 0 0 14px #19e3ff99; } [data-theme="neon"] .brand .mane { fill: #ff8a1f; } [data-theme="neon"] .brand .knight { fill: #7df4ff; }
+[data-theme="neon"] h2 { font-weight: 700; letter-spacing: .2px; } [data-theme="neon"] .card h2 { font-size: 17px; } [data-theme="neon"] h3 { font-size: 16px; font-weight: 700; }
+[data-theme="neon"] :is(.card, .focus-card, .map-group, .explorer, .tree, .list .row, .coach-card, .guide-note, .engine-panel, .bk-table-box) { border: 0; box-shadow: var(--glow); background-color: #061422e6; }
+[data-theme="neon"] .today-card { padding: 20px 16px 16px; background: var(--hero); box-shadow: 0 0 0 1px #19e3ff, 0 0 28px #19e3ff59; position: relative; overflow: hidden; }
+[data-theme="neon"] .today-card h2 { font-size: 27px; line-height: 1.12; font-weight: 800; text-shadow: 0 0 18px #19e3ffb3; max-width: 10em; }
+[data-theme="neon"] .today-card > * { position: relative; } [data-theme="neon"] .today-card p { background: #04111dcc; width: fit-content; }
+[data-theme="neon"] .today-parts { font-size: 16px; color: #7df4ff; } [data-theme="neon"] .today-card .muted { color: var(--soft); }
+/* A light cycle crosses the top of the session card. */
+[data-theme="neon"] .today-card::after { content: ''; position: absolute; top: 0; left: 0; width: 45%; height: 3px; background: linear-gradient(90deg, #0000, #ff8a1f 85%, #fff); box-shadow: 0 0 12px #ff8a1f; animation: light-cycle 5s linear infinite; }
+@keyframes light-cycle { from { transform: translateX(-100%); } to { transform: translateX(330%); } }
+@media (prefers-reduced-motion: reduce) { [data-theme="neon"] .today-card::after { animation: none; } }
+[data-theme="neon"] .btn { background: #07202f; border: 1px solid #19e3ff73; color: #baf7ff; font-weight: 600; }
+[data-theme="neon"] .btn.accent { box-shadow: 0 0 16px #19e3ff80; font-weight: 700; } [data-theme="neon"] .btn.danger { color: var(--bad); border-color: var(--bad); }
+[data-theme="neon"] .btn.big { font-family: Circuit; font-size: 18px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+[data-theme="neon"] .btn.on { background: #3a1d00; border-color: #ff8a1f; color: #ffb56b; }
+[data-theme="neon"] .chip { background: #061422; border-color: #19e3ff4d; color: var(--soft); border-radius: 4px; } [data-theme="neon"] .chip.active { background: #19e3ff; border-color: #19e3ff; color: #001318; font-weight: 700; box-shadow: 0 0 14px #19e3ff80; }
+[data-theme="neon"] .progress { height: 4px; border-radius: 0; overflow: visible; background: #0f3345; } [data-theme="neon"] .progress > div { background: #ff8a1f; box-shadow: 0 0 10px #ff8a1f; }
+[data-theme="neon"] :is(.comment, .inline-comment) { border: 0; border-radius: 4px; box-shadow: inset 0 0 0 1px #19e3ff59; }
+[data-theme="neon"] .focus-row > :nth-child(2) { box-shadow: 0 0 0 1px #ff8a1f99, 0 0 18px #ff8a1f33; } [data-theme="neon"] .focus-row > :nth-child(2) .ml-key { color: #ffb056; } [data-theme="neon"] .focus-card { background: var(--panel); }
+[data-theme="neon"] .drill-mode { color: #ffb056; } [data-theme="neon"] .ok { text-shadow: 0 0 10px #4dffb880; }
+[data-theme="neon"] .row.slim { background: none; box-shadow: none; border: 0; border-top: 1px solid #12506a; border-radius: 0; margin: 0; padding: 10px 0; }
+[data-theme="neon"] .cg-wrap-outer { box-shadow: 0 0 0 1px #19e3ff, 0 0 26px #19e3ff4d; }
+[data-theme="neon"] cg-board { background: repeating-linear-gradient(90deg, #19e3ff47 0 1px, #0000 1px 12.5%), repeating-linear-gradient(#19e3ff47 0 1px, #0000 1px 12.5%), repeating-conic-gradient(var(--sq-d) 0 25%, var(--sq-l) 0 50%) 0 0 / 25% 25%; }
+[data-theme="neon"] .panel-tabs { border-radius: 4px; } [data-theme="neon"] .panel-tab { border-radius: 3px; } [data-theme="neon"] .panel-tab.active { background: var(--tint); color: #7df4ff; }
+[data-theme="neon"] #tabs { background: #030b14; border-top: 1px solid #19e3ff80; box-shadow: 0 -6px 24px #19e3ff26; }
+[data-theme="neon"] #tabs button { font-weight: 600; } [data-theme="neon"] #tabs button.active { color: #7df4ff; } [data-theme="neon"] #tabs button.active svg { filter: drop-shadow(0 0 6px #19e3ff); }
+[data-theme="neon"] #tabs button.active .a { fill: #ff8a1f; stroke: #ff8a1f; }
+[data-theme="neon"] .ico .a { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: miter; } [data-theme="neon"] .ico .b { fill: none; stroke: currentColor; stroke-width: 1.8; }
+[data-theme="neon"] .today-card h2 + .today-parts { margin-top: 14px; }

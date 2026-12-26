@@ -1,0 +1,31 @@
+@font-face { font-family: Brush; src: url(@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: On; src: url(@fontsource-variable/onest/files/onest-latin-wght-normal.woff2); font-weight: 100 900; font-display: swap; }
+[data-theme="zen"] {
+  --bg: #e3e8dc; --panel: #f6f8f1; --panel2: #dde4d3; --line: #cbd5bf; --line2: #2f5a41;
+  --text: #1f2d24; --soft: #35463a; --muted: #536256;
+  --accent: #2f5a41; --on-accent: #f6f8f1; --accent2: #a5330e; --ok: #2b6b45; --bad: #b3261e; --warn: #8a4b00; --blue: #2b5a8a;
+  --tint: #cfddc3; --note: #edf1e5; --note-line: #cbd5bf; --radius: 14px; --graph-w: #c9d6bb; --graph-b: #2b4234;
+  --rake: repeating-radial-gradient(circle at 92% 112%, #0000 0 9px, #f6f8f11f 9px 11px); --hero: var(--rake), #2f5a41; --hero-text: #f6f8f1; --hero-btn: #e9683a; --focus: var(--panel); --strip: linear-gradient(#2f5a41 var(--inset-t), #e3e8dc 0);
+  --sq-l: #eceedd; --sq-d: #8fac85; --sq-last: rgba(233, 104, 58, .5); --sq-sel: rgba(47, 90, 65, .55); --sq-text: #1f2d24;
+  --ar: #b23a12; --ar-b: #235a97; --ar-r: #7d1128; --ar-y: #c07a00;
+  --tab-on: #2f5a41; --tab-ink: #f6f8f1; --f-body: On; --f-head: Brush;
+  color-scheme: light;
+}
+[data-theme="zen"] #top { background: var(--bg); border: 0; } [data-theme="zen"] .brand { font-size: 20px; font-weight: 600; letter-spacing: -.3px; } [data-theme="zen"] .brand .mane { fill: #d4521f; }
+[data-theme="zen"] :is(.card, .focus-card, .map-group, .explorer, .tree, .list .row, .coach-card, .guide-note, .engine-panel) { border: 0; }
+[data-theme="zen"] :is(h2, h3, .fc-name) { font-weight: 550; letter-spacing: -.4px; } [data-theme="zen"] .card h2 { font-size: 21px; } [data-theme="zen"] h3 { font-size: 19px; }
+[data-theme="zen"] .today-card { background: var(--hero); color: #f6f8f1; padding: 24px 20px 20px; border-radius: 26px; --muted: #dbe6d3; --ok: #d4f0c0; --accent2: #f6f8f1; } [data-theme="zen"] .today-card h2 { font-size: 35px; line-height: 1.02; font-weight: 450; letter-spacing: -1px; } [data-theme="zen"] .today-card .streak { color: #ffd2b8; } [data-theme="zen"] .today-parts { font-weight: 500; }
+[data-theme="zen"] .today-card .btn { background: #f6f8f1; color: var(--text); } [data-theme="zen"] .today-card .btn.accent { background: #f0794a; color: #231007; }
+[data-theme="zen"] .btn { border: 0; border-radius: 99px; font-weight: 550; padding: 10px 17px; } [data-theme="zen"] .btn.small { padding: 8px 14px; } [data-theme="zen"] .btn.icon { padding: 8px 10px; } [data-theme="zen"] .btn.big { font-size: 18px; font-weight: 650; padding: 14px 34px; }
+[data-theme="zen"] .toolbar > .btn:not(.accent), [data-theme="zen"] .nav .btn:not(.accent) { background: #f6f8f1; } [data-theme="zen"] .btn.option { border-radius: 14px; }
+[data-theme="zen"] .chip { border: 0; background: #f6f8f1; color: var(--text); } [data-theme="zen"] .chip.active { background: #2f5a41; color: #f6f8f1; }
+[data-theme="zen"] .progress { height: 5px; border-radius: 9px; } [data-theme="zen"] .progress > div { background: #d4521f; border-radius: 9px; }
+[data-theme="zen"] .focus-card { background: repeating-radial-gradient(circle at 100% 0, #0000 0 9px, #2f5a4117 9px 11px), var(--panel); } [data-theme="zen"] .focus-card .fc-name { font-size: 23px; }
+[data-theme="zen"] .input { border: 0; border-radius: 99px; background: #f6f8f1; padding: 11px 18px; }
+[data-theme="zen"] .row.slim { background: none; border: 0; padding: 9px 0; }
+[data-theme="zen"] .cg-wrap-outer { border-radius: 10px; overflow: hidden; } [data-theme="zen"] .comment { border: 0; background: var(--panel); border-radius: 14px; padding: 10px 14px; }
+[data-theme="zen"] .panel-tabs { border: 0; border-radius: 99px; } [data-theme="zen"] .panel-tab { border-radius: 99px; } [data-theme="zen"] .panel-tab.active { background: #2f5a41; color: #f6f8f1; }
+[data-theme="zen"] #tabs { background: #f6f8f1; border: 0; } [data-theme="zen"] #tabs button.active { color: var(--text); font-weight: 650; } [data-theme="zen"] #tabs button.active .a { fill: #d4521f; stroke: #d4521f; }
+[data-theme="zen"] .ico .a { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; } [data-theme="zen"] .ico .b { fill: none; stroke: currentColor; stroke-width: 1.5; }
+[data-theme="zen"] .card :is(.input, .select) { background: var(--panel2); }
+[data-theme="zen"] .today-card h2 + .today-parts { margin-top: 14px; }

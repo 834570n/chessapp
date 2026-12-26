@@ -1,10 +1,10 @@
 /* The opening book. Phones: board and explanation side by side on top, the table below them.
    From 900px the board has its own column beside the table; from 1300px the list of openings
    joins on the left. */
-.book button { font: inherit; color: inherit; }
+.book button { font: inherit; color: var(--text); }
 .book h3 { margin: 0; font-size: 16px; }
 .verdict { display: inline-block; min-width: 26px; padding: 0 5px; border-radius: 5px; font-weight: 700; font-size: 16px; line-height: 21px; text-align: center; background: var(--panel2); color: var(--muted); }
-.verdict.white { background: #e8e8e8; color: #222; }
+.verdict.white { background: #e8e8e8; color: #222; box-shadow: inset 0 0 0 1px #8a909c; }
 .verdict.black { background: #08090b; color: #f0f0f0; box-shadow: inset 0 0 0 1px #5a6070; }
 .bk-key { margin: 10px 0; }
 .bk-key summary { cursor: pointer; padding: 4px 0; }
@@ -44,15 +44,15 @@
 .bk-table thead button { display: flex; gap: 5px; width: 100%; height: 100%; min-height: 44px; padding: 5px 6px; background: none; border: 0; text-align: left; font-size: 12.5px; line-height: 1.3; cursor: pointer; }
 .bk-table thead b { color: var(--accent2); }
 .bk-table thead th, .bk-table thead td { border-bottom: 1px solid var(--line); }
-.bk-table tbody tr:nth-child(even) > * { background: #232730; }
-.bk-table tbody tr:nth-child(even) > .bk-num { background: #232730; }
+.bk-table tbody tr:nth-child(even) > * { background: color-mix(in srgb, var(--panel2) 60%, var(--panel)); }
+.bk-table tbody tr:nth-child(even) > .bk-num { background: color-mix(in srgb, var(--panel2) 60%, var(--panel)); }
 .bk-pair { display: grid; grid-template-columns: 1fr 1fr; }
 .bk-mv { background: none; border: 0; border-radius: 4px; padding: 5px 4px 5px 6px; font-size: 14px; line-height: 20px; text-align: left; white-space: nowrap; cursor: pointer; }
 .bk-shared .bk-mv { padding: 2px 4px; }
-.bk-mv.same { color: #858c99; }
-.bk-mv:hover { background: var(--line); }
-.book .bk-mv.on { background: var(--accent); color: #0d1a10; font-weight: 600; }
-.bk-table thead th.on, .bk-table tfoot td.on { background: #1f3326; }
+.bk-mv.same { color: var(--muted); }
+.book .bk-mv:hover { background: var(--line); color: var(--text); }
+.book .bk-mv.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.bk-table thead th.on, .bk-table tfoot td.on { background: var(--tint); }
 .bk-table tbody td.on { box-shadow: inset 2px 0 var(--accent); }
 .bk-table tfoot td, .bk-table tfoot th { border-top: 1px solid var(--line); }
 .bk-foot { display: flex; align-items: baseline; gap: 6px; width: 100%; padding: 6px; background: none; border: 0; text-align: left; font-size: 12px; line-height: 1.25; cursor: pointer; }
@@ -63,14 +63,14 @@
 .bk-note-box { border-bottom: 1px solid var(--panel2); }
 .bk-note:hover, .bk-note-box.on { background: var(--panel2); }
 .bk-note-n { color: var(--accent2); min-width: 14px; }
-.bk-note-text { display: block; color: #c9ced6; }
+.bk-note-text { display: block; color: var(--soft); }
 .bk-games { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px 32px; }
 .bk-games:empty { display: none; }
 .bk-game { padding: 4px 9px; background: none; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; text-align: left; cursor: pointer; }
 .bk-game:hover, .bk-game.on { border-color: var(--accent); }
 .bk-keys { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; margin: 0 0 6px; }
 .bk-keys > * { flex: none; }
-.bk-keys .chip.on { color: var(--text); border-color: var(--accent); background: #1f3326; }
+.bk-keys .chip.on { color: var(--text); border-color: var(--accent); background: var(--tint); }
 .bk-named { margin-top: 18px; }
 .bk-named .input { margin: 8px 0 4px; }
 
@@ -84,7 +84,7 @@
 .bk-info h3 { font-size: 15px; line-height: 1.25; margin: 1px 0 3px; }
 .bk-info p { margin: 6px 0 0; font-size: 13px; line-height: 1.35; }
 .bk-verdict { font-size: 13.5px; }
-.bk-bar { height: 7px; margin-top: 4px; border-radius: 4px; background: #08090b; box-shadow: inset 0 0 0 1px #5a6070; overflow: hidden; }
+.bk-bar { height: 7px; margin-top: 4px; border-radius: 4px; background: #08090b; box-shadow: 0 0 0 1px #7a8190; overflow: hidden; }
 .bk-bar i { display: block; height: 100%; background: #e8e8e8; transition: width .2s; }
 .bk-panel.large { grid-template-columns: 1fr; }
 .bk-panel.large .bk-board-box { cursor: zoom-out; max-width: min(100%, 55dvh); margin: 0 auto 6px; }
@@ -124,7 +124,7 @@
   .bk-rail { display: block; position: sticky; top: 60px; max-height: calc(100dvh - 60px - 84px); overflow-y: auto; scrollbar-width: thin; }
   .bk-rail-head { padding: 10px 8px 4px; font-size: 13px; font-weight: 700; color: var(--accent2); }
   .bk-rail button { display: block; width: 100%; padding: 4px 8px; background: none; border: 0; border-radius: 6px; text-align: left; font-size: 13.5px; cursor: pointer; }
-  .bk-rail button.sub { padding-left: 20px; color: #b6bcc7; }
+  .bk-rail button.sub { padding-left: 20px; color: var(--soft); }
   .bk-rail button:hover, .bk-rail button.here { background: var(--panel2); color: var(--text); }
   .bk-rail button.here { font-weight: 600; }
 }

@@ -2,6 +2,8 @@ import 'chessground/assets/chessground.base.css';
 import 'chessground/assets/chessground.brown.css';
 import 'chessground/assets/chessground.cburnett.css';
 import './style.css';
+import { applyTheme } from './themes/index.js';
+import { APP_ICONS } from './icons.js';
 import { registerSW } from 'virtual:pwa-register';
 import { h, clear, toast } from './ui.js';
 import { seedIfNeeded } from './repertoire.js';
@@ -21,13 +23,15 @@ import { backButton } from './back.js';
 import { AutoSync } from './autoSync.js';
 import { invalidateLocalExplorer } from './explorer.js';
 
+applyTheme();
+
 const TABS = [
-  { id: 'today', label: 'Today', icon: '☀', view: todayView },
-  { id: 'study', label: 'Openings', icon: '♞', view: studyView },
-  { id: 'drill', label: 'Drill', icon: '⟳', view: drillView },
-  { id: 'games', label: 'My Games', icon: '♟', view: gamesView },
-  { id: 'library', label: 'Library', icon: '♛', view: libraryView },
-  { id: 'settings', label: 'Settings', icon: '⚙', view: settingsView, hidden: true },
+  { id: 'today', label: 'Today', view: todayView },
+  { id: 'study', label: 'Openings', view: studyView },
+  { id: 'drill', label: 'Drill', view: drillView },
+  { id: 'games', label: 'My Games', view: gamesView },
+  { id: 'library', label: 'Library', view: libraryView },
+  { id: 'settings', label: 'Settings', view: settingsView, hidden: true },
   { id: 'play', view: practiceView, hidden: true, under: 'today' },
   { id: 'mistakes', view: mistakesView, hidden: true, under: 'games' },
 ];
@@ -36,8 +40,8 @@ const app = document.getElementById('app');
 const main = h('main', { id: 'main' });
 const nav = h('nav', { id: 'tabs' });
 const status = h('div', { id: 'netstatus' });
-const gear = h('button', { id: 'gear', 'data-tab': 'settings', title: 'Settings', 'aria-label': 'Settings', onclick: () => navigate('settings') }, '⚙');
-app.append(h('header', { id: 'top' }, h('span', { class: 'brand' }, '♞ Chess Study'), h('div', { class: 'spacer' }), status, gear), main, nav);
+const gear = h('button', { id: 'gear', 'data-tab': 'settings', title: 'Settings', 'aria-label': 'Settings', onclick: () => navigate('settings'), html: APP_ICONS.settings });
+app.append(h('header', { id: 'top' }, h('span', { class: 'brand', html: `${APP_ICONS.brand}<span>Chess Study</span>` }), h('div', { class: 'spacer' }), status, gear), main, nav);
 
 let current = null;
 let currentTab = null;
@@ -57,7 +61,7 @@ const back = backButton({ main, goHome: () => navigate('today'), isHome: () => c
 window.addEventListener('app:navigate', (e) => navigate(e.detail.tab, e.detail.params || {}));
 
 for (const t of TABS.filter((x) => !x.hidden)) {
-  nav.append(h('button', { 'data-tab': t.id, onclick: () => { navigate(t.id); reloadIfReady(); } }, h('span', { class: 'ti' }, t.icon), h('span', { class: 'tl' }, t.label)));
+  nav.append(h('button', { 'data-tab': t.id, onclick: () => { navigate(t.id); reloadIfReady(); } }, h('span', { class: 'ti', html: APP_ICONS[t.id] }), h('span', { class: 'tl' }, t.label)));
 }
 
 function updateNet() {

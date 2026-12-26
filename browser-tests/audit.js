@@ -31,7 +31,7 @@ export function audit() {
       if (r.width < 1 || r.height < 1) continue;
       const button = el.closest('button');
       const b = button?.getBoundingClientRect();
-      if (b && css(button).borderStyle !== 'none' && (r.left < b.left + 2 || r.right > b.right - 2)) found.add(`text spills out of its button: "${short(node.data)}"`);
+      if (b && css(button).borderLeftStyle !== 'none' && (r.left < b.left + 2 || r.right > b.right - 2)) found.add(`text spills out of its button: "${short(node.data)}"`);
       let shown = true;
       let pinned = false;
       for (let p = el; p && p !== document.body; p = p.parentElement) {
