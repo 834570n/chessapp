@@ -13,6 +13,8 @@ export default defineConfig({
   projects: [
     { name: 'app', testMatch: 'app.spec.js', use: { ...devices['Pixel 7'] } },
     layout('iphone'), layout('small'), layout('sideways'),
+    { name: 'themes', testMatch: 'themes.spec.js', metadata: { phone: 'iphone' } },
+    { name: 'themes desktop', testMatch: 'themes.spec.js', metadata: { phone: 'desktop' } },
     // Safari's engine, as on an iPhone. Only where it is installed, as in the checks on GitHub.
     ...(process.env.WEBKIT ? [layout('iphone', 'webkit')] : []),
   ],

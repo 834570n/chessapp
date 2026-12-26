@@ -6,7 +6,24 @@ import { seedIfNeeded } from '../repertoire.js';
 import { syncSrsFromChapters } from '../srs.js';
 import { invalidateLocalExplorer } from '../explorer.js';
 import { DEFAULT_RATINGS, RATING_BANDS, bandLabel, bandsForChessCom, levelText } from '../explorerPanel.js';
+import { THEMES, currentTheme, chooseTheme, pieceImage } from '../themes/index.js';
 import { syncNow, importBackup } from '../sync.js';
+
+// A small picture of a theme, made with its real colours, lettering and pieces.
+const SHOT = [['rook', 'black'], null, ['bishop', 'black'], ['king', 'black'], null, ['knight', 'white'], ['pawn', 'white'], null];
+function themeShot(id) {
+  return h('span', { class: 'theme-shot', 'data-theme': id, 'aria-hidden': 'true' },
+    h('span', { class: 'ts-hero' }, 'e4 e5', h('i')),
+    h('span', { class: 'ts-board' }, ...SHOT.map((p) => h('i', p ? { class: p[0] === 'knight' ? 'last' : '', style: { backgroundImage: pieceImage(id, ...p) } } : {}))));
+}
+
+function themeCard() {
+  const picks = THEMES.map((t) => h('button', { class: 'theme-pick', 'aria-pressed': String(t.id === currentTheme()), onclick: () => {
+    chooseTheme(t.id);
+    THEMES.forEach((x, i) => picks[i].setAttribute('aria-pressed', String(x.id === t.id)));
+  } }, themeShot(t.id), h('b', {}, t.name), h('small', {}, t.about)));
+  return h('div', { class: 'card' }, h('h2', {}, 'Theme'), h('p', { class: 'muted' }, 'Tap one to use it on this device.'), h('div', { class: 'themes' }, ...picks));
+}
 
 export function settingsView(root) {
   async function render() {
@@ -117,6 +134,7 @@ export function settingsView(root) {
     } }, 'Sync now');
 
     root.append(
+      themeCard(),
       h('div', { class: 'card' }, h('h2', {}, 'Opening explorer'),
         h('p', { class: 'muted' }, 'Masters works without an account. Club (Lichess players at your level) and "Masters vs club" need a free Lichess account and a personal API token. Positions you have looked at are saved for offline use.'),
         field('Lichess API token', token, h('span', {}, 'Create one at ', h('a', { href: 'https://lichess.org/account/oauth/token/create?description=Chess+Study', target: '_blank', rel: 'noopener' }, 'lichess.org/account/oauth/token'), ' (no permission boxes need ticking) and paste it here. It stays on this device and is only sent to Lichess.')),

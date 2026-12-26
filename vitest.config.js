@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.js'], // the browser tests have their own runner
     environment: 'node',
-    setupFiles: ['test/setup.js'],
+    css: { include: [/cburnett/] }, setupFiles: ['test/setup.js'],
     testTimeout: 20000, // some tests install the whole bundle, which is slow on GitHub's machines
   },
 });
