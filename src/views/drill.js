@@ -2,7 +2,7 @@
 // "lesson" mode for one chapter (play through every line, finding your side's moves).
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, toast } from '../ui.js';
+import { h, clear, toast, remeasureOnTouch } from '../ui.js';
 import {
   dueCards, grade, srsStats, legalDests, syncSrsFromChapters, drillPositions, cardMoves,
   troubleSpots, noteMistake, logReview, reviewsToday, streakDays,
@@ -149,14 +149,15 @@ export function drillView(root, params, navigate) {
   function boardShell(title) {
     clear(root);
     const host = h('div', { class: 'cg-board-host' });
-    const info = h('div', { class: 'drill-info' });
-    const controls = h('div', { class: 'btnrow' });
+    const info = h('div', { class: 'drill-info play-text' });
+    const controls = h('div', { class: 'btnrow play-controls' });
     root.append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { engine.stop('drill'); for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; leave(); } }, params.back ? '‹ Today' : '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, title)),
-      h('div', { class: 'study-grid' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { engine.stop('drill'); for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; leave(); } }, params.back ? '‹ Today' : '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted play-title' }, title)),
+      h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)),
     );
     if (cg) cg.destroy();
     cg = Chessground(host, { coordinates: true, animation: { duration: 200 }, movable: { free: false, showDests: true }, premovable: { enabled: false } });
+    remeasureOnTouch(host, cg);
     return { info, controls };
   }
 
@@ -255,10 +256,14 @@ export function drillView(root, params, navigate) {
       let missed = false;
       let answered = false;
       const status = learning ? 'New move' : step.again ? 'Once more' : 'Your turn';
+      const line = card.line || [];
+      const lineEl = h('div', { class: 'drill-line' }, lineText(card));
+      const heading = h('h3', {}, learning ? `${side} plays ${moves.map((m) => m.san).join(' or ')}` : `${side} to move: find your repertoire move`);
       clear(info).append(
-        h('div', { class: 'muted' }, h('b', { class: `drill-mode ${learning ? 'learn' : ''}` }, status), ` · ${session.passed} / ${session.total} done · ${card.chapterName}${continued ? ' · continuing the line' : ''}`),
-        h('div', { class: 'drill-line' }, lineText(card)),
-        h('h3', {}, learning ? `${side} plays ${moves.map((m) => m.san).join(' or ')}` : `${side} to move: find your repertoire move`));
+        h('div', { class: 'muted play-status' }, h('b', { class: `drill-mode ${learning ? 'learn' : ''}` }, status), ` · ${session.passed} / ${session.total} done · ${card.chapterName}${continued ? ' · continuing the line' : ''}`),
+        lineEl, heading);
+      info.scrollTop = 0;
+      lineEl.scrollLeft = lineEl.scrollWidth; // one line on phones: show its latest moves
       clear(controls);
       const feedback = h('div', { class: 'drill-feedback', 'aria-live': 'polite' });
       const why = h('div', { class: 'drill-why', 'aria-live': 'polite' });
@@ -268,7 +273,8 @@ export function drillView(root, params, navigate) {
       const ask = () => {
         if (destroyed) return;
         if (learning) {
-          info.append(reasonBox(moves[0].uci), h('p', { class: 'muted small' }, 'Play the move on the board. You’ll be tested on it shortly.'), feedback);
+          feedback.append(h('div', { class: 'muted small' }, 'Play the move on the board. You’ll be tested on it shortly.'));
+          info.append(reasonBox(moves[0].uci), feedback);
           controls.append(h('button', { class: 'btn', onclick: () => present(session.skipLesson(step)) }, 'I know this, test me'));
         } else {
           info.append(feedback, why);
@@ -330,6 +336,8 @@ export function drillView(root, params, navigate) {
           controls.append(h('button', { class: 'btn accent', onclick: () => go(uci) }, 'Next'));
           return;
         }
+        heading.remove(); // the result takes its place
+        info.scrollTop = 0;
         clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`), reason.text ? h('div', { class: 'comment' }, ...richText(reason.text)) : '');
         // A miss is saved at once, so leaving now doesn't lose it, and comes back this session.
         const done = async (g) => {
@@ -351,7 +359,6 @@ export function drillView(root, params, navigate) {
       // Play out the line to the position: the last few moves from scratch, or only the
       // opponent's reply when carrying on from the previous position.
       const fens = lineFens(card);
-      const line = card.line || [];
       const from = continued ? Math.max(0, fens.length - 2) : showContext ? Math.max(0, fens.length - 1 - CONTEXT_PLIES) : fens.length - 1;
       cg.set({ orientation: color, fen: fens[from], lastMove: undefined, movable: { color: undefined }, drawable: { autoShapes: [] } });
       const play = (i) => {
@@ -419,6 +426,7 @@ export function drillView(root, params, navigate) {
                 } else {
                   mistakes++;
                   info.append(h('div', { class: 'bad' }, `✗ ${mv.san}. Try again.`));
+                  info.scrollTop = info.scrollHeight;
                   clear(controls).append(h('button', { class: 'btn', onclick: () => cg.set({ drawable: { autoShapes: [{ orig: node.uci.slice(0, 2), dest: node.uci.slice(2, 4), brush: 'green' }] } }) }, 'Hint'));
                   later(() => cg.set({ fen: parentFen, turnColor: color, lastMove: prev ? [prev.uci.slice(0, 2), prev.uci.slice(2, 4)] : undefined, movable: { color, dests: legalDests(parentFen) } }), 500);
                 }

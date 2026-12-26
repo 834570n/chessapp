@@ -158,3 +158,51 @@ test('two devices keep each other up to date without being asked', async ({ brow
   await computer.reload();
   await expect.poll(() => learned(computer), { timeout: 15000 }).toBe(1);
 });
+
+test.describe('drills and lessons on a phone', () => {
+  // An iPhone's screen, and the smallest one the app is meant for.
+  for (const viewport of [{ width: 393, height: 760 }, { width: 375, height: 667 }]) {
+    test(`fit on a ${viewport.width}x${viewport.height} screen, with the buttons in view`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await open(page);
+      // Nothing to scroll, and the button is above the tab bar.
+      const fits = async (button) => {
+        await expect(button).toBeVisible();
+        const [box, tabs, board] = await Promise.all([button, page.locator('#tabs'), page.locator('cg-board')].map((l) => l.boundingBox()));
+        expect(box.y + box.height).toBeLessThanOrEqual(tabs.y);
+        expect(board.y).toBeGreaterThanOrEqual(0);
+        expect(board.y + board.height).toBeLessThan(box.y);
+        await page.mouse.wheel(0, 400);
+        expect(await page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight - window.innerHeight])).toEqual([0, 0]);
+      };
+      const next = page.getByRole('button', { name: 'Next', exact: true });
+
+      await startDrill(page);
+      await expect(page.locator('.drill-info h3')).toHaveText('White plays e4');
+      await fits(page.getByRole('button', { name: 'I know this, test me' }));
+      await move(page, 'e2', 'e4');
+      await expect(page.locator('.drill-info .ok')).toHaveText('✓ e4');
+      await fits(next);
+      await next.click();
+      // The next move is played on the same board, after the text below it has changed.
+      await expect(page.locator('.drill-info h3')).toHaveText('White plays Nf3');
+      await fits(page.getByRole('button', { name: 'I know this, test me' }));
+      await move(page, 'g1', 'f3');
+      await expect(page.locator('.drill-info .ok')).toHaveText('✓ Nf3');
+      await next.click();
+
+      // Test yourself on the next one, for the Hard, Good and Easy buttons.
+      const skip = page.getByRole('button', { name: 'I know this, test me' });
+      await expect(skip).toBeVisible();
+      const [from, to] = await page.evaluate(() => {
+        const line = document.querySelector('.cg-shapes line');
+        const sq = (x, y) => 'abcdefgh'[Math.round(+line.getAttribute(x) + 3.5)] + (8 - Math.round(+line.getAttribute(y) + 3.5));
+        return [sq('x1', 'y1'), sq('x2', 'y2')];
+      });
+      await skip.click();
+      await expect(page.getByRole('button', { name: 'Show answer' })).toBeVisible();
+      await move(page, from, to);
+      for (const name of ['Hard', 'Good', 'Easy']) await fits(page.getByRole('button', { name, exact: true }));
+    });
+  }
+});

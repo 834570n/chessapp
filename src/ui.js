@@ -18,6 +18,15 @@ export function h(tag, attrs = {}, ...children) {
 
 export function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
 
+// chessground remembers where the board sits on the page and can miss that it moved, so taps
+// landed on the wrong square. Measure again at the start of every touch or click (capture
+// phase, so before chessground's own handler).
+export function remeasureOnTouch(host, cg) {
+  const remeasure = () => cg.state.dom.bounds.clear();
+  host.addEventListener('mousedown', remeasure, true);
+  host.addEventListener('touchstart', remeasure, { capture: true, passive: true });
+}
+
 let toastTimer;
 export function toast(msg, ms = 2600) {
   let t = document.getElementById('toast');

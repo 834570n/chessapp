@@ -1,7 +1,7 @@
 // Practise the mistakes from your own games: find a better move than the one you played.
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear } from '../ui.js';
+import { h, clear, remeasureOnTouch } from '../ui.js';
 import { legalDests, logReview } from '../srs.js';
 import { getSetting, setSetting } from '../db.js';
 import { DrillSession } from '../session.js';
@@ -27,20 +27,18 @@ export function mistakesView(root, params, navigate) {
     const all = await loadMistakes();
     const list = params.game ? all.filter((m) => m.game.id === params.game) : readyMistakes(all).slice(0, SESSION);
     if (destroyed) return;
-    const info = h('div', { class: 'drill-info' });
-    const controls = h('div', { class: 'btnrow' });
+    const info = h('div', { class: 'drill-info play-text' });
+    const controls = h('div', { class: 'btnrow play-controls' });
     const host = h('div', { class: 'cg-board-host' });
     const bar = h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, 'My mistakes'));
     if (!list.length) {
       clear(root).append(bar, h('div', { class: 'empty' }, all.length ? 'No mistakes to practise right now. They come back when it is time to repeat them.' : 'No mistakes to practise yet. Analyze your games in My Games first.'));
       return;
     }
-    clear(root).append(bar, h('div', { class: 'study-grid has-coach' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)));
+    clear(root).append(bar, h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)));
     window.scrollTo(0, 0);
     cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false, showDests: true } });
-    const remeasure = () => cg.state.dom.bounds.clear();
-    host.addEventListener('mousedown', remeasure, true);
-    host.addEventListener('touchstart', remeasure, { capture: true, passive: true });
+    remeasureOnTouch(host, cg);
     working = true;
     const session = new DrillSession(list.map((m) => ({ key: m.id, seen: true, mistake: m })), { flow: false });
 
@@ -60,8 +58,9 @@ export function mistakesView(root, params, navigate) {
       const rival = color === 'white' ? m.game.black : m.game.white;
       let missed = false;
       const feedback = h('div', { class: 'drill-feedback', 'aria-live': 'polite' });
+      info.scrollTop = 0;
       clear(info).append(
-        h('div', { class: 'muted' }, h('b', { class: 'drill-mode' }, step.again ? 'Once more' : 'From your game'), ` · ${session.passed} / ${session.total} done · against ${rival}`),
+        h('div', { class: 'muted play-status' }, h('b', { class: 'drill-mode' }, step.again ? 'Once more' : 'From your game'), ` · ${session.passed} / ${session.total} done · against ${rival}`),
         h('h3', {}, `You played ${pos.played.san} here. Find a better move.`), feedback);
       clear(controls).append(h('button', { class: 'btn', onclick: () => {
         missed = true;
