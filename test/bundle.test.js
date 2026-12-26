@@ -17,6 +17,8 @@ const REPLACED = [
   '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. O-O O-O 6. Re1 d6 7. c3 Na5 8. Bb5 a6 9. Ba4 b5 10. Bc2 c5 11. h3 Re8 12. a4 b4 13. Nbd2',
   // King's Indian, Gligoric 9.Bc1: 10...Ne7 became 10...Nd4 (engine -1.2 against -0.2; version 4).
   '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 Ng4 8. Bg5 f6 9. Bc1 Nc6 10. d5 Ne7',
+  // vs King's Gambit: 6...Be7 became 6...Be6 (masters' first choice, engine -0.5 against 0.0; version 7).
+  '1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Bc4 Nxd5 6. O-O Be7',
 ];
 const REPLACED_NOTES = [/^PLAN: The slow Italian\. Keep the light-squared bishop, fight on the queenside/, /^Hit Black's queenside pawns/, /^Next: Nf1-g3 and a d4 break/,
   // Notes that named chapters by their old codes, or sent you to a reference book (version 4).
@@ -24,13 +26,15 @@ const REPLACED_NOTES = [/^PLAN: The slow Italian\. Keep the light-squared bishop
   // Notes replaced by a plain reason for the same move (version 5).
   /^The point of the Scandinavian for White/, /^Classical Scotch: easy/, /^Tempo on the queen/, /^White skipped h3/, /^The key move\. It stops e4/, /^Prevents e4 and kills/, /^\.\.\.c5: same break as against the London\. Your game/, /^Move orders that reach/,
   // Wrong: ...d6 opens the c8 bishop's diagonal (version 6).
-  /^Black's \.\.\.d6 shut his own c8 bishop/];
+  /^Black's \.\.\.d6 shut his own c8 bishop/,
+  // Wrong or overstated (version 7).
+  /^Prepares to castle at once/, /^Covers f8: Black can never castle kingside/, /The g5 pawn looks loose but is safe while White has no queen/];
 const replacedMoves = new Set();
 const replacedPositions = new Set();
 for (const line of REPLACED) {
   const nodes = mainline(parseGame(line).root);
   // Only the moves after the point where the line was changed.
-  const from = line.includes('Nfd7') ? 13 : line.includes('10. d5 Ne7') ? 19 : 22;
+  const from = line.includes('Nfd7') ? 13 : line.includes('10. d5 Ne7') ? 19 : line.includes('2. f4') ? 11 : 22;
   for (const n of nodes.slice(from + 1)) { replacedMoves.add(`${fenKey(n.parent.fen)}|${n.uci}`); replacedPositions.add(fenKey(n.fen)); }
 }
 

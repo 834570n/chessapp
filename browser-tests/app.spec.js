@@ -112,6 +112,7 @@ test.describe('all openings', () => {
     await open(page);
     await tab(page, 'study');
     await page.getByRole('button', { name: 'All openings', exact: true }).click();
+    await page.getByRole('button', { name: 'Every opening' }).click();
     await page.getByRole('button', { name: /^Evans Gambit/ }).click();
     await expect(page.locator('.bk-table')).toBeVisible();
   };
@@ -153,6 +154,31 @@ test.describe('all openings', () => {
     await expect(page.locator('.tree')).toContainText('Nxf7');
     await page.goBack();
     await expect(page.locator('.bk-info h3')).toContainText('Fried Liver');
+  });
+
+  test('starts with the main openings, their key positions, masters’ moves and games', async ({ page }) => {
+    await open(page);
+    await tab(page, 'study');
+    await page.getByRole('button', { name: 'All openings', exact: true }).click();
+    await page.locator('.bk-card', { hasText: 'Italian Game' }).click();
+
+    await page.locator('.bk-keys .chip').first().click();
+    await expect(page.locator('.bk-now')).toContainText('key position');
+
+    // Any move masters play can be followed off the table, and back.
+    await page.locator('.bk-table thead button').first().click();
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await page.locator('.bk-next-mv', { hasText: 'Nf3' }).click();
+    await expect(page.locator('.bk-now')).toContainText('off the table');
+    await expect(page.locator('.bk-next-mv').first()).toBeVisible();
+
+    // A real game steps on past the end of the table's line.
+    const game = page.locator('.bk-game').first();
+    await game.click();
+    await expect(game).toHaveClass(/on/);
+    const at = await page.locator('.bk-now').textContent();
+    await page.getByRole('button', { name: 'Forward' }).click();
+    await expect(page.locator('.bk-now')).not.toHaveText(at);
   });
 });
 

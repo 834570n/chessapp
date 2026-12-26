@@ -14,7 +14,7 @@
 [Orientation "black"]
 [Result "*"]
 
-{ Black plays ...e5 and accepts a hole on d5 and a backward d-pawn in return for activity, the bishop pair and the ...f5 break. The fight is about d5. } 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 { Gains queenside space; the a3 knight is out of play for a while. } 9. Bxf6 ( 9. Nd5 Be7 10. Bxf6 Bxf6 11. c3 { White gives up the bishop and fights for d5 with Nc2 and Nce3. } ) 9... gxf6 10. Nd5 f5 { The key break: Black attacks e4 and frees the f6 bishop. } 11. Bd3 Be6 12. O-O Bxd5 13. exd5 Ne7 { Black's knight blockades on the d5 pawn's path and the bishop pair is strong. } *
+{ Black plays ...e5 and accepts a hole on d5 and a backward d-pawn in return for activity, the bishop pair and the ...f5 break. The fight is about d5. } 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5 d6 7. Bg5 a6 8. Na3 b5 { Gains queenside space; the a3 knight is out of play for a while. } 9. Bxf6 ( 9. Nd5 Be7 10. Bxf6 Bxf6 11. c3 { White gives up the bishop and fights for d5 with Nc2 and Nce3. } ) 9... gxf6 10. Nd5 f5 { The key break: Black attacks e4 and opens the long diagonal for a bishop on g7. } 11. Bd3 Be6 12. O-O Bxd5 13. exd5 Ne7 { Black's knight attacks the d5 pawn, and the bishop pair is strong. } *
 
 [Event "French: Winawer (3.Nc3 Bb4)"]
 [Orientation "black"]
@@ -50,7 +50,7 @@
 [Orientation "black"]
 [Result "*"]
 
-{ Black supports d5 with the c-pawn so the c8 bishop can still develop to f5 or g4. The main line takes on c4 and then develops the bishop with tempo. } 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 { Stops ...b5, which would hold the pawn. } ( 5. e3 b5 { The Slav pawn grab; with ...e6 this becomes the Meran. } ) 5... Bf5 { The point of the Slav: the bishop is out before ...e6. } 6. e3 e6 7. Bxc4 Bb4 8. O-O O-O 9. Qe2 Nbd7 { White aims for e4; Black restrains it with ...Bg6 or ...Bg4 and ...Qa5. } *
+{ Black supports d5 with the c-pawn so the c8 bishop can still develop to f5 or g4. The main line takes on c4 and then develops the bishop with tempo. } 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 { Stops ...b5, which would hold the pawn. } ( 5. e3 b5 { Black holds the c4 pawn for now. White hits the chain with 6.a4 and wins the pawn back. } ) 5... Bf5 { The point of the Slav: the bishop is out before ...e6. } 6. e3 e6 7. Bxc4 Bb4 8. O-O O-O 9. Qe2 Nbd7 { White aims for e4; Black restrains it with ...Bg6 or ...Bg4 and ...Qa5. } *
 
 [Event "London vs 1...d5"]
 [Orientation "white"]
@@ -62,7 +62,7 @@
 [Orientation "black"]
 [Result "*"]
 
-{ Black lets White build a big centre with e4 and then attacks it from the sides with ...Bg7, ...c5 and ...Nc6. Dynamic and very theoretical; learn the Exchange Variation structure first. } 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 ( 7. Bc4 c5 8. Ne2 Nc6 9. Be3 O-O 10. O-O { The classical Exchange: Black presses d4 with ...Qc7 and ...Rd8, or ...Bg4. } ) 7... c5 8. Rb1 { The modern main line: the rook avoids ...Qa5 tricks and eyes b7. } 8... O-O 9. Be2 Nc6 10. d5 Bxc3+ 11. Bd2 Bxd2+ 12. Qxd2 Na5 { Black has won a pawn; White has the centre and attacking chances. } *
+{ Black lets White build a big centre with e4 and then attacks it from the sides with ...Bg7, ...c5 and ...Nc6. Dynamic and very theoretical; learn the Exchange Variation structure first. } 1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 ( 7. Bc4 c5 8. Ne2 Nc6 9. Be3 O-O 10. O-O { The classical Exchange: Black presses d4 with ...Qc7 and ...Rd8, or ...Bg4. } ) 7... c5 8. Rb1 { The modern main line: the rook avoids ...Qa5 tricks and eyes b7. } 8... O-O 9. Be2 Nc6 10. d5 Ne5 { Black trades a pair of knights and lets White keep the centre. Taking on c3 wins a pawn, but gives up the bishop that guards the king. } 11. Nxe5 Bxe5 12. Qd2 e6 { Black attacks the d5 pawn; White answers with f4. } *
 
 [Event "Nimzo-Indian Defence"]
 [Orientation "black"]

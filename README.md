@@ -34,9 +34,27 @@ Opening names come from the [Lichess chess-openings](https://github.com/lichess-
 
 ## All openings (the opening book)
 
-**Openings > All openings** sets every opening out in chess notation the way printed opening manuals do: one column per line, one row per move, and at the foot who stands better (+− ± ⩲ = ⩱ ∓ −+, also in words). Tap any move to see it on the board with its verdict, the name of the line and its main idea. Below each table is the idea of every line, then every named line of that opening. The contents page searches by name, ECO code or moves. On a phone the board sits above the table (tap it to enlarge it); on a computer it sits beside it, with the list of openings on the left. Left and right arrows step through a line, up and down change line.
+**Openings > All openings** sets every opening out in chess notation the way printed opening manuals do. **Main openings** shows the fundamental ones as cards, with their main line and key positions; **Every opening** lists all the tables; the search finds any of the named lines by name, ECO code or moves.
 
-It all works offline from `public/data/book.json`, which `scripts/book/build-book.mjs` builds from three things: the table lines with their names and ideas in `scripts/book/lines.txt` (drafted from the moves masters play most by `scripts/book/draft-lines.mjs`, then edited by hand), the named lines of the Lichess dataset, and Stockfish 19's verdict on every position. The openings and their order are in `src/bookChapters.js`; `src/book.js` lays out the tables and `src/views/book.js` shows them.
+An opening's page has:
+
+- **Key positions**: the few positions to know, each with a caption and arrows.
+- **The table**: one column per line, one row per move, and at the foot who stands better (+− ± ⩲ = ⩱ ∓ −+, also in words). Tap any move to see it on the board with its verdict and the name of the line.
+- **Masters play**: under the board, the moves masters choose from the position shown, how often, and who stands better after each. Tap one to follow it, also away from the table.
+- **The idea of each line, with real games** that were played in it: up to two for each line, from before and since 2000. Tap a game to play through it from the point where it leaves the table.
+- **Every named line** of the opening.
+
+On a phone the board sits above the table (tap it to enlarge it); on a computer it sits beside it, with the list of openings on the left. Left and right arrows step through a line, up and down change line. **Explore** opens the position on the free board.
+
+It all works offline from three files, built by the scripts in `scripts/book/` in this order:
+
+| File | Built by | From |
+| --- | --- | --- |
+| `public/data/book.json` | `build-book.mjs` | The table lines, names and ideas in `lines.txt` (drafted from the moves masters play most by `draft-lines.mjs`, then edited by hand), the key positions in `keys.txt`, the named lines of the Lichess dataset, and Stockfish 19's verdict on every position |
+| `public/data/book-tree.json` | `build-tree.mjs` | The Lichess masters database for every position in the tables and the popular ones beyond them, with Stockfish 19's verdict on each move |
+| `public/data/book-games.json` | `build-games.mjs` | Games from the Lichess masters database that follow a line past the point where it parts from the others |
+
+Stockfish searches 200,000 positions for each verdict, a million where a line's verdict is close to the boundary between two signs, and 100,000 for a move that leaves the tables. The openings and their order are in `src/bookChapters.js`; `src/book.js` lays out the tables, `src/bookTree.js` reads the masters' moves and `src/views/book.js` shows it all.
 
 ## Opening guides
 

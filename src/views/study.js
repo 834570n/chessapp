@@ -74,12 +74,13 @@ export function studyView(root, params, navigate) {
 
   // ---- All openings (the book's tables) -------------------------------------------------------
 
+  const bookView = {};
   async function showBook() {
     const bar = h('div', { class: 'toolbar' }, setChips());
     clear(root).append(bar);
     let content;
     try {
-      content = bookContents(await loadBook(), { open: (id, line) => showBookPage(id, { line }) });
+      content = bookContents(await loadBook(), { open: (id, line) => showBookPage(id, { line }), view: bookView });
     } catch (e) { content = h('div', { class: 'empty' }, e.message); }
     if (bar.isConnected) root.append(content); // still on this screen
   }
@@ -102,7 +103,7 @@ export function studyView(root, params, navigate) {
     window.scrollTo(0, 0);
     const page = board = new BookPage(host, book, id, { line, ply, names, actions: {
       open: (other) => showBookPage(other, { back }),
-      explore: (l, at) => openExplore(parseGame(`${l.sans.slice(0, at).join(' ')} *`).root, 'end', () => showBookPage(id, { line: page.line, ply: page.ply, back })),
+      explore: (l, at) => openExplore(parseGame(`${l.sans.slice(0, at).join(' ')} *`).root, 'end', () => showBookPage(id, { line: l, ply: at, back })),
     } });
   }
 

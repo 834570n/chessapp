@@ -110,7 +110,8 @@ also opened lines towards their own king. } 3. Nf3 (3. Bc4 Nf6 4. Nc3 c6) 3...
 d5 { Hits the centre and opens the way for your c8 bishop. Quick development
 matters more than keeping the pawn. } 4. exd5 Nf6 { Develop first. The d5 pawn
 won't run away. } 5. Bc4 Nxd5 { Now take it back, with a knight in the centre
-that also protects f4. } 6. O-O Be7 { Prepares to castle at once. } *
+that also protects f4. } 6. O-O Be6 { Backs up the knight, so the c4
+bishop can't get through to f7. Next come ...Be7 and castling. } *
 
 [Event "vs Bishop's Opening"]
 [Result "*"]
@@ -354,8 +355,7 @@ a-file is yours. }) 7... Qb6 8. Qc1 Nc6 9. c3 Bf5 { Every piece developed with
 tempo or pressure. Plans: ...Rac8, ...cxd4 to open the c-file, ...Ne4. }) 6...
 Nh5 { Chase the bishop. White didn't play h3, so it can't step back to h2, and
 you can trade your knight for it. } 7. Bg5 h6 8. Bh4 g5 9. Bg3 Nxg3 10. hxg3 {
-You've won the bishop pair. Next: ...c5 or ...e5. The g5 pawn looks loose but is
-safe while White has no queen on d1-h5. } *
+You've won the bishop pair. Next: ...c5 or ...e5. The g5 pawn is safe: the h6 pawn and your queen guard it. } *
 
 [Event "vs Jobava London (Nc3 and Bf4)"]
 [Result "*"]

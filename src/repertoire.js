@@ -20,7 +20,8 @@ export const BUNDLES = [
 // 5: a plain reason for the first moves of the main openings; chapter notes moved off the moves.
 // 6: chapters for quiet second moves and slow first moves as Black, and for Black's odd replies
 //    in the Italian.
-export const BUNDLE_VERSION = 6;
+// 7: wrong or overstated notes corrected after checking every line again.
+export const BUNDLE_VERSION = 7;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';

@@ -8,7 +8,7 @@
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O Nge7 8.
 cxd4 d5 9. exd5 Nxd5 { PLAN: Black has his pawn back but hasn't castled. Every
 White move should either stop him castling or punish the king in the center. }
-10. Ba3 { Covers f8: Black can never castle kingside. This bishop is the soul of
+10. Ba3 { Covers f8: Black cannot castle kingside while this bishop rules the diagonal. This bishop is the soul of
 the Evans. } 10... Be6 11. Bb5 { Pin the c6 knight against the king. A pin works
 best against an uncastled king. } 11... Bb4 { Black blocks the a3 bishop's
 diagonal. } 12. Bxc6+ { Trade into the pin while the king is still on e8. }

@@ -23,6 +23,15 @@
 .bk-line-moves { grid-column: 1; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .bk-lines > .btn { margin-top: 8px; }
 
+/* The main openings, as cards */
+.bk-views { margin: 10px 0; }
+.bk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; padding-top: 8px; }
+.bk-card { display: flex; gap: 12px; align-items: center; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); text-align: left; cursor: pointer; }
+.bk-card:hover { background: var(--panel2); }
+.bk-card > div:last-child { min-width: 0; }
+.bk-card-board { width: 88px; height: 88px; flex: none; border-radius: 4px; overflow: hidden; pointer-events: none; }
+.bk-card-name { font-weight: 600; font-size: 15.5px; }
+
 /* The table */
 .bk-title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
 .bk-title h2 { margin: 0; font-size: 20px; }
@@ -50,10 +59,18 @@
 .bk-foot b { font-size: 16px; line-height: 1; }
 .bk-more { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
 .bk-notes { margin-top: 14px; }
-.bk-note { display: flex; gap: 10px; width: 100%; padding: 8px; background: none; border: 0; border-bottom: 1px solid var(--panel2); text-align: left; cursor: pointer; }
-.bk-note:hover, .bk-note.on { background: var(--panel2); }
+.bk-note { display: flex; gap: 10px; width: 100%; padding: 8px; background: none; border: 0; text-align: left; cursor: pointer; }
+.bk-note-box { border-bottom: 1px solid var(--panel2); }
+.bk-note:hover, .bk-note-box.on { background: var(--panel2); }
 .bk-note-n { color: var(--accent2); min-width: 14px; }
 .bk-note-text { display: block; color: #c9ced6; }
+.bk-games { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px 32px; }
+.bk-games:empty { display: none; }
+.bk-game { padding: 4px 9px; background: none; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; text-align: left; cursor: pointer; }
+.bk-game:hover, .bk-game.on { border-color: var(--accent); }
+.bk-keys { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; margin: 0 0 6px; }
+.bk-keys > * { flex: none; }
+.bk-keys .chip.on { color: var(--text); border-color: var(--accent); background: #1f3326; }
 .bk-named { margin-top: 18px; }
 .bk-named .input { margin: 8px 0 4px; }
 
@@ -72,6 +89,13 @@
 .bk-panel.large { grid-template-columns: 1fr; }
 .bk-panel.large .bk-board-box { cursor: zoom-out; max-width: min(100%, 55dvh); margin: 0 auto 6px; }
 .bk-rail { display: none; }
+/* Masters' moves: one row that scrolls sideways on a phone, a list beside the table. */
+.bk-next { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; min-height: 32px; margin-top: 6px; overflow-x: auto; scrollbar-width: none; }
+.bk-next > * { flex: none; }
+.bk-next-mv { display: flex; gap: 6px; align-items: center; min-height: 30px; padding: 2px 4px 2px 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
+.bk-next-mv:hover, .bk-next-mv.here { border-color: var(--accent); }
+.bk-next-mv .verdict { font-size: 14px; line-height: 19px; }
+.bk-wide { display: none; }
 
 @media (min-width: 900px) {
   main:has(.bk-page) { max-width: 1560px; }
@@ -85,6 +109,10 @@
   .bk-info p { font-size: 15px; line-height: 1.5; }
   .bk-verdict { font-size: 15.5px; }
   .bk-mv { font-size: 15px; }
+  .bk-keys { flex-wrap: wrap; }
+  .bk-next { flex-wrap: wrap; }
+  .bk-next-head { width: 100%; }
+  .bk-wide { display: inline; }
   .bk-table thead button, .bk-foot { font-size: 13.5px; }
   /* Equal columns while they fit; each keeps at least the room two long moves need. */
   .bk-table { table-layout: fixed; min-width: calc(28px + var(--cols) * 122px); }
@@ -101,15 +129,29 @@
   .bk-rail button.here { font-weight: 600; }
 }
 @media (max-width: 899px) { .bk-shared .bk-mv { padding: 4px; min-width: 28px; } }
-/* A phone on its side: a small board with the explanation and buttons beside it. */
+/* A phone on its side: the board and what is on it stay beside the table. With the board made
+   large, the explanation and buttons go beside it, above the table. The idea of the line gets
+   the full width under the buttons, so that nothing in the panel has to scroll. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .bk-page { display: block; }
-  .bk-panel, .bk-panel.large { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; top: var(--safe-t); z-index: 4; padding: 4px 0 8px; box-shadow: 0 8px 12px -10px rgba(0, 0, 0, .7); }
-  .bk-panel .bk-board-box { grid-row: 1 / 3; width: 160px; margin: 0; }
-  .bk-panel.large .bk-board-box { width: calc(100dvh - 122px - var(--safe-b)); max-width: 45vw; }
-  .bk-panel .nav { grid-column: 2; grid-row: 2; margin-top: 4px; }
+  .bk-page { display: grid; grid-template-columns: minmax(300px, 46%) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .bk-panel { grid-column: 1; grid-row: 1; grid-template-columns: 136px minmax(0, 1fr); grid-template-rows: auto; top: var(--safe-t); z-index: 1; padding: 4px 0; box-shadow: none; }
+  .bk-panel .bk-board-box { grid-row: 1 / 7; cursor: zoom-in; pointer-events: auto; }
+  .bk-panel .nav { grid-column: 1 / -1; grid-row: 7; margin-top: 6px; }
+  .bk-panel .nav .btn { min-width: 0; }
+  .bk-panel .bk-next { grid-row: 8; }
+  .bk-panel:not(.large) .bk-info { display: contents; }
+  .bk-panel:not(.large) .bk-info p { grid-column: 1 / -1; grid-row: 9; }
   .bk-info { margin: 0; }
   .bk-info h3 { font-size: 15px; }
   .bk-info p { font-size: 13px; line-height: 1.35; margin-top: 4px; }
+  .bk-next, .bk-keys { flex-wrap: nowrap; }
+  .bk-next-head { width: auto; }
+  .bk-wide { display: none; }
+  .bk-main { grid-column: 2; grid-row: 1; min-width: 0; }
   .bk-rail { display: none; }
+  .bk-page:has(.bk-panel.large) { display: block; }
+  .bk-panel, .bk-panel.large { align-items: start; }
+  .bk-panel.large { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto auto; z-index: 4; padding: 4px 0 8px; }
+  .bk-panel.large .bk-board-box { grid-row: 1 / 4; width: calc(100dvh - 122px - var(--safe-b)); max-width: 45vw; margin: 0; }
+  .bk-panel.large .nav, .bk-panel.large .bk-next { grid-column: 2; grid-row: auto; }
 }
