@@ -32,6 +32,12 @@ The **Book** button on any board shows what is played from the current position,
 
 Opening names come from the [Lichess chess-openings](https://github.com/lichess-org/chess-openings) dataset (CC0). To refresh it, download `a.tsv` … `e.tsv` from there into a folder and run `node scripts/build-openings.mjs <folder>`.
 
+## All openings (the opening book)
+
+**Openings > All openings** sets every opening out in chess notation the way printed opening manuals do: one column per line, one row per move, and at the foot who stands better (+− ± ⩲ = ⩱ ∓ −+, also in words). Tap any move to see it on the board with its verdict, the name of the line and its main idea. Below each table is the idea of every line, then every named line of that opening. The contents page searches by name, ECO code or moves. On a phone the board sits above the table (tap it to enlarge it); on a computer it sits beside it, with the list of openings on the left. Left and right arrows step through a line, up and down change line.
+
+It all works offline from `public/data/book.json`, which `scripts/book/build-book.mjs` builds from three things: the table lines with their names and ideas in `scripts/book/lines.txt` (drafted from the moves masters play most by `scripts/book/draft-lines.mjs`, then edited by hand), the named lines of the Lichess dataset, and Stockfish 19's verdict on every position. The openings and their order are in `src/bookChapters.js`; `src/book.js` lays out the tables and `src/views/book.js` shows them.
+
 ## Opening guides
 
 Chess terms in guides, lessons and drills are underlined: tap one to see what it means (`src/glossary.js`).

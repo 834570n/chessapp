@@ -107,6 +107,55 @@ test('a practice game explains a move that is not in the opening', async ({ page
   await expect(coach).toContainText(/best reply|good reply|less accurate|playable/, { timeout: 30000 }); // the engine's reason
 });
 
+test.describe('all openings', () => {
+  const show = async (page) => {
+    await open(page);
+    await tab(page, 'study');
+    await page.getByRole('button', { name: 'All openings', exact: true }).click();
+    await page.getByRole('button', { name: /^Evans Gambit/ }).click();
+    await expect(page.locator('.bk-table')).toBeVisible();
+  };
+
+  test('shows the move you tap, who is better and the idea, with the board and table on one phone screen', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 760 });
+    await show(page);
+    const move = page.locator('.bk-table [data-at="1-10"]');
+    await move.click();
+    await expect(move).toHaveClass(/on/);
+    await expect(page.locator('.bk-now')).toContainText('5…Be7');
+    await expect(page.locator('.bk-verdict')).toContainText(/better|equal|winning/);
+    await expect(page.locator('.bk-info p')).not.toBeEmpty();
+    await page.getByRole('button', { name: 'Forward' }).click();
+    await expect(page.locator('.bk-now')).toContainText('6.d4');
+    const [board, table, tabs] = await Promise.all(['.bk-board-box', '.bk-table', '#tabs'].map((s) => page.locator(s).boundingBox()));
+    expect(board.y + board.height).toBeLessThan(table.y);
+    expect(table.y + table.height).toBeLessThanOrEqual(tabs.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(393);
+
+    await page.goBack();
+    await expect(page.locator('.bk-contents')).toBeVisible();
+  });
+
+  test('puts the board beside the table on a computer, and finds a named line', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await show(page);
+    const [board, table, rail] = await Promise.all(['.bk-board-box', '.bk-table', '.bk-rail'].map((s) => page.locator(s).boundingBox()));
+    expect(board.x).toBeGreaterThan(table.x + table.width);
+    expect(rail.x + rail.width).toBeLessThan(table.x);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.bk-now')).toContainText('4…Bxb4');
+
+    await page.getByRole('button', { name: '‹ All openings' }).click();
+    await page.getByLabel('Search every opening').fill('fried liver');
+    await page.locator('.bk-line').first().click();
+    await expect(page.locator('.bk-info h3')).toContainText('Fried Liver');
+    await page.getByRole('button', { name: 'Explore', exact: true }).click();
+    await expect(page.locator('.tree')).toContainText('Nxf7');
+    await page.goBack();
+    await expect(page.locator('.bk-info h3')).toContainText('Fried Liver');
+  });
+});
+
 test.describe('offline', () => {
   test.use({ serviceWorkers: 'allow' });
   test('opens without a connection once it has been installed', async ({ page, context }) => {

@@ -4,3 +4,5 @@ dist/
 .gaps-cache.json
 test-results/
 playwright-report/
+.book-evals.json
+.book-masters.json
