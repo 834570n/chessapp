@@ -65,6 +65,7 @@ export function playLesson(root, lesson, { exit, open }) {
       clear(feedback).append(say(verdict.ok, verdict.text));
       if (!verdict.ok) { later(reset, 600); return; }
       for (const t of timers) clearTimeout(t);
+      panel.querySelector('.lesson-ask').remove(); // the result takes its place, so it fits
       cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
       clear(controls).append(back(), next());
     };
