@@ -2,7 +2,7 @@
 // lasts, the coach says when you leave your lines; after that it warns about big mistakes.
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, remeasureOnTouch } from '../ui.js';
+import { h, clear, remeasureOnTouch, wholeLines } from '../ui.js';
 import { getSetting, setSetting, allChapters, putGame } from '../db.js';
 import { legalDests, syncSrsFromChapters } from '../srs.js';
 import { fenKey, treeFromMoves, mainline } from '../pgn.js';
@@ -96,11 +96,13 @@ export function practiceView(root, params, navigate) {
     let before = null; // the engine's view of the position you are thinking about
     const host = h('div', { class: 'cg-board-host' });
     const coach = h('div', { class: 'practice-coach play-text', 'aria-live': 'polite' });
-    const moves = h('div', { class: 'tree practice-moves' });
+    const moves = h('div');
+    const movesBox = h('div', { class: 'tree practice-moves' }, moves);
     const controls = h('div', { class: 'btnrow play-controls' });
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stopThinking(); setup(); } }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `${u.name} · ${lv.name}`)),
-      h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, coach, controls, moves)));
+      h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, coach, controls, movesBox)));
+    const fitMoves = wholeLines(movesBox, moves, [coach, coach.parentElement]);
     window.scrollTo(0, 0);
     if (cg) cg.destroy();
     cg = Chessground(host, { orientation: me, animation: { duration: 200 }, premovable: { enabled: false }, movable: { free: false, showDests: true, events: { after: (from, to) => onMove(from, to) } }, drawable: { enabled: false } });
@@ -126,9 +128,9 @@ export function practiceView(root, params, navigate) {
         drawable: { autoShapes: shapes }, movable: { color: !over && turn === me ? me : undefined, dests: !over && turn === me ? legalDests(chess.fen()) : new Map() },
       });
       clear(moves);
-      sans.forEach((s, i) => moves.append(i % 2 ? '' : h('span', { class: 'num muted' }, `${i / 2 + 1}. `), `${s} `));
+      for (let i = 0; i < sans.length; i += 2) moves.append(h('span', { class: 'pair' }, h('span', { class: 'num muted' }, `${i / 2 + 1}. `), sans.slice(i, i + 2).join(' ')), ' ');
       if (!sans.length) moves.append(h('span', { class: 'muted' }, 'No moves yet.'));
-      moves.scrollTop = moves.scrollHeight;
+      fitMoves();
     }
 
     function buttons() {

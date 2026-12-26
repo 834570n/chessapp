@@ -58,10 +58,11 @@ export function mistakesView(root, params, navigate) {
       const rival = color === 'white' ? m.game.black : m.game.white;
       let missed = false;
       const feedback = h('div', { class: 'drill-feedback', 'aria-live': 'polite' });
+      const heading = h('h3', {}, `You played ${pos.played.san} here. Find a better move.`);
       info.scrollTop = 0;
       clear(info).append(
         h('div', { class: 'muted play-status' }, h('b', { class: 'drill-mode' }, step.again ? 'Once more' : 'From your game'), ` · ${session.passed} / ${session.total} done · against ${rival}`),
-        h('h3', {}, `You played ${pos.played.san} here. Find a better move.`), feedback);
+        heading, feedback);
       clear(controls).append(h('button', { class: 'btn', onclick: () => {
         missed = true;
         const [orig, dest] = squares(pos.best.uci);
@@ -76,8 +77,9 @@ export function mistakesView(root, params, navigate) {
 
       const right = (text) => {
         cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
+        heading.remove(); // the result takes its place
         clear(feedback).append(h('div', { class: 'ok' }, text), pos.better ? h('div', { class: 'comment' }, ...richText(pos.better)) : '',
-          h('div', { class: 'comment' }, h('b', {}, 'What went wrong in the game: '), ...richText(pos.text)));
+          h('div', { class: 'comment' }, h('b', {}, `Your ${pos.played.san}: `), ...richText(pos.text)));
         clear(controls).append(h('button', { class: 'btn accent', onclick: async (e) => {
           e.currentTarget.disabled = true;
           const saved = await gradeMistake(m, !missed);

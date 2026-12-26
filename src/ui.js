@@ -27,6 +27,22 @@ export function remeasureOnTouch(host, cg) {
   host.addEventListener('touchstart', remeasure, { capture: true, passive: true });
 }
 
+// Shows a scrolling text in whole lines: the height of `text` is cut to as many lines as `box`,
+// which holds it, has room for, and the end is in view. Runs again when one of `watch` changes size.
+export function wholeLines(box, text, watch = []) {
+  const fit = () => {
+    text.style.maxHeight = '';
+    const css = getComputedStyle(box);
+    const line = parseFloat(css.lineHeight);
+    if (!line) return;
+    const room = box.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+    text.style.maxHeight = `${Math.max(1, Math.floor(room / line + 0.05)) * line}px`;
+    text.scrollTop = text.scrollHeight;
+  };
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(fit); for (const el of watch) ro.observe(el); }
+  return fit;
+}
+
 let toastTimer;
 export function toast(msg, ms = 2600) {
   let t = document.getElementById('toast');

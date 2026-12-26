@@ -31,7 +31,7 @@ export function libraryView(root, params, navigate) {
     if (closed) return;
     clear(root);
     const pool = all.filter((c) => levelOf(c) === level);
-    const search = h('input', { class: 'input', placeholder: 'Search player, event, ECO, year…', value: query });
+    const search = h('input', { class: 'input', placeholder: 'Player, event, year…', value: query });
     const list = h('div', { class: 'list' });
     const count = h('span', { class: 'muted small' });
     const render = () => {
@@ -82,7 +82,7 @@ export function libraryView(root, params, navigate) {
   }
 
   function lichessRow(token) {
-    const input = h('input', { class: 'input', placeholder: 'Lichess game link or username', autocapitalize: 'off', autocorrect: 'off' });
+    const input = h('input', { class: 'input', placeholder: 'Game link or username', autocapitalize: 'off', autocorrect: 'off' });
     const btn = h('button', { class: 'btn small accent', title: 'One game from its link, or a player\'s latest 20 games', onclick: async () => {
       if (!input.value.trim()) return toast('Enter a Lichess game link or username');
       btn.disabled = true;
