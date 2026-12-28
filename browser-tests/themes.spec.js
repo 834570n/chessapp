@@ -64,18 +64,19 @@ for (const id of THEME_IDS) {
     await expect(page.locator('.line-kicker')).toBeVisible();
     await look('line-intro');
     await button('Start').click();
-    const mine = lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0);
     await app.asked();
-    await app.move(mine[0]);
+    await app.move(lineMoves(FIRST_LINE)[0]);
     await app.asked(/f3/);
     await look('line-learn');
     await app.tab('today');
     // The end of a line: all of it known, played from memory with one mistake.
-    await app.learned(FIRST_LINE);
+    const known = 'Fried Liver: the king steps back, 7...Ke8'; // your lines fork at its fourth move
+    const all = lineMoves(known).filter((_, i) => i % 2 === 0);
+    await app.learned(known);
     await page.locator('.path-row').first().click();
-    await page.locator('.opening-lines .path-row').first().click();
+    await page.locator('.opening-lines .path-row', { hasText: known }).click();
     await button('From memory').click();
-    for (const [i, m] of mine.entries()) {
+    for (const [i, m] of all.entries()) {
       await app.asked(/What do you play\?$/);
       if (i === 3) { await expect(page.locator('.line-fork')).toBeVisible(); await look('line-fork'); }
       if (i === 1) {
@@ -89,7 +90,7 @@ for (const id of THEME_IDS) {
       if (i === 1) { await look('line-right'); await button('Go on').click(); }
     }
     await app.asked(/What do you play\?$/);
-    await app.move(mine[1]);
+    await app.move(all[1]);
     await expect(page.locator('.line-game')).toBeVisible();
     await expect(page.locator('.line-stars')).toHaveCount(0);
     await look('line-learned');
