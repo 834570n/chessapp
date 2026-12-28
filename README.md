@@ -148,7 +148,7 @@ Edit in the app (Save changes), build lines on the free board and use **Save to 
 
 ## Develop
 
-Both kinds of tests run on every pull request and again before every deploy (`.github/workflows/checks.yml`).
+Both kinds of tests run on every pull request (`.github/workflows/checks.yml`), and again before a deploy unless the same code already passed them in its pull request. That is the case when the branch held all of `main` when it was merged, so merge `main` into a branch first. Run the tests here before pushing: every failed run on GitHub sends an email. On GitHub the browser tests stop after 8 failures.
 
 ```
 npm install

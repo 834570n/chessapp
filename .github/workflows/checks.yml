@@ -1,13 +1,18 @@
 name: Checks
-# Every pull request, and every deploy before it publishes.
+# Every pull request, and every deploy before it publishes (unless that exact code already passed).
 on:
   pull_request:
   workflow_call:
 permissions:
   contents: read
+# A new push to a pull request stops the run for the code it replaces.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
