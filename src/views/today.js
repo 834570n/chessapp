@@ -1,11 +1,12 @@
-// Today tab: one small session, the openings you are learning, and what comes next.
+// Today tab: today's session (reviews, then one whole new line), the openings you are learning,
+// and what comes next.
 import { Chessground } from 'chessground';
 import { h, clear, toast } from '../ui.js';
 import { syncSrsFromChapters, reviewsToday, streakDays } from '../srs.js';
 import { getSetting } from '../db.js';
 import { treeFromMoves, mainline } from '../pgn.js';
-import { PATH, STAGES, loadPath, updatePath, pathCards, todaySession, stageProgress, nextUnit, unit as unitById } from '../path.js';
-
+import { PATH, updatePath, nextUnit, unit as unitById } from '../path.js';
+import { isLearned, lineProgress, loadLines, newMoves, todayPlan } from '../course.js';
 import { loadMistakes, readyMistakes } from '../mistakes.js';
 import { LESSONS, nextLesson } from '../lessons.js';
 import { playLesson } from './lesson.js';
@@ -41,11 +42,11 @@ export function todayView(root, params, navigate) {
 
   async function load() {
     await syncSrsFromChapters();
-    const path = await loadPath();
-    return { ...path, session: todaySession(pathCards(path.units, path.state, { order: path.order }), path.units), log: await getSetting('reviewLog', {}) };
+    const path = await loadLines();
+    return { ...path, plan: todayPlan(path), log: await getSetting('reviewLog', {}) };
   }
 
-  const start = (session) => navigate('drill', { cards: session.cards, title: 'Today', plan: session.idea, back: 'today' });
+  const learn = (line, back = {}) => navigate('drill', { line: line.id, back: 'today', backTo: back });
 
   async function begin(id) {
     await updatePath(id, { paused: false });
@@ -53,53 +54,42 @@ export function todayView(root, params, navigate) {
     show();
   }
 
-  function heroCard({ session, state, units, log }) {
+  function heroCard({ plan, state, lines, log }) {
     const doneToday = reviewsToday(log);
     const streak = streakDays(log);
     const next = nextUnit(state);
-    const parts = [
-      session.reviews ? count(session.reviews, 'review') : '',
-      session.fresh ? count(session.fresh, 'new move') : '',
-      session.idea ? '1 plan' : '',
-    ].filter(Boolean);
-    const opening = session.idea && unitById(session.idea);
+    const { reviews, line } = plan;
+    const due = reviews.reduce((n, r) => n + r.due.length, 0);
     const box = h('div', { class: 'card today-card' },
-      h('h2', {}, session.cards.length ? (doneToday ? 'Another short session' : 'Your session for today') : 'All done for now'),
-      doneToday ? h('p', { class: 'ok' }, `✓ ${count(doneToday, 'position')} practised today${streak > 1 ? `, ${streak} days in a row` : ''}. More is optional.`) : streak ? h('p', { class: 'streak' }, `${count(streak, 'day')} in a row. Practise today to keep it going.`) : '');
-    if (session.cards.length) {
-      box.append(
-        h('p', { class: 'today-parts' }, parts.join(' · ')),
-        opening ? h('p', { class: 'muted' }, `${session.fresh ? 'New moves from' : 'Mostly'}: ${opening.name}. ${opening.when}.`) : '',
-        h('button', { class: `btn accent big`, onclick: () => start(session) }, 'Start'));
-    } else {
-      box.append(h('p', {}, 'Nothing is due, and you have seen every new move you unlocked.'));
-    }
-    if (!session.fresh) {
-      // Out of new moves: the next opening comes before more of the same one.
-      const deeper = [...units].find(([id, e]) => {
-        const s = state[id];
-        return s && !s.paused && s.stage < 3 && stageProgress(e).slice(s.stage).some((x) => x.seen < x.total);
-      });
+      h('h2', {}, due || line ? (doneToday ? 'Another session' : 'Your session for today') : 'All done for now'),
+      doneToday ? h('p', { class: 'ok' }, `✓ ${count(doneToday, 'move')} played from memory today${streak > 1 ? `, ${streak} days in a row` : ''}. More is optional.`) : streak ? h('p', { class: 'streak' }, `${count(streak, 'day')} in a row. Practise today to keep it going.`) : '');
+    if (due || line) {
+      box.append(h('p', { class: 'today-parts' }, [due ? `${count(due, 'move')} to review` : '', line ? '1 new line' : ''].filter(Boolean).join(' · ')));
+      if (line) {
+        const { done, total } = lineProgress(lines.get(line.unit));
+        box.append(h('p', {}, h('b', {}, line.name)), h('p', { class: 'muted' }, `${unitById(line.unit).name}, line ${done + 1} of ${total}. ${line.summary}`));
+      }
+      box.append(h('div', { class: 'btnrow' },
+        h('button', { class: 'btn accent big', onclick: () => navigate('drill', { today: true, back: 'today' }) }, 'Start'),
+        due && line ? h('button', { class: 'btn', onclick: () => learn(line) }, 'Just the new line') : ''));
+    } else box.append(h('p', {}, 'Nothing is due, and you have learned every line of the openings you started.'));
+    // Another opening is offered once the lines to start with are known.
+    const basics = [...lines].filter(([id]) => state[id] && !state[id].paused).flatMap(([, l]) => l).filter((l) => l.group === 'Start here');
+    if (!line || basics.every(isLearned)) {
       box.append(h('div', { class: 'today-next' },
         h('p', {}, next ? `Ready for something new? Next on your path: ${next.name}. ${next.when}.` : 'You have started every opening on the path.'),
-        h('div', { class: 'btnrow' },
-          next ? h('button', { class: 'btn', onclick: () => begin(next.id) }, `Start ${next.name}`) : '',
-          deeper ? h('button', { class: 'btn', onclick: async () => { await updatePath(deeper[0], { stage: state[deeper[0]].stage + 1 }); show(); } }, `Go deeper: ${unitById(deeper[0]).name}`) : '')));
+        next ? h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => begin(next.id) }, `Start ${next.name}`)) : ''));
     }
     return box;
   }
 
-  function stageLine(entry, s) {
-    const p = stageProgress(entry);
-    const i = (s?.stage || 1) - 1;
-    return { text: `Stage ${i + 1}, ${STAGES[i].toLowerCase()}: ${p[i].seen} of ${p[i].total} moves`, ...p[i] };
-  }
+  const lineCount = (lines) => { const { done, total } = lineProgress(lines); return `${done} of ${count(total, 'line')} learned`; };
 
-  const row = (u, entry, s) => {
-    const line = stageLine(entry, s);
+  const row = (u, lines, s) => {
+    const { done, total } = lineProgress(lines);
     return h('button', { class: `row slim path-row ${s?.paused ? 'paused' : ''}`, onclick: () => showOpening(u.id) },
       sideDot(u),
-      h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, u.name), h('span', { class: 'row-sub' }, s ? (s.paused ? 'Paused' : line.text) : u.when), s && !s.paused ? bar(line.seen, line.total) : ''),
+      h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, u.name), h('span', { class: 'row-sub' }, s ? (s.paused ? 'Paused' : lineCount(lines)) : `${u.when} · ${count(total, 'line')}`), s && !s.paused ? bar(done, total) : ''),
       h('span', { class: 'chev' }, '›'));
   };
 
@@ -152,8 +142,8 @@ export function todayView(root, params, navigate) {
     const unfinished = await getSetting('practiceGame', null);
     const mistakes = readyMistakes(await loadMistakes()).length;
     if (destroyed) return;
-    const { units, state } = data;
-    const usable = PATH.filter((u) => units.get(u.id).cards.length);
+    const { lines, state } = data;
+    const usable = PATH.filter((u) => lines.get(u.id).length);
     const started = usable.filter((u) => state[u.id]);
     const ahead = usable.filter((u) => !state[u.id]);
     clear(root).append(
@@ -162,51 +152,48 @@ export function todayView(root, params, navigate) {
       courseCard(lessonsDone),
       playCard(unfinished),
       h('div', { class: 'card' }, h('h2', {}, 'Openings you are learning'),
-        ...started.map((u) => row(u, units.get(u.id), state[u.id]))),
+        ...started.map((u) => row(u, lines.get(u.id), state[u.id]))),
       ahead.length ? h('div', { class: 'card' }, h('h2', {}, 'Later on your path'),
         h('p', { class: 'muted small' }, 'These stay out of your sessions until you start them. You can start any of them now.'),
-        ...ahead.map((u) => row(u, units.get(u.id), null))) : '');
+        ...ahead.map((u) => row(u, lines.get(u.id), null))) : '');
   }
 
-  // One opening on the path: its plan, stages, and pausing.
+  // One opening on the path: its plan and all its lines, and pausing.
   async function showOpening(id) {
-    const { units, state, order } = await load();
+    const { units, state, lines } = await load();
     if (destroyed) return;
     const u = unitById(id);
     const entry = units.get(id);
+    const own = lines.get(id);
     const s = state[id];
-    const progress = stageProgress(entry);
-    const again = () => showOpening(id);
-    const change = async (c) => { await updatePath(id, c); again(); };
-    // Practise this opening alone: its due positions, then its new ones.
-    const own = pathCards(new Map([[id, entry]]), { [id]: { stage: s?.stage || 1, paused: false } }, { order });
-    const cards = [...own.due.slice(0, 10), ...own.fresh.slice(0, 5).map((f) => f.card)];
-    const learn = async () => {
+    const next = own.find((l) => !isLearned(l));
+    const due = entry.cards.some((c) => c.seen && c.due <= Date.now());
+    const change = async (c) => { await updatePath(id, c); showOpening(id); };
+    const go = async () => {
       if (!s || s.paused) await updatePath(id, { paused: false });
-      navigate('drill', { cards, title: u.name, plan: id, back: 'today' });
+      navigate('drill', { unit: id, back: 'today', backTo: { opening: id } });
+    };
+    const groups = [...new Set(own.map((l) => l.group))];
+    const lineRow = (l) => {
+      const left = newMoves(l);
+      const started = left && l.own.length - left > 2 && left < l.own.length;
+      return h('button', { class: 'row slim path-row', onclick: () => learn(l, { opening: id }) },
+        h('span', { class: `lesson-num ${left ? '' : 'done'}`, 'aria-label': left ? '' : 'Learned' }, left ? String(own.indexOf(l) + 1) : '✓'),
+        h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, l.name), h('span', { class: 'row-sub' }, started ? `${count(left, 'new move')}. ${l.summary}` : l.summary)),
+        h('span', { class: 'chev' }, '›'));
     };
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: show }, '‹ Today')),
       h('div', { class: 'section-head' }, h('h2', {}, sideDot(u), ` ${u.name}`), h('div', { class: 'muted' }, `${u.when}.`),
         h('div', { class: 'btnrow' },
-          cards.length ? h('button', { class: 'btn accent', onclick: learn }, s && !s.paused ? 'Practise now' : s ? 'Resume and practise' : 'Start learning') : '',
+          next || due ? h('button', { class: 'btn accent', onclick: go }, s?.paused ? 'Resume and practise' : !s ? 'Start learning' : due ? 'Practise now' : 'Learn the next line') : '',
           u.guide ? h('button', { class: 'btn', onclick: () => navigate('study', { guide: u.guide, back: 'today' }) }, 'Read the guide') : '',
           entry.chapterIds.length ? h('button', { class: 'btn', onclick: () => navigate('play', { opening: id }) }, 'Play it') : '',
           s ? h('button', { class: 'btn', onclick: () => change({ paused: !s.paused }) }, s.paused ? 'Resume' : 'Pause') : ''),
-        s?.paused ? h('p', { class: 'muted small' }, 'Paused: no new moves and no reviews. Your progress is kept.') : ''),
+        s?.paused ? h('p', { class: 'muted small' }, 'Paused: no new lines and no reviews. Your progress is kept.') : ''),
       h('div', { class: 'card' }, planCard(u)),
-      h('div', { class: 'card' }, h('h2', {}, 'Stages'),
-        ...STAGES.map((name, i) => {
-          const p = progress[i];
-          if (!p.total) return '';
-          const open = !!s && s.stage > i;
-          const isNext = s && s.stage === i;
-          return h('div', { class: `stage-row ${open ? '' : 'locked'}` },
-            h('div', { class: 'cp-head' }, h('b', {}, `${i + 1}. ${name}`), h('span', { class: 'muted small' }, `${p.seen} of ${p.total}`)),
-            open ? bar(p.seen, p.total) : h('p', { class: 'muted small' }, 'Not in your sessions yet.'),
-            isNext ? h('button', { class: 'btn small', onclick: () => change({ stage: i + 1 }) }, 'Add this stage') : '',
-            open && i > 0 && s.stage === i + 1 ? h('button', { class: 'btn small', onclick: () => change({ stage: i }) }, 'Leave this stage out') : '');
-        })));
+      h('div', { class: 'card opening-lines' }, h('h2', {}, `Lines: ${lineCount(own)}`), bar(lineProgress(own).done, own.length),
+        ...groups.flatMap((g) => [h('h3', {}, g), ...own.filter((l) => l.group === g).map(lineRow)])));
     window.scrollTo(0, 0);
   }
 

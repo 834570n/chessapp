@@ -14,7 +14,7 @@ import { GROUPS, SECTIONS, section, ancestors, children, sectionsOnLine, section
 import { Chessground } from 'chessground';
 import { loadSectionIndex } from '../sectionIndex.js';
 import { loadGuides, linesInSection } from '../guides.js';
-import { prepareGuideDrill } from '../guideDrills.js';
+import { isLearned, loadLines } from '../course.js';
 import { loadBook } from '../book.js';
 import { loadOpenings } from '../openings.js';
 import { bookContents, BookPage } from './book.js';
@@ -120,24 +120,25 @@ export function studyView(root, params, navigate) {
     } catch (e) { root.append(h('div', { class: 'empty' }, e.message)); }
   }
 
-  // Learn and drill the moves in some of a guide's lines. Moves the repertoire lacks are added
-  // to it; where it already plays something else, the guide is for reading.
-  async function drillGuide(guide, lines) {
-    const { keys, missing, conflicts } = await prepareGuideDrill(guide, lines);
-    const clash = conflicts[0];
-    if (!keys.length) {
-      return toast(clash ? `Not added: your drills play ${clash.expected.join(' or ')} where this guide plays ${clash.san}. Both can't be the right answer.` : 'This line has no moves to drill.', 7000);
-    }
-    if (clash) toast(`Some lines were left out: your drills play ${clash.expected.join(' or ')} where the guide plays ${clash.san}.`, 6000);
-    else if (missing.length) toast('Added to your drills');
-    navigate('drill', { keys, guide: guide.id, title: lines.length === 1 ? lines[0].name : guide.name });
+  // Learn the lines of a guide: the one given, or the first that isn't learned yet.
+  async function drillGuide(guide, only) {
+    try {
+      const { lines } = await loadLines();
+      const own = [...lines.values()].flat().filter((l) => l.guide === guide.id && l.side === guide.side);
+      if (!own.length) { toast('This guide is for reading: your repertoire plays another opening here.', 5000); return; }
+      const line = only ? own.find((l) => l.name === only.name) || own.find((l) => contains(l, only)) : own.find((l) => !isLearned(l)) || own[0];
+      if (!line) { toast('Your chapters play another move early in this line, so it has no lesson.', 5000); return; }
+      navigate('drill', { line: line.id, back: 'study', backTo: { guide: guide.id } });
+    } catch (e) { toast(e.message, 5000); }
   }
+  // A short line can be the start of a longer one, which then teaches it.
+  const contains = (l, line) => line.steps.slice(1).every((s, i) => l.sans[i] === s.san);
 
   function showGuide(guide, back = showList) {
     if (board) { board.destroy(); board = null; }
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, '‹ Back')),
-      guidePage(guide, { play: (g, line, ply) => playGuide(g, line, ply, () => showGuide(guide, back)), drill: (lines) => drillGuide(guide, lines) }));
+      guidePage(guide, { play: (g, line, ply) => playGuide(g, line, ply, () => showGuide(guide, back)), drill: (line) => drillGuide(guide, line) }));
     window.scrollTo(0, 0);
   }
 
@@ -148,7 +149,7 @@ export function studyView(root, params, navigate) {
     window.scrollTo(0, 0);
     const player = board = new GuidePlayer(host, guide, line, ply, {
       exit: () => back(),
-      drill: (lines) => drillGuide(guide, lines),
+      drill: (line) => drillGuide(guide, line),
       analyse: (tree) => openExplore(tree, 'end', () => playGuide(guide, player.line, player.ply, back)),
     });
   }
@@ -249,7 +250,7 @@ export function studyView(root, params, navigate) {
         h('div', { class: 'muted small' }, `${t.cards} positions · ${t.learned} learned`),
         t.cards ? h('div', { class: 'progress' }, h('div', { style: { width: `${(100 * t.learned) / t.cards}%` } })) : '',
         h('div', { class: 'btnrow' },
-          t.cards ? h('button', { class: 'btn small accent', onclick: (e) => { e.stopPropagation(); navigate('drill', { section: s.id }); } }, t.due ? `Drill ${t.due} due` : 'Drill') : '',
+          t.cards ? h('button', { class: 'btn small accent', onclick: (e) => { e.stopPropagation(); navigate('drill', { section: s.id }); } }, t.due ? `Review ${t.due}` : 'Learn') : '',
           h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); showSection(s.id); } }, 'Open')));
     });
 
@@ -338,7 +339,7 @@ export function studyView(root, params, navigate) {
         guide ? h('button', { class: 'btn small accent', onclick: () => showGuide(guide, back) }, 'Walk through') : '',
         h('button', { class: 'btn small', title: 'This opening’s lines in chess notation', onclick: () => showBookPage(id, { back }) }, 'Table'),
         h('button', { class: 'btn small', onclick: () => openExplore(parseGame(`${s.moves} *`).root, 'end', back) }, 'Explore'),
-        t.cards ? h('button', { class: 'btn small accent', onclick: () => navigate('drill', { section: id }) }, t.due ? `Drill (${t.due} due)` : 'Drill') : '',
+        t.cards ? h('button', { class: 'btn small accent', onclick: () => navigate('drill', { section: id }) }, t.due ? `Review (${t.due} due)` : 'Learn lines') : '',
         menu([
           newHere('white', 'New White chapter here…'),
           newHere('black', 'New Black chapter here…'),
@@ -579,7 +580,7 @@ export function studyView(root, params, navigate) {
     if (startFen) walkTree(tree, (n) => { if (!start && fenKey(n.fen) === fenKey(startFen)) start = n; });
     const gapsEl = h('div');
     const gapsBtn = h('button', { class: 'btn small', onclick: () => runGaps(ch, gapsEl, gapsBtn) }, 'Find gaps');
-    const lessonBtn = h('button', { class: 'btn small', onclick: () => navigate('drill', { lessonChapter: ch.id }) }, ch.kind === 'plan' ? 'Lesson' : 'Drill');
+    const lessonBtn = h('button', { class: 'btn small', onclick: () => navigate('drill', { lessonChapter: ch.id }) }, 'Play through');
     root.append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', 'data-back': true, onclick: () => { if (canLeave()) back(); } }, '‹ Back'),
       h('div', { class: 'spacer' }),

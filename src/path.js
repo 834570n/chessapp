@@ -1,41 +1,36 @@
-// The learning path: which openings to learn, in what order, and how much of each. An opening
-// is started, paused or still to come, and is learned in three stages. Only the current stage
-// of started openings gives new drill positions; reviews go on unless an opening is paused.
+// The learning path: which openings to learn and in what order. An opening is started, paused or
+// still to come. Started openings give new lines to learn (src/course.js); reviews go on unless an
+// opening is paused.
 import { ancestors, section } from './openingMap.js';
-import { learnOrder } from './learnOrder.js';
 import { getSetting, setSetting, allChapters, allSrs } from './db.js';
 import { loadSectionIndex } from './sectionIndex.js';
 
-export const STAGES = ['First moves', 'Common variations', 'Deeper lines'];
-const FIRST_PLIES = 12; // the first two stages end at move six
-
-// sections: the map sections an opening covers, with everything below them. `first` are those
-// taught in stage 1 (all of them if left out).
+// sections: the map sections an opening covers, with everything below them.
 // plan: what to do once the opening is over, shown on the position after `moves`.
 export const PATH = [
   {
-    id: 'italian', side: 'white', name: 'Italian Game', when: 'You play 1.e4 and Black answers 1...e5', sections: ['italian'], first: ['twoknights', 'evans'], guide: 'italian',
+    id: 'italian', side: 'white', name: 'Italian Game', when: 'You play 1.e4 and Black answers 1...e5', sections: ['italian'], guide: 'italian',
     plan: {
       moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O Re1 d6 c3', shapes: [['b1', 'd2', 'green'], ['d2', 'f1', 'green'], ['f1', 'g3', 'green'], ['d3', 'd4', 'blue']],
       text: 'Your king is safe and e4 is protected. Bring the last knight to d2, then f1 and g3. Push d4 when your pieces are ready for the centre to open.',
     },
   },
   {
-    id: 'italianblack', side: 'black', name: 'Italian Game as Black', when: 'White plays 1.e4 and goes for f7', sections: ['italian', 'qh5'], first: ['giuoco'], guide: 'italianblack',
+    id: 'italianblack', side: 'black', name: 'Italian Game as Black', when: 'White plays 1.e4 and goes for f7', sections: ['italian', 'qh5'], guide: 'italianblack',
     plan: {
       moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6', shapes: [['c5', 'a7', 'green'], ['c8', 'e6', 'blue']],
       text: 'Tuck the bishop away on a7, where White cannot chase it. Then offer a trade with ...Be6, because the c4 bishop is White’s best attacker.',
     },
   },
   {
-    id: 'kid', side: 'black', name: 'King’s Indian Defence', when: 'White plays 1.d4 and 2.c4', sections: ['kid'], first: ['kid-classical'], guide: 'kid',
+    id: 'kid', side: 'black', name: 'King’s Indian Defence', when: 'White plays 1.d4 and 2.c4', sections: ['kid'], guide: 'kid',
     plan: {
       moves: 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7', shapes: [['f7', 'f5', 'green'], ['f6', 'd7', 'blue'], ['c4', 'c5', 'red']],
       text: 'The centre is locked, so play on the side where your pawns point: move the f6 knight and push ...f5 at White’s king. White will push c5 on the other side, so every move counts.',
     },
   },
   {
-    id: 'london', side: 'black', name: 'London and other quiet systems', when: 'White plays 1.d4 without 2.c4', sections: ['london', 'jobava', 'trompowsky', 'd4-systems'], first: ['london'], guide: 'london',
+    id: 'london', side: 'black', name: 'London and other quiet systems', when: 'White plays 1.d4 without 2.c4', sections: ['london', 'jobava', 'trompowsky', 'd4-systems'], guide: 'london',
     plan: {
       moves: 'd4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O Nh5', shapes: [['h5', 'f4', 'green'], ['e7', 'e5', 'blue']],
       text: 'The same set-up as the King’s Indian. Chase the f4 bishop with your knight, then aim for ...e5 to take your share of the centre.',
@@ -84,21 +79,21 @@ export const PATH = [
     },
   },
   {
-    id: 'blackopen', side: 'black', name: 'Other tries after 1.e4 e5', when: 'White plays a quiet move such as 2.d3, or 2.Nc3, 2.f4, 2.Bc4, 2.d4', sections: ['quiet', 'vienna', 'kingsgambit', 'bishops', 'centergame', 'ponziani'], first: ['quiet', 'vienna', 'kingsgambit', 'bishops'],
+    id: 'blackopen', side: 'black', name: 'Other tries after 1.e4 e5', when: 'White plays a quiet move such as 2.d3, or 2.Nc3, 2.f4, 2.Bc4, 2.d4', sections: ['quiet', 'vienna', 'kingsgambit', 'bishops', 'centergame', 'ponziani'],
     plan: {
       moves: 'e4 e5 Nc3 Nf6 f4 d5', shapes: [['d5', 'e4', 'green']],
       text: 'When White leaves the main road, develop and look for ...d5. Hitting the centre is the best answer to an early f-pawn push.',
     },
   },
   {
-    id: 'whiteopen', side: 'white', name: 'Other answers after 1.e4 e5', when: 'Black avoids 2...Nc6', sections: ['petrov', 'philidor', 'weaksecond', 'latvian', 'elephant'], first: ['philidor', 'petrov', 'weaksecond'],
+    id: 'whiteopen', side: 'white', name: 'Other answers after 1.e4 e5', when: 'Black avoids 2...Nc6', sections: ['petrov', 'philidor', 'weaksecond', 'latvian', 'elephant'],
     plan: {
       moves: 'e4 e5 Nf3 d6 d4', shapes: [['d4', 'e5', 'green'], ['f1', 'c4', 'blue']],
       text: 'If Black plays slowly, take the centre with d4 and develop with the bishop to c4. Your pieces get more room than Black’s.',
     },
   },
   {
-    id: 'whiteother', side: 'white', name: 'Rarer answers to 1.e4', when: 'Black plays 1...d6, 1...g6, 1...Nf6 or something odd', sections: ['pirc', 'modern', 'alekhine', 'nimzowitsch'], first: ['pirc', 'modern', 'alekhine'],
+    id: 'whiteother', side: 'white', name: 'Rarer answers to 1.e4', when: 'Black plays 1...d6, 1...g6, 1...Nf6 or something odd', sections: ['pirc', 'modern', 'alekhine', 'nimzowitsch'],
     plan: {
       moves: 'e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7 Qd2', shapes: [['e3', 'h6', 'green'], ['h2', 'h4', 'blue']],
       text: 'Queen and bishop line up for Bh6, which trades the bishop that guards Black’s king. Castle queenside and push the h-pawn.',
@@ -126,47 +121,25 @@ export function unitOf(side, sectionId) {
 }
 
 // Pure. `sectionOf` maps chapter ids to map sections. Returns, for every opening on the path,
-// {unit, cards, stage(card), chapterIds}: a position belongs to each opening that reaches it.
+// {unit, cards, chapterIds}: a position belongs to each opening that reaches it.
 export function buildUnits({ chapters, cards, sectionOf }) {
-  const out = new Map(PATH.map((u) => [u.id, { unit: u, cards: [], chapterIds: [], stageOf: new Map() }]));
+  const out = new Map(PATH.map((u) => [u.id, { unit: u, cards: [], chapterIds: [] }]));
   const place = new Map();
   for (const c of chapters) {
     if (c.kind !== 'repertoire') continue;
     const u = unitOf(c.orientation === 'black' ? 'black' : 'white', sectionOf.get(c.id));
     out.get(u.id).chapterIds.push(c.id);
-    place.set(c.id, u);
+    place.set(c.id, u.id);
   }
   for (const card of cards) {
-    for (const id of card.chapterIds || [card.chapterId]) {
-      const u = place.get(id);
-      if (!u) continue;
-      const e = out.get(u.id);
-      const s = stageIn(u, card, sectionOf.get(id));
-      if (!e.stageOf.has(card.key)) e.cards.push(card);
-      e.stageOf.set(card.key, Math.min(s, e.stageOf.get(card.key) ?? 3));
-    }
+    const ids = new Set((card.chapterIds || [card.chapterId]).map((id) => place.get(id)).filter(Boolean));
+    for (const id of ids) out.get(id).cards.push(card);
   }
   return out;
 }
 
-function stageIn(u, card, sectionId) {
-  if (card.ply >= FIRST_PLIES) return 3;
-  const first = !u.first || u.first.some((id) => id === sectionId || ancestors(sectionId || '').some((a) => a.id === id));
-  return card.trunk && first ? 1 : 2;
-}
-
-// Progress of an opening: positions seen and in total for each stage.
-export function stageProgress(entry) {
-  const out = STAGES.map(() => ({ seen: 0, total: 0 }));
-  for (const c of entry.cards) {
-    const s = out[entry.stageOf.get(c.key) - 1];
-    s.total++;
-    if (c.seen) s.seen++;
-  }
-  return out;
-}
-
-// Which openings are started: {[id]: {stage, paused}}. Without a saved path, it is the openings
+// Which openings are started: {[id]: {stage, paused, at}}. `stage` is no longer used; older copies
+// of the app that sync with this one still read it. Without a saved path, it is the openings
 // already begun in the drills, or else the first one. A position that several openings share
 // counts for the first of them only.
 export function defaultPath(units) {
@@ -179,12 +152,11 @@ export function defaultPath(units) {
   return Object.keys(state).length ? state : { [PATH[0].id]: { stage: 1, paused: false } };
 }
 
-// Reviews due and new positions, best first. A paused opening's reviews wait, unless a started
-// opening needs the same position.
-export function pathCards(units, state, { now = Date.now(), order = () => () => 0, side = null } = {}) {
+// The positions due for review, most overdue first. A paused opening's reviews wait, unless a
+// started opening needs the same position. `side` picks the openings you play as one colour.
+export function pathReviews(units, state, { now = Date.now(), side = null } = {}) {
   const active = new Set();
   const paused = new Set();
-  const fresh = new Map();
   const all = new Map();
   for (const [id, e] of units) {
     if (side && e.unit.side !== side) continue;
@@ -193,26 +165,8 @@ export function pathCards(units, state, { now = Date.now(), order = () => () => 
       if (state[id]?.paused) paused.add(c.key);
       else if (state[id]) active.add(c.key);
     }
-    if (!state[id] || state[id].paused) continue;
-    // One opening at a time, one stage at a time.
-    const cmp = order(e.chapterIds);
-    e.cards.filter((c) => !c.seen && e.stageOf.get(c.key) <= state[id].stage)
-      .sort((a, b) => e.stageOf.get(a.key) - e.stageOf.get(b.key) || cmp(a, b))
-      .forEach((c) => { if (!fresh.has(c.key)) fresh.set(c.key, id); });
   }
-  const due = [...all.values()].filter((c) => c.seen && c.due <= now && (active.has(c.key) || !paused.has(c.key))).sort((a, b) => a.due - b.due);
-  return { due, fresh: [...fresh].map(([key, id]) => ({ card: all.get(key), unit: id })) };
-}
-
-export const TODAY = { reviews: 10, fresh: 5 };
-
-// Today's session: a few reviews, a few new positions and the opening whose plan closes it.
-export function todaySession({ due, fresh }, units) {
-  const news = fresh.slice(0, TODAY.fresh);
-  const reviews = due.slice(0, TODAY.reviews);
-  let idea = news[0]?.unit || null;
-  if (!idea && reviews.length) idea = [...units].find(([, e]) => e.stageOf.has(reviews.at(-1).key))?.[0] || null;
-  return { cards: [...reviews, ...news.map((f) => f.card)], reviews: reviews.length, fresh: news.length, idea };
+  return [...all.values()].filter((c) => c.seen && c.due <= now && (active.has(c.key) || !paused.has(c.key))).sort((a, b) => a.due - b.due);
 }
 
 // The opening to start next: the first on the path that isn't started.
@@ -226,12 +180,10 @@ export async function loadPath() {
   const units = buildUnits({ chapters, cards: await allSrs(), sectionOf });
   let state = await getSetting('openingPath', null);
   if (!state) { state = defaultPath(units); await setSetting('openingPath', state, { stamp: false }); }
-  const orderOf = new Map(chapters.map((c, i) => [c.id, c.order ?? i]));
-  const order = (chapterIds) => learnOrder({ sectionOf, orderOf, chapterIds });
-  return { units, state, order };
+  return { units, state };
 }
 
-// Start an opening, or change its stage or pause it.
+// Start, pause or resume an opening, or note that you worked on it (`at`).
 export async function updatePath(id, change) {
   const { state } = await loadPath();
   const next = { ...state, [id]: { stage: 1, paused: false, ...state[id], ...change, at: Date.now() } };

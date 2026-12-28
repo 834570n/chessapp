@@ -1,0 +1,366 @@
+// Plays whole lines of an opening on the board. A new line is taught from its first move to its
+// last (each move with its reason), then played back from memory; a line due for review is only
+// played from memory. Every answer from memory goes to the position's drill card.
+import { Chessground } from 'chessground';
+import { Chess } from 'chess.js';
+import { h, clear, toast, remeasureOnTouch } from '../ui.js';
+import { ICONS } from '../icons.js';
+import { getSetting, getSrs, putSrs, setSetting } from '../db.js';
+import { cardMoves, grade, legalDests, logReview, noteMistake } from '../srs.js';
+import { engine } from '../engine.js';
+import { verdict } from '../book.js';
+import { richText } from '../glossary.js';
+import { isPromotion, pickPromotion } from '../promotion.js';
+import { whyWrong } from '../why.js';
+import { lineSteps, loadCourse, newMoves, prepareLine, sayMove, withMarks } from '../course.js';
+import { LineRun, learnStages, reviewStages } from '../lineRun.js';
+import { mainline, treeFromMoves } from '../pgn.js';
+import { updatePath } from '../path.js';
+import '../line.css';
+
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const PAUSE = { known: 280, reply: 550, right: 750, read: 1500 };
+const surname = (name) => name.split(',')[0].trim();
+const sideName = (white) => (white ? 'White' : 'Black');
+
+// items: [{line, kind: 'learn' | 'review', until}], played one after the other. nextAfter(line)
+// gives the line to offer once a new one is learned: {line, place} or null.
+export function playLines(root, items, { back = '‹ Back', leave, nextAfter = async () => null, navigate, finished = '' }) {
+  let destroyed = false;
+  let engineBusy = false;
+  const timers = new Set();
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
+  const stopTimers = () => { for (const t of timers) clearTimeout(t); timers.clear(); };
+
+  const host = h('div', { class: 'cg-board-host' });
+  const bar = h('div', { class: 'line-progress', role: 'progressbar', 'aria-label': 'This line', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i'));
+  const evalBar = h('div', { class: 'line-eval' }, h('i'), h('span'));
+  const title = h('span', { class: 'muted play-title' });
+  const text = h('div', { class: 'line-text play-text' });
+  const ask = h('div', { class: 'line-ask', 'aria-live': 'polite' });
+  const controls = h('div', { class: 'btnrow play-controls' });
+  const screen = h('div', { class: 'study-grid play-screen line-screen' },
+    h('div', { class: 'board-col' }, bar, evalBar, h('div', { class: 'cg-wrap-outer' }, host)),
+    h('div', { class: 'side-col' }, text, ask, controls));
+  clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => leave() }, back), h('div', { class: 'spacer' }), title), screen);
+  const cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false } });
+  remeasureOnTouch(host, cg);
+  const onKey = (e) => {
+    if (e.key === 'ArrowLeft') controls.querySelector('[data-step="-1"]')?.click();
+    else if (e.key === 'ArrowRight') controls.querySelector('[data-step="1"]')?.click();
+  };
+  window.addEventListener('keydown', onKey);
+  window.scrollTo(0, 0);
+
+  const answered = new Set(); // positions already found from memory in this session
+  let n = -1;
+  let tally = { right: 0, asked: 0 };
+
+  // ---- The board ---------------------------------------------------------------------------
+
+  const place = (steps, side, ply, { shapes = [], badge = '', movable = null } = {}) => {
+    const s = steps[ply];
+    const turn = s.fen.split(' ')[1] === 'w' ? 'white' : 'black';
+    const marks = s.mark || badge ? [{ orig: s.to, label: { text: s.mark ? '?' : badge, fill: s.mark ? '#e68f00' : '#15781B' } }] : [];
+    cg.set({
+      fen: s.fen, orientation: side, turnColor: turn, lastMove: s.uci ? [s.from, s.to] : undefined, check: /[+#]/.test(s.san || '') ? turn : false,
+      drawable: { autoShapes: [...shapes, ...marks] },
+      movable: movable ? { color: side, dests: legalDests(s.fen), events: { after: movable } } : { color: undefined, dests: new Map(), events: { after: undefined } },
+    });
+    showEval(s.cp ?? (ply === 0 ? 20 : null));
+  };
+  const showEval = (cp) => {
+    evalBar.hidden = cp === null;
+    if (cp === null) return;
+    const v = verdict(cp);
+    evalBar.firstChild.style.width = `${100 / (1 + Math.exp(-cp / 220))}%`;
+    evalBar.lastChild.textContent = v.score.replace('-', '−');
+    evalBar.setAttribute('aria-label', v.text);
+    evalBar.title = v.text;
+  };
+  const showProgress = (p) => { bar.firstChild.style.width = `${Math.round(100 * p)}%`; bar.setAttribute('aria-valuenow', Math.round(100 * p)); };
+  const say = (...parts) => { clear(text).append(...parts); text.scrollTop = 0; };
+  const line2 = (label, body, cls = '') => h('p', { class: cls }, label ? h('b', {}, `${label} `) : '', ...richText(body));
+
+  // ---- One line ----------------------------------------------------------------------------
+
+  function start(index) {
+    n = index;
+    stopTimers();
+    const item = items[n];
+    if (!item) { finishAll(); return; }
+    const { line } = item;
+    title.textContent = line.name;
+    showProgress(0);
+    if (item.kind === 'learn') { intro(item); return; }
+    const own = line.own.map((o) => ({ ply: o.at + 1, seen: !!o.card?.seen }));
+    const skip = new Set(line.own.filter((o) => !o.card?.seen || answered.has(o.card.key)).map((o) => o.at + 1));
+    const last = item.until + 1;
+    skip.delete(last);
+    play(item, line, reviewStages(own, { until: last, skip }));
+  }
+
+  // Where the line leads, before it starts.
+  function intro(item) {
+    const { line } = item;
+    const steps = withMarks(lineSteps(line), line.side);
+    const fresh = newMoves(line);
+    const known = line.own.findIndex((o) => !o.card?.seen);
+    const ready = prepareLine(line); // the drill cards of its moves, while you read
+    ready.catch(() => {});
+    place(steps, line.side, steps.length - 1);
+    say(h('div', { class: 'line-kicker' }, fresh ? 'New line' : 'You know this line', ` · you play ${sideName(line.side === 'white')}`), h('h2', {}, line.name), line2('', line.summary),
+      h('p', { class: 'muted' }, !fresh ? 'Play it from memory, or go through it again with the explanations.'
+        : `${count(line.own.length, 'move')} of yours${known > 0 ? `; you know the first ${known === 1 ? 'one' : known}` : ''}. This is where it leads.`));
+    clear(ask);
+    const go = async (again) => {
+      for (const b of controls.querySelectorAll('button')) b.disabled = true;
+      let full;
+      try { full = await ready; } catch (e) { toast(`This line could not be prepared: ${e.message}`, 6000); leave(); return; }
+      if (destroyed) return;
+      play(item, full, learnStages(full.own.map((o) => ({ ply: o.at + 1, seen: again ? false : !!o.card?.seen }))));
+    };
+    clear(controls).append(fresh ? h('button', { class: 'btn accent', onclick: () => go(false) }, 'Start')
+      : h('button', { class: 'btn accent', onclick: () => go(false) }, 'From memory'), fresh ? '' : h('button', { class: 'btn', onclick: () => go(true) }, 'Teach me again'));
+  }
+
+  function play(item, line, stages) {
+    const steps = withMarks(lineSteps(line), line.side);
+    const { side } = line;
+    const run = new LineRun(stages);
+    const cards = new Map(line.own.map((o) => [o.at + 1, o.card?.key]));
+    const white = side === 'white';
+    let at = 0; // the position reached
+    let open = 0; // the ply of the question on the board, 0 while there is none
+
+    const save = async (ply, g) => {
+      const card = cards.get(ply) && await getSrs(cards.get(ply));
+      if (!card) return;
+      await grade(card, g);
+      if (g !== 'again') answered.add(card.key);
+    };
+
+    const advance = () => {
+      if (destroyed) return;
+      const step = run.next();
+      if (!step) { done(item, line, steps, run); return; }
+      if (step.stage) { stage(step.stage); return; }
+      if (step.how === 'auto') { auto(step.ply); return; }
+      question(step);
+    };
+
+    const stage = (s) => {
+      if (s.start !== null && s.start !== at) { at = s.start; place(steps, side, at); }
+      const head = { part: ['Now you', 'Play those moves again without the explanations.'], recall: run.stage ? ['From memory', 'The whole line from the first move. Hint is there if you need it.'] : null, repair: ['Once more', 'The moves you missed.'] }[s.kind];
+      if (!head) { later(advance, 350); return; }
+      say(h('h2', {}, head[0]), h('p', {}, head[1]));
+      clear(ask); clear(controls);
+      later(advance, PAUSE.read);
+    };
+
+    // A move that is played out: your opponent's, or one of yours you know well.
+    const auto = (ply) => {
+      at = ply;
+      place(steps, side, at, { shapes: [] });
+      const upcoming = run.stages[run.stage].moves[run.at];
+      later(advance, upcoming && upcoming.how !== 'auto' ? PAUSE.reply : PAUSE.known);
+    };
+
+    const question = ({ ply, how }) => {
+      if (at !== ply - 1) at = ply - 1;
+      const step = steps[ply];
+      const prev = steps[ply - 1];
+      const teaching = how === 'learn';
+      let clean = true;
+      let tries = 0;
+      let hints = 0;
+      let over = false;
+      open = ply;
+      const reset = () => place(steps, side, ply - 1, { shapes: shapes(), movable: onMove });
+      const arrow = { orig: step.from, dest: step.to, brush: 'green' };
+      const shapes = () => (hints > 1 || (teaching && hints) ? [arrow] : hints ? [{ orig: step.from, brush: 'green' }] : teaching ? prev.shapes : []);
+
+      const theirs = ply > 1 ? `${sideName(!white)} played ${prev.number}${prev.san}${prev.mark}.` : '';
+      if (teaching) {
+        say(ply > 1 ? line2(prev.text ? '' : theirs, prev.text, prev.mark ? 'theirs slip' : 'theirs') : '', step.text ? line2('', step.text) : '');
+        clear(ask).append(h('b', {}, `${sayMove(step)}.`));
+      } else {
+        say(theirs ? h('p', { class: 'theirs' }, theirs) : '');
+        clear(ask).append(h('b', {}, how === 'warm' ? 'You know this one. Your move?' : 'What do you play?'));
+      }
+
+      const hint = () => {
+        if (over) return;
+        hints++;
+        if (!teaching) clean = false;
+        reset();
+        if (!teaching && hints === 1) clear(ask).append(h('b', {}, `Move the ${sayPiece(step)} on ${step.from}.`));
+        if (hints > 1 || teaching) { clear(ask).append(h('b', {}, `${sayMove(step)}.`)); hintBtn.disabled = true; }
+      };
+      const hintBtn = h('button', { class: 'btn', onclick: hint }, 'Hint');
+
+      const onMove = async (from, to) => {
+        const fen = steps[ply - 1].fen;
+        const promotion = isPromotion(fen, from, to) ? await pickPromotion(side) : undefined;
+        if (promotion === null) { reset(); return; }
+        const mv = new Chess(fen).move({ from, to, promotion });
+        const uci = mv.from + mv.to + (mv.promotion || '');
+        if (uci !== step.uci) {
+          const card = line.own.find((o) => o.at === ply - 1).card;
+          if (card && cardMoves(card).some((m) => m.uci === uci)) another(mv); else wrong(mv, fen);
+          return;
+        }
+        over = true;
+        open = 0;
+        if (engineBusy) { engine.stop('line'); engineBusy = false; }
+        at = ply;
+        run.answered({ ply, how }, clean);
+        showProgress(run.progress);
+        place(steps, side, ply, { shapes: step.shapes, badge: '✓' });
+        hintBtn.disabled = true;
+        const fromMemory = how !== 'learn' && how !== 'warm';
+        if (fromMemory) {
+          if (!clean && how !== 'repair') await save(ply, 'again');
+          else await save(ply, 'good');
+          if (how !== 'repair' && run.stages[run.stage].kind !== 'part') await setSetting('reviewLog', logReview(await getSetting('reviewLog', {})));
+        }
+        if (destroyed) return;
+        if (!teaching) {
+          clear(ask).append(h('b', { class: 'ok' }, `✓ ${step.number}${step.san}`));
+          if (step.text) say(line2('', step.text));
+        }
+        // A missed move stays on the board until you have read why it is right.
+        if (!clean && !teaching) { clear(controls).append(h('button', { class: 'btn accent', onclick: advance }, 'Go on')); return; }
+        later(advance, PAUSE.right);
+      };
+
+      // Another move of your repertoire is right too, but it belongs to another line.
+      const another = (mv) => {
+        later(() => { if (open === ply) reset(); }, 450);
+        clear(ask).append(`${mv.san} is good too, but this line goes another way. `, h('b', {}, `${sayMove(step)}.`));
+      };
+
+      const wrong = async (mv, fen) => {
+        tries++;
+        later(() => { if (open === ply) reset(); }, 450);
+        if (teaching) { clear(ask).append(h('span', { class: 'bad' }, `That was ${mv.san}. `), h('b', {}, `${sayMove(step)}.`)); return; }
+        const first = clean;
+        clean = false;
+        if (tries > 1) { hints = 2; hintBtn.disabled = true; clear(ask).append(h('b', {}, `${sayMove(step)}.`)); }
+        const reason = h('p', { class: 'muted' }, `Checking ${mv.san}…`);
+        say(h('p', { class: 'bad' }, `✗ ${mv.san} isn’t the move here.${tries > 1 ? ' Follow the arrow.' : ' Try again.'}`), reason);
+        if (first && cards.get(ply)) { const card = await getSrs(cards.get(ply)); if (card) await putSrs(noteMistake(card, mv.san)); }
+        engineBusy = true;
+        const why = await whyWrong(fen, mv, 'line');
+        if (!reason.isConnected) return;
+        if (why) { reason.textContent = why; reason.className = ''; } else reason.remove();
+      };
+
+      // Look back at what was played, and return to the question.
+      let look = ply - 1;
+      const look2 = (d) => {
+        if (over) return;
+        const to = Math.min(ply - 1, Math.max(0, look + d));
+        if (to === look) return;
+        if (look === ply - 1) saved = [[...text.childNodes], [...ask.childNodes]];
+        look = to;
+        prevBtn.disabled = look === 0;
+        nextBtn.disabled = look === ply - 1;
+        hintBtn.disabled = look !== ply - 1 || hints > 1 || (teaching && hints > 0);
+        if (look === ply - 1) { reset(); say(...saved[0]); clear(ask).append(...saved[1]); return; }
+        const s = steps[look];
+        place(steps, side, look, { shapes: s.shapes });
+        say(look ? line2('', s.text) : h('p', {}, 'The starting position.'));
+        clear(ask).append(h('b', {}, look ? `${s.number}${s.san}${s.mark}` : 'Start'));
+      };
+      let saved = null;
+      const prevBtn = h('button', { class: 'btn icon', 'data-step': '-1', 'aria-label': 'Look back', title: 'Look back', html: ICONS.prev, disabled: ply < 2, onclick: () => look2(-1) });
+      const nextBtn = h('button', { class: 'btn icon', 'data-step': '1', 'aria-label': 'Forward', title: 'Forward', html: ICONS.next, disabled: true, onclick: () => look2(1) });
+      clear(controls).append(hintBtn, prevBtn, nextBtn);
+      reset();
+    };
+
+    advance();
+  }
+
+  // ---- The end of a line -------------------------------------------------------------------
+
+  async function done(item, line, steps, run) {
+    const final = steps.at(-1);
+    const whole = item.kind === 'learn' || item.until === line.own.at(-1).at;
+    tally = { right: tally.right + run.right, asked: tally.asked + run.asked };
+    showProgress(1);
+    clear(ask);
+    const score = `${run.right} of ${run.asked} right first time`;
+    if (item.kind === 'review') {
+      const next = items[n + 1];
+      say(h('h2', {}, run.right === run.asked ? 'Remembered' : 'Line done'), h('p', { class: 'muted' }, `${line.name}: ${score}.`), whole && final.text ? line2('', final.text) : '');
+      clear(controls).append(h('button', { class: 'btn accent', onclick: () => start(n + 1) }, !next ? 'Finish' : next.kind === 'learn' ? 'Now a new line' : 'Next line'));
+      return;
+    }
+    celebrate();
+    await updatePath(line.unit, { paused: false });
+    const [next, game] = await Promise.all([nextAfter(line), gameOf(line)]);
+    if (!destroyed) learned(line, steps, score, next, game);
+  }
+
+  function learned(line, steps, score, next, game) {
+    const final = steps.at(-1);
+    const v = final.cp === null ? null : verdict(final.cp);
+    place(steps, line.side, steps.length - 1, { shapes: final.shapes });
+    clear(ask);
+    say(h('h2', {}, 'Line learned'), h('p', { class: 'muted' }, `${score}${v ? ` · ${v.text}` : ''}`), final.text ? line2('', final.text) : '',
+      game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, score, next, game)) },
+        h('b', {}, `${game.white} – ${game.black}, ${game.year}`), h('span', {}, `${game.whole ? 'They reached this position.' : `They played the first ${count(Math.ceil(game.shared / 2), 'move')}.`} See the game ›`)) : '');
+    clear(controls).append(
+      next ? h('button', { class: 'btn accent', onclick: () => { items.splice(n + 1, 0, { line: next.line, kind: 'learn' }); start(n + 1); } }, `Next line (${next.place})`)
+        : h('button', { class: 'btn accent', onclick: () => leave() }, 'Done'),
+      h('button', { class: 'btn', onclick: () => navigate('play', { opening: line.unit }) }, 'Try it in a game'));
+  }
+
+  function celebrate() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const stars = h('div', { class: 'line-stars', 'aria-hidden': 'true' }, ...Array.from({ length: 22 }, (_, i) => h('i', { style: { left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 70}ms`, fontSize: `${14 + (i * 5) % 14}px` } }, '★')));
+    screen.append(stars);
+    later(() => stars.remove(), 2200);
+  }
+
+  async function gameOf(line) {
+    if (!line.game) return null;
+    const [id, at, shared] = line.game;
+    const g = (await loadCourse()).games[id];
+    return g && { at, shared, whole: shared === line.sans.length, white: surname(g[0]), black: surname(g[1]), event: g[2], year: g[4], result: g[5], sans: g[6].split(' ') };
+  }
+
+  // The master game, from the position where it is the same as the line.
+  function replay(line, game, close) {
+    const moves = mainline(treeFromMoves(game.sans)).map((m) => ({ fen: m.fen, san: m.san, number: `${Math.ceil(m.ply / 2)}${m.ply % 2 ? '.' : '...'}`, uci: m.uci, from: m.uci?.slice(0, 2), to: m.uci?.slice(2, 4), mark: '', cp: null }));
+    let ply = game.at;
+    const btn = (label, d, html) => h('button', { class: 'btn icon', 'data-step': d, 'aria-label': label, title: label, html, onclick: () => go(ply + d) });
+    const prev = btn('Back', -1, ICONS.prev);
+    const next = btn('Forward', 1, ICONS.next);
+    const go = (to) => {
+      ply = Math.min(moves.length - 1, Math.max(0, to));
+      place(moves, line.side, ply);
+      prev.disabled = ply === 0;
+      next.disabled = ply === moves.length - 1;
+      clear(ask).append(h('b', {}, ply ? `${moves[ply].number}${moves[ply].san}` : 'Start'), ply === moves.length - 1 ? ` · ${game.result}` : ply === game.at ? ' · the game goes on from here' : '');
+    };
+    say(h('h2', {}, `${game.white} – ${game.black}`), h('p', { class: 'muted' }, [game.event, game.year, game.result].filter(Boolean).join(' · ')), h('p', {}, 'Step through it and watch where each side puts the pieces after the opening.'));
+    clear(controls).append(h('button', { class: 'btn', onclick: close }, 'Back to the line'), prev, next);
+    go(ply);
+  }
+
+  function finishAll() {
+    clear(ask);
+    title.textContent = '';
+    showProgress(1);
+    say(h('h2', {}, 'Session done'), h('p', {}, `${tally.right} of ${tally.asked} right first time.`), finished ? h('p', { class: 'muted' }, finished) : '');
+    clear(controls).append(h('button', { class: 'btn accent', onclick: () => leave() }, 'Done'));
+  }
+
+  start(0);
+  return { destroy() { destroyed = true; stopTimers(); engine.stop('line'); window.removeEventListener('keydown', onKey); cg.destroy(); } };
+}
+
+const sayPiece = (step) => ({ p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }[step.piece]);
