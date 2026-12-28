@@ -7,9 +7,11 @@ import { allGames, getSetting, setSetting } from '../db.js';
 import { treeFromMoves, mainline } from '../pgn.js';
 import { PATH, updatePath, unit as unitById } from '../path.js';
 import { isLearned, lineProgress, loadLines, loadToday, newMoves } from '../course.js';
-import { SIZES, activeDays, currentStage, daySteps, gameStep, planLine, progressOf, sizeOf, stageLines, weekStart } from '../plan.js';
+import { SIZES, activeDays, currentStage, daySteps, gameStep, isCorrespondence, isSlow, planLine, progressOf, sizeOf, stageLines, weekStart } from '../plan.js';
 import { loadState as loadPuzzleState } from '../puzzles.js';
 import { syncGamesQuietly } from '../syncGames.js';
+import { checkpoint, markSeen, waitingCheckpoints } from '../checkpoints.js';
+import { loadOngoing, refreshOngoing, timeLeft, toMove } from '../ongoing.js';
 import { loadMistakes, readyMistakes } from '../mistakes.js';
 import { LESSONS, nextLesson } from '../lessons.js';
 import { playLesson } from './lesson.js';
@@ -61,12 +63,16 @@ export function todayView(root, params, navigate) {
     const left = steps.filter((s) => !s.done);
     const streak = streakDays(activeDays(reviewLog, log));
     const solved = did.puzzles || 0;
+    const today = () => navigate('drill', { today: true, back: 'today' });
     const parts = {
-      openings: {
-        name: 'Openings', go: () => navigate('drill', { today: true, back: 'today' }),
-        text: held ? `${count(due, 'move')} to review. New lines wait until fewer are due.`
-          : [due ? `${count(due, 'move')} to review` : '', line ? `${due ? 'then a' : 'A'} new line: ${line.name}` : ''].filter(Boolean).join(', '),
-        done: [reviewed ? `${count(reviewed, 'move')} played from memory` : '', did.lines ? `${count(did.lines, 'line')} learned` : ''].filter(Boolean).join(', ') || 'Nothing is due today',
+      reviews: {
+        name: 'Review your openings', go: today,
+        text: `${count(due, 'move')} to play from memory${held ? '. New lines wait until fewer are due' : ''}`,
+        done: reviewed ? `${count(reviewed, 'move')} played from memory` : 'Nothing is due today',
+      },
+      line: {
+        name: 'Learn a new line', go: () => (line && steps[0].done ? today() : line ? learn(line) : showOpening('italian')),
+        text: line ? `${unitById(line.unit).name}: ${line.name}` : '', done: `${count(did.lines || 0, 'line')} learned`,
       },
       lesson: { name: 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}: ${lesson.name}` : '', done: 'Lesson finished' },
       puzzles: { name: 'Puzzles', go: puzzles, text: solved ? `${solved} of ${size.puzzles} done` : `${size.puzzles} puzzles at your level (${puzzleState.rating})`, done: `${count(solved, 'puzzle')} done` },
@@ -95,7 +101,7 @@ export function todayView(root, params, navigate) {
     const resume = unfinished?.sans?.length && unitById(unfinished.opening);
     const play = h('button', { class: `btn ${step.kind === 'play' && !resume ? 'accent' : ''}`, onclick: () => navigate('play') }, 'Play the app');
     const text = {
-      review: () => `Next: look at your last game${step.game.source === 'practice' ? '' : ` against ${step.game.myColor === 'white' ? step.game.black : step.game.white}`}. Where did the opening end, and what was the biggest mistake?`,
+      review: () => `Next: look at your last ${isCorrespondence(step.game) ? 'correspondence game' : 'game'}${step.game.source === 'practice' ? '' : ` against ${step.game.myColor === 'white' ? step.game.black : step.game.white}`}. Where did the opening end, and what was the biggest mistake?`,
       mistakes: () => `Next: ${count(mistakes, 'position')} from your own games where you can find a better move.`,
       play: () => `Next: play a game of 10 minutes or more on your usual site${synced ? '. It appears here by itself' : ', then add your username in My Games'}. Or play one of your openings against the app.`,
       done: () => 'All games of this week are played and reviewed.',
@@ -110,6 +116,63 @@ export function todayView(root, params, navigate) {
       bar(Math.min(step.played, step.target), step.target),
       h('p', {}, resume ? `You have an unfinished game against the app: ${resume.name}.` : text),
       h('div', { class: 'btnrow' }, resume ? h('button', { class: 'btn accent', onclick: () => navigate('play', { resume: true }) }, 'Continue the game') : '', main, play));
+  }
+
+  // Correspondence games still being played. The app never looks into them: no help from an engine.
+  function ongoingCard(games) {
+    if (!games.length) return '';
+    const mine = toMove(games);
+    const next = mine[0];
+    return h('div', { class: 'card ongoing-card' }, h('h2', {}, mine.length ? `Correspondence: your move in ${mine.length} of ${games.length}` : `Correspondence: ${count(games.length, 'game')} running`),
+      h('p', {}, next ? `Next: ${next.opponent}${next.moveBy ? `, ${timeLeft(next.moveBy)}` : ''}. ` : 'Your opponents are to move. ',
+        'Take your time over each move, as in a slow game. Your lines and an opening book are fine, but no engine until the game is over.'),
+      next ? h('div', { class: 'btnrow' }, h('a', { class: 'btn', href: next.url, target: '_blank', rel: 'noopener' }, 'Open the game')) : '');
+  }
+
+  // ---- Checkpoints -----------------------------------------------------------------------
+
+  const KINDS = { week: 'Weekly checkpoint', month: 'Monthly checkpoint' };
+
+  function checkpointCard(waiting) {
+    if (!waiting.length) return '';
+    return h('div', { class: 'card checkpoint-card' }, h('h2', {}, waiting.length > 1 ? 'Your checkpoints are ready' : `Your ${KINDS[waiting[0]].toLowerCase()} is ready`),
+      h('p', {}, 'See what you did, whether it is working, and what to change.'),
+      h('div', { class: 'btnrow' }, ...waiting.map((kind) => h('button', { class: 'btn', onclick: () => showCheckpoint(kind) }, KINDS[kind]))));
+  }
+
+  async function checkpointData() {
+    return { reviewLog: await getSetting('reviewLog', {}), log: await getSetting('planLog', {}), games: await allGames(), puzzleState: await loadPuzzleState() };
+  }
+
+  async function showCheckpoint(kind, exit = show) {
+    home = false;
+    const c = checkpoint(kind, await checkpointData(), sizeOf(await getSetting('planSize', 'normal')));
+    await markSeen(c.period);
+    if (destroyed) return;
+    const last = kind === 'week' ? 'the week before' : 'the month before';
+    const row = (name, now, before, note = '') => h('div', { class: 'plan-measure' },
+      h('div', { class: 'row-main' }, h('b', {}, name), h('div', { class: 'row-sub' }, [note, before === null ? '' : `${before} ${last}`].filter(Boolean).join('. '))),
+      h('b', { class: 'plan-value' }, now === null ? '–' : String(now)));
+    const show2 = (x, how) => (x === null ? null : how(x));
+    const percent = (x) => `${Math.round(100 * x)}%`;
+    const fixed = (x) => x.toFixed(1);
+    const go = { games: ['My Games', () => navigate('games')], report: ['Where I go wrong', () => navigate('games', { tab: 'report' })], mistakes: ['Practise my mistakes', () => navigate('mistakes', { back: 'today' })], puzzles: ['Puzzles', puzzles] };
+    const { now, before } = c;
+    clear(root).append(
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: exit }, exit === show ? '‹ Today' : '‹ My plan')),
+      h('div', { class: 'section-head' }, h('h2', {}, KINDS[kind]), h('p', { class: 'section-idea' }, `${c.period.name}.`)),
+      h('div', { class: 'card' }, h('h2', {}, kind === 'week' ? 'For this week' : 'For this month'),
+        ...(c.advice.length ? c.advice.map((a) => h('div', { class: 'checkpoint-advice' }, h('p', {}, a.text), a.go ? h('button', { class: 'btn small', onclick: go[a.go][1] }, go[a.go][0]) : ''))
+          : [h('p', {}, 'You are on track. Carry on as you are.')])),
+      h('div', { class: 'card' }, h('h2', {}, 'What you did'),
+        row('Days trained', now.days, before.days), row('Moves reviewed', now.moves, before.moves), row('New lines', now.lines, before.lines), row('Puzzles', now.puzzles, before.puzzles),
+        row('Slow games', now.slow, before.slow, now.unreviewed ? `${now.unreviewed} not reviewed yet` : ''),
+        now.correspondence || before.correspondence ? row('Correspondence games finished', now.correspondence, before.correspondence) : ''),
+      h('div', { class: 'card' }, h('h2', {}, 'Is it working?'),
+        row('Followed your lines', show2(now.opening, percent), show2(before.opening, percent), now.opening === null ? 'Too few games to say' : 'Games in which you did not leave them first'),
+        row('Big mistakes', show2(now.blunders, fixed), show2(before.blunders, fixed), now.blunders === null ? 'Too few reviewed games to say' : 'For each reviewed game'),
+        row('Puzzle rating', now.rating, before.rating, now.rating === null ? 'Solve some puzzles first' : '')));
+    window.scrollTo(0, 0);
   }
 
   // ---- The plan --------------------------------------------------------------------------
@@ -141,15 +204,19 @@ export function todayView(root, params, navigate) {
     const n = LESSONS.filter((l) => lessonsDone[l.id]).length;
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: show }, '‹ Today')),
-      h('div', { class: 'section-head' }, h('h2', {}, 'My plan'), h('p', { class: 'section-idea' }, 'Openings first, puzzles every day, and a few slow games a week that you look at afterwards.')),
+      h('div', { class: 'section-head' }, h('h2', {}, 'My plan'), h('p', { class: 'section-idea' }, 'Openings first, puzzles every day, slow games you look at afterwards, and a checkpoint every week and month.')),
       h('div', { class: 'card' }, h('h2', {}, 'A training day'), sizes,
         h('ol', { class: 'plan-list' },
-          h('li', {}, h('b', {}, 'Openings. '), `Review what is due, up to about ${size.reviews} moves, then learn one new line. If more is due, the new line waits.`),
+          h('li', {}, h('b', {}, 'Review. '), `Play what is due from memory, up to about ${size.reviews} moves.`),
+          h('li', {}, h('b', {}, 'New line. '), 'Learn one, unless more reviews are due than fit in a day.'),
           n < LESSONS.length ? h('li', {}, h('b', {}, 'Fundamentals. '), 'One short lesson, until you have done all eight.') : '',
           h('li', {}, h('b', {}, 'Puzzles. '), `${size.puzzles} at your level, half of them from your openings.`)),
-        h('p', {}, h('b', {}, `${count(size.games, 'game')} a week. `), 'Ten minutes or more for each side. Review each one before you play the next.')),
+        h('p', {}, h('b', {}, `${count(size.games, 'game')} a week. `), 'Ten minutes or more for each side. Review each one before you play the next.'),
+        h('p', {}, h('b', {}, 'Correspondence games. '), 'Make your moves outside this time, without an engine. Review each game when it is over.')),
       h('div', { class: 'card' }, h('h2', {}, 'This week'),
-        h('div', { class: 'stats week-stats' }, stat(days.length, days.length === 1 ? 'day trained' : 'days trained'), stat(total('lines'), 'new lines'), stat(total('puzzles'), 'puzzles'), stat(games.filter((g) => (g.endTime || 0) >= since).length, 'games'))),
+        h('div', { class: 'stats week-stats' }, stat(days.length, days.length === 1 ? 'day trained' : 'days trained'), stat(total('lines'), 'new lines'), stat(total('puzzles'), 'puzzles'), stat(games.filter((g) => (g.endTime || 0) >= since && isSlow(g)).length, 'slow games'))),
+      h('div', { class: 'card' }, h('h2', {}, 'Checkpoints'), h('p', {}, 'The last full week and month, next to the ones before. A new one is ready each Monday and on the first of the month.'),
+        h('div', { class: 'btnrow' }, ...Object.entries(KINDS).map(([kind, name]) => h('button', { class: 'btn', onclick: () => showCheckpoint(kind, showPlan) }, name)))),
       h('div', { class: 'card' }, h('h2', {}, 'Opening stages'), ...stages.map((s, i) => h('div', { class: `plan-stage ${s === now ? 'now' : ''}` },
         h('span', { class: `lesson-num ${s.done === s.lines.length ? 'done' : ''}` }, s.done === s.lines.length ? '✓' : String(i + 1)),
         h('div', { class: 'row-main' }, h('b', {}, s.stage.name), h('div', { class: 'row-sub' }, s.stage.about), bar(s.done, s.lines.length),
@@ -205,6 +272,8 @@ export function todayView(root, params, navigate) {
     const [reviewLog, lessonsDone, unfinished, puzzleState, games] = [await getSetting('reviewLog', {}), await getSetting('lessonsDone', {}), await getSetting('practiceGame', null), await loadPuzzleState(), await allGames()];
     const mistakes = readyMistakes(await loadMistakes()).length;
     const synced = !!await getSetting('lastSync', 0);
+    const ongoing = await loadOngoing();
+    const waiting = waitingCheckpoints({ reviewLog, log: data.log, games, puzzleState }, await getSetting('checkpointsSeen', {}));
     if (destroyed) return;
     const { lines, state } = data;
     const usable = PATH.filter((u) => lines.get(u.id).length);
@@ -212,7 +281,9 @@ export function todayView(root, params, navigate) {
     const ahead = usable.filter((u) => !state[u.id]);
     clear(root).append(
       dayCard(data, { reviewLog, lessonsDone, puzzleState }),
+      checkpointCard(waiting),
       gamesCard(gameStep({ games, mistakes, size: data.size, log: data.log }), mistakes, unfinished, synced),
+      ongoingCard(ongoing),
       planSummary(lines),
       h('div', { class: 'card' }, h('h2', {}, 'Openings you are learning'),
         ...started.map((u) => row(u, lines.get(u.id), state[u.id]))),
@@ -265,6 +336,6 @@ export function todayView(root, params, navigate) {
   }
 
   if (params.opening) showOpening(params.opening); else if (params.course) showCourse(); else if (params.plan) showPlan(); else show();
-  syncGamesQuietly().then((added) => { if (added && home && !destroyed) show(); });
+  syncGamesQuietly().then(async (added) => { if ((await refreshOngoing() || added) && home && !destroyed) show(); });
   return { destroy() { destroyed = true; close(); }, busy: () => !!playing };
 }

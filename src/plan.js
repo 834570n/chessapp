@@ -9,21 +9,40 @@ import { getSetting, setSetting } from './db.js';
 
 const FIRST = ['Start here', 'Early attacks and tricks', 'Punish early mistakes', 'Tricks', 'When White does something else', 'Tricks and mistakes', 'Tricks and other systems'];
 
-// steps: {unit, guide, groups, most}, in teaching order: the lines of an opening, or of one guide in it,
-// that are in one of the groups. Without `groups`, all of them;
-// with `most`, only that many, and the others wait for a later stage.
+// The Italian's trap lines, by guide.
+const TRAPS = ['friedliver', 'evans', 'dubov'];
+const start = (unit, most) => ({ unit, groups: ['Start here'], ...(most ? { most } : {}) });
+
+// steps: {unit, guide, groups, traps, most}, in teaching order: the lines of an opening, or of one guide
+// in it, that are in one of the groups. Without `groups`, all of them; `traps: false` leaves the
+// trap lines out; with `most`, only that many, and the others wait for a later stage.
 export const STAGES = [
   {
-    id: 'weapons', name: 'Your weapons', about: 'The Italian as White with its gambits and traps, and how to meet it as Black.',
+    id: 'basics', name: 'Fundamentals', about: 'How the Italian starts, for both colours, and one answer to everything else you meet often.',
     steps: [
-      { unit: 'italian', groups: ['Start here'] },
+      { ...start('italian'), traps: false },
+      { unit: 'italianblack', groups: ['Start here', 'Early attacks and tricks'] },
+      start('kid', 1), start('london', 1), start('blackopen', 1),
+      start('scandinavian', 1), start('sicilian', 1), start('french', 1), start('carokann', 1),
+    ],
+  },
+  {
+    id: 'italian', name: 'Common Italian lines', about: 'What opponents usually play in the Italian, as White and as Black.',
+    steps: [
+      { unit: 'italian', groups: ['Main lines'], traps: false },
+      { unit: 'italian', groups: ['Punish early mistakes'], traps: false, most: 6 },
+      { unit: 'italian', groups: ['Next steps'], traps: false, most: 3 },
+      { unit: 'italianblack', groups: ['Main lines', 'Next steps'] },
+    ],
+  },
+  {
+    id: 'traps', name: 'Trap lines', about: 'The Evans Gambit, the Fried Liver and Dubov’s gambit: the traps, and what to do when Black avoids them.',
+    steps: [
+      { unit: 'italian', guide: 'evans', groups: ['Start here', 'Main lines', 'Traps and warnings'], most: 6 },
       { unit: 'italian', guide: 'friedliver', groups: ['Start here', 'The trap'], most: 5 },
       { unit: 'italian', guide: 'friedliver', groups: ['If Black avoids it'], most: 3 },
-      { unit: 'italian', guide: 'evans', groups: ['Start here', 'Main lines', 'Traps and warnings'], most: 6 },
       { unit: 'italian', guide: 'dubov', groups: ['Start here', 'The trap'], most: 4 },
       { unit: 'italian', guide: 'dubov', groups: ['If Black avoids it'], most: 2 },
-      { unit: 'italianblack', groups: ['Start here', 'Early attacks and tricks'] },
-      { unit: 'italian', groups: ['Punish early mistakes'] },
     ],
   },
   {
@@ -63,10 +82,11 @@ export const STAGES = [
 export const SIZES = [
   { id: 'short', name: '15 minutes', reviews: 10, puzzles: 5, games: 2 },
   { id: 'normal', name: '25 minutes', reviews: 18, puzzles: 8, games: 3 },
-  { id: 'long', name: '40 minutes', reviews: 28, puzzles: 12, games: 4 },
+  { id: 'long', name: '40 minutes', reviews: 28, puzzles: 10, games: 4 },
 ];
 export const sizeOf = (id) => SIZES.find((s) => s.id === id) || SIZES[1];
 
+const isTrap = (l) => TRAPS.includes(l.guide) || TRAPS.includes(l.section);
 const known = (line) => line.own.every((o) => o.card?.seen);
 
 // Pure. The lines of each stage in the order they are learned, each line in the first stage that
@@ -78,7 +98,7 @@ export function stageLines(lines) {
     for (const step of stage.steps) {
       let room = step.most || Infinity;
       for (const l of lines.get(step.unit) || []) {
-        if (!room || taken.has(l) || (step.guide && l.guide !== step.guide && l.section !== step.guide) || (step.groups && !step.groups.includes(l.group))) continue;
+        if (!room || taken.has(l) || (step.guide && l.guide !== step.guide && l.section !== step.guide) || (step.traps === false && isTrap(l)) || (step.groups && !step.groups.includes(l.group))) continue;
         taken.add(l);
         room--;
         own.push(l);
@@ -107,18 +127,24 @@ export function weekStart(now = Date.now()) {
   return d.getTime();
 }
 
-const isReviewed = (g) => g.analysis?.version === 2;
+// Correspondence games run for days beside your training; they are reviewed once they are over.
+export const isCorrespondence = (g) => ['daily', 'correspondence'].includes(g.timeClass);
+// A game that counts for the week: ten minutes or more for each side.
+export const isSlow = (g) => !isCorrespondence(g) && !['ultraBullet', 'bullet', 'blitz'].includes(g.timeClass);
+export const isReviewed = (g) => g.analysis?.version === 2;
 
 // Pure. What to do about your games: {kind, played, target, game}. A finished game is reviewed
-// first, then its mistakes are practised, then the next one is played.
+// first, then its mistakes are practised, then the next one is played. Bullet and blitz games do not
+// count; every finished correspondence game is reviewed, on top of the week's slow games.
 export function gameStep({ games, mistakes, size, log = {}, now = Date.now() }) {
   const since = weekStart(now);
-  const week = games.filter((g) => (g.endTime || 0) >= since);
-  const recent = games.filter((g) => (g.endTime || 0) >= now - 7 * 864e5 && !isReviewed(g)).sort((a, b) => b.endTime - a.endTime);
+  const week = games.filter((g) => (g.endTime || 0) >= since && isSlow(g));
+  const waiting = games.filter((g) => (g.endTime || 0) >= now - 7 * 864e5 && !isReviewed(g)).sort((a, b) => b.endTime - a.endTime);
   const base = { played: week.length, target: size.games, game: null };
   const today = log[dayKey(now)] || {};
-  const reviewedNow = week.filter(isReviewed).length;
-  if (recent.length && reviewedNow < size.games) return { ...base, kind: 'review', game: recent[0] };
+  const slow = week.filter(isReviewed).length < size.games && waiting.find(isSlow);
+  const game = slow || waiting.find(isCorrespondence);
+  if (game) return { ...base, kind: 'review', game };
   if (mistakes && !today.mistakes) return { ...base, kind: 'mistakes' };
   if (week.length < size.games) return { ...base, kind: 'play' };
   return { ...base, kind: 'done' };
@@ -126,13 +152,14 @@ export function gameStep({ games, mistakes, size, log = {}, now = Date.now() }) 
 
 // Pure. Today's steps in order: [{id, done}]. `plan` is what todayPlan gives, `reviewed` how many
 // moves you played from memory today. A move missed earlier today is due again within minutes; it
-// can wait for tomorrow's session.
+// can wait for tomorrow's session. There is no step for a new line on a day with too much to review.
 export function daySteps({ plan, size, log = {}, reviewed = 0, lesson, lessonsDone = {}, now = Date.now() }) {
   const today = log[dayKey(now)] || {};
   const waiting = plan.reviews.some((r) => r.due.some((c) => dayKey(c.lastReview || 0) !== dayKey(now)));
   const lessonToday = Object.values(lessonsDone).some((t) => Number(t) && dayKey(Number(t)) === dayKey(now));
   return [
-    { id: 'openings', done: (!waiting && !plan.line) || (!!today.held && reviewed >= size.reviews) },
+    { id: 'reviews', done: !waiting || (!!today.held && reviewed >= size.reviews) },
+    ...(plan.line || today.lines ? [{ id: 'line', done: !!today.lines }] : []),
     ...(lesson || lessonToday ? [{ id: 'lesson', done: lessonToday }] : []),
     { id: 'puzzles', done: (today.puzzles || 0) >= size.puzzles },
   ];
