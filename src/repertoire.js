@@ -23,7 +23,8 @@ export const BUNDLES = [
 // 7: wrong or overstated notes corrected after checking every line again.
 // 8: chapters for the Fried Liver (4.Ng5) and Dubov's gambit (4.c3, 5.d4, 6.b4).
 // 9: more replies to the Italian: after 4.d3, and early mistakes on moves 3 and 4.
-export const BUNDLE_VERSION = 9;
+// 10: more replies to the King's Indian: e3 instead of e4, early d5, and early bishop moves.
+export const BUNDLE_VERSION = 10;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';

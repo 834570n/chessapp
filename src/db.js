@@ -84,7 +84,13 @@ export async function deleteChapter(id) {
 export async function allSrs() { return (await db()).getAll('srs'); }
 export async function getSrs(key) { return (await db()).get('srs', key); }
 export async function putSrs(rec) { writes++; return (await db()).put('srs', rec); }
-export async function deleteSrs(key) { writes++; return (await db()).delete('srs', key); }
+// Many cards in one transaction: one each makes the first start several times slower.
+export async function writeSrs(records, deletedKeys = []) {
+  if (!records.length && !deletedKeys.length) return;
+  writes++;
+  const tx = (await db()).transaction('srs', 'readwrite');
+  await Promise.all([...records.map((r) => tx.store.put(r)), ...deletedKeys.map((k) => tx.store.delete(k)), tx.done]);
+}
 
 export async function allGames() {
   const list = await (await db()).getAll('games');

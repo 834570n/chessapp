@@ -151,6 +151,13 @@ in 12,418 games: 3...h6 and the four ways on after 4.d4, 3...d6, 3...Nd4, and th
 3...f6, 3...Nh6 and 3...Na5; and, after the quiet 4.d3, 4...Bc5, 4...h6 and 4...d5. They are in two
 new chapters. The quiet 4.d3 lines are taught among the common lines, no longer as sidelines.
 
+## Version 10 content changes
+
+More answers in the King's Indian as Black, for the early sidelines that players rated 900 to 1350 on
+Lichess choose: 3.e3 and 4.e3, 3.d5 and 5.d5, 3.Bg5, 5.Be3 (with the slip 6.Bd3), 6.Bf4 and 6.Bg5. They
+are in two new chapters. The two e3 lines are taught among the first King's Indian lines, because e3
+is the commonest of these moves.
+
 ## Quality checks
 
 `node scripts/qa-lines.mjs <file.pgn>` checks every move against the Lichess masters database
