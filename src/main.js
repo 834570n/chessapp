@@ -43,7 +43,7 @@ const main = h('main', { id: 'main' });
 const nav = h('nav', { id: 'tabs' });
 const status = h('div', { id: 'netstatus' });
 const gear = h('button', { id: 'gear', 'data-tab': 'settings', title: 'Settings', 'aria-label': 'Settings', onclick: () => navigate('settings'), html: APP_ICONS.settings });
-app.append(h('header', { id: 'top' }, h('span', { class: 'brand', html: `${APP_ICONS.brand}<span>Chess Study</span>` }), h('div', { class: 'spacer' }), status, gear), main, nav);
+app.append(h('header', { id: 'top' }, h('span', { class: 'brand', html: `${APP_ICONS.brand}<span>Off Book</span>` }), h('div', { class: 'spacer' }), status, gear), main, nav);
 
 let current = null;
 let currentTab = null;

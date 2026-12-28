@@ -135,7 +135,7 @@ function client(token, fetchFn) {
 // (engine, depth) are only filled in where this device has none. Tokens and sync settings are never
 // taken from a file: a file someone sent you could otherwise make this device sync to their account.
 export async function importBackup(data, { bundles = null } = {}) {
-  if (!data || data.app !== 'chess-study') throw new Error('Not a Chess Study backup file');
+  if (!data || data.app !== 'chess-study') throw new Error('Not an Off Book backup file');
   const known = bundles || await loadBundleHashes();
   const local = await exportBackup();
   const here = new Set(local.chapters.map((c) => c.id));
@@ -176,7 +176,7 @@ async function sync({ token, fetchFn = fetch, onProgress = () => {}, bundles = n
     if (f) {
       const text = f.truncated ? await (await fetchFn(f.raw_url)).text() : f.content;
       remote = JSON.parse(text);
-      if (remote.app !== 'chess-study') throw new Error('The sync file on GitHub is not a Chess Study file');
+      if (remote.app !== 'chess-study') throw new Error('The sync file on GitHub is not an Off Book file');
     }
   }
   onProgress('Merging…');
