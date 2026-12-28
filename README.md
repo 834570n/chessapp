@@ -1,4 +1,4 @@
-# Chess Study
+# Off Book
 
 An offline-first chess study app for phone and desktop: your opening repertoire, plans, spaced-repetition drills, Chess.com game review, a grandmaster library, and Stockfish 19, all working with no connection once installed.
 
@@ -115,9 +115,9 @@ The bridge listens only on `127.0.0.1` and accepts only this app, so other websi
 
 The app is a static site. It must be served over HTTPS for offline mode to work.
 
-1. Create a new GitHub repository (e.g. `chess-study`) and push this folder to it.
+1. Create a new GitHub repository (e.g. `off-book`) and push this folder to it.
 2. In the repo: **Settings > Pages > Source: GitHub Actions**.
-3. The included workflow (`.github/workflows/deploy.yml`) tests, builds and publishes every push to `main`. Your app will be at `https://<your-username>.github.io/chess-study/`.
+3. The included workflow (`.github/workflows/deploy.yml`) tests, builds and publishes every push to `main`. Your app will be at `https://<your-username>.github.io/off-book/`.
 
 Alternative without Git: run `npm install && npm run build`, then drag the `dist/` folder onto https://app.netlify.com/drop.
 
