@@ -9,16 +9,17 @@ import { getSetting, setSetting } from './db.js';
 
 const FIRST = ['Start here', 'Early attacks and tricks', 'Punish early mistakes', 'Tricks', 'When White does something else', 'Tricks and mistakes', 'Tricks and other systems'];
 
-// steps: {unit, guide, groups}, in teaching order: the lines of an opening, or of one guide in it,
-// that are in one of the groups. Without `groups`, all of them.
+// steps: {unit, guide, groups, most}, in teaching order: the lines of an opening, or of one guide in it,
+// that are in one of the groups. Without `groups`, all of them;
+// with `most`, only that many, and the others wait for a later stage.
 export const STAGES = [
   {
     id: 'weapons', name: 'Your weapons', about: 'The Italian as White with its gambits and traps, and how to meet it as Black.',
     steps: [
       { unit: 'italian', groups: ['Start here'] },
-      { unit: 'italian', guide: 'friedliver' },
-      { unit: 'italian', guide: 'evans', groups: ['Start here', 'Main lines', 'Traps and warnings'] },
-      { unit: 'italian', guide: 'dubov' },
+      { unit: 'italian', guide: 'friedliver', most: 7 },
+      { unit: 'italian', guide: 'evans', groups: ['Start here', 'Main lines', 'Traps and warnings'], most: 6 },
+      { unit: 'italian', guide: 'dubov', most: 6 },
       { unit: 'italianblack', groups: ['Start here', 'Early attacks and tricks'] },
       { unit: 'italian', groups: ['Punish early mistakes'] },
     ],
@@ -73,9 +74,11 @@ export function stageLines(lines) {
   return STAGES.map((stage) => {
     const own = [];
     for (const step of stage.steps) {
+      let room = step.most || Infinity;
       for (const l of lines.get(step.unit) || []) {
-        if (taken.has(l) || (step.guide && l.guide !== step.guide && l.section !== step.guide) || (step.groups && !step.groups.includes(l.group))) continue;
+        if (!room || taken.has(l) || (step.guide && l.guide !== step.guide && l.section !== step.guide) || (step.groups && !step.groups.includes(l.group))) continue;
         taken.add(l);
+        room--;
         own.push(l);
       }
     }
