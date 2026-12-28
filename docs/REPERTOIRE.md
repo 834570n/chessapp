@@ -38,7 +38,7 @@ Everything hangs off one map, grouped the way players think about openings:
 | Flank and other openings | A00–A44, A80–A99 |
 
 Each group holds **sections** (Italian Game → Giuoco Piano → Evans Gambit; King's Indian →
-Classical, Sämisch, Four Pawns, …), 71 in all (`src/openingMap.js`). A section is defined by
+Classical, Sämisch, Four Pawns, …), 73 in all (`src/openingMap.js`). A section is defined by
 one position, and each comes with its ECO range and a short statement of the key ideas. A test
 checks every section against the Lichess opening-name dataset.
 
@@ -136,6 +136,13 @@ version 1, untouched bundled chapters are replaced; any you edited are kept as
 
 A note on a move is shown in the drills as the reason for it. The first moves of the main
 openings now have a plain reason, and notes about a whole chapter sit at its start instead.
+
+## Version 8 content changes
+
+Two more weapons in the Italian as White, next to the Evans Gambit: the **Fried Liver** (4.Ng5
+against 3...Nf6) and **Dubov's gambit** (4.c3, 5.d4 and 6.b4 against 3...Bc5). Both chapters hold the
+moves of their guides. The quiet 4.d3 stays as a second choice against 3...Nf6, and 4.b4 and 4.c3
+are both right against 3...Bc5: a lesson says which of the two it wants.
 
 ## Quality checks
 

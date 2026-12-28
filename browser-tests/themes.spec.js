@@ -57,7 +57,8 @@ for (const id of THEME_IDS) {
     await page.locator('.opening-lines .path-row').first().click();
     await button('From memory').click();
     for (const [i, m] of mine.entries()) {
-      await app.asked('What do you play?');
+      await app.asked(/What do you play\?$/);
+      if (i === 3) { await expect(page.locator('.line-fork')).toBeVisible(); await look('line-fork'); }
       if (i === 1) {
         await app.move('h2h3');
         await expect(page.locator('.line-text .bad')).toBeVisible();
@@ -68,7 +69,7 @@ for (const id of THEME_IDS) {
       await expect(page.locator('.line-ask .ok')).toBeVisible();
       if (i === 1) { await look('line-right'); await button('Go on').click(); }
     }
-    await app.asked('What do you play?');
+    await app.asked(/What do you play\?$/);
     await app.move(mine[1]);
     await expect(page.locator('.line-game')).toBeVisible();
     await expect(page.locator('.line-stars')).toHaveCount(0);

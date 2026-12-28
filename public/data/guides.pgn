@@ -531,10 +531,536 @@
 16... Bc6 17. Bf5 { [%key The last blow] [%csl Re6] [%cal Gf5e6,Ge1e6] The pinned e6 pawn is attacked again. }
 17... exf5 18. Rxe7 Bxe7 19. c4 { [%key Black resigned] [%cal Gc4d5,Gc4b5] The position opens around Black's king and more material falls. Kasparov resigned after 19 moves. } 1-0
 
+[Event "Fried Liver: 7...Ke8"]
+[Guide "friedliver"]
+[Line "Fried Liver: the king steps back, 7...Ke8"]
+[Group "Start here"]
+[Section "friedliver"]
+[Summary "The trap in full: give the knight, win it back, and mate on f7 if Black isn't careful."]
+
+1. e4 { Takes a share of the centre and opens lines for the bishop and queen. } 1... e5 2. Nf3 { [%cal Gf3e5] Develops and attacks e5 at once. } 2... Nc6 3. Bc4 { [%csl Rf7] [%cal Gc4f7] The Italian Game. The bishop aims at f7, the one square only Black's king protects. } 3... Nf6 { [%cal Rf6e4] Black attacks e4, but now the queen on d8 no longer covers g5. }
+4. Ng5 { [%key The attack on f7: 4.Ng5] [%cal Gg5f7,Gc4f7] Knight and bishop both attack f7. You threaten to take it and fork queen and rook. }
+4... d5 { The best answer. The pawn blocks your bishop's view of f7. }
+5. exd5 { [%cal Gd5c6] Take. The pawn attacks the c6 knight too. }
+5... Nxd5 $2 { The natural way to take back, and the mistake you are hoping for. In a sample of club games, six in ten players did this. }
+6. Nxf7 { [%key The Fried Liver: 6.Nxf7] [%cal Gf7d8,Gf7h8] Give the knight. It forks queen and rook, so Black almost always takes it. }
+6... Kxf7 { Now the king is out in the open. }
+7. Qf3+ { [%cal Gf3f7,Gf3d5,Gc4d5] Check, and a second attacker on the d5 knight. }
+7... Ke8 { The most common retreat in club games. It gives up the d5 knight. }
+8. Bxd5 { [%key The mate threat] [%cal Gf3f7,Gd5f7] You have your piece back, and queen and bishop threaten mate on f7. }
+8... Nd4 $4 { Attacks your queen and misses the threat. }
+9. Qf7# { [%cal Gd5f7] Checkmate. The bishop protects the queen, and the king has no free square. } *
+
+[Event "Fried Liver: 8...Qe7"]
+[Guide "friedliver"]
+[Line "Fried Liver: 8...Qe7 loses a rook"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "The queen stops the mate, but you take on c6 with check and win the rook on a8."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 $2 6. Nxf7 Kxf7 7. Qf3+ Ke8 8. Bxd5 Qe7 $2 { Covers f7, but leaves c6 short of protection. }
+9. Bxc6+ { [%cal Gd5c6,Gf3a8] Take with check. Your queen is waiting on the same diagonal. }
+9... bxc6 10. Qxc6+ { [%key King and rook] [%cal Gc6e8,Gc6a8] A fork: check to the king, and the rook on a8 hangs. }
+10... Kd8 11. Qxa8 { You are a rook ahead. Bring the queen home, castle and trade pieces. } *
+
+[Event "Fried Liver: 8...Qf6"]
+[Guide "friedliver"]
+[Line "Fried Liver: 8...Qf6 offers the queens"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "Black's best after 7...Ke8. You stay a pawn up and the king stays in the middle."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 $2 6. Nxf7 Kxf7 7. Qf3+ Ke8 8. Bxd5 Qf6 { Best: it covers f7 and offers to trade queens. The same position arises after 7...Qf6. }
+9. Bxc6+ { [%cal Gd5c6] Break Black's pawns first, with check. }
+9... bxc6 10. Qh5+ { [%cal Gh5e8,Gh5e5] Keep the queens on. This is check, and you look at the loose e5 pawn. }
+10... g6 11. Qe2 { [%cal Ge2e5] Step back and keep an eye on e5. You are a pawn up, Black's pawns are broken and the king can't castle. Castle, then open the centre. } *
+
+[Event "Fried Liver: 7...Kg8"]
+[Guide "friedliver"]
+[Line "Fried Liver: 7...Kg8 is mate in three"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "The king runs to g8 and shuts itself in."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 $2 6. Nxf7 Kxf7 7. Qf3+ Kg8 $4 { It looks safe, but the king has no way out from here. }
+8. Bxd5+ { [%key No way out] [%cal Gd5g8] Take with check. Black can only put pieces in the way. }
+8... Qxd5 9. Qxd5+ { [%cal Gd5g8] The queen gives the same check. }
+9... Be6 10. Qxe6# { [%cal Ge6g8] Checkmate. } *
+
+[Event "Fried Liver: 7...Ke6 8.Nc3 Nb4"]
+[Guide "friedliver"]
+[Line "Fried Liver: the best defence, 7...Ke6 8.Nc3 Nb4"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "The king holds the knight. Castle, play d4 and keep opening lines."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 $2 6. Nxf7 Kxf7 7. Qf3+ Ke6 { The only way to hold the d5 knight. You are a piece down for a pawn, so you have to know the next moves. }
+8. Nc3 { [%key Three attackers on d5] [%cal Gc3d5,Gc4d5,Gf3d5] A third attacker on the knight, which is pinned to the king. }
+8... Nb4 { [%cal Bb4d5,Rb4c2] Protects d5 again and looks at c2. }
+9. O-O { [%cal Gf1e1] No hurry: your king is safe and the rook is ready for the e-file. If Black takes on c2, Bxd5+ wins. }
+9... c6 { [%cal Bc6d5] One more guard for the knight. }
+10. d4 { [%key Open the centre] [%cal Gd4e5,Gf1e1] Open lines towards the king. Next come Re1 and dxe5. In master games White has scored about 60% after castling here. } *
+
+[Event "Fried Liver: 7...Ke6 8.Nc3 Ne7"]
+[Guide "friedliver"]
+[Line "Fried Liver: 7...Ke6 8.Nc3 Ne7, like Carlsen"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "The other way to hold d5. The same recipe works: castle, then d4."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 $2 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3 Ne7 { [%cal Be7d5] Carlsen played this against Firouzja in 2024, and lost. }
+9. O-O { [%cal Gf1e1] The same recipe: king first, then open the centre. }
+9... c6 10. d4 { [%key The same recipe] [%cal Gd4e5,Gf1e1] Open lines while the king stands on e6. Next: Re1, and a knight to e4. } *
+
+[Event "Fried Liver: 7...Ke6 8.Nc3 Nd4"]
+[Guide "friedliver"]
+[Line "Fried Liver: 7...Ke6 8.Nc3 Nd4 drops the knight"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "Black attacks your queen and lets d5 go."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 $2 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3 Nd4 $2 { [%cal Rd4f3,Rd4c2] Hits your queen and c2, but leaves d5 with too few guards. }
+9. Bxd5+ { [%key Take with check] [%cal Gd5e6] Check comes first, so Black has no time to take your queen. }
+9... Kd6 10. Qd1 { [%cal Gd1c2] Go home. The queen is safe and c2 is protected. You are a pawn up, and Black's king is on d6. } *
+
+[Event "Fried Liver: 6...Qf6"]
+[Guide "friedliver"]
+[Line "Fried Liver: 6...Qf6 leaves the knight alone"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "Black doesn't take on f7 and aims at f2. Take on d5, castle, and you are a piece up."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 $2 6. Nxf7 Qf6 $2 { [%cal Rf6f2] Black looks at f2 instead of taking your knight. }
+7. Bxd5 { [%cal Gd5f7] Take the knight. The bishop protects f7 now. }
+7... Bc5 { [%cal Rf6f2,Rc5f2] The threat is mate on f2. }
+8. O-O { [%key Castle against the threat] [%csl Gf2] [%cal Gf1f2] Castle. The rook and king protect f2, and the attack is over. }
+8... Rf8 9. Nc3 { [%cal Gc3b5] Develop. The bishop holds the f7 knight, and you are a whole piece up. } *
+
+[Event "Fried Liver: 4...h6"]
+[Guide "friedliver"]
+[Line "4.Ng5: Black misses the threat, 4...h6"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "If Black does nothing about f7, the knight forks queen and rook."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 h6 $4 { Attacks the knight and forgets about f7. }
+5. Nxf7 { [%key The fork on f7] [%cal Gf7d8,Gf7h8] Queen and rook are both attacked. The king can't take, because your bishop protects the knight. Do the same after 4...d6. }
+5... Qe7 6. Nxh8 { Take the rook. }
+6... d5 7. exd5 { [%cal Gd5c6] Take again and attack the c6 knight. You are far ahead. } *
+
+[Event "Fried Liver: 4...Qe7"]
+[Guide "friedliver"]
+[Line "4.Ng5: the queen protects f7, 4...Qe7"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "Take on f7 with the bishop. The king has to move and loses the right to castle."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Qe7 { A second guard for f7. It isn't enough. }
+5. Bxf7+ { [%key Bishop first] [%cal Gc4f7,Gg5f7] Take with check. Your knight protects the bishop. }
+5... Kd8 6. Bb3 { [%csl Gf7] [%cal Gg5f7] Step back. Now f7 is free for the knight. }
+6... h6 $2 { Chases the knight to the square it wants. }
+7. Nf7+ { [%cal Gf7d8,Gf7h8] A fork: king and rook. }
+7... Ke8 8. Nxh8 { You are a rook and a pawn up. } *
+
+[Event "Fried Liver: 4...Nxe4"]
+[Guide "friedliver"]
+[Line "4.Ng5: Black grabs a pawn, 4...Nxe4"]
+[Group "The trap"]
+[Section "friedliver"]
+[Summary "Take on f7 with the bishop, win the knight back and chase the king."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Nxe4 $2 { [%cal Re4g5] Takes a pawn and attacks your knight. }
+5. Bxf7+ { [%key Bishop, not knight] [%cal Gc4f7] Take with the bishop. Taking with the knight allows ...Qh4, which gets messy. }
+5... Ke7 6. d4 { [%cal Gc1g5,Gd4e5] The c1 bishop now protects your knight, and the centre opens around Black's king. }
+6... h6 7. Nxe4 { Take the knight. Black gets the bishop in return. }
+7... Kxf7 8. d5 { [%cal Gd5c6,Gd1f3] Push the c6 knight away. Material is level, but Black's king has lost its shelter and your queen can come to f3 or h5. } *
+
+[Event "Fried Liver: the Traxler"]
+[Guide "friedliver"]
+[Line "4.Ng5: the Traxler counterattack, 4...Bc5"]
+[Group "If Black avoids it"]
+[Section "friedliver"]
+[Summary "Black ignores f7 and attacks f2. Take with the bishop and stay calm."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 { [%cal Rc5f2] The Traxler. Black lets you take on f7 and hopes for an attack on f2. }
+5. Bxf7+ { [%key The calm answer: 5.Bxf7+] [%cal Gc4f7] Take with the bishop. After 5.Nxf7 Bxf2+ Black gets the wild attack they want. }
+5... Ke7 6. Bb3 { [%cal Gf7b3] Bring the bishop back. You are a pawn up and Black can't castle. If the king went to f8, play the same. }
+6... Rf8 7. d3 { [%cal Gd3e4] Protects e4 and opens the way for the c1 bishop. }
+7... d6 8. Nf3 { The knight has done its job. Bring it back to guard your king's side. }
+8... Bg4 9. Nbd2 { [%cal Gd2f3] Support the pinned knight. Next: h3 and c3. You have an extra pawn and the safer king. } *
+
+[Event "Two Knights 4.Ng5: 5...Na5 8.Bd3"]
+[Guide "friedliver"]
+[Line "4.Ng5: the right defence, 5...Na5 and the modern 8.Bd3"]
+[Group "If Black avoids it"]
+[Section "friedliver"]
+[Summary "Black gives a pawn for quick development. This is what grandmasters play today."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 { [%cal Ba5c4] The right move. Black leaves the pawn and goes for your bishop. }
+6. Bb5+ { [%cal Gb5e8] Save the bishop with check. }
+6... c6 7. dxc6 { Take. Black has to spend a move taking back. }
+7... bxc6 8. Bd3 { [%key The modern move: 8.Bd3] [%csl Ge4] [%cal Gg5e4,Gd3h7] It blocks your d-pawn for a moment, but the bishop is safe and the knight gets e4. Since 2022, three in four master games went this way. }
+8... Nd5 { [%cal Rd8g5] Now the queen attacks your knight. }
+9. Nf3 { [%cal Gf3e5] Step back and attack e5. }
+9... Bd6 10. O-O { King to safety. }
+10... O-O 11. Re1 { [%cal Ge1e5] Press on e5. You are a pawn up and Black's pieces are active, so the game is about level. Next: Nc3 and Bf1. } *
+
+[Event "Two Knights 4.Ng5: 8...h6"]
+[Guide "friedliver"]
+[Line "4.Ng5: 8.Bd3 h6 9.Ne4"]
+[Group "If Black avoids it"]
+[Section "friedliver"]
+[Summary "Black kicks the knight, and it goes to a better square."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Bd3 h6 { [%cal Bh6g5] The obvious move. It helps your knight. }
+9. Ne4 { [%key A fine square] [%csl Ge4] [%cal Gg5e4] The knight stands well in the middle, protected by the bishop. }
+9... Nd5 10. O-O { You are a pawn up, and your king is safe. Next: Re1, and Be2 or Bf1 to free the d-pawn. } *
+
+[Event "Two Knights 4.Ng5: 7...Nxc6"]
+[Guide "friedliver"]
+[Line "4.Ng5: Black takes back with the knight, 7...Nxc6"]
+[Group "If Black avoids it"]
+[Section "friedliver"]
+[Summary "Black keeps healthy pawns but has nothing for the pawn you won."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 Nxc6 { The knight comes back, but Black has lost time with it. }
+8. d3 { [%key A healthy extra pawn] [%cal Gc1g5,Gd3e4] Protects the g5 knight with the bishop and covers e4. }
+8... Bc5 9. O-O { [%csl Gf2] Castle, and f2 is safe. You have a simple extra pawn. } *
+
+[Event "Two Knights 4.Ng5: 6...Bd7"]
+[Guide "friedliver"]
+[Line "4.Ng5: Black blocks with the bishop, 6...Bd7"]
+[Group "If Black avoids it"]
+[Section "friedliver"]
+[Summary "The queen goes to e2, guards the bishop and hits e5."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ Bd7 { [%cal Bd7b5] Offers a trade of bishops. }
+7. Qe2 { [%key Guard and attack] [%cal Ge2b5,Ge2e5] One move, two jobs: it protects the bishop and attacks e5. }
+7... Bd6 { [%cal Bd6e5] Protects e5. }
+8. Bxd7+ { Trade, so that nothing of yours hangs. }
+8... Qxd7 9. Nc3 { [%cal Gc3d5] Protects your extra pawn on d5. Next: castle and d3. } *
+
+[Event "Two Knights 4.Ng5: 5...Nd4"]
+[Guide "friedliver"]
+[Line "4.Ng5: the knight jumps in, 5...Nd4"]
+[Group "If Black avoids it"]
+[Section "friedliver"]
+[Summary "Kick the knight with c3. After ...b5 the bishop goes all the way home, and that is best."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nd4 { The Fritz Variation. The knight leaves the pawn's reach and heads for the centre. }
+6. c3 { [%cal Gc3d4] Ask the knight where it is going. }
+6... b5 { [%cal Bb5c4] Black hits the bishop instead of moving the knight. }
+7. Bf1 { [%key The odd retreat: 7.Bf1] [%cal Gf1b5] It looks strange, but here no black piece can bother the bishop, and it still attacks b5. }
+7... Nxd5 8. cxd4 { Take the knight. Your own knight on g5 falls in return. }
+8... Qxg5 9. Bxb5+ { [%cal Gb5e8] Win the pawn with check. Black can't castle any more. }
+9... Kd8 10. O-O { [%csl Gg2] Your king is safe and g2 is protected. Black's king is stuck in the middle. Next: Qf3 or Nc3. } *
+
+[Event "Two Knights 4.Ng5: 5...b5"]
+[Guide "friedliver"]
+[Line "4.Ng5: the Ulvestad, 5...b5"]
+[Group "Sidelines"]
+[Section "friedliver"]
+[Summary "The same odd retreat works: bishop to f1, then take on b5."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 b5 { [%cal Bb5c4] The Ulvestad Variation. Taking on b5 lets the queen out to d5 with a double attack. }
+6. Bf1 { [%key Back to f1 again] [%cal Gf1b5] The same retreat as against 5...Nd4. Here it protects g2, which matters when the queen lands on d5. }
+6... Nxd5 7. Bxb5 { [%cal Gb5c6] Now take. The c6 knight is pinned to the king. }
+7... Bb7 8. d4 { [%cal Gd4e5,Gc1g5] Open the centre. The c1 bishop now protects your knight. }
+8... exd4 9. O-O { King safe, and the rook heads for the e-file. }
+9... Be7 10. Qh5 { [%cal Gh5f7,Gg5f7] Queen and knight attack f7. Black has to weaken the king's side with ...g6. } *
+
+[Event "Two Knights 4.Ng5: 8...Ng4"]
+[Guide "friedliver"]
+[Line "4.Ng5: 8.Bd3 Ng4"]
+[Group "Sidelines"]
+[Section "friedliver"]
+[Summary "Black's queen and knight both threaten something. Two calm moves answer everything."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Bd3 Ng4 { [%cal Rd8g5] The queen attacks your g5 knight. }
+9. Ne4 { [%key Step into the centre] [%csl Ge4] [%cal Gg5e4] Get out of the queen's reach. }
+9... f5 { [%cal Rf5e4] Chases the knight again. }
+10. Be2 { [%cal Ge2g4] Don't run. Your bishop attacks the g4 knight, so both knights hang. }
+10... h5 { [%cal Bh5g4] Protects the knight. }
+11. h3 { [%cal Gh3g4] Ask the question again. If Black takes your knight, you take theirs. } *
+
+[Event "Fried Liver: Firouzja - Carlsen 2024"]
+[Guide "friedliver"]
+[Line "Firouzja – Carlsen, Speed Chess final 2024"]
+[Group "Model games"]
+[Section "friedliver"]
+[Summary "The Fried Liver beats the world number one. Watch the castling, d4 and Re1 recipe."]
+[White "Firouzja, Alireza"]
+[Black "Carlsen, Magnus"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3 Ne7 9. O-O c6 10. d4 b5 11. Bb3 a5 12. Re1 { [%cal Ge1e5] The rook joins in on the e-file, where the king stands. } 12... Ng6 13. Ne4 { [%cal Ge4g5,Ge4c5] The knight looks for checks on g5 and c5. } 13... Be7 14. dxe5 Rf8 15. Qh5 a4 16. Qxh7 Nxe5 17. Bxd5+ cxd5 18. Nc3 Bc5 19. Be3 d4 20. Ne4 dxe3 21. Nxc5+ Kd6 22. Rxe3 { Black can't hold everything. } 22... Kxc5 23. Rxe5+ Kb6 24. Qxg7 { Queen, rook and pawns against a bare king. } 24... Qf6 25. Qg3 Qf4 26. Qxf4 Rxf4 27. g3 Rc4 28. c3 a3 29. bxa3 Rxa3 30. h4 Raxc3 31. h5 Bb7 32. Kh2 Rc2 33. Rf5 Be4 34. Rf6+ Ka5 35. g4 R4c3 36. h6 Kb4 37. Rf4 Rc4 38. Kg3 R2c3+ 39. Kh4 Bh7 40. Rf7 Rc7 41. Rxc7 Rxc7 42. f4 Kc5 43. Rc1+ Kd6 44. Rxc7 Kxc7 45. Kg5 1-0
+
+[Event "Dubov's gambit: 6...Bxb4"]
+[Guide "dubov"]
+[Line "Dubov's gambit: the pawn grab 6...Bxb4"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "The first of three natural captures that lose a piece."]
+
+1. e4 { Takes a share of the centre and opens lines for the bishop and queen. } 1... e5 2. Nf3 { [%cal Gf3e5] Develops and attacks e5 at once. } 2... Nc6 3. Bc4 { [%csl Rf7] [%cal Gc4f7] The Italian Game. The bishop aims at f7. } 3... Bc5 { [%cal Bc5f2] Black mirrors you. The bishop is active, and it is also a target. }
+4. c3 { [%cal Gc3d4] Prepares d4. It looks like a quiet Italian, so Black won't suspect anything. }
+4... Nf6 { [%cal Rf6e4] The most common reply: it attacks e4. }
+5. d4 { [%key Strike in the centre: 5.d4] [%cal Gd4c5,Gd4e5] Hit the bishop and the e5 pawn at once. }
+5... exd4 { In a sample of club games, 44 of 45 players took here. }
+6. b4 { [%key Dubov's gambit: 6.b4] [%cal Gb4c5] Don't take back: attack the bishop. Taking on b4, c3 or e4 now loses a piece, and those are the moves people want to play. }
+6... Bxb4 $2 { Takes a second pawn and loses the bishop. }
+7. cxb4 { You have a bishop for two pawns. }
+7... Nxb4 8. Qb3 { [%cal Gb3b4,Gb3f7] Attack the knight, and f7 as well. }
+8... d5 { [%cal Rd5c4] Covers f7 and hits your bishop. }
+9. Bb5+ { [%cal Gb5e8] Save the bishop with check. The b4 knight still hangs. }
+9... c6 10. Qxb4 { You win a second piece. If Black takes on b5, take back with check. } *
+
+[Event "Dubov's gambit: 6...dxc3"]
+[Guide "dubov"]
+[Line "Dubov's gambit: the pawn grab 6...dxc3"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "Black takes a second pawn. You take the bishop, then use the f7 trick."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 dxc3 $2 { Greedy. The bishop on c5 is still attacked. }
+7. bxc5 { Take the bishop. }
+7... Nxe4 { A third pawn, but the knight has no protection here. }
+8. Bxf7+ { [%key Pull the king out] [%cal Gc4f7,Gd1d5] A trick worth remembering: the king has to take, and your queen gets d5 with check. }
+8... Kxf7 9. Qd5+ { [%cal Gd5f7,Gd5e4] A fork: king and knight. }
+9... Ke8 10. Qxe4+ { You win the knight back with check. }
+10... Qe7 11. Nxc3 { [%cal Gc3e4] Develop, take the pawn and protect your queen. You are a piece up and Black can't castle. } *
+
+[Event "Dubov's gambit: 6...Nxe4"]
+[Guide "dubov"]
+[Line "Dubov's gambit: the pawn grab 6...Nxe4"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "Black takes in the centre and leaves the bishop hanging."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Nxe4 $2 { The bishop is still attacked. }
+7. bxc5 { Take it. You are a piece up for two pawns. }
+7... O-O 8. O-O { [%key Safety first] [%cal Gf1e1] You are winning, so make your king safe. The rook will hit the e4 knight. }
+8... d5 { [%cal Rd5c4,Bd5e4] Protects the knight and attacks your bishop. }
+9. cxd6 { [%cal Gc5d6] Take the pawn as it passes. That removes the attack on your bishop, and you are still a piece up. } *
+
+[Event "Dubov's gambit: 7...d5 8.exf6 Qxf6"]
+[Guide "dubov"]
+[Line "Dubov's gambit: 7...d5, and Black takes back the wrong way"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "Black finds two good moves, then takes on f6 and loses a piece."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 { The right move: save the bishop. }
+7. e5 { [%key Chase the knight: 7.e5] [%cal Ge5f6] Keep going. The knight has no easy square. }
+7... d5 { [%cal Rd5c4] The best reply. Black attacks your bishop instead of moving the knight. }
+8. exf6 { Take the knight. Black should now take your bishop. }
+8... Qxf6 $2 { Takes back on the wrong square. }
+9. Bxd5 { [%key The bishop survives] [%cal Gd5f7,Gd5c6] Your bishop was hanging. Now it takes a pawn, and you are a piece up. }
+9... O-O 10. O-O { Castle first. With an extra piece, there is no need to hurry. } *
+
+[Event "Dubov's gambit: 7...Ng4"]
+[Guide "dubov"]
+[Line "Dubov's gambit: 7...Ng4 and the greedy knight"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "Black wins the e5 pawn and gets pinned on the e-file."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 7. e5 Ng4 { [%cal Rg4e5,Rg4f2] The knight looks at e5 and f2. }
+8. O-O { [%cal Gf1e1] Castle. It protects f2 and brings the rook closer to the e-file. }
+8... Ngxe5 $2 { The pawn was bait. }
+9. Nxe5 { Trade first. }
+9... Nxe5 10. Re1 { [%key The pin on the e-file] [%cal Ge1e5,Re5e8] The knight is pinned: behind it stands the king. }
+10... d6 11. cxd4 { [%cal Gd4e5] Attack the pinned knight with a pawn. It can't run, so you win it. } *
+
+[Event "Dubov's gambit: 7...Qe7"]
+[Guide "dubov"]
+[Line "Dubov's gambit: 7...Qe7 and the open e-file"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "Black pins the e5 pawn. Castle, and the queen is the one in trouble."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 7. e5 Qe7 $2 { [%cal Re7e5] The queen pins your pawn, but it stands in front of its own king. }
+8. O-O { [%cal Gf1e1] Castle. Your king leaves the e-file, and the rook is about to arrive there. }
+8... Ng4 9. Bg5 { [%cal Gg5e7] Attack the queen and develop. }
+9... f6 10. exf6 { [%cal Gf6e7] Take, and the e-file is open. }
+10... gxf6 11. Re1 { [%key The queen is lost] [%cal Ge1e7] The queen is pinned to the king. Black gets a rook for it at most. } *
+
+[Event "Dubov's gambit: 7...Ng8"]
+[Guide "dubov"]
+[Line "Dubov's gambit: 7...Ng8 and the shy knight"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "The knight goes home. If Black then grabs on c3, Qb3 hits f7."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 7. e5 Ng8 { Black has moved this knight twice and has nothing to show for it. }
+8. O-O { You are far ahead in development, so castle. }
+8... dxc3 $2 { One pawn too many. }
+9. Qb3 { [%key Two on f7] [%cal Gb3f7,Gc4f7] Queen and bishop both attack f7, and the king alone can't hold it. } *
+
+[Event "Dubov's gambit: 8...Nxf2"]
+[Guide "dubov"]
+[Line "Dubov's gambit: 7...Ne4 and the sacrifice on f2"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "Black gives a knight for checks. Take it and block with the bishop."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 7. e5 Ne4 { [%cal Re4f2,Re4c3] An active square. The knight looks at f2 and c3. }
+8. Bd5 { [%key Attack it again: 8.Bd5] [%cal Gd5e4] Hit the knight. It has to do something at once. }
+8... Nxf2 $2 { It looks dangerous. }
+9. Kxf2 { Take it. You can handle one check. }
+9... dxc3+ { The pawn moves and the b6 bishop gives check. }
+10. Be3 { [%cal Ge3b6] Block and offer a trade. When Black's bishop is gone, so is the attack, and you are a piece up. } *
+
+[Event "Dubov's gambit: 6...Be7 7.e5 d5"]
+[Guide "dubov"]
+[Line "Dubov's gambit: 6...Be7 7.e5 d5 is a move too late"]
+[Group "The trap"]
+[Section "dubov"]
+[Summary "The counterattack that works with the bishop on b6 loses a piece with it on e7."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Be7 { [%cal Bc5e7] The other good retreat. }
+7. e5 { [%cal Ge5f6] The same push. The knight has to move. }
+7... d5 $2 { Good with the bishop on b6, but not here. }
+8. exf6 { [%cal Gf6e7] Take the knight. This time your pawn also attacks the bishop. }
+8... dxc4 9. fxe7 { [%key One capture more] [%cal Ge7d8] That is the difference: you win a second piece, and the pawn attacks the queen. }
+9... Qxe7+ 10. Qe2 { [%cal Ge2e7,Ge2c4] Block the check and offer queens. You are a piece up for some pawns. } *
+
+[Event "Dubov's gambit: 7...d5 main line"]
+[Guide "dubov"]
+[Line "Dubov's gambit: the best defence, 7...d5 8.exf6 dxc4"]
+[Group "If Black avoids it"]
+[Section "dubov"]
+[Summary "Best play for both sides. The engine slightly prefers Black, but White scores very well."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 7. e5 d5 8. exf6 dxc4 { Correct: a knight for a bishop. }
+9. Qe2+ { [%key Check first] [%cal Ge2e8,Ge2c4] Gain a move with check and look at c4. }
+9... Be6 10. b5 { [%cal Gb5c6] Push the knight away from the centre. }
+10... Na5 11. fxg7 { [%cal Gg7h8] Take, and attack the rook. Black's king loses its shelter. }
+11... Rg8 12. cxd4 { [%csl Yd4] Take back at last. Material is level. }
+12... Qf6 { [%cal Rf6g7,Rf6d4] The queen attacks g7 and d4. }
+13. Bg5 { [%cal Gg5f6] Develop and attack the queen. }
+13... Qxg7 14. Nbd2 { Bring out the last knight. The engine slightly prefers Black, but Black's king has no safe home, and White has scored about 70% in this line in master games. } *
+
+[Event "Dubov's gambit: 7...Ne4 main line"]
+[Guide "dubov"]
+[Line "Dubov's gambit: 7...Ne4 8.Bd5 Nxc3"]
+[Group "If Black avoids it"]
+[Section "dubov"]
+[Summary "Dubov's own game went this way. You give two pawns for a lead in development."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 7. e5 Ne4 8. Bd5 Nxc3 { Black gives the knight back for pawns. }
+9. Nxc3 { Take. }
+9... dxc3 10. O-O { [%key Two pawns for time] [%cal Gf1e1,Gc1g5] Black has two extra pawns, but only one piece near the king. Castle and bring everything over. }
+10... O-O 11. Bg5 { [%cal Gg5d8] Develop and attack the queen. }
+11... Qe8 12. Re1 { [%cal Ge1e8] The rook lines up with the queen. This is the risky line: the engine slightly prefers Black, but one slow move from Black gives you a strong attack. } *
+
+[Event "Dubov's gambit: 6...Be7 main line"]
+[Guide "dubov"]
+[Line "Dubov's gambit: the careful retreat, 6...Be7 7.e5 Ne4"]
+[Group "If Black avoids it"]
+[Section "dubov"]
+[Summary "Black is solid. You keep a big centre and a level game."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Be7 7. e5 Ne4 { The best square. }
+8. b5 { [%key Push again] [%cal Gb5c6] The knight on c6 protects d4, so chase it. }
+8... Na5 { [%cal Ra5c4] The knight attacks your bishop. }
+9. Bd3 { [%cal Gd3e4] Save the bishop and attack the e4 knight. }
+9... d5 { [%cal Bd5e4] Protects the knight. }
+10. cxd4 { [%csl Yd4,Ye5] Take back. You have a strong centre and the game is level. }
+10... O-O 11. O-O { Your king is safe. Next: Nbd2, to challenge the knight on e4. } *
+
+[Event "Dubov's gambit: 6...Be7 7.e5 Ng4"]
+[Guide "dubov"]
+[Line "Dubov's gambit: 6...Be7 7.e5 Ng4"]
+[Group "Sidelines"]
+[Section "dubov"]
+[Summary "Black trades pieces on b4. You get the full centre for a pawn."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Be7 7. e5 Ng4 { [%cal Rg4e5] The knight attacks e5. }
+8. cxd4 { [%key The full centre] [%csl Yd4,Ye5] [%cal Gd4e5] Take back and protect e5. }
+8... Bxb4+ 9. Bd2 { Block and offer a trade. }
+9... Bxd2+ 10. Qxd2 { [%cal Gd2g5] Black is a pawn up, but you have the centre, and the g4 knight has few squares. Castle next. } *
+
+[Event "Dubov's gambit: 6...Bd6"]
+[Guide "dubov"]
+[Line "Dubov's gambit: the odd retreat, 6...Bd6"]
+[Group "Sidelines"]
+[Section "dubov"]
+[Summary "The bishop blocks its own d-pawn. Castle and gain space."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bd6 { [%csl Rd6] The bishop blocks the d-pawn, so the c8 bishop is shut in. }
+7. O-O { Castle. Black's pieces are in each other's way, so there is no hurry. }
+7... O-O 8. b5 { [%key Space again] [%cal Gb5c6] Push the knight to the edge. }
+8... Na5 9. Bd3 { [%cal Gd3e4] Keep the bishop. Next: cxd4, with a big centre. } *
+
+[Event "Dubov's set-up: 5...Bb6"]
+[Guide "dubov"]
+[Line "4.c3 and 5.d4: Black doesn't take, 5...Bb6"]
+[Group "The trap"]
+[Section "giuoco"]
+[Summary "Take on e5. If Black takes on e4, Qd5 attacks two things."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 Bb6 $2 { Saves the bishop but leaves e5. }
+6. dxe5 { [%cal Ge5f6] Take the pawn and attack the knight. }
+6... Nxe4 $2 { Wins the pawn back, for one move. }
+7. Qd5 { [%key Two threats: 7.Qd5] [%cal Gd5f7,Gd5e4] Mate on f7, and the knight on e4. Black can't stop both. } *
+
+[Event "Dubov's set-up: 4...d6 with ...Bb4+"]
+[Guide "dubov"]
+[Line "4.c3 and 5.d4: the solid 4...d6 with ...Bb4+"]
+[Group "If Black avoids it"]
+[Section "giuoco"]
+[Summary "No gambit here. You simply get a big centre and quick development."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6 { Protects e5 first. This is Black's second most common move. }
+5. d4 { [%cal Gd4c5,Gd4e5] Play d4 anyway. It attacks the bishop. }
+5... exd4 6. cxd4 { [%key The ideal centre] [%csl Yd4,Ye4] [%cal Gd4c5] Take back this time: b4 is not needed, because you get two pawns side by side and hit the bishop. }
+6... Bb4+ 7. Nc3 { Block and develop. }
+7... Nf6 8. O-O { Castle. Don't worry about the e4 pawn. }
+8... Bxc3 9. bxc3 { [%cal Gc3d4] Take back. The c-pawn supports d4. }
+9... Nxe4 10. Re1 { [%cal Ge1e4,Re4e8] The e-file again: the knight is pinned to the king. You get more than the pawn back. } *
+
+[Event "Dubov's set-up: 4...d6 with ...Bb6"]
+[Guide "dubov"]
+[Line "4.c3 and 5.d4: the solid 4...d6 with ...Bb6"]
+[Group "If Black avoids it"]
+[Section "giuoco"]
+[Summary "Black keeps the bishop. Stop the pin, castle and hold the centre."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6 5. d4 exd4 6. cxd4 Bb6 { [%cal Bb6d4] The bishop keeps an eye on d4. }
+7. h3 { [%key No pin, please] [%csl Yg4] Takes g4 away from Black's bishop, because the f3 knight protects d4. }
+7... Nf6 8. O-O { King to safety. If Black takes on e4, Re1 pins the knight. }
+8... O-O 9. Re1 { [%cal Ge1e4] Protects e4. You have the centre and more space. Next: Nc3. } *
+
+[Event "Dubov's set-up: 4...h6"]
+[Guide "dubov"]
+[Line "4.c3 and 5.d4: Black plays a slow move, 4...h6"]
+[Group "If Black avoids it"]
+[Section "giuoco"]
+[Summary "A free move for you. Take the centre and castle."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 h6 { [%csl Yh6] A move on the edge. No piece has come out. }
+5. d4 { [%cal Gd4c5,Gd4e5] Take the centre and hit the bishop. }
+5... exd4 6. cxd4 { [%key The centre for free] [%csl Yd4,Ye4] [%cal Gd4c5] Two pawns side by side, and the bishop has to move again. }
+6... Bb4+ 7. Nc3 { Block and develop. }
+7... Nf6 8. O-O { Castle. You are ahead in development and own the centre. If Black goes pawn hunting, push d5. } *
+
+[Event "Dubov's gambit: Dubov - Karjakin 2020"]
+[Guide "dubov"]
+[Line "Dubov – Karjakin, Moscow 2020"]
+[Group "Model games"]
+[Section "dubov"]
+[Summary "The game that made the gambit famous, with a queen sacrifice on g6."]
+[White "Dubov, Daniil"]
+[Black "Karjakin, Sergey"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 7. e5 Ne4 8. Bd5 Nxc3 9. Nxc3 dxc3 10. Bg5 { [%cal Gg5d8] Dubov brings the bishop out before castling. } 10... Ne7 11. O-O h6 12. Bh4 O-O 13. Re1 Qe8 14. Bb3 a5 15. Bf6 { [%cal Gf6g7] A bishop on f6, next to Black's king. The pawn can take it, but opening the king's cover is dangerous. } 15... a4 16. Bc4 Ng6 17. Qd3 d5 18. exd6 Be6 19. Qxg6 { [%cal Gg6g7] The queen sacrifice. Black has to take, and the rook comes in on e6. } 19... fxg6 20. Rxe6 Qf7 21. Bxc3 Kh8 22. Re4 Qf5 23. Re7 { [%cal Ge7g7] Rook and bishop both aim at g7. } 23... Rg8 24. Bxg8 Rxg8 25. dxc7 Qc2 26. Be5 Bxf2+ 27. Kh1 Bb6 28. h3 Kh7 29. Re1 a3 30. Kh2 g5 31. Nd4 Qc4 32. Nf5 Qxb4 33. Rc1 Kg6 34. Rxg7+ Kxf5 35. Rxg8 Bxc7 36. Bxc7 Qb2 37. Rc5+ Ke4 38. Rd8 1-0
+
 [Event "Italian Game: slow plan, 4...Be7"]
 [Guide "italian"]
 [Line "The slow Italian: 3...Nf6 4.d3 Be7"]
-[Group "Start here"]
+[Group "Sidelines"]
 [Section "twoknights"]
 [Summary "The plan to know best: bishop to c2, knight to g3, then d4."]
 
@@ -544,7 +1070,7 @@
 2... Nc6 { [%cal Gc6e5] Defends e5 with a developing move. }
 3. Bc4 { [%key The Italian bishop] [%csl Rf7] [%cal Gc4f7] The Italian Game. The bishop aims at f7, the one square only Black's king protects, and White is ready to castle. }
 3... Nf6 { [%cal Rf6e4] The Two Knights Defence. Black develops and attacks e4. }
-4. d3 { [%cal Gd3e4] Protects e4 and keeps the game calm. The sharp 4.Ng5 is also good, but it needs far more theory. }
+4. d3 { [%cal Gd3e4] Protects e4 and keeps the game calm. This is your quiet choice; 4.Ng5, the Fried Liver, is the sharp one. }
 4... Be7 { [%cal Be8g8] Modest and solid. Black wants to castle before anything else. }
 5. O-O { [%csl Gg1] King first. Every plan that follows is safer with the king on g1. }
 5... O-O 6. Re1 { [%cal Ge1e4] Gives e4 extra support and leaves f1 free for the knight later. }
@@ -569,6 +1095,24 @@
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 { [%cal Bc5f2] Black mirrors White. The bishop on c5 is active, and it is also a target. }
 4. b4 { [%key Your weapon: 4.b4] [%cal Gb4c5,Bc2c3,Bd2d4] The Evans Gambit: a pawn for time, because c3 and d4 will come with threats. The Evans Gambit guide continues from here. } *
+
+[Event "Italian Game: 3...Bc5 4.c3"]
+[Guide "italian"]
+[Line "3...Bc5: or play Dubov's gambit"]
+[Group "Start here"]
+[Section "giuoco"]
+[Summary "Your second weapon against 3...Bc5: 4.c3, 5.d4 and then 6.b4. It has its own guide."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 { [%key The quiet-looking 4.c3] [%cal Gc3d4] Prepares d4. The guide to Dubov's gambit continues from here. } *
+
+[Event "Italian Game: 3...Nf6 4.Ng5"]
+[Guide "italian"]
+[Line "3...Nf6: play the Fried Liver"]
+[Group "Start here"]
+[Section "friedliver"]
+[Summary "Against 3...Nf6 you attack f7 at once with 4.Ng5. It has its own guide."]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 { [%key Your weapon: 4.Ng5] [%cal Gg5f7,Gc4f7] Knight and bishop both attack f7. The Fried Liver guide continues from here. } *
 
 [Event "Italian Game: 3...h6"]
 [Guide "italian"]
@@ -676,7 +1220,7 @@
 [Event "Italian Game: slow plan, 4...Bc5"]
 [Guide "italian"]
 [Line "The Pianissimo: 4...Bc5"]
-[Group "Next steps"]
+[Group "Sidelines"]
 [Section "twoknights"]
 [Summary "Both sides build up slowly. White takes queenside space with a4."]
 

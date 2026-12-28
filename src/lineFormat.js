@@ -5,7 +5,7 @@ import { textHash } from './repertoire.js';
 
 // The groups of lines in the order they are taught.
 export const GROUPS = [
-  'Start here', 'Early attacks and tricks', 'Punish early mistakes', 'Tricks', 'Main lines', 'Tricks and other systems',
+  'Start here', 'The trap', 'If Black avoids it', 'Early attacks and tricks', 'Punish early mistakes', 'Tricks', 'Main lines', 'Tricks and other systems',
   'When White does something else', 'Next steps', 'Tricks and mistakes', 'Traps and warnings', 'Sidelines', 'More answers',
 ];
 
