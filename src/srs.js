@@ -1,7 +1,7 @@
 // Spaced repetition for repertoire positions (SM-2 style).
 import { Chess } from 'chess.js';
 import { parseGame, fenKey, walkTree, pathTo, mainline } from './pgn.js';
-import { allSrs, putSrs, deleteSrs, allChapters, getSetting, setSetting } from './db.js';
+import { allSrs, putSrs, writeSrs, allChapters, getSetting, setSetting } from './db.js';
 import { textHash } from './repertoire.js';
 
 const DAY = 24 * 3600 * 1000;
@@ -99,22 +99,23 @@ export async function syncSrsFromChapters() {
   const source = cardSource(chapters);
   const existing = new Map((await allSrs()).map((r) => [r.key, r]));
   if (await getSetting('cardsFor') === source) {
-    for (const c of existing.values()) { const sound = repairSchedule(c); if (sound !== c) await putSrs(sound); }
+    await writeSrs([...existing.values()].map((c) => [c, repairSchedule(c)]).filter(([c, sound]) => sound !== c).map(([, sound]) => sound));
     return 0;
   }
   const wanted = wantedCards(chapters);
+  const changed = [];
   let added = 0;
   for (const [key, pos] of wanted) {
     const ex = existing.get(key);
     if (!ex) {
-      await putSrs({ ...pos, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, seen: false });
+      changed.push({ ...pos, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, seen: false });
       added++;
     } else {
       const sound = repairSchedule(ex);
-      if (sound !== ex || !samePosition(ex, pos)) await putSrs({ ...sound, ...pos });
+      if (sound !== ex || !samePosition(ex, pos)) changed.push({ ...sound, ...pos });
     }
   }
-  for (const key of existing.keys()) if (!wanted.has(key)) await deleteSrs(key);
+  await writeSrs(changed, [...existing.keys()].filter((key) => !wanted.has(key)));
   await setSetting('cardsFor', source);
   return added;
 }
