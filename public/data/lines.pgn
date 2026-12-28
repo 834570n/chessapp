@@ -19,8 +19,8 @@
 [Event "Black stops Ng5 with 4...h6"]
 [Orientation "white"]
 [Section "twoknights"]
-[Line "Black stops Ng5 with 4...h6"]
-[Group "Next steps"]
+[Line "Quiet 4.d3: Black stops Ng5 with 4...h6"]
+[Group "Sidelines"]
 [Summary "Black spends a move on the edge. Castle, build with c3 and take the centre."]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 h6 { Stops your knight from coming to g5. } 5. O-O { Your king is safe and the rook is ready for e1. } 5... d6 6. c3 { [%cal Gc3d4] Prepares d4 and gives the bishop a way home to c2. } 6... g6 { Black wants the bishop on g7. } 7. d4 { [%csl Yd4,Ye4] Black has been slow, so take the centre now. } 7... Qe7 8. Re1 { [%cal Ge1e5] Protects e4 and looks at Black's queen and king behind the e5 pawn. } 8... Bg7 9. Nbd2 { Your last knight comes out and protects e4 again. You have more space and every piece has a good square. } *
@@ -28,8 +28,8 @@
 [Event "Black opens the game: 4...d5"]
 [Orientation "white"]
 [Section "twoknights"]
-[Line "Black opens the game: 4...d5"]
-[Group "Next steps"]
+[Line "Quiet 4.d3: Black opens the game: 4...d5"]
+[Group "Sidelines"]
 [Summary "An early ...d5 leaves e5 without cover. Castle, attack it and win it."]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d5 { Active, but now nothing but a knight protects e5. } 5. exd5 { Take. Black has to take back with a piece. } 5... Nxd5 6. O-O { [%cal Gf1e1] King first. The rook will come to e1 and attack e5. } 6... Be7 7. Re1 { [%cal Ge1e5,Gf3e5] Rook and knight attack e5, and only one piece protects it. } 7... O-O 8. Nxe5 { Take it. Count first: two attackers against one defender. } 8... Nxe5 9. Rxe5 { You are a pawn up. Black gets some activity, so bring out the knight and bishop next. } *
@@ -37,8 +37,8 @@
 [Event "Black plays 4...d6: hit f7"]
 [Orientation "white"]
 [Section "twoknights"]
-[Line "Black plays 4...d6: hit f7"]
-[Group "Next steps"]
+[Line "Quiet 4.d3: Black plays 4...d6: hit f7"]
+[Group "Sidelines"]
 [Summary "One slow move is enough to make Ng5 strong, because ...d5 then costs a second move."]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d6 { Solid, but it uses the move that Black needs against Ng5. } 5. Ng5 { [%cal Gg5f7,Gc4f7] Knight and bishop both attack f7. } 5... d5 { The usual way to block the bishop. } 6. exd5 { Open the bishop's path again. } 6... Na5 { Black attacks the bishop instead of taking back. } 7. Bb5+ { [%cal Gb5e8] Save the bishop with check, so Black has no time. } 7... c6 8. dxc6 { Take a second pawn. Black has to spend a move taking back. } 8... bxc6 9. Ba4 { [%cal Ga4c6] Step back, still looking at c6. You are a pawn up with a safe position. } *
@@ -46,8 +46,8 @@
 [Event "Black takes on d5: the knight sacrifice"]
 [Orientation "white"]
 [Section "twoknights"]
-[Line "Black takes on d5: the knight sacrifice"]
-[Group "Next steps"]
+[Line "Quiet 4.d3: Black takes on d5: the knight sacrifice"]
+[Group "Sidelines"]
 [Summary "If Black takes back on d5 with the knight, Nxf7 drags the king into the open."]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d6 5. Ng5 d5 6. exd5 Nxd5 $2 { The natural move, and a mistake. } 7. Nxf7 { [%cal Gf7d8,Gf7h8] Give the knight. It attacks queen and rook, so Black has to take. } 7... Kxf7 8. Qf3+ { [%cal Gf3f7,Gf3d5] A double attack: check to the king and a second attacker on d5. } 8... Ke6 { Only the king can hold the knight. } 9. Nc3 { [%cal Gc3d5,Gc4d5] A third attacker on d5. Black's king is stuck in the middle of the board. } *

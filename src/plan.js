@@ -17,9 +17,11 @@ export const STAGES = [
     id: 'weapons', name: 'Your weapons', about: 'The Italian as White with its gambits and traps, and how to meet it as Black.',
     steps: [
       { unit: 'italian', groups: ['Start here'] },
-      { unit: 'italian', guide: 'friedliver', most: 7 },
+      { unit: 'italian', guide: 'friedliver', groups: ['Start here', 'The trap'], most: 5 },
+      { unit: 'italian', guide: 'friedliver', groups: ['If Black avoids it'], most: 3 },
       { unit: 'italian', guide: 'evans', groups: ['Start here', 'Main lines', 'Traps and warnings'], most: 6 },
-      { unit: 'italian', guide: 'dubov', most: 6 },
+      { unit: 'italian', guide: 'dubov', groups: ['Start here', 'The trap'], most: 4 },
+      { unit: 'italian', guide: 'dubov', groups: ['If Black avoids it'], most: 2 },
       { unit: 'italianblack', groups: ['Start here', 'Early attacks and tricks'] },
       { unit: 'italian', groups: ['Punish early mistakes'] },
     ],

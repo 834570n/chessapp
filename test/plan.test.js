@@ -42,6 +42,14 @@ describe('the stages', () => {
     expect(order.some((l) => l.group === 'Next steps')).toBe(false);
   });
 
+  it('teach each of your three gambits early: the traps, and what to do when Black avoids them', async () => {
+    const { lines } = await setup();
+    const first = stageLines(lines)[0].lines;
+    for (const guide of ['friedliver', 'evans', 'dubov']) expect(first.filter((l) => l.guide === guide).length, guide).toBeGreaterThan(3);
+    for (const guide of ['friedliver', 'dubov']) expect(first.some((l) => l.guide === guide && l.group === 'If Black avoids it'), guide).toBe(true);
+    expect(first.length).toBeLessThan(36); // the first answers as Black must not wait for months
+  });
+
   it('go on with the next opening, passing over a paused one', async () => {
     const { lines } = await setup();
     const first = stageLines(lines)[0];

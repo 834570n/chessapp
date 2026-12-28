@@ -21,7 +21,8 @@ export const BUNDLES = [
 // 6: chapters for quiet second moves and slow first moves as Black, and for Black's odd replies
 //    in the Italian.
 // 7: wrong or overstated notes corrected after checking every line again.
-export const BUNDLE_VERSION = 7;
+// 8: chapters for the Fried Liver (4.Ng5) and Dubov's gambit (4.c3, 5.d4, 6.b4).
+export const BUNDLE_VERSION = 8;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';

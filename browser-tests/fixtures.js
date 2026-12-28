@@ -42,9 +42,10 @@ export function lineMoves(name) {
   const game = new Chess();
   return line.moves.split(' ').map((san) => { const m = game.move(san.replace(/\?+$/, '')); return m.from + m.to; });
 }
+// White's positions in a line of White's (Black's are cards of the other side's openings).
 const linePositions = (name) => {
   const game = new Chess();
-  return COURSE.lines.find((l) => l.name === name).moves.split(' ').flatMap((san) => { const key = fenKey(game.fen()); game.move(san.replace(/\?+$/, '')); return key; });
+  return COURSE.lines.find((l) => l.name === name).moves.split(' ').flatMap((san) => { const mine = game.turn() === 'w'; const key = fenKey(game.fen()); game.move(san.replace(/\?+$/, '')); return mine ? key : []; });
 };
 export const FIRST_LINE = COURSE.lines.find((l) => l.unit === 'italian').name;
 
@@ -129,7 +130,7 @@ export const test = base.extend({
       learned: (name) => app.cards('learned', 0, linePositions(name)),
       missed: (count) => app.cards('missed', count),
       // Waits until the lesson asks for the next move of yours.
-      asked: async (text = /^(Play|Take|Castle|What|You know)/) => {
+      asked: async (text = /^(Play|Take|Castle|What|You know|Your repertoire)/) => {
         await expect(page.locator('.line-ask')).toHaveText(text);
         await expect(button('Hint')).toBeEnabled();
       },

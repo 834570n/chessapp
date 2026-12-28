@@ -189,6 +189,9 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       } else {
         say(theirs ? h('p', { class: 'theirs' }, theirs) : '');
         clear(ask).append(h('b', {}, how === 'warm' ? 'You know this one. Your move?' : 'What do you play?'));
+        // Your repertoire has several answers here (Evans or Dubov's gambit): say which line this is.
+        const card = line.own.find((o) => o.at === ply - 1).card;
+        if (card && cardMoves(card).length > 1) clear(ask).append(h('span', { class: 'line-fork' }, `Your repertoire has ${cardMoves(card).length} moves here. This line is “${line.name}”. `), h('b', {}, 'What do you play?'));
       }
 
       const hint = () => {
