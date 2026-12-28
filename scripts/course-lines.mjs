@@ -53,5 +53,7 @@ export function readCourse(read) {
     Object.assign(next, { id, guide, name, group, summary, section });
     whole.push(next);
   }
+  // The Evans Gambit is taught among the lines of the Italian, so its lines say what they are.
+  for (const l of whole) if (l.guide === 'evans' && !/Evans/.test(l.name)) l.name = `Evans, ${l.name[0].toLowerCase()}${l.name.slice(1)}`;
   return whole.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));
 }

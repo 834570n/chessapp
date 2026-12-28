@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { readCourse, sourceOf } from '../scripts/course-lines.mjs';
 import { GROUPS, packShapes, unpackShapes } from '../src/lineFormat.js';
 import { buildLines, isLearned, lineProgress, lineSteps, newMoves, nextLine, OWN_GROUP, prepareLine, reviewLines, sayMove, withMarks } from '../src/course.js';
+import { buildGuides } from '../src/guides.js';
+import { canDrill } from '../src/guideDrills.js';
 import { PATH, loadPath, updatePath } from '../src/path.js';
 import { importPgnText } from '../src/repertoire.js';
 import { cardMoves, grade, syncSrsFromChapters } from '../src/srs.js';
@@ -38,6 +40,14 @@ describe('the lines', () => {
     expect(first('italian').name).toBe('The slow Italian: 3...Nf6 4.d3 Be7');
     // Its longer version from lines.pgn, not the shorter one of the guide.
     expect(first('kid').steps.at(-1).san).toBe('Nxc5');
+  });
+
+  it('cover every line of the guides you can learn', () => {
+    const guides = buildGuides(read('guides')).filter((g) => g.id !== 'carokann');
+    for (const g of guides) for (const l of g.lines.filter(canDrill)) {
+      const sans = l.steps.slice(1).map((s) => s.san).join(' ');
+      expect(source.some((x) => x.guide === g.id && [sans, sans.replace(/ \S+$/, '')].some((m) => `${x.steps.map((s) => s.san).join(' ')} `.startsWith(`${m} `))), l.name).toBe(true);
+    }
   });
 
   it('explain every move of yours, briefly enough for a phone', () => {

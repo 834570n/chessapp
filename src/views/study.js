@@ -126,13 +126,14 @@ export function studyView(root, params, navigate) {
       const { lines } = await loadLines();
       const own = [...lines.values()].flat().filter((l) => l.guide === guide.id && l.side === guide.side);
       if (!own.length) { toast('This guide is for reading: your repertoire plays another opening here.', 5000); return; }
-      const line = only ? own.find((l) => l.name === only.name) || own.find((l) => contains(l, only)) : own.find((l) => !isLearned(l)) || own[0];
+      const line = only ? own.find((l) => contains(l, only)) : own.find((l) => !isLearned(l)) || own[0];
       if (!line) { toast('Your chapters play another move early in this line, so it has no lesson.', 5000); return; }
       navigate('drill', { line: line.id, back: 'study', backTo: { guide: guide.id } });
     } catch (e) { toast(e.message, 5000); }
   }
-  // A short line can be the start of a longer one, which then teaches it.
-  const contains = (l, line) => line.steps.slice(1).every((s, i) => l.sans[i] === s.san);
+  // A short line can be the start of a longer one, which then teaches it; and lessons leave out a
+  // last move by the opponent.
+  const contains = (l, line) => line.steps.slice(1).every((s, i, all) => l.sans[i] === s.san || (i === l.sans.length && i === all.length - 1));
 
   function showGuide(guide, back = showList) {
     if (board) { board.destroy(); board = null; }
