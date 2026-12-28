@@ -77,7 +77,7 @@ export function todayView(root, params, navigate) {
       lesson: { name: 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}: ${lesson.name}` : '', done: 'Lesson finished' },
       puzzles: { name: 'Puzzles', go: puzzles, text: solved ? `${solved} of ${size.puzzles} done` : `${size.puzzles} puzzles at your level (${puzzleState.rating})`, done: `${count(solved, 'puzzle')} done` },
     };
-    const started = left.length < steps.length || reviewed || solved;
+    const started = steps.some((s) => s.done && s.id !== 'reviews') || reviewed || solved; // nothing due is not a start
     const another = !held && planLine(lines, state);
     return h('div', { class: 'card today-card' },
       h('h2', {}, left.length ? 'Your training for today' : 'Done for today'),

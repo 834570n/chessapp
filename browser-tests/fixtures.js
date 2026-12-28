@@ -7,6 +7,7 @@ import { audit } from './audit.js';
 import { gameNodes } from '../src/chesscom.js';
 import { fenKey } from '../src/pgn.js';
 import { reviewGame } from '../src/review.js';
+import { stageLines } from '../src/plan.js';
 
 export { expect };
 const PHONES = {
@@ -47,7 +48,8 @@ const linePositions = (name) => {
   const game = new Chess();
   return COURSE.lines.find((l) => l.name === name).moves.split(' ').flatMap((san) => { const mine = game.turn() === 'w'; const key = fenKey(game.fen()); game.move(san.replace(/\?+$/, '')); return mine ? key : []; });
 };
-export const FIRST_LINE = COURSE.lines.find((l) => l.unit === 'italian').name;
+// The line a new player learns first, by the order of the plan.
+export const FIRST_LINE = stageLines(new Map([['italian', COURSE.lines.filter((l) => l.unit === 'italian').map((l) => ({ ...l, own: [{}] }))]]))[0].lines[0].name;
 
 export const test = base.extend({
   phone: [async ({}, use, info) => { await use(PHONES[info.project.metadata.phone]); }, { scope: 'test' }],
