@@ -106,3 +106,33 @@ for (const id of THEME_IDS) {
     await look('game');
   });
 }
+
+// The bar of tabs: on every page the lit tab keeps its place, with its icon and name centred, and
+// a highlight with a background of its own reaches the bottom of the bar.
+test('the lit tab lines up on every page', async ({ app, phone }) => {
+  const { page } = app;
+  await app.open();
+  for (const id of THEME_IDS) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, id);
+    for (const tab of ['today', 'study', 'drill', 'games', 'library']) {
+      await app.tab(tab);
+      const off = await page.evaluate((mobile) => {
+        const bar = document.getElementById('tabs').getBoundingClientRect();
+        const tabs = [...document.querySelectorAll('#tabs button')];
+        const mid = (r) => r.left + r.width / 2;
+        const found = [];
+        for (const b of tabs) {
+          const r = b.getBoundingClientRect();
+          const name = b.textContent;
+          if (mobile) for (const part of ['svg', '.tl']) if (Math.abs(mid(b.querySelector(part).getBoundingClientRect()) - mid(r)) > 0.6) found.push(`${name}: ${part} off centre`);
+          if (mobile && Math.abs(r.width - tabs[0].getBoundingClientRect().width) > 0.6) found.push(`${name}: another width`);
+          if (Math.abs(b.querySelector('.tl').getBoundingClientRect().top - tabs[0].querySelector('.tl').getBoundingClientRect().top) > 0.6) found.push(`${name}: another height`);
+          const lit = b.classList.contains('active') && getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)';
+          if (mobile && lit && Math.abs(r.bottom - bar.bottom) > 0.6) found.push(`${name}: highlight stops short of the bottom`);
+        }
+        return found;
+      }, phone.mobile !== false);
+      expect.soft(off, `${id}, ${tab}`).toEqual([]);
+    }
+  }
+});

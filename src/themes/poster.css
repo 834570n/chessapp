@@ -6,7 +6,7 @@
   --tint: #ffd60a; --note: #ffd60a; --note-line: #ffd60a; --radius: 0px; --graph-b: #14110f; --graph-w: #fff1d8;
   --sq-l: #fff1d8; --sq-d: #17807a; --sq-last: rgba(255, 214, 10, .72); --sq-sel: rgba(255, 78, 58, .7); --sq-text: #14110f;
   --f-body: Say; --f-head: Shout; --spikes: conic-gradient(from 150deg at 50% 0, #14110f 0 60deg, #0000 0) 0 100% / 18px 15px repeat-x;
-  --ar: #7b2cff; --tab-on: #ffd60a; --tab-ink: #14110f; --tab-r: 0; --line2: #14110f; --soft: #3a2f26; --hero: #14110f; --hero-text: #ffd60a; --hero-btn: #ff4e3a; --focus: var(--panel); --strip: var(--bg); --ar-b: #1247b8; --ar-r: #c8102e; --ar-y: #e68f00;
+  --ar: #7b2cff; --tab-on: #ffd60a; --tab-ink: #14110f; --tab-r: 0; --tab-rise: 7px; --line2: #14110f; --soft: #3a2f26; --hero: #14110f; --hero-text: #ffd60a; --hero-btn: #ff4e3a; --focus: var(--panel); --strip: var(--bg); --ar-b: #1247b8; --ar-r: #c8102e; --ar-y: #e68f00;
   color-scheme: light;
 }
 /* Browsing is loud, playing is calm: the ground turns to ink while a position is on the board. */
@@ -55,8 +55,11 @@
 [data-theme="poster"] :is(.cg-wrap-outer, .guide-diagram) { border-radius: 0; }
 [data-theme="poster"] #tabs { background: #14110f; border: 0; }
 [data-theme="poster"] #tabs button { color: #cdbda1; font-weight: 700; position: relative; padding: 9px 0 9px; }
-[data-theme="poster"] #tabs button.active { color: #14110f; background: #ffd60a; margin-bottom: calc(-1 * var(--safe-b)); padding-bottom: calc(9px + var(--safe-b)); }
-[data-theme="poster"] #tabs button.active::before { content: ''; pointer-events: none; position: absolute; left: 0; right: 0; top: -7px; height: 8px; background: conic-gradient(from 150deg at 50% 0, #ffd60a 0 60deg, #0000 0) 0 0 / 12.5% 8px repeat-x; }
+/* The lit tab, teeth and all, is one shape down to the bottom of the screen. Teeth drawn as a repeated background are rounded on their own in Safari and don't line up with the box. */
+[data-theme="poster"] #tabs button.active { color: #14110f; background: #ffd60a; margin: calc(-1 * var(--tab-rise)) 0 calc(-1 * var(--safe-b)); padding: calc(9px + var(--tab-rise)) 0 calc(9px + var(--safe-b)); outline-color: #14110f; outline-offset: -11px;
+  clip-path: polygon(0 var(--tab-rise), 6.25% 0, 12.5% var(--tab-rise), 18.75% 0, 25% var(--tab-rise), 31.25% 0, 37.5% var(--tab-rise), 43.75% 0, 50% var(--tab-rise), 56.25% 0, 62.5% var(--tab-rise), 68.75% 0, 75% var(--tab-rise), 81.25% 0, 87.5% var(--tab-rise), 93.75% 0, 100% var(--tab-rise), 100% 100%, 0 100%); }
+/* A phone held sideways has no height to spare for the teeth. */
+@media (max-height: 500px) { [data-theme="poster"] { --tab-rise: 0px; } }
 @media (min-width: 900px) { [data-theme="poster"] #tabs#tabs button { color: #14110f; } [data-theme="poster"]:has(.play-screen, .study-grid) #tabs#tabs button:not(.active) { color: #fff1d8; } }
 [data-theme="poster"] .chev { line-height: 1.4; }
 [data-theme="poster"] .card :is(.input, .select) { background: var(--panel2); }
