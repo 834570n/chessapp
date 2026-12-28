@@ -117,6 +117,14 @@ describe('importing a backup', () => {
     expect((await loadPath()).state.kid.stage).toBe(2);
   });
 
+  it('takes no tokens or sync settings from the file', async () => {
+    const { data } = await usedDevice();
+    await newDevice();
+    Object.assign(data.settings, { githubToken: 'ghp_theirs', lichessToken: 'lip_theirs', gistId: 'theirs', autoSync: true });
+    await importBackup(data, { bundles });
+    for (const key of ['githubToken', 'lichessToken', 'gistId', 'autoSync']) expect(await getSetting(key)).toBe(null);
+  });
+
   it('refuses other files', async () => {
     await expect(importBackup({ app: 'other' }, { bundles })).rejects.toThrow(/backup/);
   });

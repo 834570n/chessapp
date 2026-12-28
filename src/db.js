@@ -46,7 +46,7 @@ export async function getSetting(key, fallback = null) {
 export const SYNCED_SETTINGS = ['reviewLog', 'dailyGoal', 'focusSections', 'chesscomUser', 'lichessUser', 'syncMonths',
   'explorerSpeeds', 'explorerRatings', 'explorerSource', 'openingPath', 'lessonsDone', 'mistakeCards', 'planSize', 'planLog', 'puzzleState', 'checkpointsSeen'];
 // Credentials and per-device bookkeeping never leave the device (backups or sync).
-const DEVICE_ONLY = new Set(['autoSync', 'syncError', 'lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor', 'cardsFor', 'ongoingGames']);
+export const DEVICE_ONLY = new Set(['autoSync', 'syncError', 'lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor', 'cardsFor', 'ongoingGames']);
 
 // `stamp: false` saves a value the app made up itself, which must not win over a real choice
 // made on another device.

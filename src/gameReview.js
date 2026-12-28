@@ -15,6 +15,9 @@ import { reviewGame, keyMoments, winPercent, describeEval, sideName, SEVERITY_LA
 export const moveNo = (ply) => `${Math.floor(ply / 2) + 1}${ply % 2 === 0 ? '.' : '…'}`;
 const withRating = (name, rating) => (rating && rating !== '?' ? `${name} (${rating})` : name);
 
+// The id of a synced game is its address, but it can come from a backup file: only link to a website.
+const isWebLink = (x) => /^https:\/\//.test(x || '');
+
 // A synced Chess.com or Lichess game.
 export function myReviewGame(g, seen = null) {
   const nodes = gameNodes(g.pgn);
@@ -25,7 +28,7 @@ export function myReviewGame(g, seen = null) {
     record: g, myColor: g.myColor, orientation: g.myColor, analysis: g.analysis,
     nodes, tree: treeFromMoves(nodes.slice(1).map((n) => n.san)),
     title: `${withRating(g.white, g.whiteRating)} – ${withRating(g.black, g.blackRating)} · ${g.myResult}`,
-    link: g.source === 'practice' ? null : { href: g.id, label: g.source === 'lichess' ? 'View on Lichess' : 'View on Chess.com' },
+    link: g.source === 'practice' || !isWebLink(g.id) ? null : { href: g.id, label: g.source === 'lichess' ? 'View on Lichess' : 'View on Chess.com' },
     book: left ? {
       ply: d.ply, cls: d.type === 'me' && !untaught ? 'hl-bad' : 'hl-warn',
       text: untaught ? `You haven’t learned this position yet. Your lines play ${d.expected.join(' / ')} here (${d.name}).` : d.type === 'me'
@@ -52,7 +55,7 @@ export async function libraryReviewGame(ch) {
   const { headers, root } = parseGame(ch.pgn);
   const nodes = mainline(root);
   const idx = { white: await repertoireIndex('white'), black: await repertoireIndex('black') };
-  const link = [headers.Site, headers.Link].find((x) => /^https:\/\//.test(x || ''));
+  const link = [headers.Site, headers.Link].find(isWebLink);
   const known = (x) => x && !/^[?.]+$/.test(x);
   return {
     record: { id: ch.id, pgn: ch.pgn, myColor: null }, myColor: null, orientation: 'white', analysis: ch.analysis || null,

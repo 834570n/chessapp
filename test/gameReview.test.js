@@ -95,6 +95,12 @@ describe('my games in the review', () => {
     expect(g).toMatchObject({ myColor: 'black', orientation: 'black', book: { ply: 3, cls: 'hl-bad' }, link: { label: 'View on Chess.com' } });
     expect(g.book.text).toMatch(/^You left your repertoire here/);
   });
+
+  it('links only to a website, as a game can come from a backup file', () => {
+    const g = (id) => myReviewGame({ id, pgn: PGN, white: 'Ann', black: 'Bob', myColor: 'white', myResult: 'win' }).link;
+    expect(g('https://lichess.org/abcdefgh').href).toBe('https://lichess.org/abcdefgh');
+    expect(g('javascript:alert(1)')).toBe(null);
+  });
 });
 
 describe('fetchClubPgn', () => {
