@@ -118,13 +118,14 @@ export const test = base.extend({
           store.getAll().onsuccess = (e) => {
             const cards = e.target.result;
             if (kind === 'due') for (const c of cards.filter((x) => x.seen)) store.put({ ...c, due: Date.now() - 1000 });
-            else if (kind === 'learned') for (const c of cards.filter((x) => known.includes(x.key))) store.put({ ...c, seen: true, reps: 1, interval: 3, due: Date.now() + 2e8 });
+            else if (kind === 'learned') for (const c of cards.filter((x) => x.color === 'white' && known.includes(x.key))) store.put({ ...c, seen: true, reps: 1, interval: 3, due: Date.now() + 2e8 });
             else for (const c of cards.sort((a, b) => a.ply - b.ply).filter((x) => x.color === 'white').slice(0, count)) store.put({ ...c, seen: true, lapses: 4, reps: 1, interval: 1, due: Date.now() + 864e5, mistakes: [{ san: 'h3', at: Date.now() }] });
           };
           tx.oncomplete = () => { req.result.close(); resolve(); };
           tx.onerror = () => reject(tx.error);
         };
       }), [change, n, keys]),
+      // `name` is a line you play as White.
       learned: (name) => app.cards('learned', 0, linePositions(name)),
       missed: (count) => app.cards('missed', count),
       // Waits until the lesson asks for the next move of yours.
