@@ -474,7 +474,7 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 @media (max-width: 899px), (max-height: 500px) {
   main:has(.play-screen) {
     position: fixed; inset: 0; display: flex; flex-direction: column;
-    padding: max(6px, var(--safe-t)) max(8px, var(--inset-r)) calc(62px + var(--safe-b)) max(8px, var(--inset-l));
+    padding: max(6px, var(--safe-t)) max(8px, var(--inset-r)) calc(62px + var(--tab-rise, 0px) + var(--safe-b)) max(8px, var(--inset-l));
   }
   main:has(.play-screen) .toolbar { flex: none; flex-wrap: nowrap; margin-bottom: 6px; }
   .play-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -557,7 +557,7 @@ main a[target] { color: var(--accent2); }
   :root #tabs#tabs { inset: 0 auto auto 50%; transform: translateX(-50%); width: auto; height: 60px; gap: 4px; align-items: center; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; padding: 0; }
   :root #tabs#tabs button { flex: none; flex-direction: row; gap: 7px; font-size: 14.5px; padding: 0 14px; height: 40px; margin: 0; }
   :root #tabs#tabs svg { width: 21px; height: 21px; }
-  :root #tabs#tabs button.active { background: var(--tab-on, var(--tint)); color: var(--tab-ink, var(--text)); border-radius: var(--tab-r, 99px); }
+  :root #tabs#tabs button.active { background: var(--tab-on, var(--tint)); color: var(--tab-ink, var(--text)); border-radius: var(--tab-r, 99px); clip-path: none; }
   :root #tabs#tabs::before, :root #tabs#tabs button::before { display: none; }
   :root main { padding-bottom: 24px; }
 }

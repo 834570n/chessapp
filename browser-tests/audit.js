@@ -8,7 +8,8 @@ export function audit() {
   const name = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}`;
   const short = (s) => s.trim().replace(/\s+/g, ' ').slice(0, 50);
   const inset = parseFloat(css(document.documentElement).getPropertyValue('--inset-t')) || 0;
-  const tabs = document.querySelector('#tabs').getBoundingClientRect();
+  // Where the bar of tabs starts, with a lit tab that rises above it.
+  const tabs = { top: Math.min(...[...document.querySelectorAll('#tabs, #tabs button')].map((e) => e.getBoundingClientRect().top)) };
   const overlay = document.querySelector('.term-sheet, .promo-overlay, .menu-list:not(.hidden)');
   const fixed = (el) => el.closest('#tabs, #toast');
   const top = window.scrollY === 0;
