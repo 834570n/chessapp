@@ -6,7 +6,7 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 
 | Tab | What it does |
 | --- | --- |
-| Today | **Your training for today**, step by step: the lines due for review and one new line, a fundamentals lesson until the course is done, and a set of puzzles. Below it, your games of the week and what to do next with them (play, review, practise the mistakes), the stage of the plan you are in, and the openings with all their lines. **My plan** shows the whole plan, sets how much time a training day takes, and measures whether it works. See **The training plan** below. **Practice games** (`src/practice.js`, `src/views/practice.js`): play one of your openings against the app. The opponent answers from your chapters, sometimes leaves them, then plays on with a weakened engine at one of three strengths. The coach speaks up when you leave your lines or make a big mistake. Finished games are saved in My Games for review, but are kept out of "Where I go wrong" and your opening statistics. |
+| Today | **Your training for today**, step by step: the lines due for review, one new line, a fundamentals lesson until the course is done, and a set of puzzles. Below it, a checkpoint when one is ready, your games of the week and what to do next with them (play, review, practise the mistakes), the correspondence games waiting for your move, the stage of the plan you are in, and the openings with all their lines. **My plan** shows the whole plan, sets how much time a training day takes, and measures whether it works. See **The training plan** below. **Practice games** (`src/practice.js`, `src/views/practice.js`): play one of your openings against the app. The opponent answers from your chapters, sometimes leaves them, then plays on with a weakened engine at one of three strengths. The coach speaks up when you leave your lines or make a big mistake. Finished games are saved in My Games for review, but are kept out of "Where I go wrong" and your opening statistics. |
 | Openings | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with your focus openings (Fried Liver, Evans Gambit, Dubov's Gambit, King's Indian) pinned on top. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. Also lists by set: White, Black, Ideas (plans and annotated games), Main lines (of the common openings). Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
 | Drill | Reviews and new lines for any opening, section or chapter (see **Lessons** below), your **trouble spots** one position at a time, **Puzzles**, and **Play through a chapter**, which goes through every line of one chapter. |
 | My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and opens it in the **game review**. **Learn from my mistakes** reviews your latest games in one go and turns the biggest mistakes in each into positions to solve, repeated like the drills (`src/mistakes.js`). **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
@@ -73,9 +73,11 @@ The lines come from two files: `public/data/guides.pgn` and `public/data/lines.p
 
 `src/plan.js` holds the plan the Today page follows.
 
-- **Stages** (`STAGES`): lines are not learned opening by opening, but in five stages. The first three give one answer to everything you meet often; tricks and long lines come after. A new line belongs to the first stage that names its opening (or guide) and group. The order follows how often each opening came up in about 9,000 club games.
+- **Stages** (`STAGES`): lines are not learned opening by opening, but in stages: fundamentals (the Italian and one answer to everything else you meet often), common Italian lines, the trap lines (Evans, Fried Liver, Dubov's Gambit), the other openings, and depth. A new line belongs to the first stage that names its opening (or guide) and group. The order follows how often each opening came up in about 9,000 club games.
 - **New lines wait for reviews**: a day has one new line, and none while more moves are due than one session holds. Without that limit the reviews pile up faster than anyone can do them.
 - **Sizes** (`SIZES`): how many reviews, puzzles and weekly games a 15, 25 or 40 minute day holds.
+- **Games**: rapid and classical games count for the week, blitz and bullet do not. Correspondence games are reviewed once they are over. While they run, `src/ongoing.js` only counts them and links to them: the app never analyses a game in progress.
+- **Checkpoints** (`src/checkpoints.js`): the last full week (Monday to Sunday) and month next to the ones before, with at most two things to change. A new one shows on Today until it is opened; both are always on My plan.
 - What you did is kept day by day in the setting `planLog`, which syncs between devices.
 
 ## Puzzles
@@ -154,7 +156,7 @@ Edit in the app (Save changes), build lines on the free board and use **Save to 
 
 ## Develop
 
-Both kinds of tests run on every pull request and again before every deploy (`.github/workflows/checks.yml`).
+Both kinds of tests run on every pull request (`.github/workflows/checks.yml`), and again before a deploy unless the same code already passed them in its pull request. That is the case when the branch held all of `main` when it was merged, so merge `main` into a branch first. Run the tests here before pushing: every failed run on GitHub sends an email. On GitHub the browser tests stop after 8 failures.
 
 ```
 npm install

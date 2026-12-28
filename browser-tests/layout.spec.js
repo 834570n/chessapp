@@ -5,7 +5,7 @@ import { test, expect, SANS, FIRST_LINE, lineMoves, reviewedGame } from './fixtu
 import { LESSONS } from '../src/lessons.js';
 import { learnStages } from '../src/lineRun.js';
 
-const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 test('Today and the pages of an opening', async ({ app }) => {
   await app.open();
@@ -30,10 +30,22 @@ test('Today and the pages of an opening', async ({ app }) => {
   // A day that is done, with a game to look at.
   const now = Date.now();
   await app.put('games', [[null, reviewedGame('new', { analysis: null, endTime: now })]]);
-  await app.put('settings', [['practiceGame', null], ['lessonsDone', { roles: now }], ['planLog', { [day()]: { lines: 1, puzzles: 12 } }]]);
+  const ongoing = { at: now, games: [{ url: 'https://lichess.org/a', opponent: 'averyveryverylongusername', mine: true, moveBy: now + 5e6 }, { url: 'https://lichess.org/b', opponent: 'ann', mine: false, moveBy: 0 }] };
+  const before = Object.fromEntries(Array.from({ length: 70 }, (_, i) => [day(now - i * 864e5), 12]));
+  await app.put('settings', [['reviewLog', before], ['ongoingGames', ongoing], ['practiceGame', null], ['lessonsDone', { roles: now }], ['planLog', { [day()]: { lines: 1, puzzles: 12 } }]]);
   await app.page.reload();
   await expect(app.page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+  await expect(app.page.locator('.ongoing-card')).toBeVisible();
   await app.check('today-done');
+  await app.button('Weekly checkpoint').click();
+  await expect(app.page.getByRole('heading', { name: 'What you did' })).toBeVisible();
+  await app.check('checkpoint-week');
+  await app.button('‹ Today').click();
+  await expect(app.button('Weekly checkpoint')).toHaveCount(0);
+  await app.button('Monthly checkpoint').click();
+  await app.check('checkpoint-month');
+  await app.button('‹ Today').click();
+  await expect(app.page.locator('.checkpoint-card')).toHaveCount(0);
   await app.button('My plan').click();
   await expect(app.page.getByRole('heading', { name: 'My plan' })).toBeVisible();
   await app.check('plan-busy');

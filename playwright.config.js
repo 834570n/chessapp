@@ -9,7 +9,10 @@ export default defineConfig({
   timeout: 90000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  use: { baseURL: 'http://localhost:4173/', serviceWorkers: 'block' },
+  // On GitHub: use the whole machine, and stop once it is clear that something is broken. One broken
+  // button once kept a run going for 35 minutes. Run the tests here to see every failure.
+  ...(process.env.CI ? { workers: '100%', maxFailures: 8 } : {}),
+  use: { actionTimeout: 30000, baseURL: 'http://localhost:4173/', serviceWorkers: 'block' },
   projects: [
     { name: 'app', testMatch: 'app.spec.js', use: { ...devices['Pixel 7'] } },
     layout('iphone'), layout('small'), layout('sideways'),

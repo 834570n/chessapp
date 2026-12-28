@@ -382,3 +382,31 @@ Be3) 8. exf6 Qxf6 (8... dxc4 9. Qe2+ Be6 10. b5 Na5 11. fxg7 Rg8 12. cxd4 Qf6
 Na5 9. Bd3 d5 10. cxd4 O-O 11. O-O) (7... Ng4 8. cxd4 Bxb4+ 9. Bd2 Bxd2+ 10.
 Qxd2) 8. exf6 dxc4 9. fxe7 Qxe7+ 10. Qe2) (6... Bd6 7. O-O O-O 8. b5 Na5 9. Bd3)
 7. cxb4 Nxb4 8. Qb3 d5 9. Bb5+ c6 10. Qxb4 *
+
+[Event "Two Knights: 4.d3, more replies"]
+[Result "*"]
+[Orientation "white"]
+[Section "twoknights"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5 (4... h6 5. O-O Bc5 6. c3 O-O 7. Re1 d6
+8. Nbd2 a6 9. Nf1 Ba7 10. Ng3) (4... d5 5. exd5 Nxd5 6. O-O Bg4 (6... Qf6 7.
+Bxd5 Bg4 8. Nbd2) 7. Re1 Be7 8. h3 Bh5 9. g4 Bg6 10. Nxe5) 5. c3 O-O (5... Ng4
+6. d4 exd4 7. cxd4 Bb4+ 8. Nc3 O-O 9. O-O Bxc3 10. bxc3) 6. O-O d6 7. Re1 Bg4 8.
+h3 Bh5 9. Nbd2 a6 10. Nf1 Ba7 11. Ng3 *
+
+[Event "Italian: early mistakes on move 3 and 4"]
+[Result "*"]
+[Orientation "white"]
+[Section "italian"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 h6 (3... Nd4 4. Nxd4 exd4 5. O-O Bc5 (5... Nf6 6. Re1
+d6 7. c3 dxc3 8. Nxc3 Be7 9. d4 O-O 10. h3) 6. Bxf7+ Kxf7 7. Qh5+ g6 8. Qxc5 d6
+9. Qxd4) (3... f6 4. d4 exd4 5. Nxd4 Nxd4 6. Qxd4 Ne7 7. Nc3 Nc6 8. Qe3 Bb4 9.
+O-O d6 10. Nd5) (3... Nh6 4. O-O Bc5 5. c3 d6 6. d4 exd4 7. cxd4 Bb6 8. Bg5 Ne7
+9. Nc3 O-O 10. Nd5) (3... Na5 4. Nxe5 Nxc4 5. Nxc4 d5 6. exd5 Qxd5 7. Ne3 Qd8 8.
+d4 Nf6 9. O-O Be7 10. Nc3) (3... d6 4. c3 Bg4 (4... Be6 5. Bxe6 fxe6 6. Qb3 Qd7
+7. Qxb7 Rb8 8. Qa6 Nf6 9. d3) 5. Qb3 Qd7 6. Qxb7 Rb8 7. Qa6 Bxf3 8. gxf3 Nf6 9.
+d3) 4. d4 exd4 (4... Bd6 5. dxe5 Nxe5 6. Nxe5 Bxe5 7. Bxf7+ Kxf7 8. Qd5+ Kf8 9.
+Qxe5 Nf6 10. Nc3) (4... d6 5. dxe5 Nxe5 6. Nxe5 dxe5 7. Bxf7+ Kxf7 8. Qxd8)
+(4... f6 5. Nh4 exd4 6. Qh5+ g6 7. Qxg6+ Ke7 8. Nf5#) 5. Nxd4 Nxd4 6. Qxd4 Nf6
+7. e5 Nh5 8. g4 *
