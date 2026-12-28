@@ -117,7 +117,7 @@ The app is a static site. It must be served over HTTPS for offline mode to work.
 
 1. Create a new GitHub repository (e.g. `off-book`) and push this folder to it.
 2. In the repo: **Settings > Pages > Source: GitHub Actions**.
-3. The included workflow (`.github/workflows/deploy.yml`) tests, builds and publishes every push to `main`. Your app will be at `https://<your-username>.github.io/off-book/`.
+3. The included workflow (`.github/workflows/pipeline.yml`) tests, builds and publishes every push to `main`, then checks that the live address serves the new version. Your app will be at `https://<your-username>.github.io/off-book/`.
 
 Alternative without Git: run `npm install && npm run build`, then drag the `dist/` folder onto https://app.netlify.com/drop.
 
@@ -156,7 +156,9 @@ Edit in the app (Save changes), build lines on the free board and use **Save to 
 
 ## Develop
 
-Both kinds of tests run on every pull request (`.github/workflows/checks.yml`), and again before a deploy unless the same code already passed them in its pull request. That is the case when the branch held all of `main` when it was merged, so merge `main` into a branch first. Run the tests here before pushing: every failed run on GitHub sends an email. On GitHub the browser tests stop after 8 failures.
+`.github/checks.sh` lists what must pass: both kinds of tests and the build. The pipeline (`.github/workflows/pipeline.yml`) runs it on every pull request, and again before a deploy unless the same code already passed in its pull request. That is the case when the branch held all of `main` when it was merged, so merge `main` into a branch first. It also refuses saved passwords or keys in the code. Run `bash -ex .github/checks.sh` here before pushing: every failed run on GitHub sends an email. On GitHub the browser tests stop after 8 failures.
+
+To go back to an earlier version: open its run under **Actions > Pipeline** and choose **Re-run all jobs** (possible for 30 days). For anything older, revert the change in a pull request.
 
 ```
 npm install
