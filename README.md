@@ -133,6 +133,12 @@ Before a trip: open the app online once (to pick up updates), tap **Sync games**
 
 Each device keeps its own local database. With a GitHub token saved in Settings > **Sync between devices** on each device, they keep each other up to date: when the app opens, every few minutes, and after you practise. Without one, Settings > **Export backup** produces one JSON file (chapters, edits, drill progress, games, settings); **Import backup** on the other device merges it and keeps whatever is newer. Chess.com games can simply be re-synced on each device.
 
+## Privacy and sharing
+
+The app has no accounts and no server of its own. Everyone who opens the link gets their own empty copy, and their progress and games stay in their browser unless they turn on device sync, which stores them in a secret (unlisted, not encrypted) gist in their own GitHub account. Saved tokens never go into a backup, and are never taken from one.
+
+The published page carries a Content-Security-Policy, set in `vite.config.js`: the browser refuses code that is not part of the app, and connections to any address not on the list. When the app needs a new outside service, add it there.
+
 ## Themes
 
 Settings (top right) > **Theme** has eight looks: Punk poster (the default), Neon grid, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.

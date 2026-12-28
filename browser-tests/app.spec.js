@@ -37,6 +37,29 @@ async function startDrill(page) {
   await expect(page.locator('.line-ask')).toHaveText('Play the pawn to e4.');
 }
 
+test('the page refuses foreign code and unknown addresses, and still runs the engine', async ({ page }) => {
+  await open(page);
+  const seen = await page.evaluate(async () => {
+    const blocked = [];
+    document.addEventListener('securitypolicyviolation', (e) => blocked.push(e.effectiveDirective));
+    const img = document.createElement('div');
+    img.innerHTML = '<img src="x" onerror="window.foreign = true">';
+    document.body.append(img);
+    await fetch('https://example.com/').catch(() => {});
+    const engine = await new Promise((resolve, reject) => {
+      const w = new Worker('engine/stockfish-19-lite-single.js');
+      w.onmessage = (e) => { if (e.data === 'uciok') resolve('ready'); };
+      w.onerror = (e) => reject(new Error(e.message));
+      w.postMessage('uci');
+    });
+    return { blocked, engine, foreign: window.foreign };
+  });
+  expect(seen.engine).toBe('ready');
+  expect(seen.foreign).toBeUndefined();
+  expect(seen.blocked).toContain('connect-src');
+  expect(seen.blocked.some((d) => d.startsWith('script-src'))).toBe(true);
+});
+
 test.describe('the Back button', () => {
   test('goes up one screen at a time, and leaves the app only from Today', async ({ page }) => {
     await page.goto('about:blank');

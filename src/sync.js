@@ -11,7 +11,7 @@
 //  - review log: per day, the larger count; learning path: opening by opening, the last change;
 //    finished lessons: union; mistakes from your games: each one's last review;
 //    plan log: per day and kind, the larger count; puzzles: everything solved on either; other synced settings: the newer change.
-import { exportBackup, applySynced, writeCount, getSetting, setSetting, SYNCED_SETTINGS } from './db.js';
+import { exportBackup, applySynced, writeCount, getSetting, setSetting, SYNCED_SETTINGS, DEVICE_ONLY } from './db.js';
 import { loadBundleHashes, textHash } from './repertoire.js';
 import { mergeLogs } from './plan.js';
 import { mergePuzzles } from './puzzles.js';
@@ -132,7 +132,8 @@ function client(token, fetchFn) {
 
 // Import a backup file into what is already here. Nothing on this device is lost: the rules are
 // those of a sync, and chapters you deleted since come back. Settings that belong to a device
-// (engine, depth) are only filled in where this device has none.
+// (engine, depth) are only filled in where this device has none. Tokens and sync settings are never
+// taken from a file: a file someone sent you could otherwise make this device sync to their account.
 export async function importBackup(data, { bundles = null } = {}) {
   if (!data || data.app !== 'chess-study') throw new Error('Not a Chess Study backup file');
   const known = bundles || await loadBundleHashes();
@@ -145,7 +146,7 @@ export async function importBackup(data, { bundles = null } = {}) {
   const { tombstones, bundleVersion, settingTimes, ...theirs } = data.settings || {};
   const merged = mergeData(local, { ...data, chapters, settings: { ...theirs, settingTimes } }, { bundles: known });
   const settings = { ...merged.settings };
-  for (const [k, v] of Object.entries(theirs)) if (!SYNCED_SETTINGS.includes(k) && !(k in local.settings)) settings[k] = v;
+  for (const [k, v] of Object.entries(theirs)) if (!SYNCED_SETTINGS.includes(k) && !DEVICE_ONLY.has(k) && !(k in local.settings)) settings[k] = v;
   await applySynced({ ...merged, settings }, Object.keys(settings));
 }
 
