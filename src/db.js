@@ -1,6 +1,8 @@
 // Local database (IndexedDB). Everything stays on the device.
 import { openDB } from 'idb';
 
+// The app's first name. This, the `app` tag in backups and sync files, and the sync file's name and
+// description (sync.js) find progress that is already saved, so they never change.
 const DB_NAME = 'chess-study';
 const VERSION = 2;
 

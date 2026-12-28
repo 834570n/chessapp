@@ -41,7 +41,7 @@ function contentSecurityPolicy() {
   };
 }
 
-// base './' so the build works from any sub-path (e.g. GitHub Pages /chess-study/).
+// base './' so the build works from any sub-path (e.g. GitHub Pages /off-book/).
 export default defineConfig({
   base: './',
   define: { __APP_VERSION__: JSON.stringify(appVersion()) },
@@ -52,8 +52,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
-        name: 'Chess Study',
-        short_name: 'Chess Study',
+        name: 'Off Book',
+        short_name: 'Off Book',
         description: 'Offline repertoire, drills, game review and Stockfish 19',
         theme_color: '#ff4e3a',
         background_color: '#ff4e3a',

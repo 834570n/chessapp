@@ -137,7 +137,7 @@ export function settingsView(root) {
       themeCard(),
       h('div', { class: 'card' }, h('h2', {}, 'Opening explorer'),
         h('p', { class: 'muted' }, 'Masters works without an account. Club (Lichess players at your level) and "Masters vs club" need a free Lichess account and a personal API token. Positions you have looked at are saved for offline use.'),
-        field('Lichess API token', token, h('span', {}, 'Create one at ', h('a', { href: 'https://lichess.org/account/oauth/token/create?description=Chess+Study', target: '_blank', rel: 'noopener' }, 'lichess.org/account/oauth/token'), ' (no permission boxes need ticking) and paste it here. It stays on this device and is only sent to Lichess.')),
+        field('Lichess API token', token, h('span', {}, 'Create one at ', h('a', { href: 'https://lichess.org/account/oauth/token/create?description=Off+Book', target: '_blank', rel: 'noopener' }, 'lichess.org/account/oauth/token'), ' (no permission boxes need ticking) and paste it here. It stays on this device and is only sent to Lichess.')),
         field('Your Chess.com rating', ccRating, 'Sets the club level below to the Lichess ratings of players like you (Lichess ratings run roughly 300 points higher at club level).'),
         field(`Club level: player ratings (now ${levelText(ex.ratings)})`, toggles('explorerRatings', RATING_BANDS, ex.ratings, bandLabel)),
         field('Club level: time controls', toggles('explorerSpeeds', ['bullet', 'blitz', 'rapid', 'classical', 'correspondence'], ex.speeds))),
@@ -162,7 +162,7 @@ export function settingsView(root) {
       h('div', { class: 'card' }, h('h2', {}, 'Backup'),
         h('p', { class: 'muted' }, 'Export a backup file, or import one, to carry everything over by hand. Importing adds to what is on this device: newer progress here is kept. Tokens are never included.'),
         h('div', { class: 'btnrow' },
-          h('button', { class: 'btn', onclick: async () => download(`chess-study-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportBackup())) }, 'Export backup'),
+          h('button', { class: 'btn', onclick: async () => download(`off-book-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportBackup())) }, 'Export backup'),
           h('button', { class: 'btn', onclick: async () => {
             const f = await pickFile('.json,application/json');
             if (!f) return;
@@ -173,7 +173,7 @@ export function settingsView(root) {
         h('button', { class: 'btn', onclick: async () => { await seedIfNeeded(true); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Bundled files reloaded'); } }, 'Reload bundled files'),
         h('button', { class: 'btn danger', onclick: async () => { if (confirm('Erase all data on this device?')) { await wipeAll(); location.reload(); } } }, 'Erase all data')),
       h('p', { class: 'muted small pad' }, `Version ${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'}`, h('br'),
-        'Chess Study · offline-first · Stockfish 19 (GPL-3.0) via stockfish.js · board by chessground (GPL-3.0) · moves by chess.js · opening names: Lichess chess-openings (CC0)'),
+        'Off Book · offline-first · Stockfish 19 (GPL-3.0) via stockfish.js · board by chessground (GPL-3.0) · moves by chess.js · opening names: Lichess chess-openings (CC0)'),
     );
   }
   render();

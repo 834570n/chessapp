@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Chess Study desktop engine bridge.
+"""Off Book desktop engine bridge.
 
-Runs a native UCI engine (Stockfish 19) and exposes it to the Chess Study app
+Runs a native UCI engine (Stockfish 19) and exposes it to the Off Book app
 over a local WebSocket, so desktop analysis runs at full native speed.
 
     pip install websockets
@@ -9,7 +9,7 @@ over a local WebSocket, so desktop analysis runs at full native speed.
 
 Then in the app: Settings > Engine > "Native Stockfish 19 on this desktop".
 Only connections from this computer are accepted (binds to 127.0.0.1), and only from the
-Chess Study app: other websites open in your browser are refused. If you host the app
+Off Book app: other websites open in your browser are refused. If you host the app
 somewhere else, name its address:  --origin https://you.github.io
 """
 import argparse, asyncio, shutil, sys
