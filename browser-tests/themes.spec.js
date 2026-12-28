@@ -25,7 +25,9 @@ for (const id of THEME_IDS) {
     await look('first-day');
     await app.put('games', [[null, reviewedGame('g')]]);
     const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-    await app.put('settings', [['reviewLog', { [yesterday]: 12 }]]);
+    const lastWeek = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    const ongoing = { at: Date.now(), games: [{ url: 'https://lichess.org/a', opponent: 'ann', mine: true, moveBy: Date.now() + 5e6 }] };
+    await app.put('settings', [['reviewLog', { [yesterday]: 12, [lastWeek]: 12 }], ['ongoingGames', ongoing]]);
     await page.goto('about:blank');
     await page.goto('./');
     await expect(page.locator('.week-card')).toBeVisible();
@@ -35,6 +37,9 @@ for (const id of THEME_IDS) {
     await button('My plan').click();
     await expect(page.getByRole('heading', { name: 'My plan' })).toBeVisible();
     await look('plan');
+    await button('Weekly checkpoint').click();
+    await expect(page.getByRole('heading', { name: 'What you did' })).toBeVisible();
+    await look('checkpoint');
     await app.tab('today');
     await page.locator('.day-step', { hasText: 'Puzzles' }).click();
     await expect(button('Hint')).toBeEnabled();
@@ -59,18 +64,19 @@ for (const id of THEME_IDS) {
     await expect(page.locator('.line-kicker')).toBeVisible();
     await look('line-intro');
     await button('Start').click();
-    const mine = lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0);
     await app.asked();
-    await app.move(mine[0]);
+    await app.move(lineMoves(FIRST_LINE)[0]);
     await app.asked(/f3/);
     await look('line-learn');
     await app.tab('today');
     // The end of a line: all of it known, played from memory with one mistake.
-    await app.learned(FIRST_LINE);
+    const known = 'Fried Liver: the king steps back, 7...Ke8'; // your lines fork at its fourth move
+    const all = lineMoves(known).filter((_, i) => i % 2 === 0);
+    await app.learned(known);
     await page.locator('.path-row').first().click();
-    await page.locator('.opening-lines .path-row').first().click();
+    await page.locator('.opening-lines .path-row', { hasText: known }).click();
     await button('From memory').click();
-    for (const [i, m] of mine.entries()) {
+    for (const [i, m] of all.entries()) {
       await app.asked(/What do you play\?$/);
       if (i === 3) { await expect(page.locator('.line-fork')).toBeVisible(); await look('line-fork'); }
       if (i === 1) {
@@ -84,7 +90,7 @@ for (const id of THEME_IDS) {
       if (i === 1) { await look('line-right'); await button('Go on').click(); }
     }
     await app.asked(/What do you play\?$/);
-    await app.move(mine[1]);
+    await app.move(all[1]);
     await expect(page.locator('.line-game')).toBeVisible();
     await expect(page.locator('.line-stars')).toHaveCount(0);
     await look('line-learned');
