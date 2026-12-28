@@ -1,0 +1,118 @@
+name: Check
+# Tests a project. Called by each project's own pipeline.yml; see the README.
+on:
+  workflow_call:
+    inputs:
+      node: {type: string, default: '', description: 'Node version. Empty: no Node.'}
+      python: {type: string, default: '', description: 'Python version. Empty: no Python.'}
+      browsers: {type: string, default: '', description: 'Playwright browsers to install, such as "chromium webkit".'}
+      script: {type: string, default: .github/checks.sh, description: 'The project''s own checks, one command per line.'}
+      folder: {type: string, default: ., description: 'The folder that holds the project.'}
+      timeout: {type: number, default: 25, description: 'Minutes before a stuck run is stopped.'}
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  # One job on purpose: a private repository pays for every started minute of every job.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout }}
+    steps:
+      # After a merge: has this exact code already passed in its pull request? True only when the branch held all of
+      # main, so the pull request tested these same files. Anything unexpected, an error included, runs the checks.
+      - name: Already passed in its pull request?
+        id: look
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          CALLER: ${{ github.workflow_ref }}
+        run: |
+          already=false
+          look() {
+            file=${CALLER%%@*}; file=${file##*/}
+            head=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq "[.[] | select(.merge_commit_sha == \"$SHA\")][0].head.sha // empty") || return 1
+            [ -n "$head" ] || return 1
+            read -r tree base < <(gh api "repos/$REPO/commits/$SHA" --jq '[.commit.tree.sha, .parents[0].sha] | join(" ")')
+            [ -n "$tree" ] && [ -n "$base" ] || return 1
+            [ "$(gh api "repos/$REPO/commits/$head" --jq .commit.tree.sha)" = "$tree" ] || return 1
+            [ "$(gh api "repos/$REPO/compare/$base...$head" --jq .behind_by)" = 0 ] || return 1
+            runs=$(gh api "repos/$REPO/actions/workflows/$file/runs?head_sha=$head&event=pull_request&status=success" \
+              --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$REPO\")] | length") || return 1
+            [ "$runs" -gt 0 ]
+          }
+          if look; then already=true; fi
+          echo "already=$already" | tee -a "$GITHUB_OUTPUT"
+          if [ $already = true ]; then echo "This exact code passed in its pull request, so the checks were not repeated." >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.look.outputs.already != 'true'
+        with: {persist-credentials: false}
+
+      # Fast and the same for every project, so these come first.
+      - name: No secrets, no broken workflows
+        if: steps.look.outputs.already != 'true'
+        run: |
+          get() { # url, checksum, program
+            curl -sSfL --retry 3 -o "$RUNNER_TEMP/$3.tgz" "$1"
+            echo "$2  $RUNNER_TEMP/$3.tgz" | sha256sum -c --quiet
+            tar xzf "$RUNNER_TEMP/$3.tgz" -C "$RUNNER_TEMP" "$3"
+          }
+          get https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb gitleaks
+          get https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 actionlint
+          "$RUNNER_TEMP/gitleaks" dir . --redact --no-banner --verbose --max-target-megabytes 5
+          "$RUNNER_TEMP/actionlint"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.look.outputs.already != 'true' && inputs.node
+        with:
+          node-version: ${{ inputs.node }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.folder }}/package-lock.json
+      - name: Install Node packages
+        if: steps.look.outputs.already != 'true' && inputs.node
+        working-directory: ${{ inputs.folder }}
+        # A newly reported hole in a package is worth knowing about, but must not block an unrelated change.
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high || echo "::warning::A package the app ships has a known serious security hole. Run npm audit."
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.look.outputs.already != 'true' && inputs.python
+        with:
+          python-version: ${{ inputs.python }}
+      - name: Install Python packages
+        if: steps.look.outputs.already != 'true' && inputs.python
+        working-directory: ${{ inputs.folder }}
+        run: if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Install browsers
+        if: steps.look.outputs.already != 'true' && inputs.browsers
+        working-directory: ${{ inputs.folder }}
+        env:
+          BROWSERS: ${{ inputs.browsers }}
+        run: |
+          read -ra browsers <<< "$BROWSERS"
+          npx playwright install --with-deps "${browsers[@]}"
+
+      - name: The project's checks
+        if: steps.look.outputs.already != 'true'
+        working-directory: ${{ inputs.folder }}
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: bash -ex "$SCRIPT"
+
+      - name: Keep the browser test report
+        if: failure() && inputs.browsers
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report-${{ github.run_attempt }}
+          path: |
+            ${{ inputs.folder }}/test-results
+            ${{ inputs.folder }}/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7

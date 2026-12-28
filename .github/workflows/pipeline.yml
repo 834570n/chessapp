@@ -1,0 +1,24 @@
+name: Pipeline
+# Every pull request is checked. Every merge into main is checked (unless that exact code just passed) and goes live.
+on:
+  pull_request:
+  push: {branches: [main]}
+  workflow_dispatch:
+# A new push to a pull request stops the run for the code it replaces.
+concurrency:
+  group: pipeline-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    with: {node: '22', browsers: chromium webkit}
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request'
+    permissions: {contents: read, pages: write, id-token: write}
+    uses: ./.github/workflows/pages.yml
+    with: {node: '22'}

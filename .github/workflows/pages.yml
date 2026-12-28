@@ -1,0 +1,63 @@
+name: Publish to GitHub Pages
+# Builds a site, publishes it, and checks that the live address really serves the new version.
+on:
+  workflow_call:
+    inputs:
+      node: {type: string, default: '24', description: 'Node version for the build.'}
+      build: {type: string, default: npm run build, description: 'The command that builds the site.'}
+      output: {type: string, default: dist, description: 'The folder the build writes.'}
+permissions:
+  contents: read
+jobs:
+  # Separate from publishing, so that no package the build runs can publish anything itself.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build
+        env:
+          BUILD: ${{ inputs.build }}
+        run: bash -ec "$BUILD"
+      - name: Mark the version
+        env:
+          OUTPUT: ${{ inputs.output }}
+        run: test -s "$OUTPUT/index.html" && echo "$GITHUB_SHA" > "$OUTPUT/version.txt"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ inputs.output }}
+          name: pages-${{ github.run_attempt }} # so that an old run can be started again, to go back to its version
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: pages-${{ github.run_attempt }}
+      - name: Is the new version live?
+        env:
+          URL: ${{ steps.pages.outputs.page_url }}
+        run: |
+          for try in $(seq 30); do
+            live=$(curl -sfL "${URL}version.txt?$GITHUB_RUN_ID-$try" || true)
+            if [ "$live" = "$GITHUB_SHA" ] && curl -sfL "$URL?$GITHUB_RUN_ID-$try" | grep -qi '<html'; then
+              echo "Live: $URL now serves ${GITHUB_SHA::7}." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Published, but after 5 minutes $URL still serves '${live:-nothing}' and not $GITHUB_SHA."
+          exit 1
