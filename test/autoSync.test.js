@@ -91,8 +91,10 @@ describe('a sync in the background', () => {
   it('keeps an answer given while it was merging', async () => {
     await putSrs({ key: 'k', seen: true, lastReview: 5, reps: 1 });
     const gh = gitHub(file({ srs: [{ key: 'other', seen: true, lastReview: 7, reps: 3 }] }));
-    const onProgress = (m) => { if (m === 'Merging…') setTimeout(() => putSrs({ key: 'k', seen: true, lastReview: 9, reps: 2 })); };
+    let answer = null;
+    const onProgress = (m) => { if (m === 'Merging…') answer = new Promise((done) => { setTimeout(() => done(putSrs({ key: 'k', seen: true, lastReview: 9, reps: 2 }))); }); };
     await syncNow({ token: 't', fetchFn: gh.fn, bundles: [], onProgress });
+    await answer; // it may be saved just after the sync
     expect((await getSrs('k')).reps).toBe(2);
     expect((await getSrs('other')).reps).toBe(3);
   });

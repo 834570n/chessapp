@@ -55,13 +55,13 @@ export function guideList(guides, { open, play }) {
   return h('div', {}, h('div', { class: 'map-search' }, search), list);
 }
 
-// play(guide, line, ply) starts a line; drill(lines) learns and drills the moves in them.
+// play(guide, line, ply) starts a line; drill() opens the lesson for its next line.
 export function guidePage(guide, { play, drill }) {
   const groups = [...new Set(guide.lines.map((l) => l.group))];
   return h('div', {},
     h('div', { class: 'section-head' }, h('h2', {}, guide.name), h('p', { class: 'section-idea' }, guide.intro),
       h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => play(guide, guide.lines[0], 0) }, 'Start with the main line'),
-        h('button', { class: 'btn', onclick: () => drill(guide.lines) }, 'Learn and drill'))),
+        h('button', { class: 'btn', onclick: () => drill() }, 'Learn the lines'))),
     h('div', { class: 'card' }, h('h2', {}, 'Key ideas'), h('ul', { class: 'guide-ideas' }, ...guide.ideas.map((i) => h('li', {}, ...richText(i))))),
     ...groups.map((name) => h('div', { class: 'card' }, h('h2', {}, name),
       ...guide.lines.filter((l) => l.group === name).map((l) => guideRow(l.name, l.summary, () => play(guide, l))))),
@@ -72,7 +72,7 @@ export function guidePage(guide, { play, drill }) {
 
 // Walks through a line. Next, the arrow keys and the right move on the board go forward;
 // playing another move the guide covers switches to the line that has it.
-// drill(lines) learns and drills this line; analyse(tree) opens the current position on the free board; exit() returns to the guide.
+// drill(line) opens the lesson for a line; analyse(tree) opens the current position on the free board; exit() returns to the guide.
 export class GuidePlayer {
   constructor(container, guide, line, ply, { analyse, drill, exit }) {
     Object.assign(this, { guide, line, ply: ply ?? line.start, orientation: guide.side });
@@ -93,7 +93,7 @@ export class GuidePlayer {
           .map(([c, t]) => h('span', {}, h('i', { class: c }), t))),
         h('div', { class: 'btnrow' },
           this.keyBtn = h('button', { class: 'btn small', onclick: () => this.go(this.nextKey()) }, 'Next key position'),
-          this.drillBtn = h('button', { class: 'btn small', onclick: () => drill([this.line]) }, 'Drill this line'),
+          this.drillBtn = h('button', { class: 'btn small', onclick: () => drill(this.line) }, 'Learn this line'),
           h('button', { class: 'btn small', onclick: () => analyse(treeFromMoves(this.line.steps.slice(1, this.ply + 1).map((s) => s.san))) }, 'Analyse this position')))));
     this.exit = exit;
     this.cg = Chessground(host, {

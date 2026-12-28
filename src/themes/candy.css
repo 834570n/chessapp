@@ -36,6 +36,7 @@
 [data-theme="candy"] .progress { height: 10px; border-radius: 9px; background: var(--panel2); }
 [data-theme="candy"] .input { border: 0; border-radius: 15px; padding: 12px 16px; background: #fff; }
 [data-theme="candy"] .row.slim { border: 0; background: none; padding: 9px 0; }
+[data-theme="candy"] .opening-lines .path-row { --muted: #2a1c52; }
 [data-theme="candy"] .cg-wrap-outer { border-radius: 12px; overflow: hidden; } [data-theme="candy"] :is(.guide-diagram, .plan-board) { border-radius: 12px !important; }
 [data-theme="candy"] .play-screen h3 { font-size: 22px; } [data-theme="candy"] .comment { border-radius: 16px; padding: 10px 14px; border: 0; }
 [data-theme="candy"] .panel-tabs { border: 0; border-radius: 16px; background: #2c14c4; } [data-theme="candy"] .panel-tab { color: #fff; border-radius: 13px; } [data-theme="candy"] .panel-tab.active { background: #fff; color: #1c1147; }

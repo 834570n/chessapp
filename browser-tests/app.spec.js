@@ -32,7 +32,9 @@ const learned = async (page) => (await readAll(page, 'srs')).filter((c) => c.see
 
 async function startDrill(page) {
   await today(page).getByRole('button', { name: 'Start', exact: true }).click();
-  await expect(page.locator('.drill-info h3')).toBeVisible();
+  await expect(page.locator('.line-kicker')).toBeVisible();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('.line-ask')).toHaveText('Play the pawn to e4.');
 }
 
 test.describe('the Back button', () => {
@@ -250,34 +252,17 @@ test.describe('drills and lessons on a phone', () => {
         await page.mouse.wheel(0, 400);
         expect(await page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight - window.innerHeight])).toEqual([0, 0]);
       };
-      const next = page.getByRole('button', { name: 'Next', exact: true });
+      const hint = page.getByRole('button', { name: 'Hint', exact: true });
 
       await startDrill(page);
-      await expect(page.locator('.drill-info h3')).toHaveText('White plays e4');
-      await fits(page.getByRole('button', { name: 'I know this, test me' }));
+      await fits(hint);
       await move(page, 'e2', 'e4');
-      await expect(page.locator('.drill-info .ok')).toHaveText('✓ e4');
-      await fits(next);
-      await next.click();
       // The next move is played on the same board, after the text below it has changed.
-      await expect(page.locator('.drill-info h3')).toHaveText('White plays Nf3');
-      await fits(page.getByRole('button', { name: 'I know this, test me' }));
+      await expect(page.locator('.line-ask')).toHaveText('Play the knight to f3.');
+      await fits(hint);
       await move(page, 'g1', 'f3');
-      await expect(page.locator('.drill-info .ok')).toHaveText('✓ Nf3');
-      await next.click();
-
-      // Test yourself on the next one, for the Hard, Good and Easy buttons.
-      const skip = page.getByRole('button', { name: 'I know this, test me' });
-      await expect(skip).toBeVisible();
-      const [from, to] = await page.evaluate(() => {
-        const line = document.querySelector('.cg-shapes line');
-        const sq = (x, y) => 'abcdefgh'[Math.round(+line.getAttribute(x) + 3.5)] + (8 - Math.round(+line.getAttribute(y) + 3.5));
-        return [sq('x1', 'y1'), sq('x2', 'y2')];
-      });
-      await skip.click();
-      await expect(page.getByRole('button', { name: 'Show answer' })).toBeVisible();
-      await move(page, from, to);
-      for (const name of ['Hard', 'Good', 'Easy']) await fits(page.getByRole('button', { name, exact: true }));
+      await expect(page.locator('.line-ask')).toHaveText('Play the bishop to c4.');
+      await fits(hint);
     });
   }
 });

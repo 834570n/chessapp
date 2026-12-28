@@ -1,0 +1,29 @@
+/* Line lessons (views/line.js) */
+.line-screen { position: relative; }
+.line-progress { height: 8px; margin: 0 0 6px; }
+/* The engine's verdict: White's share from the left. */
+.line-eval { position: relative; height: 16px; margin: 0 0 4px; background: #2f2f2f; border-radius: 4px; overflow: hidden; }
+.line-eval i { display: block; height: 100%; background: #f2f2f2; transition: width .4s; }
+.line-eval span { position: absolute; right: 6px; top: 0; padding: 0 5px; font-size: 11px; line-height: 16px; font-weight: 600; color: #fff; background: #2f2f2f; }
+.line-text { display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4; }
+.line-text p, .line-text h2 { margin: 0; }
+.line-text .theirs { color: var(--muted); }
+.line-text .slip { color: var(--text); padding-left: 10px; border-left: 3px solid var(--warn); }
+.line-kicker { font-size: 13px; font-weight: 600; color: var(--accent2); }
+.line-ask { flex: none; font-size: 16.5px; line-height: 1.35; }
+.line-ask:empty { display: none; }
+.line-game { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; align-items: center; padding: 4px 12px; text-align: left; font-family: inherit; font-size: 14px; line-height: 1.3; cursor: pointer; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); }
+.line-stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+.line-stars i { position: absolute; top: -30px; font-style: normal; color: var(--warn); animation: line-star 1.6s ease-in both; }
+@keyframes line-star { to { transform: translateY(105vh) rotate(260deg); opacity: .2; } }
+
+.opening-lines .path-row { background: none; border-color: var(--line); }
+.opening-lines .lesson-num:not(.done) { background: none; border: 1.5px solid currentColor; color: inherit; }
+.opening-lines h3 { margin: 14px 0 4px; font-size: 14.5px; color: var(--soft); }
+
+@media (max-width: 899px), (max-height: 500px) {
+  .line-screen .cg-wrap-outer { max-width: max(200px, min(560px, calc(100cqh - 264px))); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .line-screen .cg-wrap-outer { width: calc(100cqh - 36px); max-width: 55cqw; }
+}

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { putChapter, deleteChapter, allSrs, putSrs, exportBackup, applySynced, chaptersBySet } from '../src/db.js';
-import { syncSrsFromChapters, dueCards, grade } from '../src/srs.js';
+import { syncSrsFromChapters, grade } from '../src/srs.js';
 import { importPgnText } from '../src/repertoire.js';
 import { parseGame, fenKey } from '../src/pgn.js';
 
@@ -136,7 +136,7 @@ describe('cards damaged by the old shared-position bug', () => {
 
   it('brings back a card that had stopped coming up, keeping its history', async () => {
     const e4 = await setUp({ due: NaN, interval: NaN, ease: NaN, reps: 3, seen: true, lastReview: 5 });
-    expect((await dueCards()).filter((c) => c.seen).map((c) => c.san)).toEqual(['e4']);
+    expect((await allSrs()).filter((c) => c.seen && c.due <= Date.now()).map((c) => c.san)).toEqual(['e4']);
     expect(await e4()).toMatchObject({ reps: 3, lastReview: 5, seen: true });
     const after = await grade(await e4(), 'good');
     expect(isScheduled(after)).toBe(true);
@@ -161,15 +161,5 @@ describe('cards damaged by the old shared-position bug', () => {
     const e4 = await setUp({});
     for (let i = 0; i < 6; i++) await grade(await e4(), 'good');
     expect(isScheduled(await e4())).toBe(true);
-  });
-});
-
-describe('dueCards', () => {
-  it('finds a shared card from either of its chapters', async () => {
-    await putChapter(chapter('a', '1. e4 e5 2. Nf3 *'));
-    await putChapter(chapter('b', '1. e4 c5 2. Nf3 *'));
-    await syncSrsFromChapters();
-    const fromB = await dueCards({ chapterIds: ['b'] });
-    expect(fromB.map((c) => c.san)).toContain('e4');
   });
 });

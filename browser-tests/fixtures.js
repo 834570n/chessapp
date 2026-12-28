@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { audit } from './audit.js';
 import { gameNodes } from '../src/chesscom.js';
+import { fenKey } from '../src/pgn.js';
 import { reviewGame } from '../src/review.js';
 
 export { expect };
@@ -34,6 +35,19 @@ export function reviewedGame(id, extra = {}) {
   };
 }
 
+// Your moves and your opponent's in a line of the lessons: ["e2e4", …].
+const COURSE = JSON.parse(readFileSync(new URL('../public/data/course.json', import.meta.url), 'utf8'));
+export function lineMoves(name) {
+  const line = COURSE.lines.find((l) => l.name === name);
+  const game = new Chess();
+  return line.moves.split(' ').map((san) => { const m = game.move(san.replace(/\?+$/, '')); return m.from + m.to; });
+}
+const linePositions = (name) => {
+  const game = new Chess();
+  return COURSE.lines.find((l) => l.name === name).moves.split(' ').flatMap((san) => { const key = fenKey(game.fen()); game.move(san.replace(/\?+$/, '')); return key; });
+};
+export const FIRST_LINE = COURSE.lines.find((l) => l.unit === 'italian').name;
+
 export const test = base.extend({
   phone: [async ({}, use, info) => { await use(PHONES[info.project.metadata.phone]); }, { scope: 'test' }],
   app: async ({ browser, phone }, use, info) => {
@@ -51,9 +65,10 @@ export const test = base.extend({
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     let n = 0;
+    const button = (label, exact = true) => page.getByRole('button', { name: label, exact });
     const app = {
       page,
-      button: (label, exact = true) => page.getByRole('button', { name: label, exact }),
+      button,
       open: async () => { await page.goto('./'); await expect(page.locator('.today-card')).toBeVisible(); },
       tab: (id) => page.locator(`#tabs [data-tab=${id}]`).click(),
       put: (store, entries) => page.evaluate(([name, items]) => new Promise((resolve, reject) => {
@@ -92,6 +107,30 @@ export const test = base.extend({
           const at = [box.x + (x + 0.5) * box.width / 8, box.y + (y + 0.5) * box.height / 8];
           await (phone.mobile === false ? page.mouse.click(...at) : page.touchscreen.tap(...at));
         }
+      },
+      // Changes the drill cards: all that were learned are due now, the first `n` were missed often,
+      // or those of the positions `keys` are learned.
+      cards: (change, n = 0, keys = []) => page.evaluate(([kind, count, known]) => new Promise((resolve, reject) => {
+        const req = indexedDB.open('chess-study');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('srs', 'readwrite');
+          const store = tx.objectStore('srs');
+          store.getAll().onsuccess = (e) => {
+            const cards = e.target.result;
+            if (kind === 'due') for (const c of cards.filter((x) => x.seen)) store.put({ ...c, due: Date.now() - 1000 });
+            else if (kind === 'learned') for (const c of cards.filter((x) => known.includes(x.key))) store.put({ ...c, seen: true, reps: 1, interval: 3, due: Date.now() + 2e8 });
+            else for (const c of cards.sort((a, b) => a.ply - b.ply).filter((x) => x.color === 'white').slice(0, count)) store.put({ ...c, seen: true, lapses: 4, reps: 1, interval: 1, due: Date.now() + 864e5, mistakes: [{ san: 'h3', at: Date.now() }] });
+          };
+          tx.oncomplete = () => { req.result.close(); resolve(); };
+          tx.onerror = () => reject(tx.error);
+        };
+      }), [change, n, keys]),
+      learned: (name) => app.cards('learned', 0, linePositions(name)),
+      missed: (count) => app.cards('missed', count),
+      // Waits until the lesson asks for the next move of yours.
+      asked: async (text = /^(Play|Take|Castle|What|You know)/) => {
+        await expect(page.locator('.line-ask')).toHaveText(text);
+        await expect(button('Hint')).toBeEnabled();
       },
       // The move an arrow on the board shows.
       arrow: async () => {
