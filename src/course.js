@@ -5,13 +5,14 @@
 // A line counts as learned once you have been tested on each of its positions, so progress lives
 // in the drill cards alone and what you learned before lessons had whole lines still counts.
 import { Chess } from 'chess.js';
-import { allChapters, allSrs, getChapter, putChapter } from './db.js';
+import { allChapters, allSrs, getChapter, getSetting, putChapter } from './db.js';
 import { START_FEN, mergeLine, parseGame, toPgn, treeFromMoves } from './pgn.js';
 import { chapterKind } from './repertoire.js';
-import { cardMoves, syncSrsFromChapters } from './srs.js';
+import { cardMoves, dayKey, syncSrsFromChapters } from './srs.js';
 import { positionId, unpackShapes } from './lineFormat.js';
 import { PATH, loadPath, pathReviews } from './path.js';
 import { GUIDES } from './guides.js';
+import { loadSize, planLine } from './plan.js';
 
 export const OWN_GROUP = 'From your chapters';
 
@@ -192,11 +193,21 @@ export async function loadLines() {
   return { ...path, lines: buildLines({ course, units: path.units, cards: await allSrs() }) };
 }
 
-export const TODAY_REVIEWS = 12;
+// Today's work: lines due for review, about `limit` positions at most, and the next line of the
+// plan. `line` is null once you have learned one today, and while more is due than one session
+// holds (`held`): new lines on top of a pile of reviews would only be forgotten.
+export function todayPlan({ units, state, lines }, { now = Date.now(), limit = 18, learned = 0 } = {}) {
+  const due = pathReviews(units, state, { now });
+  const held = due.length > limit;
+  return { due: due.length, held, reviews: reviewLines(due, lines, limit), line: held || learned ? null : planLine(lines, state) };
+}
 
-// Today's work: lines due for review, and the next line to learn.
-export function todayPlan({ units, state, lines }, now = Date.now()) {
-  return { reviews: reviewLines(pathReviews(units, state, { now }), lines, TODAY_REVIEWS), line: nextLine(lines, state) };
+// loadLines with today's work added: {units, state, lines, size, log, due, held, reviews, line}. `log`
+// is the plan's log.
+export async function loadToday(now = Date.now()) {
+  const [path, size, log] = [await loadLines(), await loadSize(), await getSetting('planLog', {})];
+  const today = log[dayKey(now)] || {};
+  return { ...path, size, log, ...todayPlan(path, { now, limit: size.reviews, learned: (today.lines || 0) + (today.held || 0) }) };
 }
 
 // Makes sure every move of yours in a line has a drill card. Moves your chapters lack go into a

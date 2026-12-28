@@ -6,9 +6,9 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 
 | Tab | What it does |
 | --- | --- |
-| Today | Today's session: the lines due for review, then one new line of an opening, learned from its first move to its last. Below it, the openings you are learning, with how many of their lines you know; an opening's page lists every line. An opening can be paused. The order is in `src/path.js`. Also **Opening fundamentals**, a course of eight short interactive lessons (`src/lessons.js`). **Practice games** (`src/practice.js`, `src/views/practice.js`): play one of your openings against the app. The opponent answers from your chapters, sometimes leaves them, then plays on with a weakened engine at one of three strengths. The coach speaks up when you leave your lines or make a big mistake. Finished games are saved in My Games for review, but are kept out of "Where I go wrong" and your opening statistics. |
+| Today | **Your training for today**, step by step: the lines due for review and one new line, a fundamentals lesson until the course is done, and a set of puzzles. Below it, your games of the week and what to do next with them (play, review, practise the mistakes), the stage of the plan you are in, and the openings with all their lines. **My plan** shows the whole plan, sets how much time a training day takes, and measures whether it works. See **The training plan** below. **Practice games** (`src/practice.js`, `src/views/practice.js`): play one of your openings against the app. The opponent answers from your chapters, sometimes leaves them, then plays on with a weakened engine at one of three strengths. The coach speaks up when you leave your lines or make a big mistake. Finished games are saved in My Games for review, but are kept out of "Where I go wrong" and your opening statistics. |
 | Openings | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with your focus openings (Evans Gambit, King's Indian) pinned on top. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. Also lists by set: White, Black, Ideas (plans and annotated games), Main lines (of the common openings). Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
-| Drill | Reviews and new lines for any opening, section or chapter (see **Lessons** below), your **trouble spots** one position at a time, and **Play through a chapter**, which goes through every line of one chapter. |
+| Drill | Reviews and new lines for any opening, section or chapter (see **Lessons** below), your **trouble spots** one position at a time, **Puzzles**, and **Play through a chapter**, which goes through every line of one chapter. |
 | My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and opens it in the **game review**. **Learn from my mistakes** reviews your latest games in one go and turns the biggest mistakes in each into positions to solve, repeated like the drills (`src/mistakes.js`). **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
 | Library | **Masters** and **Club** games with search, each opening in the game review. Import any PGN collection into either list; add club games from Lichess by game link, or by username (the player's latest 20 games) where Lichess allows it. A game can be moved between the lists from its ⋯ menu. |
 | Settings (⚙) | Chess.com username, engine choice, depth, backup export/import. |
@@ -68,6 +68,21 @@ A lesson teaches one line of an opening from the first move to a position you ca
 Every position is still a drill card with its own review date (`src/srs.js`), but reviews are played as whole lines from memory (`src/course.js`). A line counts as learned once each of its positions is, so progress made in single positions counts too.
 
 The lines come from two files: `public/data/guides.pgn` and `public/data/lines.pgn` (same format, one game per line, with `[Section]`, `[Line]`, `[Group]` and `[Summary]`). After changing either, run `node scripts/build-course.mjs`. It writes `public/data/course.json` with Stockfish's verdict on every position and a game from the Lichess masters database for each line, and lists any move of yours that has no explanation. A test fails while the file is out of date. Moves that only your own chapters have become lines too, under "From your chapters".
+
+## The training plan
+
+`src/plan.js` holds the plan the Today page follows.
+
+- **Stages** (`STAGES`): lines are not learned opening by opening, but in five stages. The first three give one answer to everything you meet often; tricks and long lines come after. A new line belongs to the first stage that names its opening (or guide) and group. The order follows how often each opening came up in about 9,000 club games.
+- **New lines wait for reviews**: a day has one new line, and none while more moves are due than one session holds. Without that limit the reviews pile up faster than anyone can do them.
+- **Sizes** (`SIZES`): how many reviews, puzzles and weekly games a 15, 25 or 40 minute day holds.
+- What you did is kept day by day in the setting `planLog`, which syncs between devices.
+
+## Puzzles
+
+`src/puzzles.js` picks them, `src/views/puzzles.js` shows them. Each set follows your puzzle rating, takes half its puzzles from games that began with your openings, seen from the side you play, and mixes the ideas. A missed puzzle comes back on the drills' schedule until you have solved it three times.
+
+The puzzles are in `public/data/puzzles.json`, from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0). To renew them: `node scripts/build-puzzles.mjs --fetch`, then `node scripts/build-puzzles.mjs`.
 
 ## Opening guides
 
@@ -146,7 +161,7 @@ npm run test:browser  # the main paths in a real browser (Playwright), against d
                       # then every theme (THEME=neon runs the layout checks in one theme)
 ```
 
-Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/course.js` (the lines the lessons teach), `src/lineRun.js` (the order of a line lesson), `src/session.js` (order of a drill over single positions), `src/guideDrills.js` (the guides' notes), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
+Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/course.js` (the lines the lessons teach), `src/plan.js` (the training plan), `src/puzzles.js` (puzzles), `src/lineRun.js` (the order of a line lesson), `src/session.js` (order of a drill over single positions), `src/guideDrills.js` (the guides' notes), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
 
 ## Licenses
 

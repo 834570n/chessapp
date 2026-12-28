@@ -6,3 +6,4 @@ test-results/
 playwright-report/
 .book-evals.json
 .book-masters.json
+.puzzle-cache.json

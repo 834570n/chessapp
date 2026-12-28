@@ -99,7 +99,7 @@ test('Back asks before it drops unsaved moves', async ({ page }) => {
 
 test('a practice game explains a move that is not in the opening', async ({ page }) => {
   await open(page);
-  await page.locator('.card', { hasText: 'Play a practice game' }).getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByRole('button', { name: 'Play the app' }).click();
   await page.locator('select').first().selectOption('italian');
   await page.locator('.btn.big').click();
   await expect(page.locator('cg-board')).toBeVisible();

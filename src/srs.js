@@ -228,7 +228,7 @@ export function noteMistake(card, san, at = Date.now()) {
   return { ...card, mistakes: [...(card.mistakes || []), { at, san }].slice(-10) };
 }
 
-function dayKey(ms) {
+export function dayKey(ms) {
   const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

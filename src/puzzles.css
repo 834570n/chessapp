@@ -1,0 +1,20 @@
+/* Puzzles (views/puzzles.js) and the plan (views/today.js) */
+.puzzle-ask { margin: 2px 0; font-size: 17px; }
+.drill-feedback p { margin: 0; }
+
+.day-steps { margin: 8px 0 4px; }
+.day-step { width: 100%; color: var(--text); font: inherit; text-align: left; margin-top: 6px; }
+.day-step .row-main { display: flex; flex-direction: column; }
+.today-card .day-step { background: none; color: var(--hero-text); border-color: color-mix(in srgb, var(--hero-text) 35%, transparent); }
+.today-card .day-step .row-sub, .today-card .day-step .chev { color: color-mix(in srgb, var(--hero-text) 92%, transparent); }
+.today-card .day-step .lesson-num { background: none; border: 1.5px solid currentColor; color: inherit; }
+.plan-list { margin: 8px 0; padding-left: 22px; line-height: 1.5; }
+.plan-list li { margin: 4px 0; }
+.plan-stage { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid transparent; border-radius: var(--radius); }
+.plan-stage.now { background: var(--panel2); border-color: var(--line); }
+.plan-stage .lesson-num:not(.done) { background: none; border: 1.5px solid currentColor; color: inherit; }
+.plan-measure { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.plan-measure:first-of-type { border-top: 0; }
+.plan-value { flex: none; font-size: 21px; min-width: 56px; text-align: right; }
+.week-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 460px; }
+.week-stats .stat { min-width: 0; padding: 8px; }

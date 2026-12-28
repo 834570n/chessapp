@@ -169,9 +169,6 @@ export function pathReviews(units, state, { now = Date.now(), side = null } = {}
   return [...all.values()].filter((c) => c.seen && c.due <= now && (active.has(c.key) || !paused.has(c.key))).sort((a, b) => a.due - b.due);
 }
 
-// The opening to start next: the first on the path that isn't started.
-export const nextUnit = (state) => PATH.find((u) => !state[u.id]) || null;
-
 // ---- With the database ------------------------------------------------------------------
 
 export async function loadPath() {

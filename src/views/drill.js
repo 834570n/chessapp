@@ -16,7 +16,8 @@ import { isPromotion, pickPromotion } from '../promotion.js';
 import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
 import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 import { pathReviews, unit as unitById } from '../path.js';
-import { TODAY_REVIEWS, isLearned, lineProgress, loadLines, nextLine, reviewLines, todayPlan } from '../course.js';
+import { isLearned, lineProgress, loadLines, loadToday, nextLine, reviewLines } from '../course.js';
+import { loadSize, logPlan, planLine } from '../plan.js';
 import { playLines } from './line.js';
 import { richText } from '../glossary.js';
 
@@ -90,6 +91,8 @@ export function drillView(root, params, navigate) {
           h('span', {}, lineText(c), ' ', h('b', {}, '?')),
           h('span', { class: 'muted small' }, `missed ${c.lapses}×${c.mistakes && c.mistakes.length ? ` · last tried ${c.mistakes.at(-1).san}` : ''} · answer ${cardMoves(c).map((m) => m.san).join(' / ')}`))),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => runSession(trouble, 'Trouble spots') }, `Drill ${trouble.length} trouble spots`))) : '',
+      h('div', { class: 'card' }, h('h2', {}, 'Puzzles'), h('p', { class: 'muted small' }, 'Winning moves from real games, at your level and from your openings.'),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => navigate('puzzles') }, 'Go to puzzles'))),
       h('div', { class: 'card' },
         h('h2', {}, 'By opening'),
         h('p', { class: 'muted small' }, 'Each opening includes its sub-variations. Tap one to review it or learn its next line.'),
@@ -164,7 +167,8 @@ export function drillView(root, params, navigate) {
       back: params.back ? '‹ Back' : '‹ Drill', leave, navigate, finished,
       nextAfter: async (line) => {
         const { lines, state } = await loadLines();
-        const next = nextLine(lines, state, { after: line.unit });
+        // In today's session the plan says what comes next; elsewhere you stay with the opening you chose.
+        const next = params.today ? planLine(lines, state) : nextLine(lines, state, { after: line.unit });
         if (!next) return null;
         const { done, total } = lineProgress(lines.get(next.unit));
         return { line: next, place: next.unit === line.unit ? `${done + 1} of ${total}` : unitById(next.unit).name };
@@ -192,14 +196,15 @@ export function drillView(root, params, navigate) {
       line = all.find((l) => l.own.some((o) => o.card && keys.has(o.card.key)));
     }
     if (destroyed) return;
-    const reviews = reviewLines(due, lines, TODAY_REVIEWS).map((r) => ({ ...r, kind: 'review' }));
+    const reviews = reviewLines(due, lines, (await loadSize()).reviews).map((r) => ({ ...r, kind: 'review' }));
     if (reviews.length) openLines(reviews);
     else if (line) openLines([{ line, kind: 'learn' }]);
     else toast(`Nothing is due in ${label}, and you have learned every line.`, 5000);
   }
 
   async function startToday() {
-    const { reviews, line } = todayPlan(await loadLines());
+    const { reviews, line, held } = await loadToday();
+    if (held) await logPlan('held');
     if (destroyed) return;
     const items = [...reviews.map((r) => ({ ...r, kind: 'review' })), ...(line ? [{ line, kind: 'learn' }] : [])];
     if (items.length) openLines(items); else leave();
@@ -211,7 +216,7 @@ export function drillView(root, params, navigate) {
     if (destroyed) return;
     const due = units.get(id).cards.filter((c) => c.seen && c.due <= Date.now()).sort((a, b) => a.due - b.due);
     const line = lines.get(id).find((l) => !isLearned(l));
-    const items = [...reviewLines(due, lines, TODAY_REVIEWS).map((r) => ({ ...r, kind: 'review' })), ...(line ? [{ line, kind: 'learn' }] : [])];
+    const items = [...reviewLines(due, lines, (await loadSize()).reviews).map((r) => ({ ...r, kind: 'review' })), ...(line ? [{ line, kind: 'learn' }] : [])];
     if (items.length) openLines(items); else { toast('Nothing is due, and you have learned every line of this opening.', 5000); leave(); }
   }
 
