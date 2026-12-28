@@ -1,5 +1,5 @@
 {
- "version": 8,
+ "version": 9,
  "chapters": {
   "b-white-evans-gambit": "a725d893",
   "b-white-two-knights-4-d3": "d5b2336f",
@@ -22,6 +22,8 @@
   "b-white-two-knights-4-d5-and-4-d6": "4aaafba6",
   "b-white-two-knights-4-ng5-and-the-fried-liver": "1d8f85df",
   "b-white-italian-dubov-s-gambit-4-c3": "a50800c5",
+  "b-white-two-knights-4-d3-more-replies": "5eeb9cc8",
+  "b-white-italian-early-mistakes-on-move-3-and-4": "5980220c",
   "b-black-vs-italian-3-bc5-and-the-evans": "48d26afc",
   "b-black-vs-ruy-lopez-closed": "c11d1478",
   "b-black-vs-scotch": "f4e37359",

@@ -144,6 +144,13 @@ against 3...Nf6) and **Dubov's gambit** (4.c3, 5.d4 and 6.b4 against 3...Bc5). B
 moves of their guides. The quiet 4.d3 stays as a second choice against 3...Nf6, and 4.b4 and 4.c3
 are both right against 3...Bc5: a lesson says which of the two it wants.
 
+## Version 9 content changes
+
+More answers in the Italian as White, chosen by what players rated 900 to 1350 on Lichess play most
+in 12,418 games: 3...h6 and the four ways on after 4.d4, 3...d6, 3...Nd4, and the odd replies
+3...f6, 3...Nh6 and 3...Na5; and, after the quiet 4.d3, 4...Bc5, 4...h6 and 4...d5. They are in two
+new chapters. The quiet 4.d3 lines are taught among the common lines, no longer as sidelines.
+
 ## Quality checks
 
 `node scripts/qa-lines.mjs <file.pgn>` checks every move against the Lichess masters database
