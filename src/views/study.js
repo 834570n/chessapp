@@ -36,7 +36,7 @@ const SET_HELP = {
   fundamentals: 'Main lines and key ideas of the common openings, for understanding (not drilled).',
 };
 // Your two main openings; more can be pinned from a section's ⋯ menu.
-const DEFAULT_FOCUS = ['evans', 'kid'];
+const DEFAULT_FOCUS = ['friedliver', 'evans', 'dubov', 'kid'];
 
 // Sections in map order: each group's top-level sections, each followed by its sub-sections.
 function mapOrder(groupId) {

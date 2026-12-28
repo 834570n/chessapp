@@ -21,8 +21,28 @@ export const GUIDES = [
     ],
   },
   {
+    id: 'friedliver', section: 'friedliver', side: 'white', name: 'Fried Liver Attack',
+    intro: 'Against 3...Nf6 you attack f7 at once with 4.Ng5. The natural reply 5...Nxd5 walks into a knight sacrifice that drags the king out. If Black knows better, you play the line grandmasters use today.',
+    ideas: [
+      'Knight on g5 and bishop on c4 both hit f7. Check first whether Black has seen it.',
+      'After 5...Nxd5, take on f7 and give check with Qf3: king and d5 knight are both attacked.',
+      'If the king holds the knight from e6, play Nc3, castle and d4. Keep opening lines.',
+      'After 5...Na5, take the pawn and play the modern 8.Bd3. You are a pawn up and Black is active.',
+    ],
+  },
+  {
+    id: 'dubov', section: 'dubov', side: 'white', name: 'Dubov’s Gambit',
+    intro: 'A modern surprise against 3...Bc5, made famous by Daniil Dubov in 2020. You play c3 and d4, and then, instead of taking back, b4. It carries more risk than the Fried Liver: against exact play Black is slightly better.',
+    ideas: [
+      '6.b4 attacks the bishop. If Black takes on b4, c3 or e4, you win a piece.',
+      'After ...Bb6 or ...Be7, push e5 and chase the knight.',
+      'Castle early. The rook on e1 pins whatever stands on the e-file.',
+      'If Black plays 4...d6 first, there is no gambit: take back on d4 and enjoy the centre.',
+    ],
+  },
+  {
     id: 'italian', section: 'italian', side: 'white', name: 'Italian Game',
-    intro: 'White develops fast and points the bishop at f7. Against 3...Bc5 you play the Evans Gambit; against everything else you build slowly and improve every piece. New to it? Learn the lines under “Start here” first; the rest can wait.',
+    intro: 'White develops fast and points the bishop at f7. Against 3...Nf6 you play the Fried Liver, against 3...Bc5 the Evans Gambit or Dubov’s gambit; each has its own guide. This one covers Black’s other moves, and the quiet 4.d3 for when you want a calm game.',
     ideas: [
       'Knight to f3, bishop to c4, castle: three useful moves before any plan.',
       'c3 gives the bishop a home on c2 and prepares d4.',

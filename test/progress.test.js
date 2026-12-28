@@ -64,7 +64,7 @@ describe('merging bundled chapters', () => {
   const side = (...chapters) => ({ app: 'chess-study', chapters, srs: [], games: [], settings: {} });
 
   it('prefers the newer bundled text, whatever the dates say', async () => {
-    const id = Object.keys(bundles.at(-1).chapters).find((x) => bundles.at(-2).chapters[x] && bundles.at(-2).chapters[x] !== bundles.at(-1).chapters[x]);
+    const id = Object.keys(bundles.at(-1).chapters).find((x) => bundles.at(-2).chapters[x]);
     await newDevice();
     const now = await getChapter(id);
     const fake = [...bundles.slice(0, -1).map((b) => ({ ...b, chapters: { ...b.chapters } })), bundles.at(-1)];

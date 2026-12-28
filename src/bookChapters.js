@@ -68,8 +68,10 @@ const EXTRA = [
 ];
 
 // Map order, each extra chapter after its parent's own sub-chapters (or at the end of its group).
+// Trap lines with a section of their own on the Map stay in their parent's table in the book.
+const IN_PARENT = new Set(['dubov', 'friedliver']);
 function merged() {
-  const out = [...SECTIONS];
+  const out = SECTIONS.filter((s) => !IN_PARENT.has(s.id));
   for (const e of EXTRA) {
     let at = -1;
     out.forEach((s, i) => { if (e.parent ? s.id === e.parent || s.parent === e.parent : s.group === e.group) at = i; });

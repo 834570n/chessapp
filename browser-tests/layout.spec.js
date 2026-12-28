@@ -86,12 +86,12 @@ test('a new line from start to end', async ({ app }) => {
     if (i === mine.length) break;
     await expect(page.getByRole('heading', { name: 'Now you' })).toBeVisible();
     await app.check('now-you');
-    for (const m of part) { await app.asked('What do you play?'); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
+    for (const m of part) { await app.asked(/What do you play\?$/); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
   }
   await expect(page.getByRole('heading', { name: 'From memory' })).toBeVisible();
   await app.check('from-memory');
   for (const [k, m] of mine.entries()) {
-    await app.asked('What do you play?');
+    await app.asked(/What do you play\?$/);
     await app.check(`memory-${k}`);
     if (k === 1) {
       await app.move('h2h3');
@@ -112,7 +112,7 @@ test('a new line from start to end', async ({ app }) => {
   }
   await expect(page.getByRole('heading', { name: 'Once more' })).toBeVisible();
   await app.check('once-more');
-  await app.asked('What do you play?');
+  await app.asked(/What do you play\?$/);
   await app.move(mine[1]);
   await expect(page.getByRole('heading', { name: 'Line learned' })).toBeVisible();
   await expect(page.locator('.line-stars')).toHaveCount(0);
@@ -142,7 +142,7 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
   await expect(page.locator('.today-card')).toBeVisible();
   await app.check('today-reviews');
   await button('Start').click();
-  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked('What do you play?'); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
+  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
   await expect(page.getByRole('heading', { name: 'Remembered' })).toBeVisible();
   await app.check('remembered');
   await button('Now a new line').click();
