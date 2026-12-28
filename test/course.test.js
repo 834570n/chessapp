@@ -46,7 +46,7 @@ describe('the lines', () => {
     const guides = buildGuides(read('guides')).filter((g) => g.id !== 'carokann');
     for (const g of guides) for (const l of g.lines.filter(canDrill)) {
       const sans = l.steps.slice(1).map((s) => s.san).join(' ');
-      expect(source.some((x) => x.guide === g.id && [sans, sans.replace(/ \S+$/, '')].some((m) => `${x.steps.map((s) => s.san).join(' ')} `.startsWith(`${m} `))), l.name).toBe(true);
+      expect(source.some((x) => x.side === g.side && [sans, sans.replace(/ \S+$/, '')].some((m) => `${x.steps.map((s) => s.san).join(' ')} `.startsWith(`${m} `))), l.name).toBe(true);
     }
   });
 

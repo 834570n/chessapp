@@ -124,9 +124,10 @@ export function studyView(root, params, navigate) {
   async function drillGuide(guide, only) {
     try {
       const { lines } = await loadLines();
-      const own = [...lines.values()].flat().filter((l) => l.guide === guide.id && l.side === guide.side);
+      const side = [...lines.values()].flat().filter((l) => l.side === guide.side);
+      const own = side.filter((l) => l.guide === guide.id);
       if (!own.length) { toast('This guide is for reading: your repertoire plays another opening here.', 5000); return; }
-      const line = only ? own.find((l) => contains(l, only)) : own.find((l) => !isLearned(l)) || own[0];
+      const line = only ? [...own, ...side].find((l) => contains(l, only)) : own.find((l) => !isLearned(l)) || own[0];
       if (!line) { toast('Your chapters play another move early in this line, so it has no lesson.', 5000); return; }
       navigate('drill', { line: line.id, back: 'study', backTo: { guide: guide.id } });
     } catch (e) { toast(e.message, 5000); }
