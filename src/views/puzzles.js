@@ -174,7 +174,9 @@ export function puzzlesView(root, params, navigate) {
         clear(feedback).append(h('p', { class: 'bad' }, `✗ ${m.san} is not it. Try again.`), reason);
         const why = await whyWrong(fen, m, OWNER);
         if (!reason.isConnected) return;
-        if (why) { reason.textContent = why; reason.className = ''; } else reason.remove();
+        // Small differences are explained in terms of your repertoire, which a puzzle has nothing to do with.
+        const text = why && (/your (repertoire|move)\b/.test(why) ? 'It does no harm, but there is something much better.' : why);
+        if (text) { reason.textContent = text; reason.className = ''; } else reason.remove();
       };
 
       async function onMove(from, to) {
