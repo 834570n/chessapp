@@ -37,17 +37,24 @@ describe('the stages', () => {
 
   it('teach the first answers of every opening before the depths of one', async () => {
     const { lines } = await setup();
-    const order = stageLines(lines).slice(0, 3).flatMap((s) => s.lines);
+    const order = stageLines(lines).slice(0, 5).flatMap((s) => s.lines);
     for (const [id, list] of lines) for (const l of list.filter((x) => x.group === 'Start here')) expect(order, `${id}: ${l.name}`).toContain(l);
-    expect(order.some((l) => l.group === 'Next steps')).toBe(false);
+    expect(order.some((l) => l.group === 'Next steps' && !['italian', 'italianblack'].includes(l.unit))).toBe(false);
   });
 
-  it('teach each of your three gambits early: the traps, and what to do when Black avoids them', async () => {
+  it('come in the order Easton asked for: fundamentals, common Italian lines, trap lines', async () => {
     const { lines } = await setup();
-    const first = stageLines(lines)[0].lines;
-    for (const guide of ['friedliver', 'evans', 'dubov']) expect(first.filter((l) => l.guide === guide).length, guide).toBeGreaterThan(3);
-    for (const guide of ['friedliver', 'dubov']) expect(first.some((l) => l.guide === guide && l.group === 'If Black avoids it'), guide).toBe(true);
-    expect(first.length).toBeLessThan(36); // the first answers as Black must not wait for months
+    const [basics, common, traps] = stageLines(lines);
+    const trap = (l) => ['friedliver', 'evans', 'dubov'].some((g) => l.guide === g || l.section === g);
+    expect([basics, common, traps].map((s) => s.stage.id)).toEqual(['basics', 'italian', 'traps']);
+    expect([...basics.lines, ...common.lines].filter((l) => l.unit === 'italian' && trap(l))).toEqual([]);
+    expect(common.lines.every((l) => ['italian', 'italianblack'].includes(l.unit))).toBe(true);
+    expect(traps.lines.every(trap)).toBe(true);
+    for (const guide of ['friedliver', 'evans', 'dubov']) expect(traps.lines.filter((l) => l.guide === guide).length, guide).toBeGreaterThan(3);
+    for (const guide of ['friedliver', 'dubov']) expect(traps.lines.some((l) => l.guide === guide && l.group === 'If Black avoids it'), guide).toBe(true);
+    // One answer to each thing you meet often, before any depth.
+    for (const unit of ['kid', 'london', 'blackopen', 'sicilian', 'french', 'carokann', 'scandinavian']) expect(basics.lines.filter((l) => l.unit === unit).length, unit).toBe(1);
+    expect(basics.lines.length).toBeLessThan(21);
   });
 
   it('go on with the next opening, passing over a paused one', async () => {
@@ -56,8 +63,7 @@ describe('the stages', () => {
     expect(planLine(lines)).toBe(first.lines[0]);
     expect(planLine(lines, { italian: { paused: true } }).unit).toBe('italianblack');
     first.lines.forEach(learn);
-    expect(planLine(lines).unit).toBe('blackopen');
-    expect(currentStage(stageLines(lines)).stage.id).toBe('black');
+    expect(currentStage(stageLines(lines)).stage.id).toBe('italian');
   });
 });
 
@@ -79,8 +85,11 @@ describe('today', () => {
   it('is done after the reviews and one line, also if a move missed today is due again', () => {
     const card = (lastReview) => ({ reviews: [{ due: [{ lastReview }] }], line: null });
     const openings = (plan, extra = {}) => daySteps({ plan, size, now: NOW, ...extra })[0].done;
+    const line = (plan, log) => daySteps({ plan, size, now: NOW, log }).find((s) => s.id === 'line');
     expect(openings({ reviews: [], line: null })).toBe(true);
-    expect(openings({ reviews: [], line: {} })).toBe(false);
+    expect(line({ reviews: [], line: null })).toBe(undefined); // held back, or none left
+    expect(line({ reviews: [], line: {} }).done).toBe(false);
+    expect(line({ reviews: [], line: null }, { [dayKey(NOW)]: { lines: 1 } }).done).toBe(true);
     expect(openings(card(NOW - DAY))).toBe(false);
     expect(openings(card(NOW - 60000))).toBe(true);
     // Too much due for one day: enough of it done is enough.
@@ -92,9 +101,9 @@ describe('today', () => {
   it('has a fundamentals lesson until the course is finished', () => {
     const plan = { reviews: [], line: null };
     const ids = (extra) => daySteps({ plan, size, now: NOW, ...extra }).map((s) => `${s.id}${s.done ? ' done' : ''}`);
-    expect(ids({ lesson: { id: 'x' } })).toEqual(['openings done', 'lesson', 'puzzles']);
-    expect(ids({ lesson: { id: 'x' }, lessonsDone: { a: NOW - 1000 } })).toEqual(['openings done', 'lesson done', 'puzzles']);
-    expect(ids({ lesson: null, lessonsDone: { a: NOW - 3 * DAY }, log: { [dayKey(NOW)]: { puzzles: size.puzzles } } })).toEqual(['openings done', 'puzzles done']);
+    expect(ids({ lesson: { id: 'x' } })).toEqual(['reviews done', 'lesson', 'puzzles']);
+    expect(ids({ lesson: { id: 'x' }, lessonsDone: { a: NOW - 1000 } })).toEqual(['reviews done', 'lesson done', 'puzzles']);
+    expect(ids({ lesson: null, lessonsDone: { a: NOW - 3 * DAY }, log: { [dayKey(NOW)]: { puzzles: size.puzzles } } })).toEqual(['reviews done', 'puzzles done']);
   });
 
   it('is put together from the database', async () => {
@@ -128,6 +137,15 @@ describe('the games of the week', () => {
     expect(step([game('a', 1, reviewed)], 3)).toMatchObject({ kind: 'mistakes' });
     expect(step([game('a', 1, reviewed)], 3, { [dayKey(NOW)]: { mistakes: 1 } })).toMatchObject({ kind: 'play' });
     expect(step([game('a', 0, reviewed), game('b', 1, reviewed), game('c', 1, reviewed)])).toMatchObject({ kind: 'done' });
+  });
+
+  it('counts slow games only, and reviews correspondence games once they are over', () => {
+    const daily = (id, days, extra) => game(id, days, { timeClass: 'daily', ...extra });
+    const slow = [1, 1, 0].map((d, i) => game(`s${i}`, d, { timeClass: 'rapid', ...reviewed }));
+    expect(step([game('b', 0, { timeClass: 'blitz' }), daily('d', 1, reviewed)])).toMatchObject({ kind: 'play', played: 0 });
+    expect(step([...slow, daily('d', 1)])).toMatchObject({ kind: 'review', played: 3, game: { id: 'd' } });
+    expect(step([daily('d', 0), game('s', 1, { timeClass: 'rapid' })])).toMatchObject({ game: { id: 's' } });
+    expect(step([...slow, daily('d', 1, reviewed)])).toMatchObject({ kind: 'done' });
   });
 
   it('does not ask for every game of someone who plays a lot', () => {

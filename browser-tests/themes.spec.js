@@ -25,7 +25,9 @@ for (const id of THEME_IDS) {
     await look('first-day');
     await app.put('games', [[null, reviewedGame('g')]]);
     const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-    await app.put('settings', [['reviewLog', { [yesterday]: 12 }]]);
+    const lastWeek = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    const ongoing = { at: Date.now(), games: [{ url: 'https://lichess.org/a', opponent: 'ann', mine: true, moveBy: Date.now() + 5e6 }] };
+    await app.put('settings', [['reviewLog', { [yesterday]: 12, [lastWeek]: 12 }], ['ongoingGames', ongoing]]);
     await page.goto('about:blank');
     await page.goto('./');
     await expect(page.locator('.week-card')).toBeVisible();
@@ -35,6 +37,9 @@ for (const id of THEME_IDS) {
     await button('My plan').click();
     await expect(page.getByRole('heading', { name: 'My plan' })).toBeVisible();
     await look('plan');
+    await button('Weekly checkpoint').click();
+    await expect(page.getByRole('heading', { name: 'What you did' })).toBeVisible();
+    await look('checkpoint');
     await app.tab('today');
     await page.locator('.day-step', { hasText: 'Puzzles' }).click();
     await expect(button('Hint')).toBeEnabled();

@@ -3,8 +3,9 @@
 // your level. A puzzle you miss comes back on the drills' schedule until you solve it.
 //
 // Your progress is the setting 'puzzleState': {rating, start, count, at, solved: {[id]: when},
-// cards: {[id]: schedule}}. Only missed puzzles have a schedule.
-import { schedule } from './srs.js';
+// cards: {[id]: schedule},
+// history: {[day]: rating}}. Only missed puzzles have a schedule.
+import { dayKey, schedule } from './srs.js';
 import { getSetting, setSetting } from './db.js';
 
 export const START_RATING = 900;
@@ -55,7 +56,7 @@ export function unpack({ themes, units, puzzles }) {
 export const solver = (p) => (p.fen.split(' ')[1] === 'w' ? 'black' : 'white');
 export const mainTheme = (p) => theme(THEMES.find((t) => p.themes.includes(t.id))?.id);
 
-export const newState = () => ({ rating: START_RATING, start: START_RATING, count: 0, at: 0, solved: {}, cards: {} });
+export const newState = () => ({ rating: START_RATING, start: START_RATING, count: 0, at: 0, solved: {}, cards: {}, history: {} });
 export const dueCards = (state, now = Date.now()) => Object.entries(state.cards).filter(([, c]) => c.due <= now).sort((a, b) => a[1].due - b[1].due).map(([id]) => id);
 
 // Pure. The next `n` puzzles: missed ones that are due (at most half, so there is always something
@@ -94,6 +95,7 @@ export function afterPuzzle(state, p, right, now = Date.now()) {
     const step = state.count < 10 ? 60 : state.count < 30 ? 32 : 16;
     next.rating = Math.round(state.rating + step * ((right ? 1 : 0) - expected));
     next.count = state.count + 1;
+    next.history = { ...state.history, [dayKey(now)]: next.rating };
     if (next.count === 10) next.start = next.rating; // by now it says something about you
   }
   if (right && !card) { next.solved[p.id] = now; return next; }
@@ -114,7 +116,7 @@ export function mergePuzzles(a, b) {
     if (!(id in solved)) continue;
     if (solved[id] >= c.lastReview) delete cards[id]; else delete solved[id];
   }
-  return { ...newer, count: Math.max(a.count, b.count), solved, cards };
+  return { ...newer, count: Math.max(a.count, b.count), solved, cards, history: { ...older.history, ...newer.history } };
 }
 
 // ---- With the database ------------------------------------------------------------------
