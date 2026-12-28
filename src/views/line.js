@@ -16,6 +16,7 @@ import { lineSteps, loadCourse, newMoves, prepareLine, sayMove, withMarks } from
 import { LineRun, learnStages, reviewStages } from '../lineRun.js';
 import { mainline, treeFromMoves } from '../pgn.js';
 import { updatePath } from '../path.js';
+import { logPlan } from '../plan.js';
 import '../line.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -106,6 +107,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     const steps = withMarks(lineSteps(line), line.side);
     const fresh = newMoves(line);
     const known = line.own.findIndex((o) => !o.card?.seen);
+    item.fresh = fresh > 0;
     const ready = prepareLine(line); // the drill cards of its moves, while you read
     ready.catch(() => {});
     place(steps, line.side, steps.length - 1);
@@ -302,6 +304,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       return;
     }
     celebrate();
+    if (item.fresh) await logPlan('lines');
     await updatePath(line.unit, { paused: false });
     const [next, game] = await Promise.all([nextAfter(line), gameOf(line)]);
     if (!destroyed) learned(line, steps, score, next, game);

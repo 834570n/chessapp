@@ -5,9 +5,16 @@ import { test, expect, SANS, FIRST_LINE, lineMoves, reviewedGame } from './fixtu
 import { LESSONS } from '../src/lessons.js';
 import { learnStages } from '../src/lineRun.js';
 
+const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
 test('Today and the pages of an opening', async ({ app }) => {
   await app.open();
   await app.check('today');
+  await app.button('My plan').click();
+  await expect(app.page.getByRole('heading', { name: 'My plan' })).toBeVisible();
+  await app.check('plan');
+  await app.page.getByRole('radio', { name: '40 minutes' }).click();
+  await expect(app.page.getByRole('radio', { name: '40 minutes' })).toHaveAttribute('aria-checked', 'true');
   await app.button('All lessons').click();
   await app.check('course');
   await app.button('‹ Today').click();
@@ -16,10 +23,21 @@ test('Today and the pages of an opening', async ({ app }) => {
   await expect(app.page.locator('.opening-lines .path-row').first()).toBeVisible();
   await app.check('opening');
   await app.put('games', [[null, reviewedGame('g')]]);
-  await app.put('settings', [['practiceGame', { opening: 'italian', level: 'even', sans: SANS.slice(0, 20) }], ['reviewLog', { [new Date().toISOString().slice(0, 10)]: 12 }]]);
+  await app.put('settings', [['practiceGame', { opening: 'italian', level: 'even', sans: SANS.slice(0, 20) }], ['reviewLog', { [day()]: 12 }]]);
   await app.page.reload();
-  await expect(app.page.getByText('From your own games')).toBeVisible();
+  await expect(app.button('Continue the game')).toBeVisible();
   await app.check('today-busy');
+  // A day that is done, with a game to look at.
+  const now = Date.now();
+  await app.put('games', [[null, reviewedGame('new', { analysis: null, endTime: now })]]);
+  await app.put('settings', [['practiceGame', null], ['lessonsDone', { roles: now }], ['planLog', { [day()]: { lines: 1, puzzles: 12 } }]]);
+  await app.page.reload();
+  await expect(app.page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+  await app.check('today-done');
+  await app.button('My plan').click();
+  await expect(app.page.getByRole('heading', { name: 'My plan' })).toBeVisible();
+  await app.check('plan-busy');
+  await app.button('‹ Today').click();
   await app.page.locator('#gear').click();
   await expect(app.button('Test engine')).toBeVisible();
   await app.check('settings');
@@ -27,8 +45,9 @@ test('Today and the pages of an opening', async ({ app }) => {
 
 test('every lesson of the course', async ({ app }) => {
   await app.open();
+  await app.button('My plan').click();
+  await app.button('All lessons').click();
   for (const [i, lesson] of LESSONS.entries()) {
-    if (await app.button('All lessons').count()) await app.button('All lessons').click();
     await app.page.locator('.path-row').nth(i).click();
     for (const [n, step] of lesson.steps.entries()) {
       const at = `${lesson.id}-${n + 1}`;
@@ -217,7 +236,7 @@ test('trouble spots, the drill page and playing through a chapter', async ({ app
 
 test('practice games, short and long', async ({ app }) => {
   await app.open();
-  await app.page.locator('.card', { hasText: 'Play a practice game' }).getByRole('button', { name: 'Play', exact: true }).click();
+  await app.button('Play the app').click();
   await expect(app.page.locator('.btn.big')).toBeVisible();
   await app.check('setup');
   await app.page.locator('select').first().selectOption('italian');
@@ -231,7 +250,7 @@ test('practice games, short and long', async ({ app }) => {
     await app.tab('today');
     await app.put('settings', [['practiceGame', { opening: 'italian', level: 'even', sans: SANS.slice(0, n) }]]);
     await app.tab('today');
-    await app.button('Continue').click();
+    await app.button('Continue the game').click();
     await expect(app.page.locator('.practice-moves .pair').last()).toBeVisible();
     await app.check(`game-${n}`);
     // The same game with the longest thing the coach says.
@@ -386,4 +405,36 @@ test('all openings', async ({ app }) => {
     await app.button('‹ All openings').click();
     await expect(app.page.locator('.bk-contents')).toBeVisible();
   }
+});
+
+test('puzzles', async ({ app }) => {
+  test.setTimeout(150000);
+  const { page, button } = app;
+  await app.open();
+  await app.put('settings', [['planSize', 'short']]);
+  await page.locator('.day-step', { hasText: 'Puzzles' }).click();
+  await app.check('puzzle-start');
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('.play-title')).toHaveText(`Puzzle ${i + 1} of 5`);
+    for (;;) {
+      await expect(button('Hint').or(button(/^(Next puzzle|Finish)$/))).toBeEnabled();
+      if (!await button('Hint').count()) break;
+      if (!i) await app.check('puzzle');
+      await button('Hint').click();
+      if (!i) await app.check('puzzle-hint');
+      await button('Show the move').click();
+      await app.move(await app.arrow());
+      await page.waitForTimeout(700);
+    }
+    await app.check(`puzzle-${i}-solved`);
+    await button(/^(Next puzzle|Finish)$/).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Set done' })).toBeVisible();
+  await app.check('puzzles-done');
+  await button('Done').click();
+  await expect(page.locator('.day-step.done', { hasText: 'Puzzles' })).toBeVisible();
+  await app.tab('drill');
+  await button('Go to puzzles').click();
+  await expect(page.getByRole('heading', { name: 'By idea' })).toBeVisible();
+  await app.check('puzzle-list');
 });

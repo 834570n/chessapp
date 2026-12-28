@@ -2,6 +2,7 @@
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { h, clear, remeasureOnTouch } from '../ui.js';
+import { logPlan } from '../plan.js';
 import { legalDests, logReview } from '../srs.js';
 import { getSetting, setSetting } from '../db.js';
 import { DrillSession } from '../session.js';
@@ -83,6 +84,7 @@ export function mistakesView(root, params, navigate) {
         clear(controls).append(h('button', { class: 'btn accent', onclick: async (e) => {
           e.currentTarget.disabled = true;
           const saved = await gradeMistake(m, !missed);
+          await logPlan('mistakes');
           session.tested(step, !missed, { ...step.card, mistake: saved });
           if (!missed) await setSetting('reviewLog', logReview(await getSetting('reviewLog', {})));
           present(session.next());

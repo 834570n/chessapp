@@ -44,7 +44,7 @@ export async function getSetting(key, fallback = null) {
 // Settings that follow you between devices (device sync). Each change is timestamped in
 // 'settingTimes' so the newer one wins.
 export const SYNCED_SETTINGS = ['reviewLog', 'dailyGoal', 'focusSections', 'chesscomUser', 'lichessUser', 'syncMonths',
-  'explorerSpeeds', 'explorerRatings', 'explorerSource', 'openingPath', 'lessonsDone', 'mistakeCards'];
+  'explorerSpeeds', 'explorerRatings', 'explorerSource', 'openingPath', 'lessonsDone', 'mistakeCards', 'planSize', 'planLog', 'puzzleState'];
 // Credentials and per-device bookkeeping never leave the device (backups or sync).
 const DEVICE_ONLY = new Set(['autoSync', 'syncError', 'lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor', 'cardsFor']);
 

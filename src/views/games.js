@@ -1,11 +1,10 @@
 // My Games tab: Chess.com sync, per-game deviation + engine review, and the "where I go wrong" report.
 import { h, clear, toast, fmtDate } from '../ui.js';
 import { allGames, getGame, getSetting, setSetting } from '../db.js';
-import { syncLichess } from '../lichess.js';
-import { syncChessCom, refreshDeviations, deviationReport } from '../chesscom.js';
+import { syncGames } from '../syncGames.js';
+import { refreshDeviations, deviationReport } from '../chesscom.js';
 import { makeDueNow, seenKeys } from '../srs.js';
 import { fenKey } from '../pgn.js';
-import { invalidateLocalExplorer } from '../explorer.js';
 import { engine } from '../engine.js';
 import { BATCH, mistakeList, readyMistakes, waitingForReview, reviewBatch, runningBatch } from '../mistakes.js';
 import { openReview, myReviewGame, moveNo } from '../gameReview.js';
@@ -37,18 +36,7 @@ export function gamesView(root, params, navigate) {
       syncBtn.disabled = true;
       try {
         const months = await getSetting('syncMonths', 6);
-        const onProgress = (m) => (status.textContent = m);
-        const before = (await allGames()).length;
-        // One site failing must not hold back the games from the other.
-        const failed = [];
-        const from = async (site, sync) => { try { await sync(); } catch (e) { failed.push(`${site}: ${e.message}`); } };
-        if (u) await from('Chess.com', () => syncChessCom(u, { months, onProgress }));
-        if (li) await from('Lichess', async () => syncLichess(li, { token: await getSetting('lichessToken', ''), onProgress }));
-        const n = (await allGames()).length - before;
-        status.textContent = 'Comparing with your repertoire…';
-        await refreshDeviations();
-        invalidateLocalExplorer('mine');
-        if (failed.length < (u ? 1 : 0) + (li ? 1 : 0)) await setSetting('lastSync', Date.now());
+        const { added: n, failed } = await syncGames({ user: u, lichess: li, months, onProgress: (m) => { status.textContent = m; } });
         toast([failed.length && !n ? '' : `Synced: ${n} new game(s)`, ...failed].filter(Boolean).join('. '), failed.length ? 6000 : undefined);
         if (!screen) home(); // not if you opened a game meanwhile
       } catch (e) {

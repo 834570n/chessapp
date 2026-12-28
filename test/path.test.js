@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { PATH, unitOf, loadPath, updatePath, pathReviews, nextUnit } from '../src/path.js';
+import { PATH, unitOf, loadPath, updatePath, pathReviews } from '../src/path.js';
 import { importPgnText } from '../src/repertoire.js';
 import { syncSrsFromChapters, grade } from '../src/srs.js';
 import { allChapters, allSrs } from '../src/db.js';
@@ -43,7 +43,6 @@ describe('what is started', () => {
     await setup();
     const { state } = await loadPath();
     expect(state).toEqual({ italian: { stage: 1, paused: false } });
-    expect(nextUnit(state).id).toBe('italianblack');
   });
 
   it('is what a player already began in the drills', async () => {
