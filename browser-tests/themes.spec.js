@@ -1,6 +1,6 @@
 // Every theme on the main screens, on a phone and on a desktop: text that can be read, nothing cut
 // off or covered, and the choice remembered.
-import { test, expect, reviewedGame } from './fixtures.js';
+import { test, expect, FIRST_LINE, lineMoves, reviewedGame } from './fixtures.js';
 import { contrast } from './contrast.js';
 import { THEME_IDS } from '../src/themes/ids.js';
 
@@ -37,20 +37,44 @@ for (const id of THEME_IDS) {
     await look('lesson-question');
     await app.tab('today');
     await page.locator('.path-row').first().click();
-    await expect(page.locator('.stage-row').first()).toBeVisible();
+    await expect(page.locator('.opening-lines .path-row').first()).toBeVisible();
     await look('opening');
 
     await app.tab('today');
     await button('Start').click();
-    const move = await app.arrow();
-    await button('I know this, test me').click();
-    await expect(button('Show answer')).toBeVisible();
-    await look('question');
-    await app.move(move);
-    await expect(button('Easy')).toBeVisible();
-    await look('answered');
+    await expect(page.locator('.line-kicker')).toBeVisible();
+    await look('line-intro');
+    await button('Start').click();
+    const mine = lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0);
+    await app.asked();
+    await app.move(mine[0]);
+    await app.asked(/f3/);
+    await look('line-learn');
+    await app.tab('today');
+    // The end of a line: all of it known, played from memory with one mistake.
+    await app.learned(FIRST_LINE);
+    await page.locator('.path-row').first().click();
+    await page.locator('.opening-lines .path-row').first().click();
+    await button('From memory').click();
+    for (const [i, m] of mine.entries()) {
+      await app.asked('What do you play?');
+      if (i === 1) {
+        await app.move('h2h3');
+        await expect(page.locator('.line-text .bad')).toBeVisible();
+        await look('line-wrong');
+        await page.waitForTimeout(500);
+      }
+      await app.move(m);
+      await expect(page.locator('.line-ask .ok')).toBeVisible();
+      if (i === 1) { await look('line-right'); await button('Go on').click(); }
+    }
+    await app.asked('What do you play?');
+    await app.move(mine[1]);
+    await expect(page.locator('.line-game')).toBeVisible();
+    await expect(page.locator('.line-stars')).toHaveCount(0);
+    await look('line-learned');
     await app.tab('drill');
-    await expect(button('Start lesson')).toBeVisible();
+    await expect(button('Play through')).toBeVisible();
     await look('drill-page');
 
     await app.tab('study');

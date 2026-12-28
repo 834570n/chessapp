@@ -33,7 +33,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
   const stopTimers = () => { for (const t of timers) clearTimeout(t); timers.clear(); };
 
   const host = h('div', { class: 'cg-board-host' });
-  const bar = h('div', { class: 'line-progress', role: 'progressbar', 'aria-label': 'This line', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i'));
+  const bar = h('div', { class: 'progress line-progress', role: 'progressbar', 'aria-label': 'This line', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('div'));
   const evalBar = h('div', { class: 'line-eval' }, h('i'), h('span'));
   const title = h('span', { class: 'muted play-title' });
   const text = h('div', { class: 'line-text play-text' });
@@ -70,7 +70,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     showEval(s.cp ?? (ply === 0 ? 20 : null));
   };
   const showEval = (cp) => {
-    evalBar.hidden = cp === null;
+    evalBar.style.visibility = cp === null ? 'hidden' : '';
     if (cp === null) return;
     const v = verdict(cp);
     evalBar.firstChild.style.width = `${100 / (1 + Math.exp(-cp / 220))}%`;
@@ -182,7 +182,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
 
       const theirs = ply > 1 ? `${sideName(!white)} played ${prev.number}${prev.san}${prev.mark}.` : '';
       if (teaching) {
-        say(ply > 1 ? line2(prev.text ? '' : theirs, prev.text, prev.mark ? 'theirs slip' : 'theirs') : '', step.text ? line2('', step.text) : '');
+        say(ply > 1 ? line2(prev.text ? `${prev.number}${prev.san}${prev.mark}` : theirs, prev.text, prev.mark ? 'theirs slip' : 'theirs') : '', step.text ? line2('', step.text) : '');
         clear(ask).append(h('b', {}, `${sayMove(step)}.`));
       } else {
         say(theirs ? h('p', { class: 'theirs' }, theirs) : '');
@@ -311,7 +311,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     clear(ask);
     say(h('h2', {}, 'Line learned'), h('p', { class: 'muted' }, `${score}${v ? ` · ${v.text}` : ''}`), final.text ? line2('', final.text) : '',
       game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, score, next, game)) },
-        h('b', {}, `${game.white} – ${game.black}, ${game.year}`), h('span', {}, `${game.whole ? 'They reached this position.' : `They played the first ${count(Math.ceil(game.shared / 2), 'move')}.`} See the game ›`)) : '');
+        h('span', {}, game.whole ? 'Played in ' : `First ${count(Math.ceil(game.shared / 2), 'move')} in `, h('b', {}, `${game.white} – ${game.black}, ${game.year}`)), h('span', { class: 'chev' }, '›')) : '');
     clear(controls).append(
       next ? h('button', { class: 'btn accent', onclick: () => { items.splice(n + 1, 0, { line: next.line, kind: 'learn' }); start(n + 1); } }, `Next line (${next.place})`)
         : h('button', { class: 'btn accent', onclick: () => leave() }, 'Done'),
