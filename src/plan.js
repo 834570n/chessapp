@@ -30,7 +30,7 @@ export const STAGES = [
     id: 'italian', name: 'Common Italian lines', about: 'What opponents usually play in the Italian, as White and as Black.',
     steps: [
       { unit: 'italian', groups: ['Main lines'], traps: false },
-      { unit: 'italian', groups: ['Punish early mistakes'], traps: false },
+      { unit: 'italian', groups: ['Punish early mistakes'], traps: false, most: 6 },
       { unit: 'italian', groups: ['Next steps'], traps: false, most: 3 },
       { unit: 'italianblack', groups: ['Main lines', 'Next steps'] },
     ],
