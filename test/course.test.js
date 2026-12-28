@@ -32,6 +32,14 @@ describe('the lines', () => {
     }
   });
 
+  it('start each opening with the line its guide says to learn first', () => {
+    const first = (unit) => source.find((l) => l.unit === unit);
+    expect(first('kid')).toMatchObject({ guide: 'kid', name: 'The set-up, and the plan that goes with it' });
+    expect(first('italian').name).toBe('The slow Italian: 3...Nf6 4.d3 Be7');
+    // Its longer version from lines.pgn, not the shorter one of the guide.
+    expect(first('kid').steps.at(-1).san).toBe('Nxc5');
+  });
+
   it('explain every move of yours, briefly enough for a phone', () => {
     for (const l of source) {
       l.steps.forEach((s, i) => {

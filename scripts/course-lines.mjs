@@ -38,8 +38,20 @@ export function readCourse(read) {
     while (!steps.at(-1).mine) steps.pop();
     return { ...l, steps, unit: unitOf(l.side, l.section).id, id: `${l.guide || 'more'}:${slug(l.name)}` };
   });
-  // A line that another one contains teaches nothing of its own.
+  // A line that another one contains teaches nothing of its own. If it comes from a guide, the first
+  // line that goes on from it takes its name and place in the order.
   const moves = (l) => `${l.unit} ${l.steps.map((s) => s.uci).join(' ')} `;
-  const whole = lines.filter((l) => !lines.some((o) => o !== l && moves(o).startsWith(moves(l)) && (moves(o) !== moves(l) || lines.indexOf(o) < lines.indexOf(l))));
+  const whole = [];
+  const named = new Set();
+  for (const [i, l] of lines.entries()) {
+    const longer = lines.filter((o, j) => j !== i && moves(o).startsWith(moves(l)) && (moves(o) !== moves(l) || j < i));
+    if (!longer.length) { if (!named.has(l)) whole.push(l); continue; }
+    const next = longer.find((o) => !o.guide && !named.has(o));
+    if (!l.guide || !next || longer.some((o) => o.guide && !named.has(o))) continue;
+    named.add(next);
+    const { id, guide, name, group, summary, section } = l;
+    Object.assign(next, { id, guide, name, group, summary, section });
+    whole.push(next);
+  }
   return whole.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));
 }
