@@ -359,6 +359,12 @@ test('my games, the report and a review', async ({ app }) => {
   await app.tab('games');
   await expect(app.page.locator('.row').first()).toBeVisible();
   await app.check('games');
+  await app.put('settings', [['chesscomUser', 'EastonTheKnightRider'], ['lichessUser', 'averyveryverylongusername'], ['lastSync', Date.now()]]);
+  await app.tab('games');
+  await expect(app.button('Change')).toBeVisible();
+  await app.check('games-synced');
+  await app.button('Change').click();
+  await app.check('games-names');
   await app.button('Where I go wrong').click();
   await expect(app.page.getByText(/never entered your repertoire/)).toBeVisible();
   await app.check('report');
@@ -405,10 +411,12 @@ test('the opening map and chapters', async ({ app }) => {
   await app.check('chapter-move');
   for (const set of ['White', 'Black', 'Ideas', 'Main lines']) {
     await app.tab('study');
+    await app.page.locator('.chip', { hasText: 'My lines' }).click();
     await app.page.locator('.chip', { hasText: new RegExp(`^${set}$`) }).click();
     await expect(app.page.locator('.list .row').first()).toBeVisible();
     await app.check(`list-${set}`);
   }
+  await app.page.locator('.chip', { hasText: /^Map$/ }).click();
   await app.button('Free board').click();
   await expect(app.page.locator('cg-board')).toBeVisible();
   await app.check('free-board');
@@ -517,7 +525,8 @@ test('puzzles', async ({ app }) => {
   }
   await expect(page.getByRole('heading', { name: 'Set done' })).toBeVisible();
   await app.check('puzzles-done');
-  await button('Done').click();
+  await expect(button(/^Next: /)).toBeVisible();
+  await app.tab('today');
   await expect(page.locator('.day-step.done', { hasText: 'Puzzles' })).toBeVisible();
   await app.tab('drill');
   await button('Go to puzzles').click();

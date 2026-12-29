@@ -49,7 +49,7 @@ export function libraryView(root, params, navigate) {
           h('div', { class: 'row-main' },
             h('div', { class: 'row-title' }, `${hd.White || '?'} – ${hd.Black || '?'}`),
             h('div', { class: 'row-sub' }, [hd.Event, hd.Date && hd.Date.slice(0, 4), hd.ECO, hd.Result].filter((x) => x && !/^\?+$/.test(x)).join(' · ')),
-            blunders !== null ? h('div', {}, h('span', { class: `badge ${blunders ? 'bad' : 'ok'}` }, `Reviewed · ${blunders} blunder(s)`)) : ''),
+            blunders !== null ? h('div', {}, h('span', { class: `badge ${blunders ? 'bad' : 'ok'}` }, `Reviewed · ${blunders || 'no'} ${blunders === 1 ? 'blunder' : 'blunders'}`)) : ''),
           h('span', { class: 'chev' }, '›')));
       }
       if (hits.length > 200) list.append(h('div', { class: 'empty' }, 'Showing the first 200; refine the search.'));

@@ -53,12 +53,13 @@ export function studyView(root, params, navigate) {
   const state = { set: params.set || (SETS.some((s) => s.id === saved) ? saved : 'map'), back: null };
   const remember = (set) => { try { sessionStorage.setItem('studySet', set); } catch (e) { /* storage blocked */ } };
 
+  // Four pages in one row; your own chapters are one of them, with a second row for its parts.
+  const tab = (id, label, on) => h('button', { class: `chip ${on ? 'active' : ''}`, onclick: () => { state.set = id; remember(id); showList(); } }, label);
+  const isOwn = () => !!SET_HELP[state.set];
   function setChips() {
-    return h('div', { class: 'chips' }, ...SETS.map((s) => h('button', {
-      class: `chip ${state.set === s.id ? 'active' : ''}`,
-      onclick: () => { state.set = s.id; remember(s.id); showList(); },
-    }, s.label)));
+    return h('div', { class: 'chips page-tabs' }, ...SETS.filter((s) => !SET_HELP[s.id]).map((s) => tab(s.id, s.label, state.set === s.id)), tab(isOwn() ? state.set : 'white', 'My lines', isOwn()));
   }
+  const ownChips = () => h('div', { class: 'chips' }, ...SETS.filter((s) => SET_HELP[s.id]).map((s) => tab(s.id, s.label, state.set === s.id)));
 
   // Plain-word badges: emoji render differently on every device (or not at all).
   function badges(t, { compact = false } = {}) {
@@ -180,7 +181,7 @@ export function studyView(root, params, navigate) {
     let filter = 'all';
     try { filter = sessionStorage.getItem('mapFilter') || 'all'; } catch (e) { /* storage blocked */ }
     const opened = readOpen();
-    const search = h('input', { class: 'input', type: 'search', placeholder: 'Opening name, ECO or moves (e4 c5)', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
+    const search = h('input', { class: 'input', type: 'search', placeholder: 'Name or moves (e4 c5)', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     const groupsEl = h('div', { class: 'map-groups' });
     const filterEl = h('div', { class: 'chips map-filters' });
     const has = (t) => t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames > 0;
@@ -239,7 +240,8 @@ export function studyView(root, params, navigate) {
         groupsEl.append(h('div', { class: 'empty' }, byMoves ? 'Those moves don’t reach an opening on the map yet.' : filter === 'due' && !q ? 'Nothing due. Nice work.' : 'No opening matches.'));
       }
     };
-    search.addEventListener('input', render);
+    // The openings you are learning step aside while you search.
+    search.addEventListener('input', () => { render(); root.querySelector('.focus-row')?.toggleAttribute('hidden', !!search.value.trim()); });
     renderFilters();
     render();
 
@@ -265,7 +267,8 @@ export function studyView(root, params, navigate) {
     }, g.short)));
 
     clear(root).append(
-      h('div', { class: 'toolbar' }, setChips(), h('div', { class: 'spacer' }),
+      h('div', { class: 'toolbar' }, setChips()),
+      h('div', { class: 'toolbar map-search' }, search,
         h('button', { class: 'btn small', onclick: () => openExplore() }, 'Free board'),
         menu([
           { label: 'Unfold all variations', onclick: () => { for (const x of SECTIONS) if (children(x.id).length) opened[x.id] = true; writeOpen(opened); render(); } },
@@ -275,7 +278,6 @@ export function studyView(root, params, navigate) {
         ])),
       gapsEl,
       focusCards.length ? h('div', { class: 'focus-row' }, ...focusCards) : '',
-      h('div', { class: 'map-search' }, search),
       filterEl,
       jump,
       groupsEl,
@@ -338,7 +340,7 @@ export function studyView(root, params, navigate) {
       h('div', { class: 'toolbar section-bar' },
         h('button', { class: 'btn small', 'data-back': true, onclick: () => { state.set = 'map'; remember('map'); showList(); } }, '‹ Map'),
         h('div', { class: 'spacer' }),
-        guide ? h('button', { class: 'btn small accent', onclick: () => showGuide(guide, back) }, 'Walk through') : '',
+        guide ? h('button', { class: 'btn small', onclick: () => showGuide(guide, back) }, 'Walk through') : '',
         h('button', { class: 'btn small', title: 'This opening’s lines in chess notation', onclick: () => showBookPage(id, { back }) }, 'Table'),
         h('button', { class: 'btn small', onclick: () => openExplore(parseGame(`${s.moves} *`).root, 'end', back) }, 'Explore'),
         t.cards ? h('button', { class: 'btn small accent', onclick: () => navigate('drill', { section: id }) }, t.due ? `Review (${t.due} due)` : 'Learn lines') : '',
@@ -441,16 +443,15 @@ export function studyView(root, params, navigate) {
     const running = { disabled: false };
     const colour = state.set === 'white' ? 'White' : 'Black';
     root.append(
-      h('div', { class: 'toolbar' }, setChips(),
-        h('div', { class: 'spacer' }),
-        h('button', { class: 'btn small', onclick: () => openExplore() }, 'Free board'),
+      h('div', { class: 'toolbar' }, setChips()),
+      h('div', { class: 'toolbar' }, ownChips()),
+      h('div', { class: 'toolbar own-bar' }, h('div', { class: 'muted small' }, SET_HELP[state.set]),
         h('button', { class: 'btn small', onclick: () => newChapterForm(list) }, 'New chapter'),
         menu([
           { label: `Find gaps in all ${colour} chapters`, hidden: state.set !== 'white' && state.set !== 'black', onclick: () => { if (!running.disabled) runGapsAll(state.set, gapsEl, running); } },
           { label: 'Import PGN…', onclick: importChapters },
           { label: `Export ${SETS.find((s) => s.id === state.set).label} chapters as PGN`, onclick: exportSet },
         ])),
-      h('div', { class: 'muted small pad' }, SET_HELP[state.set] || ''),
       gapsEl,
       list,
     );
@@ -462,7 +463,7 @@ export function studyView(root, params, navigate) {
     try {
       const n = await importPgnText(f.text, state.set);
       const added = await syncSrsFromChapters();
-      toast(`Imported ${n} chapter(s)${added ? `, ${added} new drill positions` : ''}`);
+      toast(`Imported ${n} ${n === 1 ? 'chapter' : 'chapters'}${added ? `, ${added} new drill positions` : ''}`);
       showList();
     } catch (e) { toast(`Import failed: ${e.message}`); }
   }

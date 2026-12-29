@@ -37,7 +37,7 @@ export function gamesView(root, params, navigate) {
       try {
         const months = await getSetting('syncMonths', 6);
         const { added: n, failed } = await syncGames({ user: u, lichess: li, months, onProgress: (m) => { status.textContent = m; } });
-        toast([failed.length && !n ? '' : `Synced: ${n} new game(s)`, ...failed].filter(Boolean).join('. '), failed.length ? 6000 : undefined);
+        toast([failed.length && !n ? '' : `Synced: ${n} new ${n === 1 ? 'game' : 'games'}`, ...failed].filter(Boolean).join('. '), failed.length ? 6000 : undefined);
         if (!screen) home(); // not if you opened a game meanwhile
       } catch (e) {
         status.textContent = '';
@@ -46,8 +46,18 @@ export function gamesView(root, params, navigate) {
     } }, 'Sync games');
     const last = await getSetting('lastSync', 0);
     if (stale()) return;
+    // Once your games are here, the names step back behind "Change".
+    const names = [userInput.value, liInput.value].filter(Boolean).join(' and ');
+    const form = h('div', { class: 'syncrow' }, userInput, liInput, syncBtn);
+    const note = h('div', { class: 'muted small' }, last ? `Last sync ${fmtDate(last)}. ` : '', status);
+    const card = h('div', { class: 'card compact' });
+    if (names && last) {
+      syncBtn.classList.remove('accent');
+      card.append(h('div', { class: 'synced' }, h('div', { class: 'synced-who' }, h('b', {}, names), note),
+        h('button', { class: 'btn', onclick: () => { clear(card).append(form, note); form.append(syncBtn); } }, 'Change'), syncBtn));
+    } else card.append(form, note);
     root.append(
-      h('div', { class: 'card compact' }, h('div', { class: 'syncrow' }, userInput, liInput, syncBtn), h('div', { class: 'muted small' }, last ? `Last sync ${fmtDate(last)}. ` : '', status)),
+      card,
       h('div', { class: 'chips' },
         h('button', { class: `chip ${tab === 'games' ? 'active' : ''}`, onclick: () => { tab = 'games'; home(); } }, 'Games'),
         h('button', { class: `chip ${tab === 'report' ? 'active' : ''}`, onclick: () => { tab = 'report'; home(); } }, 'Where I go wrong')),
@@ -74,7 +84,7 @@ export function gamesView(root, params, navigate) {
         h('div', { class: 'row-main' },
           h('div', { class: 'row-title' }, `${resultIcon(g.score)} ${g.white} – ${g.black}`),
           h('div', { class: 'row-sub' }, `${g.myColor} · ${g.timeClass} · ${fmtDate(g.endTime)}${g.eco ? ` · ${g.eco.replace(/-/g, ' ').slice(0, 40)}` : ''}`),
-          h('div', {}, badge, flags !== null ? h('span', { class: `badge ${flags ? 'bad' : 'ok'}` }, `${flags} blunder(s)`) : '')),
+          h('div', {}, badge, flags !== null ? h('span', { class: `badge ${flags ? 'bad' : 'ok'}` }, flags ? `${flags} ${flags === 1 ? 'blunder' : 'blunders'}` : 'No blunders') : '')),
         h('span', { class: 'chev' }, '›')));
     }
     root.append(list);
