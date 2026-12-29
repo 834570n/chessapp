@@ -112,15 +112,14 @@ export const test = base.extend({
         await b.click();
       },
       // Plays a move ("e2e4") by tapping, whichever way the board is turned.
-      move: async (uci) => {
+      move: async (uci) => { await app.tapSquare(uci.slice(0, 2)); await app.tapSquare(uci.slice(2, 4)); },
+      tapSquare: async (sq) => {
         const box = await page.locator('cg-board').boundingBox();
         const black = await page.locator('.cg-wrap.orientation-black').count() > 0;
-        for (const sq of [uci.slice(0, 2), uci.slice(2, 4)]) {
-          let x = sq.charCodeAt(0) - 97; let y = 8 - Number(sq[1]);
-          if (black) { x = 7 - x; y = 7 - y; }
-          const at = [box.x + (x + 0.5) * box.width / 8, box.y + (y + 0.5) * box.height / 8];
-          await (phone.mobile === false ? page.mouse.click(...at) : page.touchscreen.tap(...at));
-        }
+        let x = sq.charCodeAt(0) - 97; let y = 8 - Number(sq[1]);
+        if (black) { x = 7 - x; y = 7 - y; }
+        const at = [box.x + (x + 0.5) * box.width / 8, box.y + (y + 0.5) * box.height / 8];
+        await (phone.mobile === false ? page.mouse.click(...at) : page.touchscreen.tap(...at));
       },
       // Changes the drill cards: all that were learned are due now, the first `n` were missed often,
       // or those of the positions `keys` are learned.

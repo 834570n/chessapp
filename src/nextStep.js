@@ -5,7 +5,7 @@ import { nextLesson } from './lessons.js';
 import { daySteps } from './plan.js';
 import { dayKey, reviewsToday } from './srs.js';
 
-export const STEP_NAMES = { reviews: 'Reviews', line: 'New line', lesson: 'Fundamentals', puzzles: 'Puzzles' };
+export const STEP_NAMES = { reviews: 'Reviews', line: 'New line', lesson: 'Fundamentals', puzzles: 'Puzzles', vision: 'Visualization' };
 
 // The first step of today that is not done: {id, name}, or null once the day is complete. Today
 // starts it when it is opened with {go: id}.
