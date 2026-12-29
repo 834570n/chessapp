@@ -3,6 +3,7 @@
 import { bishop, knight, pawn, queen, rook } from './cast.js';
 import { pixelPiece } from '../themes/pixelPieces.js';
 import lakeUrl from './files/lake.png';
+import lakeKnightUrl from './files/lake-knight.png';
 
 const at = (x, y, s, body, cls = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}">${body}</g></g>`;
 const svg = (w, h, body, extra = '') => `<svg viewBox="0 0 ${w} ${h}" ${extra} fill="none">${body}</svg>`;
@@ -56,10 +57,13 @@ const ronin = {
     </g>${slash('M150 158C164 150 182 148 198 152C184 154 172 160 164 170C164 162 158 160 150 158Z', '#fff')}`),
 };
 ronin.done = ronin.today;
+ronin.cheer = () => ronin.today().replace('0 0 200 176', '20 0 170 176').replaceAll('"rg"', '"rg2"').replaceAll('#rg)', '#rg2)').replaceAll('"rs"', '"rs2"').replaceAll('#rs)', '#rs2)').replaceAll('"rh"', '"rh2"').replaceAll('#rh)', '#rh2)');
+ronin.idle = ronin.cheer;
 
 // ---- Quiet lake: a pixel picture (scripts/draw-lake.py) --------------------------------------
 const lakePicture = `<img src="${lakeUrl}" alt="">`;
-const lake = { today: () => lakePicture, done: () => lakePicture };
+const lakeKnight = `<img src="${lakeKnightUrl}" alt="">`;
+const lake = { today: () => lakePicture, done: () => lakePicture, cheer: () => lakeKnight, idle: () => lakeKnight };
 
 // ---- Back yard -----------------------------------------------------------------------------
 const Y = { ink: '#2b2622', skin: '#fdf6e2', dark: '#e8dcc0', trim: '#f0703f', shoe: '#8a5a34', glove: '#fdf6e2', cheek: '#f7a58c', w: 2.4 };
@@ -72,11 +76,16 @@ const yard = {
   done: () => svg(200, 170, `${at(96, 26, 0.86, rook({ ...Y, skin: '#f0703f', dark: '#d4552a', trim: '#ffc93f' }), 'jump')}${at(12, 40, 0.82, pawn(Y, { mood: 'grin', arms: 'up' }), 'jump late')}${daisy(100, 150)}${grass(184, 164)}`),
 };
 
+yard.cheer = () => pose(queen({ ...Y, skin: '#ffc93f', dark: '#eaa91c', trim: '#e85f9b' }));
+yard.idle = () => pose(rook({ ...Y, skin: '#f0703f', dark: '#d4552a', trim: '#ffc93f' }));
+
 // ---- Handheld ------------------------------------------------------------------------------
 const lcd = { fill: '#8f9a70', line: '#1f2417', detail: '#5c6647' };
 const sprite = (role, x, y, size) => `<g transform="translate(${x} ${y}) scale(${size / 16})">${pixelPiece(role, lcd).replace(/<\/?svg[^>]*>/g, '')}</g>`;
 const handheld = { today: () => svg(200, 170, `<g shape-rendering="crispEdges">${sprite('knight', 62, 6, 136)}${sprite('pawn', -2, 74, 68)}<path d="M0 144H200M0 152H200" stroke="#1f2417" stroke-width="4" stroke-dasharray="4 4"/></g>`) };
 handheld.done = () => svg(200, 170, `<g shape-rendering="crispEdges">${sprite('king', 40, 6, 136)}<path d="M0 144H200M0 152H200" stroke="#1f2417" stroke-width="4" stroke-dasharray="4 4"/></g>`);
+handheld.cheer = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('king', 0, 0, 136)}</g>`);
+handheld.idle = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('knight', 0, 0, 136)}</g>`);
 
 const LOOKS = { blocks, cafe, ronin, lake, yard, handheld };
 export function scene(look, place) { return LOOKS[look]?.[place]?.() ?? null; }

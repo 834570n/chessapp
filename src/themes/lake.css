@@ -20,7 +20,7 @@
   & .card { padding: 16px; } & .row-sub { font-size: 12px; }
   & .stat, & .mode { border-radius: 10px; }
   & .today-card { background: linear-gradient(#cfe3da, #dcebe3 170px, #fbfaf0 0); padding: 18px 14px 16px; overflow: hidden; }
-  & .today-card > .art { top: 0; left: 0; right: 0; width: 100%; height: 187px; aspect-ratio: auto; overflow: hidden; } & .art img { position: absolute; right: 0; bottom: 0; height: 200px; width: auto; max-width: none; image-rendering: pixelated; }
+  & .today-card > .art { top: 0; left: 0; right: 0; width: 100%; height: 187px; aspect-ratio: auto; overflow: hidden; } & .today-card > .art img { position: absolute; right: 0; bottom: 0; height: 200px; width: auto; max-width: none; image-rendering: pixelated; }
   & .today-card > :not(.art) { position: relative; } & .today-card h2 { font-size: clamp(23px, 6.8vw, 30px); line-height: 1.04; width: 60%; margin-bottom: 4px; } & .today-card .streak { font-size: 12.5px; color: var(--text); margin-bottom: 84px; }
   & .today-card .week { margin-top: 0; } & .week i { border-radius: 7px; border-color: #94bba5; } & .week .on i { background: #94bba5; border-color: #6f9f97; } & .week .now i { border-color: var(--accent); }
   & .today-card .day-step { border: 0; background: var(--panel2); padding: 7px 12px 7px 8px; margin-top: 6px; border-radius: 11px; --muted: #3d5a56; } & .day-step .row-title { font-weight: 700; }
@@ -38,6 +38,6 @@
   & #tabs { border: 0; background: linear-gradient(#4a2a34 0 2px, #0000 0), repeating-linear-gradient(90deg, #a9cbc4 0 14px, #0000 0 62px) 9px 12px / 100% 2px no-repeat, repeating-linear-gradient(90deg, #a9cbc4 0 8px, #0000 0 90px) 40px 34px / 100% 2px no-repeat, #8fb8b3; } & #tabs button { color: #0f3331; font-weight: 650; font-size: 10.5px; }
   & #tabs button.active .ico { background: #fbfaf0; color: #a8302b; } & #tabs button.active { color: #0f3331; font-weight: 800; } & #tabs .ico { width: 42px; border-radius: 7px; }
 }
-[data-theme="lake"] .art { background: linear-gradient(#0000 calc(100% - 34px), #4a2a34 0 calc(100% - 32px), #8fb8b3 0); }
+[data-theme="lake"] :is(.art-today, .art-done) { background: linear-gradient(#0000 calc(100% - 34px), #4a2a34 0 calc(100% - 32px), #8fb8b3 0); }
 @media (min-width: 900px) { [data-theme="lake"] .today-card .streak { margin-bottom: 118px; } [data-theme="lake"] .today-card h2 { font-size: 34px; } }
 @media (min-width: 900px) { [data-theme="lake"] main:not(:has(.play-screen, .study-grid))::after { bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); background-size: auto 300px; height: 230px; } }

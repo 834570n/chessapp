@@ -12,6 +12,7 @@ import { isPromotion, pickPromotion } from '../promotion.js';
 import { richText } from '../glossary.js';
 import { MODES, RACE, deal, loadBests, playable, saveScore, skipTo } from '../challenge.js';
 import { Run, celebrate, moveSound, pulse, sound } from '../feel.js';
+import { picture } from '../art/index.js';
 import '../line.css';
 
 // params: {mode: 'run' | 'race', back}
@@ -33,7 +34,7 @@ export function challengeView(root, params, navigate) {
     const best = (await loadBests())[mode.id] || 0;
     if (destroyed) return;
     const top = h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted play-title' }, mode.name));
-    if (!known.length) { clear(root).append(top, h('div', { class: 'empty' }, 'Learn your first line, then come back and test yourself on it.')); return; }
+    if (!known.length) { clear(root).append(top, h('div', { class: 'empty' }, picture('idle'), 'Learn your first line, then come back and test yourself on it.')); return; }
 
     const host = h('div', { class: 'cg-board-host' });
     const count = h('b', { class: 'count' }, '0');
@@ -175,7 +176,7 @@ export function challengeView(root, params, navigate) {
       } else cg.set({ movable: { color: undefined, dests: new Map() } });
       const step = miss?.steps[miss.ply];
       clear(text).append(h('div', { class: 'finish' }, h('b', { class: 'big-score' }, String(score)), h('div', {}, h('h2', {}, isNew ? 'New best!' : !score ? 'Not started' : race ? 'Time is up' : 'Good run'), h('p', { class: 'muted' }, `${mode.unit}${isNew ? '' : ` · best ${top2}`}`))),
-        miss ? h('p', {}, h('b', { class: 'bad' }, `${miss.mv.san}? `), h('b', {}, `The move is ${step.san}. `), ...richText(step.text || '')) : h('p', {}, score ? `${lines} ${lines === 1 ? 'line' : 'lines'} finished, ${streak.best} right in a row.` : race ? 'The clock starts with your first move.' : 'Play the moves you know from memory.'));
+        miss ? h('p', {}, h('b', { class: 'bad' }, `${miss.mv.san}? `), h('b', {}, `The move is ${step.san}. `), ...richText(step.text || '')) : h('p', {}, score ? `${lines} ${lines === 1 ? 'line' : 'lines'} finished, ${streak.best} right in a row.` : race ? 'The clock starts with your first move.' : 'Play the moves you know from memory.'), score && !miss ? picture('cheer') : '');
       text.scrollTop = 0;
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => start().catch(failed) }, 'Again'), h('button', { class: 'btn', onclick: leave }, 'Done'));
     };

@@ -172,5 +172,13 @@ def far():
     im.save('src/art/files/lake-far.png', optimize=True)
 
 
+def knight():
+    rows = SPRITES['knight'].strip('\n').split('\n')
+    im = Image.new('RGBA', (len(rows[0]), len(rows) + 1), (0, 0, 0, 0))
+    sprite(im, 'knight', 0, 0)
+    im.save('src/art/files/lake-knight.png', optimize=True)
+
+
 hero()
+knight()
 far()

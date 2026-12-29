@@ -1,4 +1,5 @@
 // Practise the mistakes from your own games: find a better move than the one you played.
+import { picture } from '../art/index.js';
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { h, clear, remeasureOnTouch } from '../ui.js';
@@ -34,7 +35,7 @@ export function mistakesView(root, params, navigate) {
     const host = h('div', { class: 'cg-board-host' });
     const bar = h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted' }, 'My mistakes'));
     if (!list.length) {
-      clear(root).append(bar, h('div', { class: 'empty' }, all.length ? 'No mistakes to practise right now. They come back when it is time to repeat them.' : 'No mistakes to practise yet. Analyze your games in My Games first.'));
+      clear(root).append(bar, h('div', { class: 'empty' }, picture('idle'), all.length ? 'No mistakes to practise right now. They come back when it is time to repeat them.' : 'No mistakes to practise yet. Analyze your games in My Games first.'));
       return;
     }
     clear(root).append(bar, h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)));
@@ -52,7 +53,7 @@ export function mistakesView(root, params, navigate) {
         working = false;
         sound(session.right === session.passed ? 'perfect' : 'done');
         clear(info).append(h('div', { class: 'finish' }, scoreRing(session.right, session.passed), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, `${session.right} of ${session.passed} first try`))),
-          h('p', { class: 'muted' }, 'These positions come back later, so the better move sticks.'));
+          h('p', { class: 'muted' }, 'These positions come back later, so the better move sticks.'), picture(session.right ? 'cheer' : 'idle'));
         clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, 'Done'));
         return;
       }

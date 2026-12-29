@@ -18,6 +18,7 @@ import { mainline, treeFromMoves } from '../pgn.js';
 import { updatePath } from '../path.js';
 import { activeDays, logPlan } from '../plan.js';
 import { Run, celebrate, moveSound, pulse, scoreRing, sound, weekStrip } from '../feel.js';
+import { picture } from '../art/index.js';
 import '../line.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -311,7 +312,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     const finish = (name, note = '') => h('div', { class: 'finish' }, scoreRing(run.right, run.asked), h('div', {}, h('h2', {}, name), h('p', { class: 'muted' }, `${run.right} of ${run.asked} first try${note}`)));
     if (item.kind === 'review') {
       const next = items[n + 1];
-      say(finish(perfect ? 'Remembered' : 'Line done'), whole && final.text ? line2('', final.text) : '');
+      say(finish(perfect ? 'Remembered' : 'Line done'), whole && final.text ? line2('', final.text) : '', perfect ? picture('cheer') : '');
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => start(n + 1) }, !next ? 'Finish' : next.kind === 'learn' ? 'Now a new line' : 'Next line'));
       return;
     }
@@ -329,7 +330,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     clear(ask);
     say(finish('Line learned', v ? ` · ${v.text}` : ''), final.text ? line2('', final.text) : '',
       game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, finish, next, game, then)) },
-        h('span', {}, game.whole ? 'Played in ' : `First ${count(Math.ceil(game.shared / 2), 'move')} in `, h('b', {}, `${game.white} – ${game.black}, ${game.year}`)), h('span', { class: 'chev' }, '›')) : '');
+        h('span', {}, game.whole ? 'Played in ' : `First ${count(Math.ceil(game.shared / 2), 'move')} in `, h('b', {}, `${game.white} – ${game.black}, ${game.year}`)), h('span', { class: 'chev' }, '›')) : '', picture('cheer'));
     const another = (name, cls) => h('button', { class: `btn ${cls}`, onclick: () => { items.splice(n + 1, 0, { line: next.line, kind: 'learn' }); start(n + 1); } }, name);
     // Today's training goes on with its next step; elsewhere you stay with the lines.
     if (then) { clear(controls).append(h('button', { class: 'btn accent', onclick: then.go }, `Next: ${then.name}`), next ? another('Another line', '') : ''); return; }
@@ -376,7 +377,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     showProgress(1);
     say(h('div', { class: 'finish' }, scoreRing(tally.right, tally.asked), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, finished || `${count(items.length, 'line')} played from memory`))),
       h('div', { class: 'finish-stats' }, stat(`${tally.right}/${tally.asked}`, 'first try'), stat(streak.best, 'in a row'), stat(streakDays(days), 'day streak')),
-      weekStrip(days));
+      weekStrip(days), picture('cheer'));
     clear(controls).append(then ? h('button', { class: 'btn accent', onclick: then.go }, `Next: ${then.name}`) : '', h('button', { class: `btn ${then ? '' : 'accent'}`, onclick: () => leave() }, 'Done'));
   }
 
