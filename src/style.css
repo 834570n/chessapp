@@ -43,6 +43,7 @@ main { flex: 1; padding: 12px 12px calc(84px + var(--safe-b)); max-width: 1180px
 .btn.on { background: color-mix(in srgb, var(--blue) 18%, var(--panel)); border-color: var(--blue); color: var(--blue); }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.toolbar > .chips { margin-bottom: 0; }
 .toolbar .input { flex: 1; min-width: 160px; }
 .spacer { flex: 1; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -62,6 +63,9 @@ main { flex: 1; padding: 12px 12px calc(84px + var(--safe-b)); max-width: 1180px
 .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--panel)); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
 .card.compact { padding: 10px 12px; }
+/* The space at the bottom of a card is its padding, whatever the last thing in it is. */
+.card > :empty:last-child { margin: 0; }
+.card > :last-child, .card > .field:last-child > :last-child { margin-bottom: 0; }
 .card h2 { margin: 0 0 6px; font-size: 17px; }
 .muted { color: var(--muted); }
 .small { font-size: 12.5px; }
@@ -89,6 +93,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .cg-board-host { width: 100%; height: 100%; }
 .cg-wrap { width: 100%; height: 100%; }
 .evalbar { width: 0; border-radius: 4px; background: #333; position: relative; overflow: hidden; transition: width .2s; }
+.evalbar:not(.on) { margin-right: -6px; } /* the gap of the row, so the board lines up with its buttons */
 .evalbar.on { width: 14px; background: #2b2b2b; }
 .evalbar .evalfill { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #eee; transition: height .3s; }
 .evalbar.flipped .evalfill { bottom: auto; top: 0; }
@@ -187,7 +192,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .ex-games { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
 .ex-game { color: var(--text); text-decoration: none; font-size: 13px; padding: 2px 4px; border-radius: 4px; }
 .ex-game:hover { background: var(--panel2); }
-.ex-msg { padding: 6px 2px; }
+.ex-msg { padding: 6px 2px 2px; }
 .gaps { display: flex; flex-direction: column; gap: 6px; }
 .gaps-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .gap { display: flex; flex-direction: column; padding: 5px 6px; border-radius: 6px; cursor: pointer; border: 1px solid var(--line); }
@@ -251,9 +256,11 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .focus-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .focus-card { background: var(--focus, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--panel)); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
 .focus-card .fc-name { font-size: 18px; font-weight: 700; }
+.focus-card .progress { margin-top: auto; }
 .focus-card .btnrow { margin-top: 6px; }
 .map-search { margin-bottom: 10px; }
 .map-groups { display: flex; flex-direction: column; gap: 10px; }
+.map-groups + .pad { margin-top: 0; }
 .map-group { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 6px 6px; }
 .map-group summary { display: flex; align-items: baseline; gap: 8px; padding: 8px 6px; cursor: pointer; list-style: none; }
 .map-group summary::-webkit-details-marker { display: none; }
@@ -295,7 +302,6 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .mini-board { width: 132px; height: 132px; flex: none; border-radius: 4px; overflow: hidden; cursor: pointer; }
 @media (min-width: 700px) { .mini-board { width: 200px; height: 200px; } }
 .sub-title { width: 100%; }
-.sub-chip { flex-direction: column; align-items: flex-start; gap: 3px; }
 .sub-chip .sc-name { font-weight: 600; }
 .sibling-nav { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
 .sibling-nav .btn { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
@@ -305,7 +311,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .sbadge.b { color: var(--soft); }
 .sbadge.due { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--panel)); }
 /* Section page */
-.crumbs { margin: 2px 2px 6px; }
+.crumbs { margin: 0 0 8px; }
 .crumbs a { color: var(--muted); }
 .section-head { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
 .section-head h2 { margin: 0; font-size: 21px; }
@@ -313,9 +319,13 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .section-idea { margin: 4px 0; line-height: 1.5; }
 .sub-sections { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .sub-chip { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; text-align: left; }
+.sub-sections .sub-chip { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 3px; }
 .sub-chip:hover { border-color: var(--accent); }
 .block-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
 .row.slim { padding: 8px 10px; margin-top: 4px; background: var(--panel2); }
+/* Rows without a box of their own (every theme but Classic): the first and last end where the card's padding starts. */
+:root:not([data-theme="classic"]) .card > .row.slim:last-child { margin-bottom: -9px; }
+:root:not([data-theme="classic"]) .card > .row.slim:first-child { margin-top: -9px; border-top-color: transparent; }
 /* Chapter lists grouped by section */
 .list-head { font-size: 13px; font-weight: 600; color: var(--accent2); margin: 14px 2px 2px; cursor: pointer; }
 .list-head:first-child { margin-top: 0; }
@@ -379,7 +389,9 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
   .evalgraph { height: 28px; }
   /* Review boards stay pinned at any phone height, so scrolling the notes never hides them. */
   .has-coach .board-col { position: sticky; top: var(--safe-t); z-index: 3; background: var(--bg); padding-bottom: 8px; box-shadow: 0 8px 12px -10px rgba(0,0,0,.7); }
-  .has-coach .cg-wrap-outer { max-width: max(250px, min(560px, calc(100dvh - 390px - var(--safe-t) - var(--safe-b)))); margin: 0 auto; }
+  .has-coach .cg-wrap-outer { max-width: max(250px, min(560px, calc(100dvh - 390px - var(--safe-t) - var(--safe-b)))); }
+  .study-grid .board-row { justify-content: center; } /* over the middle of its buttons */
+  .study-grid .board-col > .cg-wrap-outer { margin: 0 auto; }
 }
 .drill-mode { color: var(--ok); }
 .drill-mode.learn { color: var(--warn); }
@@ -458,6 +470,10 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 @media (max-width: 520px) {
   main { padding-left: 8px; padding-right: 8px; }
   .syncrow .input { flex-basis: 100%; }
+  /* The page of an opening: Back and the menu on one line, its buttons sharing the next. */
+  .section-bar > .menu { order: 1; }
+  .section-bar::after { content: ''; order: 2; flex: 0 0 100%; margin-bottom: -8px; }
+  .section-bar > .btn:not([data-back]) { order: 3; flex: 1 1 auto; justify-content: center; }
 }
 .tree:empty { display: none; }
 
@@ -465,7 +481,9 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 @media (max-height: 500px) and (orientation: landscape) {
   .study-grid { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
   .study-grid .board-col { position: sticky; top: var(--safe-t); }
-  .study-grid .cg-wrap-outer { flex: none; width: calc(100dvh - 122px - var(--safe-b)); max-width: 45vw; margin: 0; }
+  .study-grid .cg-wrap-outer { flex: none; width: calc(100dvh - 122px - var(--safe-b)); max-width: 45vw; margin: 0 auto; }
+  .study-grid .board-row .cg-wrap-outer { margin: 0; }
+  .study-grid .board-row { justify-content: center; }
 }
 
 /* Playing on a phone (drills, lessons, mistakes, practice games): the board, the explanation and

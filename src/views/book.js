@@ -58,8 +58,10 @@ function mainCard(book, c, open) {
   let last;
   for (const san of sansOf(c.moves)) last = g.move(san);
   queueMicrotask(() => { if (board.isConnected) Chessground(board, { fen: g.fen(), orientation: c.focus === 'black' ? 'black' : 'white', viewOnly: true, coordinates: false, lastMove: [last.from, last.to] }); });
+  const words = displayName(c).split(/(?<= )/); // the sign stays on the line of the last word
+  const end = words.pop();
   return h('button', { class: 'bk-card', onclick: () => open(c.id) }, board, h('div', {},
-    h('div', { class: 'bk-card-name' }, displayName(c), ' ', sign(scoreAt(book, sansOf(c.moves)))),
+    h('div', { class: 'bk-card-name' }, ...words, h('span', { class: 'bk-keep' }, end, ' ', sign(scoreAt(book, sansOf(c.moves))))),
     h('div', { class: 'bk-line-moves' }, notation(main.sans.slice(0, 10))),
     h('div', { class: 'bk-card-keys muted small' }, `${book.chapters.get(c.id).columns.length} lines · ${book.chapters.get(c.id).keys.length} key position${book.chapters.get(c.id).keys.length === 1 ? '' : 's'}`)));
 }

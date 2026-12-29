@@ -143,7 +143,8 @@ export class StudyBoard {
     const o = openingAt(this.openings, pathTo(this.node));
     clear(this.openingEl);
     if (o) this.openingEl.append(h('b', {}, o.eco), ' ', o.name);
-    this.openingEl.classList.toggle('inexact', !!o && !o.exact);
+    else if (this.node.fen === START_FEN) this.openingEl.append('Starting position');
+    this.openingEl.classList.toggle('inexact', !o?.exact);
   }
 
   renderAlso() {

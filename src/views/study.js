@@ -335,7 +335,7 @@ export function studyView(root, params, navigate) {
 
     const subs = children(id);
     clear(root).append(
-      h('div', { class: 'toolbar' },
+      h('div', { class: 'toolbar section-bar' },
         h('button', { class: 'btn small', 'data-back': true, onclick: () => { state.set = 'map'; remember('map'); showList(); } }, '‹ Map'),
         h('div', { class: 'spacer' }),
         guide ? h('button', { class: 'btn small accent', onclick: () => showGuide(guide, back) }, 'Walk through') : '',
