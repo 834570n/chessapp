@@ -12,6 +12,7 @@ import { isPromotion, pickPromotion } from './promotion.js';
 import { ExplorerPanel, explorerOptions } from './explorerPanel.js';
 import { peekExplorer, warmExplorer } from './explorer.js';
 import { loadOpenings, openingAt } from './openings.js';
+import { BranchPanel } from './branchPanel.js';
 import { loadPositionIndex, alsoIn } from './positionIndex.js';
 import { h, clear } from './ui.js';
 import { ICONS } from './icons.js';
@@ -42,7 +43,8 @@ export function boardOpen() { return liveBoards.size > 0; }
 export function hasUnsavedWork() { return [...liveBoards].some((b) => b.dirty); }
 
 export class StudyBoard {
-  // opts: {root, headers, title, orientation, startNode, editable, onSave, highlights: Map(nodeId -> cls), onNodeChange}
+  // opts: {root, headers, title, orientation, startNode, editable, onSave, highlights: Map(nodeId -> cls), onNodeChange,
+  // branches: 'explore' (first, with arrows on the board) or 'chapter' (after the notation)}
   constructor(container, opts) {
     this.opts = opts;
     this.root = opts.root;
@@ -106,15 +108,18 @@ export class StudyBoard {
   // Phones: the side column shows one panel at a time (Moves, Book, Edit) so the move list
   // sits right under the board. Wide screens show everything side by side and hide the tabs.
   panelTabs() {
-    const panels = [['moves', 'Moves'], ['book', 'Book'], ...(this.opts.editable ? [['edit', 'Edit']] : [])];
+    const panels = [['moves', 'Moves'], ...(this.branches ? [['branches', 'Branches']] : []), ['book', 'Book'], ...(this.opts.editable ? [['edit', 'Edit']] : [])];
     this.panelBtns = new Map();
     const bar = h('div', { class: 'panel-tabs', role: 'tablist' }, ...panels.map(([id, label]) => {
       const b = h('button', { class: 'panel-tab', role: 'tab', onclick: () => this.setPanel(id) }, label);
       this.panelBtns.set(id, b);
       return b;
     }));
-    let saved = 'moves';
-    try { saved = sessionStorage.getItem('boardPanel') || 'moves'; } catch (e) { /* storage blocked */ }
+    // The free board remembers its own: it opens on the branches, a chapter on its moves.
+    const explore = this.opts.branches === 'explore';
+    this.panelKey = explore ? 'explorePanel' : 'boardPanel';
+    let saved = explore ? 'branches' : 'moves';
+    try { saved = sessionStorage.getItem(this.panelKey) || saved; } catch (e) { /* storage blocked */ }
     queueMicrotask(() => this.setPanel(this.panelBtns.has(saved) ? saved : 'moves', { remember: false }));
     return bar;
   }
@@ -123,7 +128,8 @@ export class StudyBoard {
     this.panel = id;
     this.sideEl.dataset.panel = id;
     for (const [k, b] of this.panelBtns) { b.classList.toggle('active', k === id); b.setAttribute('aria-selected', String(k === id)); }
-    if (remember) { try { sessionStorage.setItem('boardPanel', id); } catch (e) { /* storage blocked */ } }
+    if (remember) { try { sessionStorage.setItem(this.panelKey, id); } catch (e) { /* storage blocked */ } }
+    this.drawShapes();
     // The Book panel is the explorer: opening it turns the explorer on.
     if (id === 'book' && !this.explorerOn) { setSetting('explorerOn', true); this.setExplorer(true); }
   }
@@ -194,6 +200,13 @@ export class StudyBoard {
       inTree: (u) => this.node.children.some((c) => c.uci === u && !c.added),
       onChange: () => this.refreshShares(),
     });
+    this.branches = o.branches ? new BranchPanel({
+      arrows: o.branches === 'explore',
+      onPlay: (sans) => this.playSans(sans),
+      onGo: (ply) => this.goto(pathTo(this.node)[ply]),
+      onChange: () => this.drawShapes(),
+    }) : null;
+    if (o.branches === 'explore') this.el.classList.add('exploring');
     this.saveBtn = h('button', { class: 'btn accent hidden', onclick: () => this.save() }, 'Save changes');
     this.editEl = o.editable ? h('div', { class: 'edit-bar' }) : null;
     const nav = h('div', { class: 'nav' },
@@ -215,10 +228,10 @@ export class StudyBoard {
     this.el.append(
       o.title ? h('div', { class: 'study-title' }, o.title) : '',
       this.openingEl,
-      this.alsoEl,
+      o.branches === 'explore' ? '' : this.alsoEl,
       h('div', { class: 'study-grid' },
         h('div', { class: 'board-col' }, h('div', { class: 'board-row' }, this.evalBar, this.boardEl), nav, this.saveBtn),
-        this.sideEl = h('div', { class: 'side-col' }, this.coachEl || '', this.panelTabs(), this.engineEl, this.explorer.el, this.commentEl, this.editEl || '', this.treeEl, o.extra ? h('div', { class: 'side-extra' }, o.extra) : ''),
+        this.sideEl = h('div', { class: 'side-col' }, this.coachEl || '', this.panelTabs(), this.engineEl, ...(o.branches === 'explore' ? [this.branches.el, this.alsoEl] : []), this.explorer.el, this.commentEl, this.editEl || '', this.treeEl, o.branches === 'chapter' ? this.branches.el : '', o.extra ? h('div', { class: 'side-extra' }, o.extra) : ''),
       ),
     );
     this.cg = Chessground(this.boardEl.firstChild, {
@@ -272,6 +285,25 @@ export class StudyBoard {
     this.goto(child);
   }
 
+  // Plays several moves from here, adding those the tree does not have.
+  playSans(sans) {
+    const ch = new Chess(this.node.fen);
+    let n = this.node;
+    let saved = false;
+    for (const san of sans) {
+      const mv = ch.move(san);
+      const uci = mv.from + mv.to + (mv.promotion || '');
+      let child = n.children.find((c) => c.uci === uci);
+      if (!child) {
+        if (this.opts.editable && !saved) { this.snapshot(); saved = true; this.dirty = true; }
+        child = makeNode(n, mv.san, uci, ch.fen(), { added: true });
+        n.children.push(child);
+      }
+      n = child;
+    }
+    this.goto(n);
+  }
+
   // PGN of the moves from the start to the current position (no variations, no notes).
   linePgn() {
     const sans = pathTo(this.node).slice(1).map((n) => n.san);
@@ -300,6 +332,7 @@ export class StudyBoard {
     const n = this.node;
     const color = turnColor(n.fen);
     const ch = new Chess(n.fen);
+    this.branches?.show(pathTo(n));
     this.cg.set({
       fen: n.fen,
       turnColor: color,
@@ -448,8 +481,14 @@ export class StudyBoard {
     ta.focus();
   }
 
+  // Redraws the arrows that are not part of the chapter.
+  drawShapes() {
+    if (this.cg && !this.destroyed) this.cg.set({ drawable: { autoShapes: [...(this.opts.editable ? [] : this.node.shapes), ...this.shapes()] } });
+  }
+
   shapes() {
     const s = [...(this.opts.shapes ? this.opts.shapes(this.node) : [])];
+    if (this.branches && !this.engineOn && (!this.isNarrow() || this.panel === 'branches')) s.push(...this.branches.shapes(this.node.fen));
     if (this.engineOn && this.engineLines[0] && this.engineLines[0].fen === this.node.fen) {
       const u = this.engineLines[0].pv[0];
       if (u) s.push({ orig: u.slice(0, 2), dest: u.slice(2, 4), brush: 'paleBlue' });

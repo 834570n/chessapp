@@ -3,7 +3,7 @@
 // public/data/book.json is built by scripts/book/build-book.mjs.
 import { sansOf } from './bookChapters.js';
 
-const file = (name) => {
+export const file = (name) => {
   let promise = null;
   return () => {
     if (!promise) promise = fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { promise = null; throw e; });

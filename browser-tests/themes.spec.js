@@ -112,6 +112,12 @@ for (const id of THEME_IDS) {
     await look('chapter');
     if (await page.getByRole('tab', { name: 'Edit' }).isVisible()) { await page.getByRole('tab', { name: 'Edit' }).click(); await look('chapter-edit'); }
     await app.tab('study');
+    await button('Free board').click();
+    for (const move of ['1.e4', '1…e5', '2.Nf3', '2…Nc6', '3.Bc4', '3…Nf6']) await app.branch(move);
+    await expect(page.locator('.br-row.joins')).toBeVisible();
+    await expect(page.locator('.br-yours').first()).toBeVisible();
+    await look('branches');
+    await app.tab('study');
     await button('Guides').click();
     await expect(page.locator('.guide-card').first()).toBeVisible();
     await look('guides');
