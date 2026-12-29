@@ -1,0 +1,69 @@
+/* The map of your whole repertoire: one screen, with the drawing in a window you scroll. */
+.rm-open { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.rm-open-art { flex: none; width: 44px; height: 32px; color: var(--ar); }
+.rm-open .grow { display: flex; flex-direction: column; min-width: 0; }
+
+main:has(.rm) { max-width: none; }
+.rm { display: flex; flex-direction: column; height: calc(100dvh - 96px); min-height: 0; }
+.rm .toolbar { flex: none; flex-wrap: nowrap; }
+.rm .toolbar .btn { white-space: nowrap; flex: none; }
+.rm-zoom { display: flex; gap: 6px; }
+.rm-zoom .btn { min-width: 36px; justify-content: center; font-size: 17px; line-height: 1; }
+.rm-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
+.rm-scroll { --quiet: color-mix(in srgb, var(--muted) 45%, transparent); display: flex; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; cursor: grab; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); -webkit-user-select: none; user-select: none; }
+.rm-scroll.dragging { cursor: grabbing; }
+.rm-sheet { position: relative; flex: none; margin: auto; overflow: hidden; }
+.rm-paper { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.rm-roads { display: block; }
+.rm-roads path { fill: none; stroke: var(--quiet); }
+.rm-roads .learned { stroke: var(--ar); }
+.rm-roads .same { stroke: var(--ar-b); stroke-width: 2.5px; stroke-dasharray: 5 5; }
+.rm-roads .blank { stroke-dasharray: 4 6; }
+.rm-boxes { position: absolute; inset: 0; }
+.rm-stop { position: absolute; left: 0; top: 0; width: 158px; height: 62px; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px 10px; background: var(--panel2); color: var(--text); border: 2px solid var(--quiet); border-radius: min(var(--radius), 14px); font: inherit; text-align: left; cursor: inherit; }
+button.rm-stop { cursor: pointer; }
+.rm-stop.started { border-color: var(--ar); }
+.rm-stop.learned { box-shadow: inset 5px 0 0 var(--ar); }
+.rm-stop.here { outline: 3px solid var(--ar-b); outline-offset: 1px; }
+.rm-stop.blank { align-items: center; border-style: dashed; font-size: 22px; }
+.rm-stop b { font-size: 14px; line-height: 1.25; white-space: nowrap; }
+.rm-name { font-size: 12px; line-height: 1.2; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.rm-more { position: absolute; right: 8px; top: -10px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; font-weight: 700; line-height: 18px; }
+/* Far out, only the moves, large. */
+.far .rm-name, .far .rm-more { display: none; }
+.far .rm-stop b { font-size: 19px; white-space: normal; line-height: 1.15; }
+
+.rm-card { display: flex; flex-direction: column; min-height: 0; margin: 0; align-self: start; max-height: 100%; }
+.rm-text { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.rm-text > .small + .rm-about { margin-top: 6px; }
+.rm-card .btnrow { flex: none; }
+.rm-card h3 { margin: 0; line-height: 1.25; }
+.rm-card p { margin: 6px 0 0; }
+.rm-about { display: flex; flex-direction: column; gap: 12px; }
+.rm-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rm-moves { font-size: 14px; line-height: 1.4; }
+.rm-given { margin-top: 2px; font-size: 17px; font-weight: 650; line-height: 1.4; }
+.rm-same { min-height: 28px; padding: 3px 0; background: none; border: 0; color: var(--blue); font: inherit; font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer; }
+.rm-answer { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 15px; line-height: 1.35; }
+
+.rm-answer.many { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; }
+
+@media (max-width: 899px), (max-height: 500px) {
+  main:has(.rm) { position: fixed; inset: 0; display: flex; flex-direction: column; padding: max(6px, var(--safe-t)) max(8px, var(--inset-r)) calc(62px + var(--tab-rise, 0px) + var(--safe-b)) max(8px, var(--inset-l)); }
+  .rm { flex: 1; height: auto; }
+  .rm .toolbar { margin-bottom: 8px; }
+  .rm-main { display: flex; flex-direction: column; gap: 8px; }
+  .rm-scroll { flex: 1; min-height: 150px; }
+  .rm-card { align-self: stretch; flex: 0 1 auto; max-height: 58%; padding: 12px; }
+  .rm-about { flex-direction: row; align-items: flex-start; }
+  .rm .mini-board { width: 112px; height: 112px; }
+  .rm-card .btnrow { flex-wrap: nowrap; }
+  .rm-card .btnrow .btn { flex: 1; justify-content: center; min-height: 40px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .rm-main { flex-direction: row; }
+  .rm-card { flex: 0 0 44%; align-self: flex-start; max-height: 100%; }
+  .answered .rm-peek { display: none; }
+  .rm-answer.many { grid-template-columns: repeat(3, auto); }
+}
+@media (min-width: 900px) and (min-height: 501px) { .rm .mini-board { width: 100%; height: auto; aspect-ratio: 1; } .rm-peek { max-width: 300px; } }

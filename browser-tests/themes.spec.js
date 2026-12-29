@@ -100,6 +100,15 @@ for (const id of THEME_IDS) {
     await app.tab('study');
     await expect(page.locator('.map-row').first()).toBeVisible();
     await look('map');
+    await page.locator('.rm-open').click();
+    await page.locator('.rm-stop', { hasText: 'Italian Game' }).first().click();
+    await look('repertoire');
+    await page.locator('.rm-stop.started.here').waitFor();
+    await button('Test my memory').click();
+    await look('recall');
+    await button('Show answer').click();
+    await look('recall-answer');
+    await app.tab('study');
     await button('More actions').click();
     await look('menu', { end: false });
     await page.keyboard.press('Escape');
