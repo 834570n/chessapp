@@ -18,6 +18,7 @@ import { playLesson } from './lesson.js';
 import { richText } from '../glossary.js';
 import { firstTimeToday, nextStep } from '../nextStep.js';
 import { celebrate, sound, weekStrip } from '../feel.js';
+import { STEP_SIGNS, picture } from '../art/index.js';
 import '../puzzles.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -86,12 +87,14 @@ export function todayView(root, params, navigate) {
     const started = steps.some((s) => s.done && s.id !== 'reviews') || reviewed || solved; // nothing due is not a start
     const another = !held && planLine(lines, state);
     return h('div', { class: `card today-card ${left.length ? '' : 'complete'}` },
+      picture(left.length ? 'today' : 'done'),
       h('h2', {}, left.length ? 'Your training for today' : 'Done for today'),
       h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${size.name}.` : 'See you tomorrow. More is optional.'),
       weekStrip(days),
       h('div', { class: 'day-steps' }, ...steps.map((s, i) => {
         const p = parts[s.id];
         return h('button', { class: `row slim day-step ${s.done ? 'done' : ''}`, onclick: s.id === 'lesson' && s.done ? showCourse : p.go },
+          h('span', { class: `step-tile step-${s.id}`, 'aria-hidden': 'true', html: STEP_SIGNS[s.id] }),
           h('span', { class: `lesson-num ${s.done ? 'done' : ''}`, 'aria-label': s.done ? 'Done' : '' }, s.done ? '✓' : String(i + 1)),
           h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, p.name), h('span', { class: 'row-sub' }, s.done ? p.done : p.text)),
           h('span', { class: 'chev' }, '›'));

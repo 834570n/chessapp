@@ -1,0 +1,47 @@
+@font-face { font-family: Brush; src: url(./fonts/protest-revolution-capitals.woff2); font-display: swap; }
+@font-face { font-family: Edge; src: url(@fontsource/chakra-petch/files/chakra-petch-latin-400-normal.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: Edge; src: url(@fontsource/chakra-petch/files/chakra-petch-latin-600-normal.woff2); font-weight: 600; font-display: swap; }
+/* Night ronin: night blue running into crimson, brush lettering, and plates with cut corners. */
+[data-theme="ronin"] {
+  --red: #ff4a52; --bg: #0b0d1c; --panel: #171a2f; --panel2: #262a45; --line: #323757; --line2: #5a6190; --text: #f7f2ec; --soft: #dcd8dc; --muted: #aeb0c8;
+  --accent: #ff4a52; --on-accent: #16040a; --accent2: #ff8a8c; --ok: #7fe0b2; --bad: #ff8d94; --warn: #f0c36a; --blue: #92b4ff;
+  --tint: #47182a; --note: #1c2038; --note-line: #ff4a52; --radius: 4px; --graph-w: #f4efe6; --graph-b: #15172a;
+  --hero: linear-gradient(200deg, #3b1230 0, #161a38 46%, #0d1024 100%); --hero-text: #f7f2ec; --hero-btn: #ff4a52; --focus: var(--panel); --strip: #0b0d1c;
+  --sq-l: #d9cdc9; --sq-d: #7d4456; --sq-last: rgba(255, 196, 92, .62); --sq-sel: rgba(255, 74, 82, .6); --sq-text: #16040a;
+  --ar: #ffb52e; --ar-b: #2f5bff; --ar-r: #e01028; --ar-y: #ffb52e; --tab-on: #ff4a52; --tab-ink: #16040a; --f-body: Edge; --f-head: Edge;
+  --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); --cut-s: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  --tab-rise: 8px;
+  color-scheme: dark;
+}
+[data-theme="ronin"] {
+  & body { background: radial-gradient(90% 46% at 50% 104%, #8c1b30, #0000), radial-gradient(70% 40% at 0 0, #1b2450, #0000), var(--bg); background-attachment: fixed; }
+  & #top { background: linear-gradient(var(--bg) 60%, #0000); border: 0; }
+  & :is(.brand, .today-card h2, .section-head h2, .fc-name, .card h2, .big-score) { font-family: Brush; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+  & .brand { font-size: 23px; } & .brand .mane { fill: var(--red); }
+  & .card h2 { font-size: 25px; } & .section-head h2 { font-size: 40px; } & .focus-card .fc-name { font-size: 27px; } & h3 { font-size: 17px; font-weight: 600; }
+  & :is(.card, .focus-card, .map-group, .bk-card, .list .row, .mode, .coach-card, .guide-note) { border: 0; clip-path: var(--cut); background: linear-gradient(160deg, #20243f, #15182c); }
+  & :is(.explorer, .tree, .engine-panel, .edit-bar, .comment, .bk-table-box, .sub-chip) { border: 1px solid var(--line); }
+  & :is(.week-card, .mode:nth-child(1)) { background: linear-gradient(200deg, #6d1a35, #2b1530 60%, #1b1a33); } & .mode:nth-child(2) { background: linear-gradient(200deg, #27408c, #1b2350 60%, #181b36); }
+  & .focus-card { border-left: 4px solid var(--red); } & .stat { background: #262a45; border-radius: 0; clip-path: var(--cut-s); } & .stat b { font-size: 23px; color: #fff; }
+  & .today-card { background: var(--hero); clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px)); padding: 20px 16px 22px; --muted: #cfc9d6; }
+  & .today-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 40% at 82% 16%, #e0212f59, #0000); }
+  & .today-card > * { position: relative; } & .today-card > .art { position: absolute; top: 8px; right: 0; width: min(52%, 210px); }
+  & .today-card h2 { font-size: clamp(32px, 9.8vw, 58px); line-height: .86; margin-bottom: 12px; background: linear-gradient(170deg, #fff 40%, #ff7a7e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: #0000; }
+  & .today-card .streak { color: #f7f2ec; } & .today-card .week { margin-top: 18px; }
+  & .week i { border-radius: 0; transform: rotate(45deg) scale(.8); } & .week .on i { background: var(--red); border-color: var(--red); color: #16040a; } & .week .on i::before { transform: rotate(0deg); } & .week .now:not(.on) i { border-color: var(--red); }
+  & .today-card .day-step { border: 0; background: #ffffff12; clip-path: var(--cut-s); padding: 8px 12px 8px 8px; margin-top: 7px; } & .day-step.done { background: #ffffff0a; }
+  & .step-tile { background: #0b0d1c; color: var(--red); clip-path: var(--cut-s); } & .today-card .day-step .lesson-num.done { background: var(--red); color: #16040a; border: 0; border-radius: 0; clip-path: var(--cut-s); }
+  & .btn { border: 0; border-radius: 0; clip-path: var(--cut-s); font-weight: 600; background: #2b3052; min-height: 42px; padding: 8px 15px; } & .btn.small { min-height: 38px; padding: 6px 12px; }
+  & .btn.accent { background: linear-gradient(170deg, #ff6a6c, #f23542); color: var(--on-accent); } & .btn.on { background: #3a4685; color: #fff; }
+  & .btn.big { font-size: 20px; text-transform: uppercase; letter-spacing: .12em; padding: 14px 34px; clip-path: var(--cut); } & .today-card .btn.big { flex: 1; justify-content: center; }
+  & .btn.option { clip-path: var(--cut-s); } & .levels .btn.chosen { background: #6d1a35; }
+  & .chip { border: 0; border-radius: 0; clip-path: var(--cut-s); background: #262a45; color: var(--text); font-weight: 600; } & .chip.active { background: #f7f2ec; color: #0b0d1c; }
+  & :is(.input, .select, textarea) { border: 0; border-bottom: 2px solid var(--red); border-radius: 0; background: #262a45; min-height: 44px; }
+  & .progress { height: 6px; border-radius: 0; background: #ffffff24; } & .progress > div { background: linear-gradient(90deg, #b41a33, #ff6a6c); border-radius: 0; } & .line-eval { border-radius: 0; }
+  & .row.slim:not(.day-step) { background: none; border: 0; border-top: 1px solid var(--line); clip-path: none; padding: 11px 0; border-radius: 0; }
+  & .cg-wrap-outer { border-radius: 2px; box-shadow: 0 0 0 1px #ff4a5266, 0 14px 50px -10px #ff2b3d59; }
+  & .badge, & .sbadge, & .run { border-radius: 0; } & .panel-tabs, & .panel-tab { border-radius: 0; } & .panel-tab.active { background: var(--red); color: #16040a; }
+  & .play-screen h3 { color: #fff; }
+  & #tabs { background: #0b0d1c; border-top: 1px solid #ff4a5255; } & #tabs button { font-weight: 600; } & #tabs button.active { color: var(--accent2); position: relative; } & #tabs button.active::before { content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; background: var(--red); }
+}
+@media (min-width: 900px) { [data-theme="ronin"] .today-card > .art { width: 172px; right: 14px; } [data-theme="ronin"] .today-card h2 { width: auto; } }

@@ -260,7 +260,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .focus-card .btnrow { margin-top: 6px; }
 .map-search { margin-bottom: 10px; }
 .map-groups { display: flex; flex-direction: column; gap: 10px; }
-.map-groups + .pad { margin-top: 0; }
+.map-groups + .pad { margin-top: 5px; }
 .map-group { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 6px 6px; }
 .map-group summary { display: flex; align-items: baseline; gap: 8px; padding: 8px 6px; cursor: pointer; list-style: none; }
 .map-group summary::-webkit-details-marker { display: none; }
