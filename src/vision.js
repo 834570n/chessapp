@@ -1,4 +1,4 @@
-// Visualization training, towards playing blindfold: five short exercises that each grow with you.
+// Visualization training, towards playing blindfold: short exercises that each grow with you.
 // The rules, without the screen (views/vision.js). What they are based on is in the README.
 //
 // Your progress is the setting 'visionState': {at, levels: {[exercise]: {level, run, misses}},
@@ -267,14 +267,17 @@ export function milestones(s) {
   ];
 }
 
-// Today's set, by the size of your training day: the exercises in order, one entry for each round.
-// The side you look from changes every day.
+// Today's set, by the size of your training day, one entry for each round. The two things a blindfold
+// game asks for, following moves and remembering positions, come every day. The basics take turns as
+// the warm-up: each comes back after a few days, which keeps a skill for less time than doing all of
+// them daily.
+const WARM_UPS = [{ id: 'squares', side: 'white' }, { id: 'colours' }, { id: 'squares', side: 'black' }, { id: 'routes' }];
 export function dailySet(size = 'normal', now = Date.now()) {
   const d = new Date(now);
-  const side = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % 2 ? 'black' : 'white';
-  const [follow, memory, routes] = { short: [2, 1, 1], normal: [3, 2, 2], long: [5, 3, 3] }[size] || [3, 2, 2];
+  const day = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  const [follow, memory] = { short: [1, 1], normal: [2, 1], long: [3, 2] }[size] || [2, 1];
   const times = (id, n) => Array.from({ length: n }, () => ({ id }));
-  return [{ id: 'squares', side }, { id: 'colours' }, ...times('follow', follow), ...times('memory', memory), ...times('routes', routes)];
+  return [WARM_UPS[day % WARM_UPS.length], ...times('follow', follow), ...times('memory', memory)];
 }
 
 // The progress of two devices: the levels of the one used last, and the best of both.

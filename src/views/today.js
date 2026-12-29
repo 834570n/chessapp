@@ -91,7 +91,7 @@ export function todayView(root, params, navigate) {
     const started = steps.some((s) => s.done && s.id !== 'reviews') || reviewed || solved; // nothing due is not a start
     const another = !held && planLine(lines, state);
     const next = left[0];
-    const minutes = parseInt(size.name, 10) + (data.vision ? 5 : 0);
+    const minutes = parseInt(size.name, 10) + (data.vision ? 4 : 0);
     const kicker = [streak > 1 ? `${streak} days in a row` : '', !left.length ? '' : started ? `${steps.length - left.length} of ${steps.length} done` : `Today, about ${minutes} minutes`];
     return h('div', { class: `card today-card ${left.length ? '' : 'complete'}` },
       picture(left.length ? 'today' : 'done'),
@@ -225,7 +225,7 @@ export function todayView(root, params, navigate) {
           h('li', {}, h('b', {}, 'New line. '), 'Learn one, unless more reviews are due than fit in a day.'),
           n < LESSONS.length ? h('li', {}, h('b', {}, 'Fundamentals. '), 'One short lesson, until you have done all eight.') : '',
           h('li', {}, h('b', {}, 'Puzzles. '), `${size.puzzles} at your level, half of them from your openings.`),
-          daily ? h('li', {}, h('b', {}, 'Visualization. '), 'Five minutes without the board, towards playing blindfold.') : ''),
+          daily ? h('li', {}, h('b', {}, 'Visualization. '), 'A few minutes without the board, towards playing blindfold.') : ''),
         h('p', {}, h('b', {}, `${count(size.games, 'game')} a week. `), 'Ten minutes or more for each side. Review each one before you play the next.'),
         h('p', {}, h('b', {}, 'Correspondence games. '), 'Make your moves outside this time, without an engine. Review each game when it is over.')),
       h('div', { class: 'card' }, h('h2', {}, 'This week'),
