@@ -97,6 +97,27 @@ for (const id of THEME_IDS) {
     await expect(button('Play through')).toBeVisible();
     await look('drill-page');
 
+    await button('Go to visualization').click();
+    await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
+    await look('vision');
+    await page.locator('.path-row', { hasText: 'Follow the moves' }).click();
+    await button('First move').click();
+    await look('vision-move');
+    while (!await button('I have it').count()) await button('Next move').click();
+    await button('I have it').click();
+    await app.tapSquare('a5');
+    await expect(button('Go on')).toBeVisible();
+    await look('vision-answer');
+    await app.tab('drill');
+    await button('Go to visualization').click();
+    await page.locator('.path-row', { hasText: 'Light or dark?' }).click();
+    await expect(page.locator('.vision-ask')).toBeVisible();
+    await button('Start').click();
+    for (let i = 0; i < 10; i++) { const at = await page.locator('.vision-big').textContent(); await button('Dark').click(); if (i < 9) await expect(page.locator('.vision-big')).not.toHaveText(at); }
+    await button('Finish').click();
+    await expect(page.getByRole('heading', { name: 'Set done' })).toBeVisible();
+    await look('vision-done');
+    await app.tab('drill');
     await page.locator('.mode').last().click();
     await expect(page.locator('.challenge .line-ask b')).toBeVisible();
     await look('challenge');

@@ -9,6 +9,7 @@ import { PATH, updatePath, unit as unitById } from '../path.js';
 import { isLearned, lineProgress, loadLines, loadToday, newMoves } from '../course.js';
 import { SIZES, activeDays, currentStage, daySteps, gameStep, isCorrespondence, isSlow, planLine, progressOf, sizeOf, stageLines, weekStart } from '../plan.js';
 import { loadState as loadPuzzleState } from '../puzzles.js';
+import { levelText, loadVision, visionDaily } from '../vision.js';
 import { syncGamesQuietly } from '../syncGames.js';
 import { checkpoint, markSeen, waitingCheckpoints } from '../checkpoints.js';
 import { loadOngoing, refreshOngoing, timeLeft, toMove } from '../ongoing.js';
@@ -58,7 +59,7 @@ export function todayView(root, params, navigate) {
   // ---- Today's training ------------------------------------------------------------------
 
   // The steps of the day; the big button starts the first one that is left.
-  function dayCard(data, { reviewLog, lessonsDone, puzzleState }) {
+  function dayCard(data, { reviewLog, lessonsDone, puzzleState, vision }) {
     const { lines, state, size, log, due, held, line } = data;
     const reviewed = reviewsToday(reviewLog);
     const did = log[dayKey(Date.now())] || {};
@@ -81,13 +82,14 @@ export function todayView(root, params, navigate) {
       },
       lesson: { name: 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}: ${lesson.name}` : '', done: 'Lesson finished' },
       puzzles: { name: 'Puzzles', go: puzzles, text: solved ? `${solved} of ${size.puzzles} done` : `${size.puzzles} puzzles at your level (${puzzleState.rating})`, done: `${count(solved, 'puzzle')} done` },
+      vision: { name: 'Visualization', go: () => navigate('vision', { today: true, back: 'today', onward: true }), text: `Five minutes without the board: ${levelText(vision, 'follow')}`, done: 'Set finished' },
     };
     if (go) { const step = left.find((s) => s.id === go); go = null; if (step) { parts[step.id].go(); return null; } }
     const started = steps.some((s) => s.done && s.id !== 'reviews') || reviewed || solved; // nothing due is not a start
     const another = !held && planLine(lines, state);
     return h('div', { class: `card today-card ${left.length ? '' : 'complete'}` },
       h('h2', {}, left.length ? 'Your training for today' : 'Done for today'),
-      h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${size.name}.` : 'See you tomorrow. More is optional.'),
+      h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${size.name}${data.vision ? ', and 5 for visualization' : ''}.` : 'See you tomorrow. More is optional.'),
       weekStrip(days),
       h('div', { class: 'day-steps' }, ...steps.map((s, i) => {
         const p = parts[s.id];
@@ -172,7 +174,7 @@ export function todayView(root, params, navigate) {
         ...(c.advice.length ? c.advice.map((a) => h('div', { class: 'checkpoint-advice' }, h('p', {}, a.text), a.go ? h('button', { class: 'btn small', onclick: go[a.go][1] }, go[a.go][0]) : ''))
           : [h('p', {}, 'You are on track. Carry on as you are.')])),
       h('div', { class: 'card' }, h('h2', {}, 'What you did'),
-        row('Days trained', now.days, before.days), row('Moves reviewed', now.moves, before.moves), row('New lines', now.lines, before.lines), row('Puzzles', now.puzzles, before.puzzles),
+        row('Days trained', now.days, before.days), row('Moves reviewed', now.moves, before.moves), row('New lines', now.lines, before.lines), row('Puzzles', now.puzzles, before.puzzles), row('Visualization sets', now.vision, before.vision),
         row('Slow games', now.slow, before.slow, now.unreviewed ? `${now.unreviewed} not reviewed yet` : ''),
         now.correspondence || before.correspondence ? row('Correspondence games finished', now.correspondence, before.correspondence) : ''),
       h('div', { class: 'card' }, h('h2', {}, 'Is it working?'),
@@ -196,7 +198,7 @@ export function todayView(root, params, navigate) {
     home = false;
     const { lines, state } = await loadLines();
     const [size, lessonsDone, puzzleState, log, games] = [sizeOf(await getSetting('planSize', 'normal')), await getSetting('lessonsDone', {}), await loadPuzzleState(), await getSetting('planLog', {}), await allGames()];
-    const reviewLog = await getSetting('reviewLog', {});
+    const [reviewLog, daily] = [await getSetting('reviewLog', {}), await visionDaily()];
     if (destroyed) return;
     const stages = stageLines(lines);
     const now = currentStage(stages);
@@ -217,7 +219,8 @@ export function todayView(root, params, navigate) {
           h('li', {}, h('b', {}, 'Review. '), `Play what is due from memory, up to about ${size.reviews} moves.`),
           h('li', {}, h('b', {}, 'New line. '), 'Learn one, unless more reviews are due than fit in a day.'),
           n < LESSONS.length ? h('li', {}, h('b', {}, 'Fundamentals. '), 'One short lesson, until you have done all eight.') : '',
-          h('li', {}, h('b', {}, 'Puzzles. '), `${size.puzzles} at your level, half of them from your openings.`)),
+          h('li', {}, h('b', {}, 'Puzzles. '), `${size.puzzles} at your level, half of them from your openings.`),
+          daily ? h('li', {}, h('b', {}, 'Visualization. '), 'Five minutes without the board, towards playing blindfold.') : ''),
         h('p', {}, h('b', {}, `${count(size.games, 'game')} a week. `), 'Ten minutes or more for each side. Review each one before you play the next.'),
         h('p', {}, h('b', {}, 'Correspondence games. '), 'Make your moves outside this time, without an engine. Review each game when it is over.')),
       h('div', { class: 'card' }, h('h2', {}, 'This week'),
@@ -286,7 +289,7 @@ export function todayView(root, params, navigate) {
     const usable = PATH.filter((u) => lines.get(u.id).length);
     const started = usable.filter((u) => state[u.id]);
     const ahead = usable.filter((u) => !state[u.id]);
-    const day = dayCard(data, { reviewLog, lessonsDone, puzzleState });
+    const day = dayCard(data, { reviewLog, lessonsDone, puzzleState, vision: await loadVision() });
     if (!day) return; // a step of it has opened instead
     if (day.matches('.complete') && firstTimeToday()) { celebrate(70); sound('perfect'); }
     clear(root).append(
