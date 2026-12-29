@@ -60,7 +60,7 @@ handheld.idle = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('k
 
 // ---- Iron knight: the knight himself stands behind the app (themes/knight.css) -----------------
 const helm = () => `<img src="${helmUrl}" alt="">`;
-const ironKnight = { cheer: helm, idle: helm };
+const ironKnight = { cheer: helm };
 
 // ---- Light trail --------------------------------------------------------------------------------
 // A chess knight drawn in one line of light, and the trail it leaves; the other side answers in orange.
