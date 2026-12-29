@@ -103,6 +103,8 @@ export function drillView(root, params, navigate) {
         h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => runSession(trouble, 'Trouble spots') }, `Drill ${trouble.length} trouble spots`))) : '',
       h('div', { class: 'card' }, h('h2', {}, 'Puzzles'), h('p', { class: 'muted small' }, 'Winning moves from real games, at your level and from your openings.'),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => navigate('puzzles') }, 'Go to puzzles'))),
+      h('div', { class: 'card' }, h('h2', {}, 'Visualization'), h('p', { class: 'muted small' }, 'See the board without looking: squares, moves and positions in your head, up to a blindfold game.'),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => navigate('vision') }, 'Go to visualization'))),
       h('div', { class: 'card' },
         h('h2', {}, 'By opening'),
         h('p', { class: 'muted small' }, 'Each opening includes its sub-variations. Tap one to review it or learn its next line.'),

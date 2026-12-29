@@ -15,6 +15,7 @@ import { practiceView } from './views/practice.js';
 import { challengeView } from './views/challenge.js';
 import { mistakesView } from './views/mistakes.js';
 import { puzzlesView } from './views/puzzles.js';
+import { visionView } from './views/vision.js';
 import { drillView } from './views/drill.js';
 import { gamesView } from './views/games.js';
 import { libraryView } from './views/library.js';
@@ -39,6 +40,7 @@ const TABS = [
   { id: 'play', view: practiceView, hidden: true, under: 'today' },
   { id: 'puzzles', view: puzzlesView, hidden: true, under: 'drill' },
   { id: 'challenge', view: challengeView, hidden: true, under: 'drill' },
+  { id: 'vision', view: visionView, hidden: true, under: 'drill' },
   { id: 'mistakes', view: mistakesView, hidden: true, under: 'games' },
 ];
 

@@ -38,7 +38,7 @@ export function summary({ from, to, kind }, { reviewLog = {}, log = {}, games = 
   const mean = (list, value) => (list.length >= least ? list.reduce((n, g) => n + value(g), 0) / list.length : null);
   const rated = Object.entries(puzzleState.history || {}).filter(([day]) => time(day) < to).sort(([a], [b]) => (a < b ? -1 : 1)).at(-1);
   return {
-    days: days.length, moves: days.reduce((n, day) => n + (reviewLog[day] || 0), 0), lines: total('lines'), puzzles: total('puzzles'),
+    days: days.length, moves: days.reduce((n, day) => n + (reviewLog[day] || 0), 0), lines: total('lines'), puzzles: total('puzzles'), vision: total('vision'),
     slow: own.filter(isSlow).length, correspondence: own.filter(isCorrespondence).length,
     unreviewed: own.filter((g) => (isSlow(g) || isCorrespondence(g)) && !isReviewed(g)).length,
     opening: mean(real.filter((g) => g.deviation && g.deviation.type !== 'none' && g.deviation.entered !== false), (g) => (g.deviation.type === 'me' ? 0 : 1)),

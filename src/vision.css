@@ -1,0 +1,21 @@
+/* Visualization (views/vision.js) and blindfold games */
+.vision .challenge-head { min-height: 34px; align-items: center; }
+.vision-ask { font-family: var(--f-head); font-size: 23px; font-weight: 750; line-height: 1.15; }
+.vision-cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; background: var(--panel2); color: var(--text); border-radius: inherit; }
+.vision-cover { container-type: size; }
+.vision-cover[hidden] { display: none; }
+.vision-big { font-family: var(--f-head); font-size: clamp(30px, 17cqw, 64px); font-weight: 750; line-height: 1.1; }
+.vision-sub { font-size: 16px; }
+.vision-cover .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 0; }
+.vision-cover .stat { min-width: 0; padding: 8px 4px; }
+.vision .waiting { cursor: pointer; touch-action: none; }
+.play-controls.many { flex-wrap: wrap; }
+.play-controls.many .btn { flex: 1 1 40%; }
+.vision-level { color: var(--text); font-weight: 600; }
+.card > .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.blind piece { opacity: 0 !important; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .vision .board-col { width: calc(100cqh - 72px); }
+  .vision-ask { font-size: 17px; }
+  .vision-cover .stats { grid-template-columns: 1fr; gap: 4px; } .vision-cover .stat { padding: 2px 8px; }
+}
