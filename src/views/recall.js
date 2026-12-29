@@ -4,15 +4,14 @@ import { Chess } from 'chess.js';
 import { Chessground } from 'chessground';
 import '../lineTree.css';
 import { h, clear } from '../ui.js';
-import { getSetting, setSetting } from '../db.js';
+import { setSetting } from '../db.js';
 import { isLearned } from '../course.js';
 import { written } from './lines.js';
 import { answered, buildMap, pickQuestions, questions, shownMoves } from '../lineTree.js';
 
 // lines: all of yours. of: { side, ids, from }, the lines to ask about and how many moves they
-// share; without ids, a whole side, which can be changed.
-export async function recallView(root, { lines, openings, of, title, back }) {
-  let record = await getSetting('mapRecall', {});
+// share; without ids, a whole side, which can be changed. record: the answers so far.
+export function recallView(root, { lines, openings, record, of, title, back }) {
   let { side } = of;
   let scope = null;
   let test = null;

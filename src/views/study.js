@@ -51,6 +51,9 @@ function mapOrder(groupId) {
 
 export function studyView(root, params, navigate) {
   let board = null;
+  // Screens load before they show: one that is ready after you went elsewhere must not cover it.
+  let turn = 0;
+  const opening = () => { const mine = ++turn; return () => mine === turn; };
   let saved = null;
   try { saved = sessionStorage.getItem('studySet'); } catch (e) { /* storage blocked */ }
   const state = { set: params.set || (SETS.some((s) => s.id === saved) ? saved : 'map'), back: null };
@@ -80,6 +83,7 @@ export function studyView(root, params, navigate) {
 
   const bookView = {};
   async function showBook() {
+    turn++;
     const bar = h('div', { class: 'toolbar' }, setChips());
     clear(root).append(bar);
     let content;
@@ -92,6 +96,7 @@ export function studyView(root, params, navigate) {
   // One opening's table. `back` is where its Back button leads: the list of openings, or the
   // section page it was opened from.
   async function showBookPage(id, { line, ply, back = showList } = {}) {
+    const still = opening();
     const from = root.firstChild;
     let book;
     try { book = await loadBook(); } catch (e) { toast(e.message); return; }
@@ -100,6 +105,7 @@ export function studyView(root, params, navigate) {
     if (from && !from.isConnected) return; // moved on while it was loading
     if (board) board.destroy();
     const host = h('div');
+    if (!still()) return;
     clear(root).append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, back === showList ? '‹ All openings' : '‹ Back'),
       h('div', { class: 'spacer' }),
@@ -117,6 +123,7 @@ export function studyView(root, params, navigate) {
   const guidesOrNone = () => loadGuides().catch(() => []);
 
   async function showGuides() {
+    turn++;
     clear(root).append(h('div', { class: 'toolbar' }, setChips()));
     try {
       const list = guideList(await loadGuides(), { open: (g) => showGuide(g), play: (g, line) => playGuide(g, line, undefined, showGuides) });
@@ -141,6 +148,7 @@ export function studyView(root, params, navigate) {
   const contains = (l, line) => line.steps.slice(1).every((s, i, all) => l.sans[i] === s.san || (i === l.sans.length && i === all.length - 1));
 
   function showGuide(guide, back = showList) {
+    turn++;
     if (board) { board.destroy(); board = null; }
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, '‹ Back')),
@@ -149,6 +157,7 @@ export function studyView(root, params, navigate) {
   }
 
   function playGuide(guide, line, ply, back) {
+    turn++;
     if (board) board.destroy();
     const host = h('div');
     clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, '‹ Back'), h('span', { class: 'muted small' }, guide.name)), host);
@@ -178,9 +187,11 @@ export function studyView(root, params, navigate) {
   const FILTERS = [['all', 'All'], ['mine', 'My repertoire'], ['due', 'Due'], ['core', 'Core openings']];
 
   async function showMap() {
+    const still = opening();
     const idx = await loadSectionIndex();
     const guides = await guidesOrNone();
     const focus = await getSetting('focusSections', DEFAULT_FOCUS);
+    if (!still()) return;
     let filter = 'all';
     try { filter = sessionStorage.getItem('mapFilter') || 'all'; } catch (e) { /* storage blocked */ }
     const opened = readOpen();
@@ -297,9 +308,11 @@ export function studyView(root, params, navigate) {
 
   // Asks for lines of yours from memory: those of an opening, or a whole side.
   async function showRecall({ side = 'white', ids = null, from = 0 } = {}, title = '', back = showList) {
-    const [{ lines }, openings] = await Promise.all([loadLines(), loadBranches().catch(() => null)]);
+    const still = opening();
+    const [{ lines }, openings, record] = await Promise.all([loadLines(), loadBranches().catch(() => null), getSetting('mapRecall', {})]);
+    if (!still()) return;
     if (board) { board.destroy(); board = null; }
-    recallView(root, { lines: [...lines.values()].flat(), openings, of: { side, ids, from }, title, back });
+    recallView(root, { lines: [...lines.values()].flat(), openings, record, of: { side, ids, from }, title, back });
   }
 
   // Your lines in an opening and its variations, one card for each side you play it from.
@@ -323,6 +336,7 @@ export function studyView(root, params, navigate) {
   }
 
   async function showSection(id) {
+    const still = opening();
     if (board) { board.destroy(); board = null; }
     const s = section(id);
     if (!s) return showList();
@@ -331,6 +345,7 @@ export function studyView(root, params, navigate) {
     const t = idx.total(id);
     const guided = linesInSection(await guidesOrNone(), id);
     const lineList = await lineCards(id);
+    if (!still()) return;
     const guide = guided.map((x) => x.guide).find((g) => g.section === id);
     const group = GROUPS.find((g) => g.id === s.group);
     const back = () => showSection(id);
@@ -447,9 +462,11 @@ export function studyView(root, params, navigate) {
     if (state.set === 'map') return showMap();
     if (state.set === 'book') return showBook();
     if (state.set === 'guides') return showGuides();
+    const still = opening();
     clear(root);
     const idx = await loadSectionIndex();
     const chapters = await chaptersBySet(state.set);
+    if (!still()) return;
     const list = h('div', { class: 'list' });
     // Grouped by section, in map order.
     const bySection = new Map();
@@ -509,6 +526,7 @@ export function studyView(root, params, navigate) {
   // Free board: explore from the start, a pasted FEN or pasted PGN, then keep what you
   // found by saving it into a chapter.
   function openExplore(tree = parseGame('*').root, startNode = null, back = showList) {
+    turn++;
     if (board) board.destroy();
     clear(root);
     if (startNode === 'end') startNode = mainline(tree).at(-1);
@@ -530,6 +548,7 @@ export function studyView(root, params, navigate) {
   }
 
   function openSetup(fen) {
+    turn++;
     if (board) { board.destroy(); board = null; }
     clear(root);
     const host = h('div');
@@ -607,7 +626,9 @@ export function studyView(root, params, navigate) {
   }
 
   async function openChapter(id, startFen = null, back = showList) {
+    const still = opening();
     const ch = await getChapter(id);
+    if (!still()) return;
     if (!ch) { toast('Chapter not found'); return showList(); }
     if (board) board.destroy();
     clear(root);
@@ -749,7 +770,7 @@ export function studyView(root, params, navigate) {
   } else if (params.chapter) openChapter(params.chapter, params.fen);
   else showList();
 
-  return { canLeave, destroy() { if (board) board.destroy(); } };
+  return { canLeave, destroy() { turn++; if (board) board.destroy(); } };
 }
 
 export { toPgn };
