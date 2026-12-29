@@ -12,6 +12,7 @@ import { engine } from '../engine.js';
 import { whyWrong } from '../why.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
 import { richText } from '../glossary.js';
+import { Run, celebrate, moveSound, pulse, scoreRing, sound } from '../feel.js';
 import '../puzzles.css';
 
 const OWNER = 'puzzle';
@@ -78,6 +79,7 @@ export function puzzlesView(root, params, navigate) {
     const total = queue.length;
     const before = state.rating;
     let right = 0;
+    const streak = new Run();
     const host = h('div', { class: 'cg-board-host' });
     const info = h('div', { class: 'drill-info play-text' });
     const controls = h('div', { class: 'btnrow play-controls' });
@@ -95,7 +97,9 @@ export function puzzlesView(root, params, navigate) {
       working = false;
       place.textContent = '';
       const change = after - before;
-      clear(info).append(h('h2', {}, right === total ? 'All of them!' : 'Set done'), h('p', {}, `${right} of ${total} solved at the first try.`),
+      sound(right === total ? 'perfect' : 'done');
+      if (right === total) celebrate(root.querySelector('.play-screen'));
+      clear(info).append(h('div', { class: 'finish' }, scoreRing(right, total), h('div', {}, h('h2', {}, right === total ? 'All of them!' : 'Set done'), h('p', { class: 'muted' }, `${right} of ${total} solved at the first try`))),
         h('p', {}, `Your puzzle rating is ${after}${change ? ` (${change > 0 ? '+' : '−'}${Math.abs(change)})` : ''}.`),
         right < total ? h('p', { class: 'muted' }, 'The ones you missed come back in the next days.') : '');
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => { stop(); quit(); } }, 'Done'), h('button', { class: 'btn', onclick: () => session(only) }, 'More'));
@@ -127,11 +131,12 @@ export function puzzlesView(root, params, navigate) {
           movable: mine ? { color: me, dests: legalDests(game.fen()), events: { after: onMove } } : { color: undefined, dests: new Map(), events: { after: undefined } },
         });
       };
-      const play = (uci) => { const m = game.move(parts(uci)); last = uci; ply++; return m; };
+      const play = (uci) => { const m = game.move(parts(uci)); last = uci; ply++; moveSound(m.san); return m; };
 
       const hintBtn = h('button', { class: 'btn', disabled: true, onclick: () => {
         hints++;
         clean = false;
+        streak.miss();
         const [orig, dest] = squares(p.moves[ply]);
         clear(feedback).append(h('p', {}, hints === 1 ? `Look at your ${PIECES[game.get(orig).type]} on ${orig}.` : 'Play the move the arrow shows.'));
         show([{ orig, dest: hints > 1 ? dest : undefined, brush: 'green' }]);
@@ -154,6 +159,7 @@ export function puzzlesView(root, params, navigate) {
         const rated = h('p', { class: 'muted' }, ' ');
         heading.textContent = clean ? '✓ Solved' : 'Solved with help';
         heading.className = `puzzle-ask ${clean ? 'ok' : ''}`;
+        if (clean) { sound('right', streak.right()); heading.append(streak.badge()); }
         clear(feedback).append(h('p', {}, h('b', {}, `${t.name}. `), ...richText(t.text)),
           own ? h('p', { class: 'muted' }, `From your opening: ${own.name}.`) : '',
           rated);
@@ -169,6 +175,9 @@ export function puzzlesView(root, params, navigate) {
       const wrong = async (m, fen) => {
         const first = clean;
         clean = false;
+        streak.miss();
+        sound('wrong');
+        pulse(host, m.to, me, false);
         later(() => { if (game.fen() === fen && hintBtn.isConnected) show(); }, 500);
         const reason = h('p', { class: 'muted' }, first ? `Checking ${m.san}…` : '');
         clear(feedback).append(h('p', { class: 'bad' }, `✗ ${m.san} is not it. Try again.`), reason);
@@ -192,6 +201,7 @@ export function puzzlesView(root, params, navigate) {
         hintBtn.disabled = true;
         play(uci);
         show();
+        pulse(host, uci.slice(2, 4), me, true);
         clear(feedback).append(h('p', { class: 'ok' }, `✓ ${m.san}`));
         if (game.isCheckmate() || ply >= p.moves.length) { later(solved, 350); return; }
         later(() => { play(p.moves[ply]); ask(); clear(feedback).append(h('p', { class: 'ok' }, `✓ ${m.san}. Go on.`)); }, 600);

@@ -3,6 +3,7 @@ import 'chessground/assets/chessground.brown.css';
 import 'chessground/assets/chessground.cburnett.css';
 import './style.css';
 import { applyTheme } from './themes/index.js';
+import { smoothPages, wakeSound } from './feel.js';
 import { APP_ICONS } from './icons.js';
 import { registerSW } from 'virtual:pwa-register';
 import { h, clear, toast } from './ui.js';
@@ -25,6 +26,7 @@ import { AutoSync } from './autoSync.js';
 import { invalidateLocalExplorer } from './explorer.js';
 
 applyTheme();
+window.addEventListener('pointerdown', wakeSound, { capture: true });
 
 const TABS = [
   { id: 'today', label: 'Today', view: todayView },
@@ -44,6 +46,8 @@ const nav = h('nav', { id: 'tabs' });
 const status = h('div', { id: 'netstatus' });
 const gear = h('button', { id: 'gear', 'data-tab': 'settings', title: 'Settings', 'aria-label': 'Settings', onclick: () => navigate('settings'), html: APP_ICONS.settings });
 app.append(h('header', { id: 'top' }, h('span', { class: 'brand', html: `${APP_ICONS.brand}<span>Off Book</span>` }), h('div', { class: 'spacer' }), status, gear), main, nav);
+
+smoothPages(main);
 
 let current = null;
 let currentTab = null;

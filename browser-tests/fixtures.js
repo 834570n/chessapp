@@ -56,7 +56,8 @@ export const test = base.extend({
   phone: [async ({}, use, info) => { await use(PHONES[info.project.metadata.phone]); }, { scope: 'test' }],
   app: async ({ browser, phone }, use, info) => {
     const context = await browser.newContext({
-      viewport: { width: phone.width, height: phone.height }, hasTouch: phone.mobile !== false, isMobile: phone.mobile !== false, serviceWorkers: 'block', deviceScaleFactor: 1, baseURL: info.project.use.baseURL,
+      viewport: { width: phone.width, height: phone.height }, hasTouch: phone.mobile !== false, isMobile: phone.mobile !== false, serviceWorkers: 'block', deviceScaleFactor: 1, reducedMotion: 'reduce', // still pictures: motion.spec.js looks at the moving ones
+      baseURL: info.project.use.baseURL,
     });
     // Test browsers have no notch: set the app's own variables for it.
     await context.addInitScript((insets) => document.addEventListener('DOMContentLoaded', () => {
