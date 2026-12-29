@@ -450,6 +450,66 @@ test('the opening map and chapters', async ({ app }) => {
   await app.check('set-up-position');
 });
 
+test('the map of the whole repertoire', async ({ app }) => {
+  const { page, button } = app;
+  const pick = async (item) => { await button('More actions').click(); await page.getByRole('menuitem', { name: item }).click(); };
+  const stop = (text) => page.locator('button.rm-stop', { hasText: text }).first();
+  await app.open();
+  // Nothing learned yet: asked about all lines.
+  await app.tab('study');
+  await page.locator('.rm-open').click();
+  await button('Test my memory').click();
+  await expect(page.locator('.rm-stop.blank')).toBeVisible();
+  await app.check('recall-new-player');
+  await button('‹ Map').click();
+  await app.learned('Fried Liver: the king steps back, 7...Ke8');
+  await app.tab('study');
+  await page.locator('.rm-open').click();
+  await expect(stop('1.e4')).toHaveClass(/here/);
+  await app.check('repertoire');
+  await stop('Italian Game').click();
+  await expect(page.locator('.rm-card h3')).toHaveText('Italian Game');
+  await expect(stop('Italian Game')).toHaveAttribute('aria-expanded', 'true');
+  await app.check('repertoire-italian');
+  await stop('Italian Game').click(); // again: closed
+  await expect(stop('Italian Game')).toHaveAttribute('aria-expanded', 'false');
+  await pick('Open every branch');
+  await button('Zoom out').click();
+  await button('Zoom in').click();
+  await pick('Normal size');
+  await app.check('repertoire-all');
+  await page.locator('.rm-stop.learned.end').first().click();
+  await app.check('repertoire-line');
+  await button('Review line').click();
+  await button('‹ Back').click();
+  await expect(page.locator('.rm-stop.learned.here')).toBeVisible();
+  await button('Explore').click();
+  await expect(page.locator('cg-board')).toBeVisible();
+  await button('‹ Back').click();
+  await expect(page.locator('.rm-stop.learned.here')).toBeVisible();
+  // From memory, with everything in it: the first question has eleven answers.
+  await pick('Close every branch');
+  await button('Test my memory').click();
+  await button('All').click();
+  await expect(page.locator('.rm-stop.blank')).toHaveCount(1);
+  await app.check('recall');
+  await button('Show board').click();
+  await app.check('recall-board');
+  for (let i = 0; i < 9; i++) {
+    await expect(page.locator('.rm-stop.blank')).toBeVisible();
+    await button('Show answer').click();
+    await app.check(`recall-answer-${i}`);
+    await button(i ? 'Knew it' : 'Not yet').click();
+  }
+  await expect(page.getByText('7 of 8 from memory')).toBeVisible();
+  await app.check('recall-done');
+  await button('Back to the map').click();
+  await expect(page.locator('.rm-card')).toContainText('known from memory');
+  await button('Black').click();
+  await expect(page.locator('.rm-card h3')).toHaveText('Your Black repertoire');
+  await app.check('repertoire-black');
+});
+
 test('the guides, move by move', async ({ app }) => {
   await app.open();
   await app.tab('study');
