@@ -6,7 +6,7 @@ import { setSetting } from '../src/db.js';
 import { daySteps, sizeOf } from '../src/plan.js';
 import {
   SQUARES, afterRound, askOrder, boardOf, colourQuestions, dailySet, distances, followQuestions, isLight, levelOf, levelText, loadVision, memoryTask, mergeVision, milestones,
-  newVision, nextSquare, noteSquare, onDiagonal, pickLine, piecesAt, pliesAt, reach, routeTask, saveBlindGame, solveRoute, spoken, trackPieces,
+  newVision, onDiagonal, pickLine, piecesAt, pliesAt, reach, routeTask, saveBlindGame, solveRoute, spoken, trackPieces,
 } from '../src/vision.js';
 
 const course = JSON.parse(readFileSync('public/data/course.json', 'utf8'));
@@ -20,15 +20,6 @@ describe('squares', () => {
     expect(SQUARES.filter(isLight)).toHaveLength(32);
     expect(onDiagonal('c1', 'g5')).toBe(true);
     expect(onDiagonal('c1', 'g6')).toBe(false);
-  });
-
-  it('come up more often after a mistake, until they are found quickly again', () => {
-    let weak = noteSquare({}, 'white', 'c6', false);
-    const n = Array.from({ length: 300 }, (_, i) => nextSquare(weak, 'white', 'a1', dice(i * 7919 + 1))).filter((s) => s === 'c6').length;
-    expect(n).toBeGreaterThan(50);
-    expect(nextSquare(weak, 'white', 'c6', dice(5))).not.toBe('c6');
-    weak = noteSquare(noteSquare(weak, 'white', 'c6', true), 'white', 'c6', true);
-    expect(weak).toEqual({});
   });
 
   it('ask ten questions with right answers', () => {
@@ -132,10 +123,17 @@ describe('progress', () => {
   });
 
   it('keeps the best of two devices and the levels of the one used last', () => {
-    const a = { ...newVision(), at: 1, best: { white: 20, black: 3 }, colourMs: 900, levels: { follow: { level: 5 } }, blind: { games: 2, peeks: 4 } };
-    const b = { ...newVision(), at: 2, best: { white: 9, black: 11 }, levels: { follow: { level: 3 } } };
-    expect(mergeVision(a, b)).toMatchObject({ at: 2, best: { white: 20, black: 11 }, colourMs: 900, levels: { follow: { level: 3 } }, blind: { games: 2, peeks: 4 } });
+    const a = { ...newVision(), at: 1, colourMs: 900, levels: { follow: { level: 5 } }, blind: { games: 2, peeks: 4 } };
+    const b = { ...newVision(), at: 2, levels: { follow: { level: 3 } } };
+    expect(mergeVision(a, b)).toMatchObject({ at: 2, colourMs: 900, levels: { follow: { level: 3 } }, blind: { games: 2, peeks: 4 } });
     expect(mergeVision(null, b)).toBe(b);
+  });
+
+  it('takes progress saved while there was a drill for finding squares', async () => {
+    await setSetting('visionState', { at: 1, levels: { squares: { level: 1, run: 1, misses: 0 }, colours: { level: 2, run: 0, misses: 0 } }, best: { white: 9, black: 11 }, colourMs: 900, weak: { whitec6: 2 }, blind: { games: 0, peeks: null } });
+    const s = await loadVision();
+    expect(milestones(s).map((m) => m.done)).toEqual([true, false, false, false, false, false]);
+    expect(mergeVision(s, newVision()).levels.colours.level).toBe(2);
   });
 
   it('counts blindfold games that say something', async () => {
@@ -156,8 +154,8 @@ describe('progress', () => {
     const at = Date.UTC(2026, 11, 29, 12);
     const days = [0, 1, 2, 3, 4].map((n) => dailySet('normal', at + n * 864e5));
     for (const d of days) expect(d.slice(1).map((r) => r.id)).toEqual(['follow', 'follow', 'memory']);
-    expect(new Set(days.slice(0, 4).map((d) => `${d[0].id} ${d[0].side || ''}`)).size).toBe(4);
-    expect(days[4]).toEqual(days[0]);
+    expect(new Set(days.slice(0, 2).map((d) => d[0].id))).toEqual(new Set(['colours', 'routes']));
+    expect(days[2]).toEqual(days[0]);
     expect(['short', 'long'].map((s) => dailySet(s, at).length)).toEqual([3, 6]);
   });
 });

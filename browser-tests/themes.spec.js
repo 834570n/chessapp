@@ -3,6 +3,7 @@
 import { test, expect, FIRST_LINE, lineMoves, reviewedGame } from './fixtures.js';
 import { contrast } from './contrast.js';
 import { THEME_IDS } from '../src/themes/ids.js';
+import { SQUARES, trackPieces } from '../src/vision.js';
 
 for (const id of THEME_IDS) {
   test(`theme ${id}`, async ({ app, phone }) => {
@@ -60,7 +61,7 @@ for (const id of THEME_IDS) {
     await look('opening');
 
     await app.tab('today');
-    await button(/^(Start|Continue)$/, false).click(); // Continue, once that puzzle counts as solved
+    await button(/^(Start|Continue)$/).click(); // a puzzle of one move counts as a start
     await expect(page.locator('.line-kicker')).toBeVisible();
     await look('line-intro');
     await button('Start').click();
@@ -109,18 +110,18 @@ for (const id of THEME_IDS) {
     await page.locator('.path-row', { hasText: 'Follow the moves' }).click();
     await button('First move').click();
     await look('vision-move');
-    while (!await button('I have it').count()) await button('Next move').click();
+    const sans = [await page.locator('.vision-big').textContent()];
+    while (!await button('I have it').count()) { await button('Next move').click(); sans.push(await page.locator('.vision-big').textContent()); }
     await button('I have it').click();
-    await app.tapSquare('a5'); // where no piece goes this early
+    const { pieces } = trackPieces(sans);
+    await app.tapSquare(SQUARES.find((sq) => !pieces.some((p) => p.square === sq))); // no piece there: a wrong answer
     await expect(button('Go on')).toBeVisible();
     await look('vision-answer');
     await app.tab('drill');
     await app.row('Visualization').click();
-    await page.locator('.path-row', { hasText: 'Find the square' }).click();
-    await expect(page.locator('.vision-ask')).toHaveText('Ready?');
-    await button('Start').click();
-    await expect(page.locator('.vision-flash b')).toBeVisible();
-    await look('vision-flash');
+    await page.locator('.path-row', { hasText: 'Piece routes' }).click();
+    await expect(page.locator('.vision-ask')).toHaveText(/^Knight/);
+    await look('vision-route');
     await app.tab('drill');
     await app.row('Visualization').click();
     await page.locator('.path-row', { hasText: 'Light or dark?' }).click();
