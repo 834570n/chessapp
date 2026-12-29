@@ -116,11 +116,9 @@ for (const id of THEME_IDS) {
     await look('vision-answer');
     await app.tab('drill');
     await app.row('Visualization').click();
-    await page.locator('.path-row', { hasText: 'Find the square' }).click();
-    await expect(page.locator('.vision-ask')).toHaveText('Ready?');
-    await button('Start').click();
-    await expect(page.locator('.vision-flash b')).toBeVisible();
-    await look('vision-flash');
+    await page.locator('.path-row', { hasText: 'Piece routes' }).click();
+    await expect(page.locator('.vision-ask')).toHaveText(/^Knight/);
+    await look('vision-route');
     await app.tab('drill');
     await app.row('Visualization').click();
     await page.locator('.path-row', { hasText: 'Light or dark?' }).click();

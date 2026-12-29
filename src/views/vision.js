@@ -9,14 +9,13 @@ import { loadSize, logPlan } from '../plan.js';
 import { unit as unitById } from '../path.js';
 import { nextStep } from '../nextStep.js';
 import {
-  EXERCISES, RACE_SECONDS, afterRound, askOrder, boardOf, changeVision, colourQuestions, dailySet, exercise, followQuestions, levelOf, levelText, loadVision,
-  lookSeconds, memoryTask, milestones, nextSquare, noteSquare, pickLine, pieceName, piecesAt, pliesAt, reach, routeTask, solveRoute, spoken, visionDaily,
+  EXERCISES, afterRound, askOrder, boardOf, changeVision, colourQuestions, dailySet, exercise, followQuestions, levelOf, levelText, loadVision,
+  lookSeconds, memoryTask, milestones, pickLine, pieceName, piecesAt, pliesAt, reach, routeTask, solveRoute, spoken, visionDaily,
 } from '../vision.js';
 import { Run, celebrate, moveSound, pulse, scoreRing, sound } from '../feel.js';
 import '../line.css';
 import '../vision.css';
 
-const FLASH_MS = 1000;
 const EMPTY = '8/8/8/8/8/8/8/8';
 const PIECES = { n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -65,10 +64,7 @@ export function visionView(root, params, navigate) {
   }
 
   const today = async () => session(dailySet((await loadSize()).id), true);
-  const single = async (id) => {
-    const { best } = await loadVision();
-    return session(Array.from({ length: exercise(id).rounds }, () => ({ id, side: best.white <= best.black ? 'white' : 'black' })), false);
-  };
+  const single = async (id) => session(Array.from({ length: exercise(id).rounds }, () => ({ id })), false);
 
   // ---- A session ------------------------------------------------------------------------------------
 
@@ -89,8 +85,7 @@ export function visionView(root, params, navigate) {
     const clock = h('span', { class: 'clock' });
     const host = h('div', { class: 'cg-board-host' });
     const cover = h('div', { class: 'vision-cover' });
-    const flash = h('div', { class: 'vision-flash', 'aria-hidden': 'true', hidden: true });
-    const outer = h('div', { class: 'cg-wrap-outer' }, host, flash, cover);
+    const outer = h('div', { class: 'cg-wrap-outer' }, host, cover);
     const text = h('div', { class: 'line-text play-text', 'aria-live': 'polite' });
     const controls = h('div', { class: 'btnrow play-controls' });
     clear(root).append(
@@ -121,23 +116,11 @@ export function visionView(root, params, navigate) {
       pool, more: [...lines.values()].flat(), voice, clock, alive, used: new Set(),
       board: (fen, from = side, shapes = []) => { side = from; cg.set({ fen, orientation: from, lastMove: undefined, drawable: { autoShapes: shapes } }); cover.hidden = true; outer.classList.toggle('waiting', false); },
       cover: (...body) => { clear(cover).append(...body); cover.hidden = false; },
-      // What to look for. `show` puts it in the middle of the board first, where you are looking; you
-      // can tap through it, and it is gone after a second. Above the board it stays.
-      ask: (s, { show = false } = {}) => {
-        prompt.textContent = s || title;
-        prompt.classList.toggle('key', /^[a-h][1-8]$/.test(s));
-        flash.hidden = true;
-        if (!show) return;
-        const now = h('b', {}, s);
-        clear(flash).append(now);
-        flash.classList.toggle('key', prompt.classList.contains('key'));
-        flash.hidden = false;
-        later(() => { if (now.isConnected) flash.hidden = true; }, FLASH_MS);
-      },
+      // What to look for, above the board. Nothing may cover the board while you use it.
+      ask: (s) => { prompt.textContent = s || title; },
       say: (...body) => { clear(text).append(...body); text.scrollTop = 0; },
       add: (...body) => { text.append(...body); text.scrollTop = text.scrollHeight; },
       tap: () => new Promise((resolve) => { outer.classList.add('waiting'); onTap = (sq) => { onTap = null; outer.classList.remove('waiting'); resolve(sq); }; }),
-      noTap: () => { onTap = null; flash.hidden = true; outer.classList.remove('waiting'); },
       choose: (options, { accent = null } = {}) => new Promise((resolve) => {
         clear(controls);
         controls.classList.toggle('many', options.length > 3);
@@ -159,7 +142,7 @@ export function visionView(root, params, navigate) {
       clock.textContent = '';
       ui.buttons();
       const level = levelOf(state, e.id).level;
-      const clean = await ROUNDS[e.id](ui, { level, state, item, first: i === 0 || items[i - 1].id !== e.id });
+      const clean = await ROUNDS[e.id](ui, { level, state, first: i === 0 || items[i - 1].id !== e.id });
       if (!alive()) return;
       clock.textContent = '';
       state = await changeVision((s) => afterRound(s, e.id, clean));
@@ -180,13 +163,11 @@ export function visionView(root, params, navigate) {
     place.textContent = '';
     ui.ask(daily ? 'Visualization' : '');
     const up = [...new Set(results.map((r) => r.id))].filter((id) => levelOf(state, id).level > levelOf(before, id).level);
-    const faster = ['white', 'black'].filter((s) => state.best[s] > before.best[s]);
     const box = (n, label) => h('div', { class: 'stat' }, h('b', {}, String(n)), h('span', {}, label));
-    ui.cover(h('div', { class: 'stats' }, box(Math.max(state.best.white, state.best.black), 'squares'), box(pliesAt(levelOf(state, 'follow').level) / 2, 'moves each'), box(piecesAt(levelOf(state, 'memory').level), 'pieces')));
+    ui.cover(h('div', { class: 'stats' }, box(pliesAt(levelOf(state, 'follow').level) / 2, 'moves each'), box(piecesAt(levelOf(state, 'memory').level), 'pieces')));
     ui.say(h('div', { class: 'finish' }, scoreRing(good, results.length), h('div', {}, h('h2', {}, all ? 'All clear!' : 'Set done'), h('p', { class: 'muted' }, `${good} of ${count(results.length, 'round')} without a mistake`))),
       ...up.map((id) => h('p', {}, h('b', {}, `${exercise(id).name}: `), `up to ${levelText(state, id).toLowerCase()}.`)),
-      ...faster.map((s) => h('p', {}, h('b', {}, 'New best: '), `${state.best[s]} squares as ${capital(s)}.`)),
-      !up.length && !faster.length ? h('p', { class: 'muted' }, 'A few minutes every day do more than one long session.') : '');
+      !up.length ? h('p', { class: 'muted' }, 'A few minutes every day do more than one long session.') : '');
     clear(controls).append(
       step ? h('button', { class: 'btn accent', onclick: () => navigate('today', { go: step.id }) }, `Next: ${step.name}`) : '',
       h('button', { class: `btn ${step ? '' : 'accent'}`, onclick: () => { stop(); quit(); } }, 'Done'),
@@ -203,47 +184,6 @@ export function visionView(root, params, navigate) {
 
 const big = (s, sub = '') => [h('b', { class: 'vision-big' }, s), sub ? h('span', { class: 'vision-sub' }, sub) : ''];
 const ring = (orig, brush = 'green') => ({ orig, brush });
-
-async function squaresRound(ui, { state, item }) {
-  const side = item.side || 'white';
-  ui.board(EMPTY, side);
-  ui.ask('Ready?');
-  ui.say(h('p', {}, `You sit on ${capital(side)}’s side. Tap each square as fast as you can, for ${RACE_SECONDS} seconds.`), h('p', { class: 'muted' }, `Your best as ${capital(side)}: ${state.best[side]}. Where is a1 from here?`));
-  await ui.choose(['Start'], { accent: 'Start' });
-  ui.buttons();
-  let { weak } = state;
-  let score = 0; let misses = 0; let last = null;
-  const end = performance.now() + RACE_SECONDS * 1000;
-  let over = false;
-  const tick = async () => { for (;;) { const ms = end - performance.now(); ui.clock.textContent = `${Math.max(0, Math.ceil(ms / 1000))} s`; if (ms <= 0) { over = true; return null; } await ui.wait(100); } };
-  const time = tick();
-  while (!over) {
-    const sq = nextSquare(weak, side, last);
-    const from = performance.now();
-    let clean = true;
-    ui.ask(sq, { show: true });
-    ui.say(h('p', { class: 'muted' }, count(score, 'square'), ui.badge()));
-    for (;;) {
-      const tapped = await Promise.race([ui.tap(), time]);
-      if (over || !tapped) break;
-      if (tapped === sq) { score++; ui.right(sq); break; }
-      clean = false;
-      misses++;
-      ui.wrong(tapped);
-      ui.ask(sq, { show: true });
-      ui.say(h('p', { class: 'bad' }, `That was ${tapped}. Find ${sq}.`));
-    }
-    if (over) break;
-    weak = noteSquare(weak, side, sq, clean && performance.now() - from < 2500);
-    last = sq;
-  }
-  ui.noTap();
-  const isBest = score > state.best[side];
-  await changeVision((s) => ({ ...s, weak, best: { ...s.best, [side]: Math.max(score, s.best[side]) } }));
-  ui.ask(`${count(score, 'square')}`);
-  ui.say(h('p', {}, h('b', {}, isBest ? 'New best! ' : ''), misses ? `${count(misses, 'wrong tap')}. The squares you missed come up more often.` : 'Not one wrong tap.'));
-  return misses <= 2 && score > 0;
-}
 
 async function coloursRound(ui, { level, state }) {
   ui.ask('');
@@ -383,7 +323,7 @@ async function routesRound(ui, { level, first }) {
   const { piece, from, to, moves, guard, closed } = task;
   const name = PIECES[piece];
   ui.board(EMPTY, 'white');
-  ui.ask(`${capital(name)} ${from} to ${to}`, { show: true });
+  ui.ask(`${capital(name)} ${from} to ${to}`);
   const rule = h('p', {}, `${count(moves, 'move')}. Tap every square it lands on, the last one too.`, guard ? h('b', {}, ` Black has a ${PIECES[guard.type]} on ${guard.square}: never land where it can take you.`) : '');
   const note = h('p', { class: 'muted' }, first ? `The ${name} starts on ${from}. You see the board from White’s side.` : '');
   ui.say(rule, note);
@@ -409,7 +349,7 @@ async function routesRound(ui, { level, first }) {
   return clean;
 }
 
-const ROUNDS = { squares: squaresRound, colours: coloursRound, follow: followRound, memory: memoryRound, routes: routesRound };
+const ROUNDS = { colours: coloursRound, follow: followRound, memory: memoryRound, routes: routesRound };
 
 function speak(san) {
   try {
