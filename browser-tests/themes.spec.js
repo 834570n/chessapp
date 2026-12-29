@@ -113,6 +113,7 @@ for (const id of THEME_IDS) {
     await app.tab('drill');
     await button('Go to visualization').click();
     await page.locator('.path-row', { hasText: 'Find the square' }).click();
+    await expect(page.locator('.vision-ask')).toHaveText('Ready?');
     await button('Start').click();
     await expect(page.locator('.vision-flash b')).toBeVisible();
     await look('vision-flash');
