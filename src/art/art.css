@@ -15,7 +15,7 @@
 /* What the looks with artwork share: the picture beside the headline, and a tile for every step. */
 :is([data-theme="blocks"], [data-theme="cafe"], [data-theme="ronin"], [data-theme="lake"], [data-theme="yard"], [data-theme="handheld"]) {
   & .today-card { position: relative; }
-  & .art-today, & .art-done { position: absolute; top: 10px; right: 8px; width: min(47%, 190px); aspect-ratio: 190 / 170; }
+  & .art-today, & .art-done { position: absolute; top: 10px; right: 8px; width: min(42%, 178px); aspect-ratio: 190 / 170; }
   & .today-card h2 { width: 54%; max-width: none; text-wrap: balance; }
   & .today-card h2 + .streak { width: 52%; }
   & .step-tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; } & .step-tile svg { width: 23px; height: 23px; }

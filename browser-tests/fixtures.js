@@ -108,7 +108,7 @@ export const test = base.extend({
       // Taps a move in the Branches panel, scrolled to between the board and the tabs.
       branch: async (move) => {
         const b = page.locator('.br-move', { hasText: move }).first();
-        await b.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * 0.6));
+        await b.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * 0.72));
         await b.click();
       },
       // Plays a move ("e2e4") by tapping, whichever way the board is turned.

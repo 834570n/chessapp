@@ -19,7 +19,7 @@ export function contrast() {
     const layers = [];
     for (let p = el; p; p = p.parentElement) {
       const s = getComputedStyle(p);
-      const stops = s.backgroundImage.includes('gradient(') ? (s.backgroundImage.match(/(rgba?|color|oklab)\([^()]*\)/g) || []).map(rgba) : [];
+      const stops = s.backgroundImage.includes('gradient(') && s.webkitBackgroundClip !== 'text' /* it colours the letters */ ? (s.backgroundImage.match(/(rgba?|color|oklab)\([^()]*\)/g) || []).map(rgba) : [];
       if (stops.length && stops.every((c) => c[3] === 1)) { layers.push(stops); break; }
       const c = rgba(s.backgroundColor);
       if (c[3]) layers.push([c]);

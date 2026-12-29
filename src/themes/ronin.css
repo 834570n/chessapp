@@ -16,8 +16,8 @@
 [data-theme="ronin"] {
   & body { background: radial-gradient(90% 46% at 50% 104%, #8c1b30, #0000), radial-gradient(70% 40% at 0 0, #1b2450, #0000), var(--bg); background-attachment: fixed; }
   & #top { background: linear-gradient(var(--bg) 60%, #0000); border: 0; }
-  & :is(.brand, .today-card h2, .section-head h2, .fc-name, .card h2, .big-score) { font-family: Brush; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
-  & .brand { font-size: 23px; } & .brand .mane { fill: var(--red); }
+  & :is(.brand, .today-card h2, .section-head h2, .fc-name, .card h2) { font-family: Brush; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+  & .big-score { font-family: Edge; font-weight: 600; line-height: 1.2; } & .brand { font-size: 23px; } & .brand .mane { fill: var(--red); }
   & .card h2 { font-size: 25px; } & .section-head h2 { font-size: 40px; } & .focus-card .fc-name { font-size: 27px; } & h3 { font-size: 17px; font-weight: 600; }
   & :is(.card, .focus-card, .map-group, .bk-card, .list .row, .mode, .coach-card, .guide-note) { border: 0; clip-path: var(--cut); background: linear-gradient(160deg, #20243f, #15182c); }
   & :is(.explorer, .tree, .engine-panel, .edit-bar, .comment, .bk-table-box, .sub-chip) { border: 1px solid var(--line); }
@@ -25,7 +25,7 @@
   & .focus-card { border-left: 4px solid var(--red); } & .stat { background: #262a45; border-radius: 0; clip-path: var(--cut-s); } & .stat b { font-size: 23px; color: #fff; }
   & .today-card { background: var(--hero); clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px)); padding: 20px 16px 22px; --muted: #cfc9d6; }
   & .today-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 40% at 82% 16%, #e0212f59, #0000); }
-  & .today-card > * { position: relative; } & .today-card > .art { position: absolute; top: 8px; right: 0; width: min(52%, 210px); }
+  & .today-card > * { position: relative; } & .today-card > .art { position: absolute; top: 8px; right: 0; width: min(45%, 190px); }
   & .today-card h2 { font-size: clamp(32px, 9.8vw, 58px); line-height: .86; margin-bottom: 12px; background: linear-gradient(170deg, #fff 40%, #ff7a7e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: #0000; }
   & .today-card .streak { color: #f7f2ec; } & .today-card .week { margin-top: 18px; }
   & .week i { border-radius: 0; transform: rotate(45deg) scale(.8); } & .week .on i { background: var(--red); border-color: var(--red); color: #16040a; } & .week .on i::before { transform: rotate(0deg); } & .week .now:not(.on) i { border-color: var(--red); }

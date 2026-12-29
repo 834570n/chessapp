@@ -37,6 +37,7 @@
 .br-more { margin: 6px 0 0 28px; }
 .br-block { margin-top: 12px; font-size: 13.5px; }
 .br-cross { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; width: 100%; min-height: 32px; padding: 6px 0; background: none; border: 0; border-top: 1px solid var(--line); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.br-cross > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .br-block > b { display: block; margin-bottom: 4px; }
 .br-block:last-child > .br-cross:last-child { min-height: 26px; padding-bottom: 0; }
 .exploring .also-in { margin: 0; }
