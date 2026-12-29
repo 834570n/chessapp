@@ -4,6 +4,7 @@
 import { test, expect, SANS, FIRST_LINE, lineMoves, reviewedGame } from './fixtures.js';
 import { LESSONS } from '../src/lessons.js';
 import { learnStages } from '../src/lineRun.js';
+import { isLight, onDiagonal, trackPieces } from '../src/vision.js';
 
 const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -32,7 +33,7 @@ test('Today and the pages of an opening', async ({ app }) => {
   await app.put('games', [[null, reviewedGame('new', { analysis: null, endTime: now })]]);
   const ongoing = { at: now, games: [{ url: 'https://lichess.org/a', opponent: 'averyveryverylongusername', mine: true, moveBy: now + 5e6 }, { url: 'https://lichess.org/b', opponent: 'ann', mine: false, moveBy: 0 }] };
   const before = Object.fromEntries(Array.from({ length: 70 }, (_, i) => [day(now - i * 864e5), 12]));
-  await app.put('settings', [['reviewLog', before], ['ongoingGames', ongoing], ['practiceGame', null], ['lessonsDone', { roles: now }], ['planLog', { [day()]: { lines: 1, puzzles: 12 } }]]);
+  await app.put('settings', [['reviewLog', before], ['ongoingGames', ongoing], ['practiceGame', null], ['lessonsDone', { roles: now }], ['planLog', { [day()]: { lines: 1, puzzles: 12, vision: 1 } }]]);
   await app.page.reload();
   await expect(app.page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
   await expect(app.page.locator('.ongoing-card')).toBeVisible();
@@ -593,4 +594,183 @@ test('puzzles', async ({ app }) => {
   await button('Go to puzzles').click();
   await expect(page.getByRole('heading', { name: 'By idea' })).toBeVisible();
   await app.check('puzzle-list');
+});
+
+test('visualization: the page, a daily set and its end', async ({ app }) => {
+  test.setTimeout(200000);
+  const { page, button } = app;
+  const ask = page.locator('.vision-ask');
+  const big = page.locator('.vision-big');
+  const tap = (sq) => app.tapSquare(sq);
+  await app.open();
+  await app.tab('drill');
+  await button('Go to visualization').click();
+  await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
+  await app.check('vision-home');
+  await app.put('settings', [['planSize', 'short']]);
+  await app.tab('today');
+  await page.locator('.day-step', { hasText: 'Visualization' }).click();
+  // Find the square.
+  await expect(ask).toHaveText('Ready?');
+  await app.check('squares-start');
+  await button('Start').click();
+  for (let i = 0; i < 4; i++) {
+    await expect(ask).toHaveText(/^[a-h][1-8]$/);
+    const sq = await ask.textContent();
+    if (i === 1) { await tap(sq === 'a1' ? 'b1' : 'a1'); await expect(page.locator('.line-text .bad')).toBeVisible(); await app.check('squares-wrong'); }
+    await tap(sq);
+    await expect(page.locator('.line-text')).toContainText(`${i + 1} square`);
+  }
+  await expect(ask).toHaveText('4 squares', { timeout: 40000 });
+  await app.check('squares-over');
+  await button('Next').click();
+  // Light or dark, one of them wrong.
+  await app.check('colours-start');
+  await button('Start').click();
+  for (let i = 0; i < 10; i++) {
+    await expect(page.locator('.play-controls .btn').first()).toHaveText('Dark');
+    const light = isLight(await big.textContent());
+    if (i === 2) {
+      await button(light ? 'Dark' : 'Light').click();
+      await expect(page.locator('.line-text .bad')).toBeVisible();
+      await app.check('colours-wrong');
+      await page.waitForTimeout(1200);
+    } else { await button(light ? 'Light' : 'Dark').click(); await page.waitForTimeout(200); }
+  }
+  await expect(big).toHaveText('9 of 10');
+  await app.check('colours-over');
+  await button('Next').click();
+  // Follow the moves: every answer worked out from what was on the screen.
+  for (let round = 0; round < 2; round++) {
+    if (!round) await app.check('follow-start');
+    await button('First move').click();
+    const sans = [];
+    for (;;) {
+      sans.push(await big.textContent());
+      if (!round && sans.length === 2) await app.check('follow-move');
+      if (await button('I have it').count()) break;
+      await button('Next move').click();
+    }
+    await button('I have it').click();
+    const { pieces, chess } = trackPieces(sans);
+    const name = (p) => (p ? `${p.color === 'w' ? 'White' : 'Black'} ${{ p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }[p.type]}` : 'Nothing');
+    for (let q = 0; q < 2; q++) {
+      const text = await ask.textContent();
+      if (!round) await app.check(`follow-question-${q}`);
+      const sq = /([a-h][1-8])\?$/.exec(text)?.[1];
+      if (text.startsWith('Where')) await tap(pieces.find((p) => (/ from /.test(text) ? p.from === sq : text.includes(name(p).toLowerCase()))).square);
+      else if (text.startsWith('What')) await button(name(chess.get(sq))).click();
+      else await button(chess.moves({ verbose: true }).some((m) => m.captured && m.to === sq) ? 'Yes' : 'No').click();
+      await expect(page.locator('.line-text .ok')).toBeVisible();
+      if (!round) await app.check(`follow-answer-${q}`);
+      await button('Go on').click();
+    }
+    await expect(ask).toHaveText('You saw it all');
+    await app.check(`follow-over-${round}`);
+    await button('Next').click();
+  }
+  // Remember the position: all of it wrong but the last piece.
+  await app.check('memory-start');
+  await button('Show it').click();
+  await expect(page.locator('cg-board piece')).toHaveCount(3);
+  await app.check('memory-look');
+  await button('I have it').click();
+  for (let i = 0; i < 3; i++) {
+    await expect(page.locator('cg-board piece')).toHaveCount(i);
+    if (i === 1) await app.check('memory-place');
+    await tap(i ? 'e5' : 'e4');
+    await expect(page.locator('cg-board piece')).toHaveCount(i + 1);
+  }
+  await expect(ask).toHaveText(/ of 3$/);
+  await app.check('memory-over');
+  await button('Next').click();
+  // A route: a wrong step first, then found by trying knight moves in order.
+  await expect(ask).toHaveText(/^Knight/);
+  const [from, to] = (await ask.textContent()).match(/[a-h][1-8]/g);
+  await app.check('route-start');
+  await tap(from);
+  await expect(page.locator('.line-text .bad')).toContainText('does not reach');
+  await app.check('route-wrong');
+  const hops = (sq) => { const x = sq.charCodeAt(0); const y = +sq[1]; return [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]].map(([a, b]) => String.fromCharCode(x + a) + (y + b)).filter((s) => /^[a-h][1-8]$/.test(s)); };
+  await tap(hops(from).find((s) => hops(s).includes(to)));
+  await tap(to);
+  await expect(page.locator('.cg-shapes line')).toHaveCount(2);
+  await app.check('route-over');
+  await button('Finish').click();
+  await expect(page.getByRole('heading', { name: 'Set done' })).toBeVisible();
+  await app.check('vision-done');
+  await button('Done').click();
+  await expect(page.locator('.day-step.done', { hasText: 'Visualization' })).toBeVisible();
+});
+
+test('visualization at the higher levels, and a blindfold game', async ({ app }) => {
+  test.setTimeout(150000);
+  const { page, button } = app;
+  const ask = page.locator('.vision-ask');
+  await app.open();
+  const level = (n) => ({ level: n, run: 0, misses: 0 });
+  await app.put('settings', [['visionState', { at: 1, levels: { colours: level(2), follow: level(10), memory: level(26), routes: level(6) }, best: { white: 24, black: 21 }, colourMs: 1400, weak: {}, blind: { games: 3, peeks: 4 } }]]);
+  await app.tab('drill');
+  await button('Go to visualization').click();
+  await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
+  await app.check('vision-home-far');
+  const open = async (name) => { await page.locator('.path-row', { hasText: name }).click(); await expect(ask).toBeVisible(); };
+  const back = async () => { await button('‹ Back').click(); await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible(); };
+  await open('Light or dark?');
+  await button('Start').click();
+  await expect(page.locator('.vision-big')).toHaveText(/^[a-h][1-8]$/);
+  await button(isLight(await page.locator('.vision-big').textContent()) ? 'Light' : 'Dark').click();
+  await expect(page.locator('.vision-big')).toHaveText(/–/);
+  await app.check('diagonal');
+  const [a, b] = (await page.locator('.vision-big').textContent()).split(' – ');
+  await button(onDiagonal(a, b) ? 'Yes' : 'No').click();
+  await expect(page.locator('.line-text .ok')).toBeVisible();
+  await back();
+  await open('Follow the moves');
+  await button('First move').click();
+  await button('Next move').click();
+  await button('From the start').click();
+  await button('First move').click();
+  while (!await button('I have it').count()) await button('Next move').click();
+  await button('I have it').click();
+  for (let q = 0; q < 2; q++) {
+    await app.check(`far-question-${q}`);
+    if (/^Where/.test(await ask.textContent())) await app.tapSquare('a5'); else await page.locator('.play-controls .btn').first().click();
+    await app.check(`far-answer-${q}`);
+    await button('Go on').click();
+  }
+  await app.check('far-over');
+  await back();
+  await open('Remember the position');
+  await button('Show it').click();
+  await app.check('far-memory');
+  await button('I have it').click();
+  await app.check('far-memory-place');
+  await back();
+  await open('Piece routes');
+  await app.check('far-route');
+  await back();
+
+  await button('Play blindfold').click();
+  await expect(page.getByLabel('Blindfold: hide the pieces')).toBeChecked();
+  await app.check('blind-setup');
+  await page.locator('select').first().selectOption('italian');
+  await page.locator('.btn.big').click();
+  await expect(page.locator('cg-board piece').first()).toHaveCSS('opacity', '0');
+  await app.check('blind-start');
+  await app.tapSquare('e4');
+  await expect(page.locator('.practice-coach')).toContainText('None of your pieces is on e4');
+  await app.move('e2e5');
+  await expect(page.locator('.practice-coach')).toContainText('e2 to e5 is not a legal move');
+  await app.move('e2e4');
+  await expect(page.locator('.practice-coach')).toContainText('Your move', { timeout: 30000 });
+  await expect(page.locator('cg-board square.last-move')).toHaveCount(0);
+  await app.check('blind-move');
+  await button('Peek').click();
+  await expect(page.locator('cg-board piece').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('cg-board piece').first()).toHaveCSS('opacity', '0', { timeout: 5000 });
+  await button('Resign').click();
+  await expect(page.locator('cg-board piece').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('.practice-coach')).toContainText('Blindfold, with 1 peek');
+  await app.check('blind-over');
 });

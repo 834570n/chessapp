@@ -13,6 +13,7 @@ import { positionId, unpackShapes } from './lineFormat.js';
 import { PATH, loadPath, pathReviews } from './path.js';
 import { GUIDES } from './guides.js';
 import { loadSize, planLine } from './plan.js';
+import { visionDaily } from './vision.js';
 
 export const OWN_GROUP = 'From your chapters';
 
@@ -202,12 +203,12 @@ export function todayPlan({ units, state, lines }, { now = Date.now(), limit = 1
   return { due: due.length, held, reviews: reviewLines(due, lines, limit), line: held || learned ? null : planLine(lines, state) };
 }
 
-// loadLines with today's work added: {units, state, lines, size, log, due, held, reviews, line}. `log`
+// loadLines with today's work added: {units, state, lines, size, log, vision, due, held, reviews, line}. `log`
 // is the plan's log.
 export async function loadToday(now = Date.now()) {
   const [path, size, log] = [await loadLines(), await loadSize(), await getSetting('planLog', {})];
   const today = log[dayKey(now)] || {};
-  return { ...path, size, log, ...todayPlan(path, { now, limit: size.reviews, learned: (today.lines || 0) + (today.held || 0) }) };
+  return { ...path, size, log, vision: await visionDaily(), ...todayPlan(path, { now, limit: size.reviews, learned: (today.lines || 0) + (today.held || 0) }) };
 }
 
 // Makes sure every move of yours in a line has a drill card. Moves your chapters lack go into a

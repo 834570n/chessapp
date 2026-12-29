@@ -109,6 +109,21 @@ The lines come from two files: `public/data/guides.pgn` and `public/data/lines.p
 
 The puzzles are in `public/data/puzzles.json`, from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0). To renew them: `node scripts/build-puzzles.mjs --fetch`, then `node scripts/build-puzzles.mjs`.
 
+## Visualization
+
+Training for playing without seeing the board, about five minutes a day (`src/vision.js`, `src/views/vision.js`). It is a step of the day on Today, can be switched off on its own page (Drill > **Go to visualization**), and each exercise there can also be done by itself.
+
+- **Find the square**: 30 seconds on a board without letters or numbers. The side you look from changes every day, and squares you were slow or wrong on come up more often.
+- **Light or dark?**: the colour of a square, later also whether two squares share a diagonal, with no board at all.
+- **Follow the moves**: the moves of one of your openings, one at a time (or read aloud), then questions about where the pieces are. In a line you have learned you also play your next move on the empty board.
+- **Remember the position**: part of a real position from your openings, to rebuild from memory.
+- **Piece routes**: a knight or bishop across an empty board, later past an enemy piece.
+- **Blindfold game**: a practice game with the pieces hidden. **Peek** shows them for two seconds and is counted.
+
+Three clean rounds in a row go up a level, two misses in a row go back one, which settles where about three rounds in four succeed.
+
+Why these: training improves what is trained and little else ([Gobet and Sala 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9903001/)), so most of the time goes to following real moves, the thing a blindfold game consists of. Blindfold players remember the parts of a position that matter far better than the rest ([Saariluoma and Kalakoski 1998](https://pubmed.ncbi.nlm.nih.gov/9640433/)), so the positions come from real openings and are never random. An unchanging board in view does no harm, changing pictures do ([Campitelli and Gobet 2005](https://core.ac.uk/download/333506.pdf)), so the board stays empty or covered while you work. The order, from squares to routes to moves to whole games, is the one coaches use; no study has compared orders.
+
 ## Opening guides
 
 Chess terms in guides, lessons and drills are underlined: tap one to see what it means (`src/glossary.js`).
@@ -202,7 +217,7 @@ npm run test:browser  # the main paths in a real browser (Playwright), against d
                       # then every theme (THEME=neon runs the layout checks in one theme)
 ```
 
-Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/course.js` (the lines the lessons teach), `src/plan.js` (the training plan), `src/puzzles.js` (puzzles), `src/lineRun.js` (the order of a line lesson), `src/session.js` (order of a drill over single positions), `src/guideDrills.js` (the guides' notes), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/branches.js` + `src/branchPanel.js` (branches and transpositions), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
+Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/course.js` (the lines the lessons teach), `src/plan.js` (the training plan), `src/puzzles.js` (puzzles), `src/vision.js` (visualization), `src/lineRun.js` (the order of a line lesson), `src/session.js` (order of a drill over single positions), `src/guideDrills.js` (the guides' notes), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/branches.js` + `src/branchPanel.js` (branches and transpositions), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
 
 ## Licenses
 

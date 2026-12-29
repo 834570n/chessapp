@@ -20,8 +20,8 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // A line's name in the two lines of a box: without the opening it starts with, and up to a whole word.
 const brief = (name) => {
-  const text = name.length > 42 ? name.replace(/^[^:]{3,}: /, '') : name;
-  return text.length > 42 ? `${text.slice(0, 42).replace(/[ ,:]*\s\S*$/, '')} …` : text;
+  const text = name.length > 38 ? name.replace(/^[^:]{3,}: /, '') : name;
+  return text.length > 38 ? `${text.slice(0, 38).replace(/[ ,:]*\s\S*$/, '')} …` : text;
 };
 const keyOf = (stop) => stop.sans.join(' ');
 

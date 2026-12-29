@@ -10,12 +10,13 @@
 //  - games: union; an analysed copy wins over an unanalysed one;
 //  - review log: per day, the larger count; learning path: opening by opening, the last change;
 //    finished lessons: union; mistakes from your games: each one's last review;
-//    plan log: per day and kind, the larger count; puzzles: everything solved on either; best scores: the higher; answers on the map: the later; other synced settings: the newer change.
+//    plan log: per day and kind, the larger count; puzzles: everything solved on either; visualization: the levels used last, the best scores of both; best scores: the higher; answers on the map: the later; other synced settings: the newer change.
 import { mergeRecall } from './repertoireMap.js';
 import { exportBackup, applySynced, writeCount, getSetting, setSetting, SYNCED_SETTINGS, DEVICE_ONLY } from './db.js';
 import { loadBundleHashes, textHash } from './repertoire.js';
 import { mergeLogs } from './plan.js';
 import { mergePuzzles } from './puzzles.js';
+import { mergeVision } from './vision.js';
 import { mergeBests } from './challenge.js';
 
 export const GIST_FILE = 'chess-study-sync.json';
@@ -99,6 +100,7 @@ export function mergeData(local, remote, { bundles = [] } = {}) {
   if (ls.planLog || rs.planLog) settings.planLog = mergeLogs(ls.planLog, rs.planLog);
   if (ls.mapRecall || rs.mapRecall) settings.mapRecall = mergeRecall(ls.mapRecall, rs.mapRecall);
   if (ls.puzzleState || rs.puzzleState) settings.puzzleState = mergePuzzles(ls.puzzleState, rs.puzzleState);
+  if (ls.visionState || rs.visionState) settings.visionState = mergeVision(ls.visionState, rs.visionState);
   if (ls.bests || rs.bests) settings.bests = mergeBests(ls.bests, rs.bests);
   return { app: 'chess-study', version: local.version, exportedAt: new Date().toISOString(), chapters, srs, games, settings };
 }
