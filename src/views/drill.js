@@ -18,6 +18,8 @@ import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 import { pathReviews, unit as unitById } from '../path.js';
 import { isLearned, lineProgress, loadLines, loadToday, nextLine, reviewLines } from '../course.js';
 import { loadSize, logPlan, planLine } from '../plan.js';
+import { MODES, loadBests, playable } from '../challenge.js';
+import { nextStep } from '../nextStep.js';
 import { playLines } from './line.js';
 import { richText } from '../glossary.js';
 import { Run, moveSound, pulse, scoreRing, sound } from '../feel.js';
@@ -69,6 +71,8 @@ export function drillView(root, params, navigate) {
     const path = await loadLines();
     const due = pathReviews(path.units, path.state);
     const started = [...path.lines].filter(([id]) => path.state[id]).flatMap(([, list]) => list);
+    const bests = await loadBests();
+    const known = playable(path.lines).length;
     if (destroyed) return;
 
     root.append(
@@ -78,13 +82,17 @@ export function drillView(root, params, navigate) {
           h('div', { class: 'goal-text' }, h('b', {}, `${today} / ${goal}`), ' reviews today',
             streak ? h('span', { class: 'streak' }, ` · 🔥 ${streak} day${streak === 1 ? '' : 's'} in a row`) : ''),
           h('div', { class: 'progress' }, h('div', { style: { width: `${Math.min(100, (100 * today) / goal)}%` } }))),
-        h('div', { class: 'stats' },
+        h('div', { class: 'stats four' },
           stat(due.length, 'moves due'), stat(started.filter(isLearned).length, 'lines learned'), stat(started.filter((l) => !isLearned(l)).length, 'lines to go'), stat(st.learned, 'moves known')),
         h('p', { class: 'muted small' }, 'Reviews come first, played as whole lines from memory. When nothing is due, you learn the next line. Pick another opening here to work on it instead.'),
         pick,
         h('div', { class: 'btnrow' },
           h('button', { class: 'btn accent', onclick: () => startSession(pick.value) }, due.length ? `Review ${count(due.length, 'move')}` : 'Learn a new line')),
       ),
+      h('div', { class: 'card' }, h('h2', {}, 'Challenges'),
+        h('p', { class: 'muted small' }, known ? `Test yourself on the ${count(known, 'line')} you know.` : 'They open once you have learned your first line.'),
+        h('div', { class: 'modes' }, ...Object.values(MODES).map((m) => h('button', { class: 'mode', disabled: !known, onclick: () => navigate('challenge', { mode: m.id }) },
+          h('b', {}, m.name), h('small', {}, m.about), bests[m.id] ? h('span', { class: 'best' }, h('b', {}, String(bests[m.id])), 'best') : '')))),
       trouble.length ? h('div', { class: 'card' },
         h('h2', {}, 'Trouble spots'),
         h('p', { class: 'muted small' }, 'Positions you have missed most. Drilling them now does not wait for their due date.'),
@@ -166,6 +174,7 @@ export function drillView(root, params, navigate) {
     if (cg) { cg.destroy(); cg = null; }
     playing = playLines(root, items, {
       back: params.back ? '‹ Back' : '‹ Drill', leave, navigate, finished,
+      onward: async () => { const step = params.onward ? await nextStep() : null; return step && { name: step.name, go: () => navigate('today', { go: step.id }) }; },
       nextAfter: async (line) => {
         const { lines, state } = await loadLines();
         // In today's session the plan says what comes next; elsewhere you stay with the opening you chose.

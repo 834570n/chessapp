@@ -29,7 +29,7 @@
 .week .on i { background: color-mix(in srgb, currentColor 24%, transparent); border-color: currentColor; }
 .week .on i::before { content: ''; width: 5px; height: 9px; margin-top: -2px; border: solid currentColor; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
 
-.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
 .confetti i { position: absolute; top: -16px; width: 8px; height: 13px; border-radius: 2px; background: var(--ar); animation: confetti 1.5s cubic-bezier(.3, .1, .6, 1) both; }
 .confetti .c1 { background: var(--ar-y); } .confetti .c2 { background: var(--sq-d); } .confetti .c3 { background: var(--accent2); border-radius: 50%; height: 8px; }
 @keyframes confetti { from { opacity: 1; } 75% { opacity: 1; } to { transform: translate(var(--drift), 100vh) rotate(var(--turn)); opacity: 0; } }
