@@ -83,7 +83,7 @@ export function todayView(root, params, navigate) {
       },
       lesson: { name: 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}: ${lesson.name}` : '', done: 'Lesson finished' },
       puzzles: { name: 'Puzzles', go: puzzles, text: solved ? `${solved} of ${size.puzzles} done` : `${size.puzzles} puzzles at your level (${puzzleState.rating})`, done: `${count(solved, 'puzzle')} done` },
-      vision: { name: 'Visualization', go: () => navigate('vision', { today: true, back: 'today', onward: true }), text: `Five minutes without the board: ${levelText(vision, 'follow')}`, done: 'Set finished' },
+      vision: { name: 'Visualization', go: () => navigate('vision', { today: true, back: 'today', onward: true }), text: `No board: ${levelText(vision, 'follow')}`, done: 'Set finished' },
     };
     if (go) { const step = left.find((s) => s.id === go); go = null; if (step) { parts[step.id].go(); return null; } }
     const started = steps.some((s) => s.done && s.id !== 'reviews') || reviewed || solved; // nothing due is not a start
@@ -91,7 +91,7 @@ export function todayView(root, params, navigate) {
     return h('div', { class: `card today-card ${left.length ? '' : 'complete'}` },
       picture(left.length ? 'today' : 'done'),
       h('h2', {}, left.length ? 'Your training for today' : 'Done for today'),
-      h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${size.name}${data.vision ? ', and 5 for visualization' : ''}.` : 'See you tomorrow. More is optional.'),
+      h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${parseInt(size.name, 10) + (data.vision ? 5 : 0)} minutes.` : 'See you tomorrow. More is optional.'),
       weekStrip(days),
       h('div', { class: 'day-steps' }, ...steps.map((s, i) => {
         const p = parts[s.id];

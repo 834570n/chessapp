@@ -5,6 +5,7 @@ import cburnett from 'chessground/assets/chessground.cburnett.css?raw';
 import { pixelPiece } from './pixelPieces.js';
 import './blocks.css';
 import './cafe.css';
+import './knight.css';
 import './yard.css';
 import './handheld.css';
 import './poster.css';
@@ -22,14 +23,16 @@ export const THEMES = [
     pieces: { white: { fill: '#ffffff', line: '#14120f' }, black: { fill: '#14120f', line: '#14120f', detail: '#ffffff' }, width: 1.9 } },
   { id: 'cafe', name: 'Corner café', about: 'Warm blocks of colour on charcoal', bar: '#1f1e1d',
     pieces: { white: { fill: '#fdf5e4', line: '#191817' }, black: { fill: '#2b2a28', line: '#191817', detail: '#fdf5e4' }, width: 1.6 } },
+  { id: 'knight', name: 'Iron knight', about: 'Navy steel and crimson, with a knight on guard behind it all', bar: '#0c0e1d',
+    pieces: { white: { fill: '#f7f5f1', line: '#0c0e1d' }, black: { fill: '#141830', line: '#070814', detail: '#ff9195' }, width: 1.6 } },
+  { id: 'neon', name: 'Light trail', about: 'Clean black glass, thin type and neon light', bar: '#05080c',
+    pieces: { white: { fill: '#eafcff', line: '#0fa7c0' }, black: { fill: '#0a0f15', line: '#ff9632', detail: '#ffb469' }, width: 1.6 } },
   { id: 'yard', name: 'Back yard', about: 'Drawn by hand, with paper notes and friends', bar: '#a9d3f5',
     pieces: { white: { fill: '#fffaf0', line: '#2b2622' }, black: { fill: '#2b2622', line: '#2b2622', detail: '#fffaf0' }, width: 1.8 } },
   { id: 'handheld', name: 'Handheld', about: 'One green screen, chunky pixels', bar: '#1f2417',
     pieces: { pixel: true, white: { fill: '#e3e8c8', line: '#1f2417', detail: '#a3ad82' }, black: { fill: '#2f3622', line: '#14180e', detail: '#59633f' } } },
   { id: 'poster', name: 'Punk poster', about: 'Loud coral menus, calm teal boards', bar: '#ff4e3a',
     pieces: { white: { fill: '#fff8e7', line: '#10100f' }, black: { fill: '#10100f', line: '#10100f', detail: '#fff8e7' }, width: 1.7 } },
-  { id: 'neon', name: 'Neon grid', about: 'Black glass and light trails, cyan against orange', bar: '#02060d',
-    pieces: { white: { fill: '#0a4a5c', line: '#7df9ff' }, black: { fill: '#3d1500', line: '#ff8a1f', detail: '#ffc08a' }, width: 1.8 } },
   { id: 'glow', name: 'Sunset glow', about: 'Dark, with warm light where to look next', bar: '#0d0618',
     pieces: { white: { fill: '#fff3df', line: '#120822' }, black: { fill: '#120822', line: '#120822', detail: '#fff3df' }, width: 1.5 } },
   { id: 'pixel', name: 'Pixel arcade', about: 'An 8-bit cabinet, pixel pieces included', bar: '#1a1c2c',

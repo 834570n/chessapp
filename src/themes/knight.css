@@ -1,0 +1,44 @@
+@font-face { font-family: Herald; src: url(@fontsource-variable/grenze-gotisch/files/grenze-gotisch-latin-wght-normal.woff2); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: On; src: url(@fontsource-variable/onest/files/onest-latin-wght-normal.woff2); font-weight: 100 900; font-display: swap; }
+/* Iron knight: an armoured knight stands behind the whole app; flat navy plates and crimson in front. */
+[data-theme="knight"] {
+  --red: #ff5a61; --bg: #0c0e1d; --panel: #161a30; --panel2: #242a49; --line: #333b63; --line2: #5c669a; --text: #f5f3f0; --soft: #d9d9e4; --muted: #b0b5d0;
+  --accent: #ff5a61; --on-accent: #1a0409; --accent2: #ff9195; --ok: #7fe0b2; --bad: #ff8d94; --warn: #f0c36a; --blue: #9ab6ff;
+  --tint: #3d1a2c; --note: #1b2039; --note-line: #c79a4b; --radius: 10px; --graph-w: #f4efe6; --graph-b: #161a30;
+  --hero: #0000; --hero-text: #f5f3f0; --hero-btn: #ff5a61; --focus: var(--panel); --strip: #0c0e1d;
+  --sq-l: #c3c8dc; --sq-d: #58628c; --sq-last: rgba(255, 190, 92, .6); --sq-sel: rgba(255, 90, 97, .62); --sq-text: #0c0e1d;
+  --ar: #ffb52e; --ar-b: #2f5bff; --ar-r: #d9102a; --ar-y: #ffb52e; --tab-on: #ff5a61; --tab-ink: #1a0409; --f-body: On; --f-head: Herald; --glass: #161a30eb;
+  color-scheme: dark;
+}
+[data-theme="knight"] {
+  background: var(--bg); & body { background: none; }
+  & body::before { content: ''; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: url(../art/files/knight.svg) right calc(var(--safe-t) - 6px) / 100% auto no-repeat; transition: opacity .35s; }
+  /* Away from Today, and beside a board, the knight steps back into the dark. */
+  & body:not(:has(.today-card))::before { opacity: .42; } & body:has(.play-screen, .study-grid)::before { opacity: .13; }
+  & #app { background: none; } & #top { background: none; border: 0; }
+  & #gear { background: #0c0e1dd9; border-radius: 10px; } & .mg-name { font-family: On; }
+  & .brand { font-size: 27px; font-weight: 700; line-height: 1; } & .brand .mane { fill: var(--red); }
+  & h2 { font-weight: 700; letter-spacing: .005em; } & .card h2 { font-size: 25px; line-height: 1.05; } & .section-head h2 { font-size: 38px; line-height: 1; } & .focus-card .fc-name { font-size: 26px; line-height: 1.05; font-weight: 700; } & h3 { font-size: 16px; font-weight: 700; font-family: On; }
+  & :is(.card, .focus-card, .map-group, .bk-card, .list .row, .mode, .coach-card, .guide-note, .explorer, .tree, .engine-panel, .edit-bar, .bk-table-box) { border: 1px solid #ffffff14; background: var(--glass); box-shadow: inset 0 1px #ffffff12; }
+  & .card.today-card { background: none; border: 0; box-shadow: none; padding: 26px 4px 6px; margin-bottom: 14px; }
+  & .today-card h2 { font-size: clamp(44px, 13vw, 60px); line-height: .82; width: 52%; text-shadow: 0 2px 0 #0c0e1d; margin-bottom: 14px; } & .today-card .streak { width: 46%; color: #f5f3f0; }
+  & .today-card .week { margin: 26px 0 12px; padding: 10px 8px; background: var(--glass); border-radius: var(--radius); box-shadow: inset 0 1px #ffffff12; }
+  & .week i { border-radius: 4px 4px 50% 50%; border-color: var(--line2); } & .week .on i { background: var(--red); border-color: var(--red); color: #1a0409; } & .week .now:not(.on) i { border-color: var(--red); }
+  & .today-card .day-step { border: 1px solid #ffffff14; background: var(--glass); border-radius: var(--radius); padding: 8px 12px 8px 8px; margin-top: 7px; box-shadow: inset 0 1px #ffffff12; }
+  & .step-tile { background: #2b3258; color: #ff9195; border-radius: 6px 6px 50% 50%; } & .today-card .day-step .lesson-num.done { background: var(--red); color: #1a0409; border: 0; }
+  & .stat { background: #242a49; border: 0; } & .stat b { font-size: 25px; color: #fff; }
+  & .btn { border: 0; border-radius: 8px; font-weight: 650; background: #2d3459; min-height: 42px; padding: 8px 15px; box-shadow: inset 0 1px #ffffff1f; } & .btn.small { min-height: 38px; padding: 6px 12px; }
+  & .btn.accent { background: var(--red); color: var(--on-accent); } & .btn.on { background: #44508a; color: #fff; } & .levels .btn.chosen { background: #7a2136; color: #fff; }
+  & .btn.big { font-family: Herald; font-size: 28px; line-height: 1; font-weight: 700; padding: 14px 34px 16px; } & .today-card .btn.big { flex: 1; justify-content: center; }
+  & .chip { border: 0; border-radius: 8px; background: #242a49; color: var(--text); font-weight: 600; } & .chip.active { background: #f5f3f0; color: #0c0e1d; }
+  & :is(.input, .select, textarea) { border: 1px solid var(--line2); border-radius: 8px; background: #1b2039; min-height: 44px; }
+  & .progress { height: 6px; background: #ffffff24; } & .progress > div { background: var(--red); }
+  & .row.slim:not(.day-step) { background: none; border: 0; border-top: 1px solid var(--line); box-shadow: none; padding: 11px 0; border-radius: 0; }
+  & .cg-wrap-outer { border-radius: 6px; box-shadow: 0 0 0 1px #ffffff24, 0 16px 40px -16px #000; } & .big-score { font-family: On; font-weight: 700; } & .panel-tab.active { background: var(--red); color: #1a0409; }
+  & #tabs { background: #0c0e1d; border-top: 1px solid #ffffff1c; } & #tabs button { font-weight: 600; } & #tabs button.active { color: var(--accent2); }
+}
+@media (min-width: 900px) {
+  [data-theme="knight"] body::before { background-position: right 0 top 56px; background-size: auto 112vh; }
+  [data-theme="knight"] body:not(:has(.today-card))::before { opacity: .3; }
+}
+@media (min-width: 1100px) { [data-theme="knight"] main:has(.today-card) { max-width: 780px; margin-left: max(24px, calc(50vw - 610px)); } }

@@ -2,6 +2,7 @@
 // look has none. All of it is drawn here, so it needs no files and works offline.
 import { bishop, knight, pawn, queen, rook } from './cast.js';
 import { pixelPiece } from '../themes/pixelPieces.js';
+import helmUrl from './files/helm.svg';
 
 const at = (x, y, s, body, cls = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}">${body}</g></g>`;
 const svg = (w, h, body, extra = '') => `<svg viewBox="0 0 ${w} ${h}" ${extra} fill="none">${body}</svg>`;
@@ -57,5 +58,23 @@ handheld.done = () => svg(200, 170, `<g shape-rendering="crispEdges">${sprite('k
 handheld.cheer = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('king', 0, 0, 136)}</g>`);
 handheld.idle = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('knight', 0, 0, 136)}</g>`);
 
-const LOOKS = { blocks, cafe, yard, handheld };
+// ---- Iron knight: the knight himself stands behind the app (themes/knight.css) -----------------
+const helm = () => `<img src="${helmUrl}" alt="">`;
+const ironKnight = { cheer: helm, idle: helm };
+
+// ---- Light trail --------------------------------------------------------------------------------
+// A chess knight drawn in one line of light, and the trail it leaves; the other side answers in orange.
+const KNIGHT = 'M66 150H138V138C138 126 130 121 131 106C133 78 126 48 100 34L96 16L82 30C62 36 52 52 42 70L30 90C27 97 33 106 42 105L50 102C58 103 66 98 74 95C74 108 60 116 60 130V138H54V150Z';
+const light = (d, c, w = 2.6, cls = '') => `<g fill="none" stroke-linejoin="round" stroke-linecap="round" class="${cls}"><path d="${d}" stroke="${c}" stroke-width="${w * 4.500}" opacity=".1"/><path d="${d}" stroke="${c}" stroke-width="${w * 2.300}" opacity=".22"/><path pathLength="1" class="trail" d="${d}" stroke="${c}" stroke-width="${w}"/><path d="${d}" stroke="#fff" stroke-width="${w * 0.3}" opacity=".8"/></g>`;
+const cyan = '#2fe6ff';
+const orange = '#ff9632';
+const glowKnight = `<path d="${KNIGHT}" fill="#07131a"/>${light(KNIGHT, cyan)}${light('M72 62L80 58', cyan, 2.600)}${light('M100 48C114 62 118 84 114 108', cyan, 1.400)}`;
+const neon = {
+  today: () => svg(200, 176, `${light('M-22 168H24L42 150H54', cyan, 2)}${light('M200 162H168L156 150H138', cyan, 2)}${light('M206 118H182L170 130V142', orange, 2)}${at(36, -6, 1.040, glowKnight)}`),
+  cheer: () => svg(200, 176, `${light('M10 150H54', cyan, 2)}${light('M190 150H138', cyan, 2)}${glowKnight}`),
+};
+neon.done = neon.today;
+neon.idle = neon.cheer;
+
+const LOOKS = { blocks, cafe, knight: ironKnight, neon, yard, handheld };
 export function scene(look, place) { return LOOKS[look]?.[place]?.() ?? null; }
