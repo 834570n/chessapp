@@ -362,6 +362,7 @@ test('my games, the report and a review', async ({ app }) => {
   await app.put('settings', [['chesscomUser', 'EastonTheKnightRider'], ['lichessUser', 'averyveryverylongusername'], ['lastSync', Date.now()]]);
   await app.tab('games');
   await expect(app.button('Change')).toBeVisible();
+  await expect(app.page.locator('.list .row').first()).toBeVisible();
   await app.check('games-synced');
   await app.button('Change').click();
   await app.check('games-names');
