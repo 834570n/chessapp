@@ -148,13 +148,13 @@ export function weekStrip(days, now = Date.now()) {
     ...week.map((d) => h('span', { class: `${d.on ? 'on' : ''} ${d.now ? 'now' : ''}` }, h('i'), d.name[0])));
 }
 
-// Confetti in the theme's own colours.
-export function celebrate(screen, pieces = 36) {
+// Confetti in the theme's own colours, over the whole screen.
+export function celebrate(pieces = 36) {
   if (calm()) return;
   const box = h('div', { class: 'confetti', 'aria-hidden': 'true' }, ...Array.from({ length: pieces }, (_, i) => h('i', {
     class: `c${i % 4}`, style: { left: `${(i * 37 + 11) % 100}%`, animationDelay: `${(i * 53) % 420}ms`, animationDuration: `${1100 + ((i * 97) % 800)}ms` } })));
   for (const [i, el] of [...box.children].entries()) { el.style.setProperty('--drift', `${((i * 29) % 90) - 45}px`); el.style.setProperty('--turn', `${360 + ((i * 71) % 540)}deg`); }
-  screen.append(box);
+  document.body.append(box);
   setTimeout(() => box.remove(), 2400);
 }
 

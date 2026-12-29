@@ -16,7 +16,8 @@ import { loadMistakes, readyMistakes } from '../mistakes.js';
 import { LESSONS, nextLesson } from '../lessons.js';
 import { playLesson } from './lesson.js';
 import { richText } from '../glossary.js';
-import { weekStrip } from '../feel.js';
+import { firstTimeToday, nextStep } from '../nextStep.js';
+import { celebrate, sound, weekStrip } from '../feel.js';
 import '../puzzles.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -45,12 +46,14 @@ function planCard(u) {
 export function todayView(root, params, navigate) {
   let destroyed = false;
   let playing = null; // the lesson on screen
+  let go = params.go || null; // the step to start at once
   let home = false; // Today itself is on screen, not one of the pages behind it
   const close = () => { playing?.destroy(); playing = null; };
 
-  const learn = (line, back = {}) => navigate('drill', { line: line.id, back: 'today', backTo: back });
-  const openLesson = (lesson, exit = show) => { home = false; close(); playing = playLesson(root, lesson, { exit: () => { close(); exit(); }, open: (l) => openLesson(l, exit) }); };
-  const puzzles = () => navigate('puzzles', { today: true, back: 'today' });
+  const learn = (line, back = {}, more = {}) => navigate('drill', { line: line.id, back: 'today', backTo: back, ...more });
+  const onward = async () => { const step = await nextStep(); return step && { name: step.name, go: () => navigate('today', { go: step.id }) }; };
+  const openLesson = (lesson, exit = show) => { home = false; close(); playing = playLesson(root, lesson, { exit: () => { close(); exit(); }, open: (l) => openLesson(l, exit), onward: exit === show ? onward : undefined }); };
+  const puzzles = () => navigate('puzzles', { today: true, back: 'today', onward: true });
 
   // ---- Today's training ------------------------------------------------------------------
 
@@ -65,7 +68,7 @@ export function todayView(root, params, navigate) {
     const days = activeDays(reviewLog, log);
     const streak = streakDays(days);
     const solved = did.puzzles || 0;
-    const today = () => navigate('drill', { today: true, back: 'today' });
+    const today = () => navigate('drill', { today: true, back: 'today', onward: true });
     const parts = {
       reviews: {
         name: 'Review your openings', go: today,
@@ -73,15 +76,16 @@ export function todayView(root, params, navigate) {
         done: reviewed ? `${count(reviewed, 'move')} played from memory` : 'Nothing is due today',
       },
       line: {
-        name: 'Learn a new line', go: () => (line && steps[0].done ? today() : line ? learn(line) : showOpening('italian')),
+        name: 'Learn a new line', go: () => (line && steps[0].done ? today() : line ? learn(line, {}, { onward: true }) : showOpening('italian')),
         text: line ? `${unitById(line.unit).name}: ${line.name}` : '', done: `${count(did.lines || 0, 'line')} learned`,
       },
       lesson: { name: 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}: ${lesson.name}` : '', done: 'Lesson finished' },
       puzzles: { name: 'Puzzles', go: puzzles, text: solved ? `${solved} of ${size.puzzles} done` : `${size.puzzles} puzzles at your level (${puzzleState.rating})`, done: `${count(solved, 'puzzle')} done` },
     };
+    if (go) { const step = left.find((s) => s.id === go); go = null; if (step) { parts[step.id].go(); return null; } }
     const started = steps.some((s) => s.done && s.id !== 'reviews') || reviewed || solved; // nothing due is not a start
     const another = !held && planLine(lines, state);
-    return h('div', { class: 'card today-card' },
+    return h('div', { class: `card today-card ${left.length ? '' : 'complete'}` },
       h('h2', {}, left.length ? 'Your training for today' : 'Done for today'),
       h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${size.name}.` : 'See you tomorrow. More is optional.'),
       weekStrip(days),
@@ -282,8 +286,11 @@ export function todayView(root, params, navigate) {
     const usable = PATH.filter((u) => lines.get(u.id).length);
     const started = usable.filter((u) => state[u.id]);
     const ahead = usable.filter((u) => !state[u.id]);
+    const day = dayCard(data, { reviewLog, lessonsDone, puzzleState });
+    if (!day) return; // a step of it has opened instead
+    if (day.matches('.complete') && firstTimeToday()) { celebrate(70); sound('perfect'); }
     clear(root).append(
-      dayCard(data, { reviewLog, lessonsDone, puzzleState }),
+      day,
       checkpointCard(waiting),
       gamesCard(gameStep({ games, mistakes, size: data.size, log: data.log }), mistakes, unfinished, synced),
       ongoingCard(ongoing),

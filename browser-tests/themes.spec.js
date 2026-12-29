@@ -97,6 +97,13 @@ for (const id of THEME_IDS) {
     await expect(button('Play through')).toBeVisible();
     await look('drill-page');
 
+    await page.locator('.mode').last().click();
+    await expect(page.locator('.challenge .line-ask b')).toBeVisible();
+    await look('challenge');
+    await button('Stop').click();
+    await expect(page.locator('.big-score')).toBeVisible();
+    await look('challenge-over');
+
     await app.tab('study');
     await expect(page.locator('.map-row').first()).toBeVisible();
     await look('map');

@@ -26,8 +26,9 @@ const surname = (name) => name.split(',')[0].trim();
 const sideName = (white) => (white ? 'White' : 'Black');
 
 // items: [{line, kind: 'learn' | 'review', until}], played one after the other. nextAfter(line)
-// gives the line to offer once a new one is learned: {line, place} or null.
-export function playLines(root, items, { back = '‹ Back', leave, nextAfter = async () => null, navigate, finished = '' }) {
+// gives the line to offer once a new one is learned: {line, place} or null; `onward` what comes after
+// all of them: {name, go} or null.
+export function playLines(root, items, { back = '‹ Back', leave, nextAfter = async () => null, onward = async () => null, navigate, finished = '' }) {
   let destroyed = false;
   let engineBusy = false;
   const timers = new Set();
@@ -314,23 +315,26 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => start(n + 1) }, !next ? 'Finish' : next.kind === 'learn' ? 'Now a new line' : 'Next line'));
       return;
     }
-    celebrate(screen, perfect ? 60 : 30);
+    celebrate(perfect ? 60 : 30);
     if (item.fresh) await logPlan('lines');
     await updatePath(line.unit, { paused: false });
-    const [next, game] = await Promise.all([nextAfter(line), gameOf(line)]);
-    if (!destroyed) learned(line, steps, finish, next, game);
+    const [next, game, then] = await Promise.all([nextAfter(line), gameOf(line), onward()]);
+    if (!destroyed) learned(line, steps, finish, next, game, then);
   }
 
-  function learned(line, steps, finish, next, game) {
+  function learned(line, steps, finish, next, game, then) {
     const final = steps.at(-1);
     const v = final.cp === null ? null : verdict(final.cp);
     place(steps, line.side, steps.length - 1, { shapes: final.shapes });
     clear(ask);
     say(finish('Line learned', v ? ` · ${v.text}` : ''), final.text ? line2('', final.text) : '',
-      game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, finish, next, game)) },
+      game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, finish, next, game, then)) },
         h('span', {}, game.whole ? 'Played in ' : `First ${count(Math.ceil(game.shared / 2), 'move')} in `, h('b', {}, `${game.white} – ${game.black}, ${game.year}`)), h('span', { class: 'chev' }, '›')) : '');
+    const another = (name, cls) => h('button', { class: `btn ${cls}`, onclick: () => { items.splice(n + 1, 0, { line: next.line, kind: 'learn' }); start(n + 1); } }, name);
+    // Today's training goes on with its next step; elsewhere you stay with the lines.
+    if (then) { clear(controls).append(h('button', { class: 'btn accent', onclick: then.go }, `Next: ${then.name}`), next ? another('Another line', '') : ''); return; }
     clear(controls).append(
-      next ? h('button', { class: 'btn accent', onclick: () => { items.splice(n + 1, 0, { line: next.line, kind: 'learn' }); start(n + 1); } }, `Next line (${next.place})`)
+      next ? another(`Next line (${next.place})`, 'accent')
         : h('button', { class: 'btn accent', onclick: () => leave() }, 'Done'),
       h('button', { class: 'btn', onclick: () => navigate('play', { opening: line.unit }) }, 'Try it in a game'));
   }
@@ -363,6 +367,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
 
   async function finishAll() {
     const days = activeDays(await getSetting('reviewLog', {}), await getSetting('planLog', {}));
+    const then = await onward();
     if (destroyed) return;
     const stat = (value, label) => h('div', {}, h('b', {}, String(value)), h('span', { class: 'muted' }, label));
     clear(ask);
@@ -372,7 +377,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     say(h('div', { class: 'finish' }, scoreRing(tally.right, tally.asked), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, finished || `${count(items.length, 'line')} played from memory`))),
       h('div', { class: 'finish-stats' }, stat(`${tally.right}/${tally.asked}`, 'first try'), stat(streak.best, 'in a row'), stat(streakDays(days), 'day streak')),
       weekStrip(days));
-    clear(controls).append(h('button', { class: 'btn accent', onclick: () => leave() }, 'Done'));
+    clear(controls).append(then ? h('button', { class: 'btn accent', onclick: then.go }, `Next: ${then.name}`) : '', h('button', { class: `btn ${then ? '' : 'accent'}`, onclick: () => leave() }, 'Done'));
   }
 
   start(0);

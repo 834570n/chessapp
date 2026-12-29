@@ -156,7 +156,8 @@ test('a new line from start to end', async ({ app }) => {
   for (let k = 0; k < 6; k++) await button('Forward').click();
   await app.check('master-game-later');
   await button('Back to the line').click();
-  await button(/^Next line/, false).click();
+  await expect(button('Next: Fundamentals')).toBeVisible();
+  await button('Another line').click();
   await expect(page.locator('.line-kicker')).toContainText('New line');
   await app.check('next-intro');
 });
@@ -195,6 +196,44 @@ test('a session of reviews ends with how it went', async ({ app }) => {
   await expect(page.getByRole('heading', { name: 'Session done' })).toBeVisible();
   await expect(page.locator('.finish-stats')).toContainText('9/9');
   await app.check('session-done');
+});
+
+test('a perfect run and a race against the clock', async ({ app }) => {
+  const { page, button } = app;
+  await app.open();
+  await app.tab('drill');
+  await expect(page.locator('.mode').first()).toBeDisabled();
+  await app.check('drill-locked');
+  await app.tab('today');
+  await button('Start').click();
+  await button('Start').click();
+  await app.asked();
+  await app.learned(FIRST_LINE);
+  await app.tab('drill');
+  await page.locator('.mode', { hasText: 'Perfect run' }).click();
+  const mine = lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0);
+  const play = async (m) => { await expect(page.locator('.line-ask')).toHaveText('Your move'); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); };
+  await expect(page.locator('.line-ask')).toHaveText('Your move');
+  await app.check('run-start');
+  for (const m of mine.slice(0, 4)) await play(m);
+  await app.check('run-going');
+  await expect(page.locator('.line-ask')).toHaveText('Your move');
+  await app.move('h2h3');
+  await expect(page.getByRole('heading', { name: 'New best!' })).toBeVisible();
+  await expect(page.locator('.big-score')).toHaveText('4');
+  await app.check('run-over');
+  await button('Done').click();
+  await expect(page.locator('.mode .best')).toContainText('4');
+  await app.check('drill-bests');
+  await page.locator('.mode', { hasText: 'Beat the clock' }).click();
+  for (const m of mine) await play(m); // to the end of the line, and into the next
+  await expect(page.locator('.line-ask')).toHaveText('Your move');
+  await app.move('h2h3');
+  await expect(page.locator('.line-ask')).toContainText('−3 seconds');
+  await app.check('race-miss');
+  await button('Stop').click();
+  await expect(page.locator('.big-score')).toHaveText('9');
+  await app.check('race-over');
 });
 
 // The longest texts of every kind of screen: the lines of one opening as you go through them.

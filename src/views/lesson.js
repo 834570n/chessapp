@@ -26,7 +26,8 @@ export function judge(step, san) {
   return { ok: false, text: known ? step.wrong[known] : `That isn’t the move this lesson is looking for. ${step.hint}` };
 }
 
-export function playLesson(root, lesson, { exit, open }) {
+// `onward`, if given, tells what comes after the lesson: {name, go} or null.
+export function playLesson(root, lesson, { exit, open, onward = async () => null }) {
   let i = 0;
   let destroyed = false;
   const timers = new Set();
@@ -110,13 +111,14 @@ export function playLesson(root, lesson, { exit, open }) {
   async function finish() {
     const done = { ...(await getSetting('lessonsDone', {})), [lesson.id]: Date.now() };
     await setSetting('lessonsDone', done);
+    const then = await onward();
     if (destroyed) return;
     [...dots.children].forEach((d) => { d.className = 'done'; });
     const after = nextLesson(done);
     sound('done');
-    celebrate(screen);
+    celebrate();
     clear(panel).append(h('h2', {}, 'Lesson finished'), h('p', {}, after ? `Next in the course: ${after.name}. ${after.summary}` : 'That was the whole course. You can repeat any lesson when you like.'));
-    clear(controls).append(h('button', { class: 'btn accent', onclick: exit }, 'Done'), after ? h('button', { class: 'btn', onclick: () => open(after) }, 'Next lesson') : '');
+    clear(controls).append(then ? h('button', { class: 'btn accent', onclick: then.go }, `Next: ${then.name}`) : h('button', { class: 'btn accent', onclick: exit }, 'Done'), after ? h('button', { class: 'btn', onclick: () => open(after) }, 'Next lesson') : '');
   }
 
   show();

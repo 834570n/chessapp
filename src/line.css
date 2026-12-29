@@ -25,4 +25,23 @@
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .line-screen .cg-wrap-outer, .line-screen.wordy .cg-wrap-outer { width: calc(100cqh - 36px); max-width: 55cqw; }
+  .line-screen.challenge .cg-wrap-outer { width: calc(100cqh - 72px); }
 }
+
+/* Perfect run and Beat the clock (views/challenge.js) */
+.challenge-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; line-height: 1.1; }
+.challenge-head .count { font-family: var(--f-head); font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums; min-width: 1ch; }
+.challenge-head .clock { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.challenge-head .clock.low { color: var(--bad); }
+.challenge .progress > div { transition: width .12s linear; }
+.big-score { font-family: var(--f-head); font-size: 46px; font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; margin-top: 10px; }
+.mode { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 14px 16px; text-align: left; font: inherit; color: var(--text); background: var(--panel2); border: 0; border-radius: min(var(--radius), 16px); cursor: pointer; }
+.mode b { font-size: 16px; } .mode small { grid-column: 1; font-size: 13px; line-height: 1.35; color: var(--text); }
+.mode .best { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; font-size: 12px; }
+.mode .best b { font-family: var(--f-head); font-size: 25px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mode:disabled { cursor: default; }
+
+/* The four numbers on the Drill page: one row, also on a phone. */
+.stats.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 560px; }
+.stats.four .stat { min-width: 0; padding: 8px 10px; }

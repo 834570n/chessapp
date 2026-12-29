@@ -158,6 +158,10 @@ The published page carries a Content-Security-Policy, set in `vite.config.js`: t
 
 `src/feel.js` answers what you do: sounds (made in the browser, no files; Settings > **Sound** turns them off), a pulse on the square you played to, a count of right answers in a row, the score ring and week strip at the end of a session, and pages that slide in. Nothing moves when the device asks for reduced motion.
 
+## One flow, and challenges
+
+Each finished step of the day offers the next one (`src/nextStep.js`), so a session runs from reviews to puzzles without going back to Today. The Drill page has two challenges on lines you know (`src/challenge.js`): **Perfect run** ends at the first mistake, **Beat the clock** gives a minute that grows with every finished line. Mistakes there come back sooner in reviews; the best scores are synced.
+
 ## Themes
 
 Settings (top right) > **Theme** has eight looks: Punk poster (the default), Neon grid, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.

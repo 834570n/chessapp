@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_THEME, THEMES, applyTheme, chooseTheme, currentTheme, pieceImage } from '../src/themes/index.js';
 import { THEME_IDS } from '../src/themes/ids.js';
 
 const read = (path) => readFileSync(path, 'utf8');
+const all = readdirSync('src/themes').filter((f) => f.endsWith('.css')).map((f) => read(`src/themes/${f}`)).join('\n'); // some share a file
 // The variables set in the block that starts with this selector.
 function variables(css, selector) {
   const at = css.indexOf(`${selector} {`);
@@ -22,7 +23,7 @@ describe('themes', () => {
   // The previews in Settings show every theme inside another one, so a missing variable would leak in.
   it.each(THEME_IDS.filter((id) => id !== 'classic'))('%s sets every variable that Classic sets', (id) => {
     const classic = variables(read('src/style.css'), ':root, [data-theme="classic"]');
-    const own = variables(read(`src/themes/${id}.css`), `[data-theme="${id}"]`);
+    const own = variables(all, `[data-theme="${id}"]`);
     expect(classic.size).toBeGreaterThan(20);
     expect([...classic].filter((v) => !own.has(v))).toEqual([]);
   });
