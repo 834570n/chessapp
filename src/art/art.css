@@ -25,7 +25,7 @@
   :is([data-theme="blocks"], [data-theme="cafe"], [data-theme="ronin"], [data-theme="lake"], [data-theme="yard"], [data-theme="handheld"]) :is(.art-today, .art-done) { width: 152px; right: 20px; }
 }
 /* A friend at the end of a session. It takes the room that is left, and steps aside when there is none. */
-.play-text > .art { flex: 0 1 132px; min-height: 0; align-self: center; margin-top: 4px; container-type: size; width: 160px; overflow: visible; }
+.play-text > .art { flex: 0 1 132px; min-height: 0; align-self: center; container-type: size; width: 160px; overflow: visible; }
 .play-text > .art > * { transition: none; }
 @container (max-height: 60px) { .play-text > .art > * { visibility: hidden; } }
 .play-text:has(> .art) > :not(.art) { flex-shrink: 0; }

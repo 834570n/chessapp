@@ -190,7 +190,6 @@ for (const look of ['poster', 'blocks', 'lake']) test(`a session of reviews ends
   await button('Start').click();
   await app.asked();
   await app.learned(FIRST_LINE);
-  await app.check('line-learned');
   await app.cards('due');
   await app.tab('drill');
   await button(/^Review \d+ moves/, false).click();

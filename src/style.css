@@ -605,3 +605,4 @@ main a[target] { color: var(--accent2); }
 .synced-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .own-bar { flex-wrap: nowrap; }
 .own-bar > .muted { flex: 1; min-width: 0; }
+.btn[data-back] { flex: none; white-space: nowrap; }
