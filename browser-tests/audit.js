@@ -15,8 +15,10 @@ export function audit() {
   const top = window.scrollY === 0;
   const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
 
-  if (document.documentElement.scrollWidth > innerWidth + 1) {
-    const wide = [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).pop();
+  // A phone zooms out when a page is too wide, and innerWidth grows with it: screen.width does not.
+  const across = Math.min(innerWidth, screen.width);
+  if (document.documentElement.scrollWidth > across + 1) {
+    const wide = [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > across + 1).pop();
     found.add(`the page is wider than the screen (${wide ? name(wide) : '?'})`);
   }
 

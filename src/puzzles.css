@@ -2,12 +2,6 @@
 .puzzle-ask { margin: 2px 0; font-size: 17px; }
 .drill-feedback p { margin: 0; }
 
-.day-steps { margin: 8px 0 4px; }
-.day-step { width: 100%; color: var(--text); font: inherit; text-align: left; margin-top: 6px; }
-.day-step .row-main { display: flex; flex-direction: column; }
-.today-card .day-step { background: none; color: var(--hero-text); border-color: color-mix(in srgb, var(--hero-text) 35%, transparent); }
-.today-card .day-step .row-sub, .today-card .day-step .chev { color: color-mix(in srgb, var(--hero-text) 92%, transparent); }
-.today-card .day-step .lesson-num { background: none; border: 1.5px solid currentColor; color: inherit; }
 .plan-list { margin: 8px 0; padding-left: 22px; line-height: 1.5; }
 .plan-list li { margin: 4px 0; }
 .plan-stage { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid transparent; border-radius: var(--radius); }

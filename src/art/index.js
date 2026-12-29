@@ -10,9 +10,14 @@ export function picture(place, cls = '') {
   return html ? h('div', { class: `art art-${place} ${cls}`, 'aria-hidden': 'true', html }) : '';
 }
 
-// The signs of the steps of a training day; the looks with artwork show them on coloured tiles.
+// The signs on Today: the steps of a training day, and the lines under them.
 const sign = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 export const STEP_SIGNS = {
+  check: sign('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
+  games: sign('<path d="M12 4a3.200 3.200 0 0 1 1.900 5.800C14.200 12.500 15 14.500 16.500 16.500h-9C9 14.500 9.800 12.500 10.100 9.800A3.200 3.200 0 0 1 12 4ZM6 20h12"/>'),
+  report: sign('<path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/>'),
+  mail: sign('<rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>'),
+  plan: sign('<path d="M5 20V4M5 5h12l-2.500 4L17 13H5"/>'),
   reviews: sign('<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>'),
   line: sign('<circle cx="5.5" cy="12" r="2.3"/><circle cx="18.5" cy="5.5" r="2.3"/><circle cx="18.5" cy="18.5" r="2.3"/><path d="M7.8 12h3.4c3 0 2-6.5 5-6.500M11.2 12c3 0 2 6.5 5 6.5"/>'),
   lesson: sign('<path d="M12 6.500C10 4.8 7 4.5 3.5 4.800V18.500C7 18.2 10 18.5 12 20.200C14 18.5 17 18.2 20.5 18.500V4.800C17 4.5 14 4.8 12 6.500ZV20"/>'),

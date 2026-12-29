@@ -74,6 +74,8 @@ export const test = base.extend({
     const app = {
       page,
       button,
+      // One of the short lines on Today, by its title.
+      row: (title) => page.locator('.also-row', { hasText: title }),
       // The first start fills the database, which takes a busy test machine a few seconds.
       open: async () => { await page.goto('./'); await expect(page.locator('.today-card')).toBeVisible({ timeout: 20000 }); },
       tab: (id) => page.locator(`#tabs [data-tab=${id}]`).click(),

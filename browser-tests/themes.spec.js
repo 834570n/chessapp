@@ -20,7 +20,7 @@ for (const id of THEME_IDS) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', id);
     await look('settings');
     await app.tab('today');
-    await expect(page.locator('.week-card')).toBeVisible();
+    await expect(page.locator('.also-games')).toBeVisible();
     await look('first-day');
     await app.put('games', [[null, reviewedGame('g')]]);
     const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
@@ -29,11 +29,11 @@ for (const id of THEME_IDS) {
     await app.put('settings', [['reviewLog', { [yesterday]: 12, [lastWeek]: 12 }], ['ongoingGames', ongoing]]);
     await page.goto('about:blank');
     await page.goto('./');
-    await expect(page.locator('.week-card')).toBeVisible();
+    await expect(page.locator('.also-games')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', id);
     await look('today');
 
-    await button('My plan').click();
+    await app.row('My plan').click();
     await expect(page.getByRole('heading', { name: 'My plan' })).toBeVisible();
     await look('plan');
     await button('Weekly checkpoint').click();
@@ -49,11 +49,12 @@ for (const id of THEME_IDS) {
     await expect(page.locator('.drill-feedback .ok, .btn.accent').first()).toBeVisible();
     await look('puzzle-right');
     await app.tab('today');
-    await page.locator('.day-step', { hasText: 'Fundamentals' }).click();
+    await page.locator('.day-step', { hasText: 'Lesson' }).click();
     await look('lesson');
     for (let i = 0; i < 6 && !(await page.locator('.btn.option').count()) && await button('Next').count(); i++) await button('Next').click();
     await look('lesson-question');
     await app.tab('today');
+    await app.row('My plan').click();
     await page.locator('.path-row').first().click();
     await expect(page.locator('.opening-lines .path-row').first()).toBeVisible();
     await look('opening');
@@ -72,6 +73,7 @@ for (const id of THEME_IDS) {
     const known = 'Fried Liver: the king steps back, 7...Ke8'; // your lines fork at its fourth move
     const all = lineMoves(known).filter((_, i) => i % 2 === 0);
     await app.learned(known);
+    await app.row('My plan').click();
     await page.locator('.path-row').first().click();
     await page.locator('.opening-lines .path-row', { hasText: known }).click();
     await button('From memory').click();
@@ -184,7 +186,7 @@ for (const id of THEME_IDS) {
     await app.tab('library');
     await expect(page.locator('.row').first()).toBeVisible();
     await look('library');
-    await app.tab('today');
+    await app.tab('drill');
     await button('Play the app').click();
     await expect(page.locator('.btn.big')).toBeVisible();
     await look('game-setup');
