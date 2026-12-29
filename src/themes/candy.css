@@ -50,3 +50,4 @@
 [data-theme="candy"] .guide-legend .green { box-shadow: 0 0 0 2px #fff; }
 [data-theme="candy"] .card :is(.input, .select) { background: var(--panel2); }
 [data-theme="candy"] .today-card h2 + .today-parts { margin-top: 14px; }
+[data-theme="candy"] .map-groups + .pad { margin-top: 0; }

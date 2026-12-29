@@ -27,6 +27,6 @@
   & .progress { height: 14px; border-radius: 0; border: 3px solid var(--ink); background: none; } & .progress > div { border-radius: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 6px, #0000 0 8px); } & .line-progress { height: 12px; } & .line-eval { border-radius: 0; font-size: 15px; }
   & .row.slim:not(.day-step) { background: none; box-shadow: none; border: 0; border-top: 3px dotted #5c6647; padding: 11px 0; } & :is(.badge, .sbadge, .run, .ex-tag, .panel-tabs, .panel-tab, .mv, .lesson-num, .cg-wrap-outer, .mini-board, .guide-diagram, .plan-board) { border-radius: 0; } & .badge, & .sbadge { font-size: 16px; line-height: 1.1; border: 2px solid var(--ink); background: none; color: var(--ink); }
   & .cg-wrap-outer { box-shadow: 0 0 0 3px var(--ink); } & .panel-tabs { border: 3px solid var(--ink); } & .panel-tab { font-size: 19px; } & .panel-tab.active { background: var(--ink); color: #d3dab6; }
-  & #tabs { background: #b4bc97; border-top: 3px solid var(--ink); } & #tabs button { color: #353c27; font-size: 16.5px; line-height: 1; } & #tabs button.active { background: var(--ink); color: #d3dab6; }
+  & #tabs { background: #b4bc97; border-top: 3px solid var(--ink); padding-bottom: 0; } & #tabs button { color: #353c27; font-size: 16.5px; line-height: 1; padding-bottom: calc(10px + var(--safe-b)); } & #tabs button.active { background: var(--ink); color: #d3dab6; }
 }
 [data-theme="handheld"] .book .bk-mv:not(.on):hover { background: #8f9a70; color: var(--ink); }

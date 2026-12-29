@@ -181,13 +181,16 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
   await expect(page.locator('.line-kicker')).toContainText('New line');
 });
 
-test('a session of reviews ends with how it went', async ({ app }) => {
+// In the looks with artwork a character stands at the end of a session, where the screen is fullest.
+for (const look of ['poster', 'blocks', 'lake']) test(`a session of reviews ends with how it went, in ${look}`, async ({ app }) => {
   const { page, button } = app;
+  await page.addInitScript((id) => localStorage.setItem('theme', id), look);
   await app.open();
   await button('Start').click();
   await button('Start').click();
   await app.asked();
   await app.learned(FIRST_LINE);
+  await app.check('line-learned');
   await app.cards('due');
   await app.tab('drill');
   await button(/^Review \d+ moves/, false).click();

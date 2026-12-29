@@ -35,3 +35,4 @@
 [data-theme="pixel"] .ico { shape-rendering: crispEdges; }
 @media (min-width: 900px) { [data-theme="pixel"] #tabs#tabs button { font-size: 20px; } }
 [data-theme="pixel"] .today-card h2 + .today-parts { margin-top: 14px; }
+[data-theme="pixel"] .map-groups + .pad { margin-top: 0; }
