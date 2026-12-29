@@ -1,0 +1,59 @@
+@font-face { font-family: Menu; src: url(@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-wght-normal.woff2); font-weight: 1 1000; font-display: swap; }
+@font-face { font-family: Till; src: url(@fontsource-variable/spline-sans-mono/files/spline-sans-mono-latin-wght-normal.woff2); font-weight: 300 700; font-display: swap; }
+/* Corner cafe: whole cards of warm colour on charcoal, capitals like a menu board, white pills. */
+[data-theme="cafe"] {
+  --sage: #c4d3c9; --coral: #f2614d; --iris: #7f7bf5; --butter: #f6c95c; --ice: #aee4ee; --ink: #191817;
+  --bg: #1f1e1d; --panel: #2f2d2b; --panel2: #403d3a; --line: #4a4643; --line2: #7a746e; --text: #faf4e8; --soft: #e6dfd2; --muted: #b9b1a5;
+  --accent: #f2614d; --on-accent: #1a0c08; --accent2: #f6c95c; --ok: #a6dcb8; --bad: #ff9d8e; --warn: #f6c95c; --blue: #aee4ee;
+  --tint: #4b3b2a; --note: #38352f; --note-line: #4a4643; --radius: 24px; --graph-w: #f4ead7; --graph-b: #191817;
+  --hero: #c4d3c9; --hero-text: #191817; --hero-btn: #f2614d; --focus: var(--panel); --strip: #1f1e1d;
+  --sq-l: #f4ead7; --sq-d: #85a596; --sq-last: rgba(246, 201, 92, .72); --sq-sel: rgba(242, 97, 77, .55); --sq-text: #191817;
+  --ar: #e23d26; --ar-b: #3d37d6; --ar-r: #a3122e; --ar-y: #c47a00; --tab-on: #aee4ee; --tab-ink: #191817; --f-body: Menu; --f-head: Menu;
+  --tab-rise: 10px;
+  color-scheme: dark;
+}
+[data-theme="cafe"] {
+  & body { font-size: 16.5px; line-height: 1.36; }
+  & #top { background: var(--bg); border: 0; }
+  & .brand { font-size: 23px; font-weight: 800; text-transform: uppercase; letter-spacing: .2px; } & .brand .mane { fill: var(--coral); }
+  & #gear { background: #faf4e8; color: #191817; border-radius: 50%; }
+  & :is(h2, h3, .fc-name, .mg-name) { font-weight: 750; text-transform: uppercase; letter-spacing: 0; line-height: 1; text-wrap: balance; }
+  & .card h2 { font-size: 24px; margin-bottom: 8px; } & .section-head h2 { font-size: 38px; } & h3 { font-size: 20px; } & .focus-card .fc-name { font-size: 26px; }
+  & :is(.card, .focus-card, .map-group, .explorer, .tree, .coach-card, .guide-note, .engine-panel, .edit-bar, .row, .bk-card, .bk-table-box, .comment, .sub-chip) { border: 0; }
+  & .card { padding: 18px; } & :is(.row-sub, .streak, .stat span, .fc-side, .fc-moves, .moves-line, .week, .badge, .sbadge, .play-title, .crumbs) { font-family: Till; letter-spacing: -.02em; } & .row-sub { font-size: 12.5px; } & .badge, & .sbadge { font-size: 11.5px; }
+  & .row-title { font-size: 17px; font-weight: 650; line-height: 1.2; }
+  /* On a block of colour the lettering is ink, and what lies on it is a lighter shade of the block. */
+  & :is(.today-card, .week-card, .checkpoint-card, .ongoing-card, .focus-card, .mode, .stat) { --text: #191817; --soft: #191817; --muted: #2f2b27; --accent2: #191817; --ok: #191817; --bad: #191817; --warn: #191817; --line: #19181733; --panel2: color-mix(in srgb, var(--block), #fff 42%); --accent: #191817; --on-accent: #faf4e8; background: var(--block); color: var(--text); }
+  & .week-card { --block: #8f8bfa; } & .checkpoint-card { --block: var(--butter); } & .ongoing-card { --block: var(--ice); }
+  & .focus-card:nth-child(4n + 1) { --block: #f47a68; } & .focus-card:nth-child(4n + 2) { --block: var(--butter); } & .focus-card:nth-child(4n + 3) { --block: #9d99fb; } & .focus-card:nth-child(4n) { --block: var(--sage); }
+  & .stat:nth-child(4n + 1) { --block: var(--butter); } & .stat:nth-child(4n + 2) { --block: #9d99fb; } & .stat:nth-child(4n + 3) { --block: #f47a68; } & .stat:nth-child(4n) { --block: var(--sage); }
+  & .stat { border-radius: 16px; } & .stat b { font-size: 26px; font-weight: 750; line-height: 1; }
+  & .mode { border-radius: 20px; } & .mode:nth-child(1) { --block: #f47a68; } & .mode:nth-child(2) { --block: var(--ice); } & .mode b { font-size: 21px; font-weight: 750; text-transform: uppercase; line-height: 1.1; } & .mode small { font-size: 15px; } & .mode:disabled { filter: saturate(.5); }
+  & .focus-card { border-radius: 26px; padding: 18px; }
+  & .today-card { --block: var(--sage); border-radius: 30px; padding: 15px 8px 8px; }
+  & .today-card > :not(.art, .day-steps, .btnrow) { margin-inline: 12px; }
+  & .today-card h2 { font-size: clamp(32px, 9.4vw, 50px); font-weight: 800; line-height: .88; margin-bottom: 10px; }
+  & .today-card .streak { font-size: 13px; color: #191817; } & .week { font-size: 11px; } & .today-card .week { margin-top: 16px; margin-bottom: 12px; }
+  & .today-card .week i { border-color: #1918174d; } & .today-card .week .on i { background: #191817; border-color: #191817; color: var(--butter); } & .today-card .week .now:not(.on) i { border-color: var(--coral); background: #fff8; }
+  /* The steps lie on a dark tray at the bottom of the block, with the button. */
+  & .today-card .day-steps { background: #1f1e1d; border-radius: 24px 24px 0 0; padding: 6px 12px 0; margin: 0; }
+  & .today-card .btnrow { background: #1f1e1d; border-radius: 0 0 24px 24px; padding: 12px; margin: 0; }
+  & .today-card .day-step { border: 0; background: none; padding: 8px 2px; margin: 0; color: #faf4e8; --hero-text: #faf4e8; --muted: #b9b1a5; } & .day-step + .day-step { border-top: 1px solid #ffffff1a !important; border-radius: 0; }
+  & .step-tile { border-radius: 50%; color: #191817; width: 42px; height: 42px; } & .step-reviews { background: var(--ice); } & .step-line { background: #f47a68; } & .step-lesson { background: var(--butter); } & .step-vision { background: #cfe0d4; } & .step-puzzles { background: #9d99fb; }
+  & .today-card .day-step .lesson-num.done { background: var(--sage); color: #191817; border: 0; }
+  & .today-card .btn { flex: 1; justify-content: center; background: #403d3a; color: #faf4e8; } & .today-card .btn.accent { background: var(--coral); color: #1a0c08; border: 0; }
+  & .btn { border: 0; border-radius: 99px; font-weight: 700; font-size: 16px; padding: 9px 18px; min-height: 42px; background: #faf4e8; color: #191817; } & .btn.accent { background: var(--accent); color: var(--on-accent); }
+  & .btn[data-back] { white-space: nowrap; flex: none; } & .btn.small { font-size: 15px; padding: 7px 14px; min-height: 38px; } & .btn.icon { padding: 7px 11px; } & .btn.option { border-radius: 18px; } & .btn.big { font-size: 24px; font-weight: 800; text-transform: uppercase; padding: 13px 34px; }
+  & .btn.on { background: var(--ice); color: #191817; } & .btn:active { transform: scale(.96); }
+  & .play-controls .btn:not(.accent) { background: #403d3a; color: #faf4e8; } & .levels .btn { background: var(--panel2); color: var(--text); --muted: #cfc7ba; } & .levels .btn.chosen { background: var(--butter); color: #191817; --muted: #3a3220; }
+  & .chip { border: 0; background: var(--panel2); color: var(--text); font-weight: 650; font-size: 15px; padding: 8px 14px; } & .chip.active { background: #faf4e8; color: #191817; }
+  & :is(.input, .select, textarea) { border: 0; border-radius: 99px; padding: 11px 18px; background: var(--panel2); } & textarea { border-radius: 18px; } & .map-search .input { background: #faf4e8; color: #191817; } & .map-search .input::placeholder { color: #5f584f; }
+  & .progress { height: 10px; border-radius: 99px; } & .progress > div { border-radius: 99px; background: var(--coral); } & :is(.week-card, .focus-card) .progress { background: #ffffff66; } & :is(.week-card, .focus-card) .progress > div { background: #191817; }
+  & .line-eval { border-radius: 99px; }
+  & .row.slim:not(.day-step) { background: none; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0; }
+  & .badge, & .sbadge { border: 0; } & .run { background: var(--butter); color: #191817; }
+  & .cg-wrap-outer, & :is(.mini-board, .guide-diagram, .plan-board) { border-radius: 14px; overflow: hidden; }
+  & .panel-tabs { border: 0; border-radius: 99px; background: var(--panel); } & .panel-tab { border-radius: 99px; font-weight: 650; } & .panel-tab.active { background: #faf4e8; color: #191817; }
+  & #tabs { background: #2f2d2b; border: 0; border-radius: 24px 24px 0 0; padding-inline: 8px; } & #tabs button { font-size: 12.5px; font-weight: 600; padding: 8px 0 9px; } & #tabs .ico { padding: 5px 0; width: 48px; box-sizing: content-box; border-radius: 13px; }
+  & #tabs button.active { color: var(--text); } & #tabs button.active .ico { background: var(--ice); color: #191817; }
+}

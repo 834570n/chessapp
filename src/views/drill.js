@@ -1,6 +1,7 @@
 // Drill tab: review what is due and learn new lines, for any opening. Both are played as whole
 // lines (line.js). Trouble spots are drilled one position at a time, and "Play through a chapter"
 // goes through every line of one chapter.
+import { picture } from '../art/index.js';
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { h, clear, toast, remeasureOnTouch } from '../ui.js';
@@ -263,7 +264,7 @@ export function drillView(root, params, navigate) {
       const { right, passed, chained } = session;
       sound(right === passed ? 'perfect' : 'done');
       clear(info).append(h('div', { class: 'finish' }, scoreRing(right, passed), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, `${right} of ${passed} first try${chained ? `; ${chained} played on along their line` : ''}`))),
-        h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`));
+        h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`), picture(right ? 'cheer' : 'idle'));
       clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, 'Back'));
     };
 

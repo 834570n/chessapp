@@ -19,6 +19,7 @@ import { playLesson } from './lesson.js';
 import { richText } from '../glossary.js';
 import { firstTimeToday, nextStep } from '../nextStep.js';
 import { celebrate, sound, weekStrip } from '../feel.js';
+import { STEP_SIGNS, picture } from '../art/index.js';
 import '../puzzles.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -82,18 +83,20 @@ export function todayView(root, params, navigate) {
       },
       lesson: { name: 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}: ${lesson.name}` : '', done: 'Lesson finished' },
       puzzles: { name: 'Puzzles', go: puzzles, text: solved ? `${solved} of ${size.puzzles} done` : `${size.puzzles} puzzles at your level (${puzzleState.rating})`, done: `${count(solved, 'puzzle')} done` },
-      vision: { name: 'Visualization', go: () => navigate('vision', { today: true, back: 'today', onward: true }), text: `Five minutes without the board: ${levelText(vision, 'follow')}`, done: 'Set finished' },
+      vision: { name: 'Visualization', go: () => navigate('vision', { today: true, back: 'today', onward: true }), text: `No board: ${levelText(vision, 'follow')}`, done: 'Set finished' },
     };
     if (go) { const step = left.find((s) => s.id === go); go = null; if (step) { parts[step.id].go(); return null; } }
     const started = steps.some((s) => s.done && s.id !== 'reviews') || reviewed || solved; // nothing due is not a start
     const another = !held && planLine(lines, state);
     return h('div', { class: `card today-card ${left.length ? '' : 'complete'}` },
+      picture(left.length ? 'today' : 'done'),
       h('h2', {}, left.length ? 'Your training for today' : 'Done for today'),
-      h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${size.name}${data.vision ? ', and 5 for visualization' : ''}.` : 'See you tomorrow. More is optional.'),
+      h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${parseInt(size.name, 10) + (data.vision ? 5 : 0)} minutes.` : 'See you tomorrow. More is optional.'),
       weekStrip(days),
       h('div', { class: 'day-steps' }, ...steps.map((s, i) => {
         const p = parts[s.id];
         return h('button', { class: `row slim day-step ${s.done ? 'done' : ''}`, onclick: s.id === 'lesson' && s.done ? showCourse : p.go },
+          h('span', { class: `step-tile step-${s.id}`, 'aria-hidden': 'true', html: STEP_SIGNS[s.id] }),
           h('span', { class: `lesson-num ${s.done ? 'done' : ''}`, 'aria-label': s.done ? 'Done' : '' }, s.done ? '✓' : String(i + 1)),
           h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, p.name), h('span', { class: 'row-sub' }, s.done ? p.done : p.text)),
           h('span', { class: 'chev' }, '›'));

@@ -30,7 +30,7 @@ export function guideRow(title, sub, onclick) {
 
 // open(guide) shows a guide; play(guide, line) starts one line.
 export function guideList(guides, { open, play }) {
-  const search = h('input', { class: 'input', type: 'search', placeholder: 'Opening or variation (Panov, Lasker)', 'aria-label': 'Search the guides' });
+  const search = h('input', { class: 'input', type: 'search', placeholder: 'Opening (Panov, Lasker)', 'aria-label': 'Search the guides' });
   const list = h('div', { class: 'guide-cards' });
   const render = () => {
     const words = search.value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);

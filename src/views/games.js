@@ -1,4 +1,5 @@
 // My Games tab: Chess.com sync, per-game deviation + engine review, and the "where I go wrong" report.
+import { picture } from '../art/index.js';
 import { h, clear, toast, fmtDate } from '../ui.js';
 import { allGames, getGame, getSetting, setSetting } from '../db.js';
 import { syncGames } from '../syncGames.js';
@@ -66,7 +67,7 @@ export function gamesView(root, params, navigate) {
     const games = await allGames();
     const seen = await seenKeys();
     if (stale()) return;
-    if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
+    if (!games.length) { root.append(h('div', { class: 'empty' }, picture('idle'), 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
     const mistakes = await mistakesCard(games);
     if (stale()) return;
     root.append(mistakes);

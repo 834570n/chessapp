@@ -260,7 +260,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .focus-card .btnrow { margin-top: 6px; }
 .map-search { margin-bottom: 10px; }
 .map-groups { display: flex; flex-direction: column; gap: 10px; }
-.map-groups + .pad { margin-top: 0; }
+.map-groups + .pad { margin-top: 5px; }
 .map-group { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 6px 6px; }
 .map-group summary { display: flex; align-items: baseline; gap: 8px; padding: 8px 6px; cursor: pointer; list-style: none; }
 .map-group summary::-webkit-details-marker { display: none; }
@@ -348,7 +348,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: pointer; font: inherit; font-size: 13px; color: var(--text); }
 .also-in { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: -2px 0 8px; }
 .also-in.hidden { display: none; }
-.also-chip { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font-size: 12.5px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.also-chip { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 13px; padding: 2px 10px; font-size: 12.5px; cursor: pointer; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 .also-chip.transposed { border-color: color-mix(in srgb, var(--blue) 40%, var(--panel)); }
 .also-chip.more { color: var(--muted); }
 
@@ -529,6 +529,9 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 @media (max-height: 500px) and (orientation: landscape) {
   .play-screen { flex-direction: row; align-items: stretch; }
   .play-screen .cg-wrap-outer, .play-screen.wordy .cg-wrap-outer { width: 100cqh; max-width: 55cqw; }
+  main:has(.play-screen) .toolbar .btn { min-height: 34px; padding-top: 4px; padding-bottom: 4px; }
+  .lesson-panel.play-text { font-size: 14px; line-height: 1.35; }
+  .play-text .btn.option.btn { min-height: 34px; padding: 5px 10px; line-height: 1.25; } .lesson-panel .options { gap: 5px; }
 }
 
 /* Set up a position */
@@ -605,3 +608,4 @@ main a[target] { color: var(--accent2); }
 .synced-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .own-bar { flex-wrap: nowrap; }
 .own-bar > .muted { flex: 1; min-width: 0; }
+.btn[data-back] { flex: none; white-space: nowrap; }

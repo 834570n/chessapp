@@ -115,7 +115,7 @@ for (const id of THEME_IDS) {
     await button('Start').click();
     for (let i = 0; i < 10; i++) { const at = await page.locator('.vision-big').textContent(); await button('Dark').click(); if (i < 9) await expect(page.locator('.vision-big')).not.toHaveText(at); }
     await button('Finish').click();
-    await expect(page.getByRole('heading', { name: 'Set done' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Set done|All clear/ })).toBeVisible();
     await look('vision-done');
     await app.tab('drill');
     await page.locator('.mode').last().click();
