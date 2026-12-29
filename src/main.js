@@ -12,6 +12,7 @@ import { syncSrsFromChapters } from './srs.js';
 import { todayView } from './views/today.js';
 import { studyView } from './views/study.js';
 import { practiceView } from './views/practice.js';
+import { challengeView } from './views/challenge.js';
 import { mistakesView } from './views/mistakes.js';
 import { puzzlesView } from './views/puzzles.js';
 import { drillView } from './views/drill.js';
@@ -37,6 +38,7 @@ const TABS = [
   { id: 'settings', label: 'Settings', view: settingsView, hidden: true },
   { id: 'play', view: practiceView, hidden: true, under: 'today' },
   { id: 'puzzles', view: puzzlesView, hidden: true, under: 'drill' },
+  { id: 'challenge', view: challengeView, hidden: true, under: 'drill' },
   { id: 'mistakes', view: mistakesView, hidden: true, under: 'games' },
 ];
 

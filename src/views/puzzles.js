@@ -8,6 +8,7 @@ import { getSetting } from '../db.js';
 import { PATH, loadPath, unit as unitById } from '../path.js';
 import { STAGES, loadSize, logPlan } from '../plan.js';
 import { THEMES, dueCards, loadPuzzles, loadState, mainTheme, pickPuzzles, savePuzzle, solver } from '../puzzles.js';
+import { nextStep } from '../nextStep.js';
 import { engine } from '../engine.js';
 import { whyWrong } from '../why.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
@@ -93,16 +94,17 @@ export function puzzlesView(root, params, navigate) {
 
     const finish = async () => {
       const after = (await loadState()).rating;
+      const then = params.onward ? await nextStep() : null;
       if (destroyed) return;
       working = false;
       place.textContent = '';
       const change = after - before;
       sound(right === total ? 'perfect' : 'done');
-      if (right === total) celebrate(root.querySelector('.play-screen'));
+      if (right === total) celebrate();
       clear(info).append(h('div', { class: 'finish' }, scoreRing(right, total), h('div', {}, h('h2', {}, right === total ? 'All of them!' : 'Set done'), h('p', { class: 'muted' }, `${right} of ${total} solved at the first try`))),
         h('p', {}, `Your puzzle rating is ${after}${change ? ` (${change > 0 ? '+' : '−'}${Math.abs(change)})` : ''}.`),
         right < total ? h('p', { class: 'muted' }, 'The ones you missed come back in the next days.') : '');
-      clear(controls).append(h('button', { class: 'btn accent', onclick: () => { stop(); quit(); } }, 'Done'), h('button', { class: 'btn', onclick: () => session(only) }, 'More'));
+      clear(controls).append(then ? h('button', { class: 'btn accent', onclick: () => navigate('today', { go: then.id }) }, `Next: ${then.name}`) : h('button', { class: 'btn accent', onclick: () => { stop(); quit(); } }, 'Done'), h('button', { class: 'btn', onclick: () => session(only) }, 'More'));
     };
 
     const present = (at) => {
