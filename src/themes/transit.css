@@ -17,15 +17,15 @@
 [data-theme="transit"] :is(h2, h3, .fc-name) { font-weight: 800; letter-spacing: -.4px; }
 [data-theme="transit"] .card h2 { font-size: 21px; }
 /* Today is a line: every card a stop, the next session the big interchange */
-[data-theme="transit"] main > .card { --c: var(--l1); position: relative; margin-left: 30px; }
-[data-theme="transit"] main > .card:nth-child(2) { --c: var(--l2); } [data-theme="transit"] main > .card:nth-child(3) { --c: var(--l3); } [data-theme="transit"] main > .card:nth-child(4) { --c: var(--l4); } [data-theme="transit"] main > .card:nth-child(n+5) { --c: var(--l5); }
-[data-theme="transit"] main > .card::before { content: ''; position: absolute; left: -23px; width: 8px; top: 0; bottom: -12px; background: var(--c); }
-[data-theme="transit"] main > .card:first-child::before { top: 24px; } [data-theme="transit"] main > .card:last-child::before { bottom: 0; }
-[data-theme="transit"] main > .card::after { content: ''; position: absolute; left: -29px; top: 15px; width: 20px; height: 20px; box-sizing: border-box; border: 5px solid var(--text); border-radius: 50%; background: #fff; }
-[data-theme="transit"] main > .card .btn.accent { background: var(--c); border-color: var(--c); }
+[data-theme="transit"] :is(main, .today) > .card { --c: var(--l1); position: relative; margin-left: 30px; }
+[data-theme="transit"] :is(main, .today) > .card:nth-child(2) { --c: var(--l2); } [data-theme="transit"] :is(main, .today) > .card:nth-child(3) { --c: var(--l3); } [data-theme="transit"] :is(main, .today) > .card:nth-child(4) { --c: var(--l4); } [data-theme="transit"] :is(main, .today) > .card:nth-child(n+5) { --c: var(--l5); }
+[data-theme="transit"] :is(main, .today) > .card::before { content: ''; position: absolute; left: -23px; width: 8px; top: 0; bottom: -12px; background: var(--c); }
+[data-theme="transit"] :is(main, .today) > .card:first-child::before { top: 24px; } [data-theme="transit"] :is(main, .today) > .card:last-child::before { bottom: 0; }
+[data-theme="transit"] :is(main, .today) > .card::after { content: ''; position: absolute; left: -29px; top: 15px; width: 20px; height: 20px; box-sizing: border-box; border: 5px solid var(--text); border-radius: 50%; background: #fff; }
+[data-theme="transit"] :is(main, .today) > .card .btn.accent { background: var(--c); border-color: var(--c); }
 [data-theme="transit"] .today-card { background: var(--l1); color: #fff; } [data-theme="transit"] .today-card h2 { font-size: 34px; line-height: 1; letter-spacing: -1.2px; }
 [data-theme="transit"] .today-card :is(.muted, .streak) { color: #e0e8ff; } [data-theme="transit"] .today-card .streak { font-weight: 700; color: #ffe680; }
-[data-theme="transit"] main > .today-card .btn.accent { background: #ffc400; color: var(--text); border: 0; }
+[data-theme="transit"] :is(main, .today) > .today-card .btn.accent { background: #ffc400; color: var(--text); border: 0; }
 [data-theme="transit"] .btn { border-radius: 99px; border: 0; font-weight: 700; padding: 10px 17px; } [data-theme="transit"] .btn.small { padding: 8px 14px; } [data-theme="transit"] .btn.big { font-size: 20px; font-weight: 800; }
 [data-theme="transit"] .btn.icon { padding: 8px 10px; }
 [data-theme="transit"] .toolbar > .btn:not(.accent), [data-theme="transit"] .nav .btn:not(.accent) { background: #fff; }
@@ -49,4 +49,3 @@
 [data-theme="transit"] #tabs .ti svg { width: 16px; height: 16px; }
 [data-theme="transit"] #tabs button.active { color: var(--l1); } [data-theme="transit"] #tabs button.active .ti { background: var(--l1); color: #fff; box-shadow: 0 0 0 3px #ffc400; }
 [data-theme="transit"] .card :is(.input, .select) { background: var(--panel2); }
-[data-theme="transit"] .today-card h2 + .today-parts { margin-top: 14px; }

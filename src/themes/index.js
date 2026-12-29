@@ -5,13 +5,14 @@ import cburnett from 'chessground/assets/chessground.cburnett.css?raw';
 import { pixelPiece } from './pixelPieces.js';
 import './blocks.css';
 import './cafe.css';
+import './neon.css';
+import './hydra.css';
 import './yard.css';
 import './handheld.css';
 import './poster.css';
 import './transit.css';
 import './candy.css';
 import './glow.css';
-import './neon.css';
 import './pixel.css';
 import './zen.css';
 
@@ -22,7 +23,9 @@ export const THEMES = [
     pieces: { white: { fill: '#ffffff', line: '#14120f' }, black: { fill: '#14120f', line: '#14120f', detail: '#ffffff' }, width: 1.9 } },
   { id: 'cafe', name: 'Corner café', about: 'Warm blocks of colour on charcoal', bar: '#1f1e1d',
     pieces: { white: { fill: '#fdf5e4', line: '#191817' }, black: { fill: '#2b2a28', line: '#191817', detail: '#fdf5e4' }, width: 1.6 } },
-  { id: 'neon', name: 'Light trail', about: 'Clean black glass, thin type and neon light', bar: '#05080c',
+  { id: 'hydra', name: 'Hydra bay', about: 'A knight on a cliff, and what rises from the water', bar: '#0a2c46',
+    pieces: { white: { fill: '#fbfdf3', line: '#0b2f38' }, black: { fill: '#0c3a44', line: '#062028', detail: '#c9f0d0' }, width: 1.6 } },
+  { id: 'neon', name: 'Light trail', about: 'Cyan against orange on a floor of light', bar: '#020408',
     pieces: { white: { fill: '#eafcff', line: '#0fa7c0' }, black: { fill: '#0a0f15', line: '#ff9632', detail: '#ffb469' }, width: 1.6 } },
   { id: 'yard', name: 'Back yard', about: 'Drawn by hand, with paper notes and friends', bar: '#a9d3f5',
     pieces: { white: { fill: '#fffaf0', line: '#2b2622' }, black: { fill: '#2b2622', line: '#2b2622', detail: '#fffaf0' }, width: 1.8 } },

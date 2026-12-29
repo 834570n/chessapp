@@ -1,0 +1,52 @@
+@font-face { font-family: Saga; src: url(@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: On; src: url(@fontsource-variable/onest/files/onest-latin-wght-normal.woff2); font-weight: 100 900; font-display: swap; }
+/* Hydra bay: a knight on a cliff and what rises from the water. Every colour comes out of the picture: deep water,
+   sea green, the grass of the cliff, and the gold of the sun and the shield. */
+[data-theme="hydra"] {
+  --bg: #0a2c46; --panel: #0b3444; --panel2: #13495a; --line: #1f5d6d; --line2: #5a9aa4; --text: #f3fbf2; --soft: #d5ebe2; --muted: #a9cfca;
+  --accent: #8fe3a4; --on-accent: #052a22; --accent2: #a8edb8; --ok: #8fe8ae; --bad: #ffa39a; --warn: #ffd46b; --blue: #9cd2ff; --gold: #ffd46b;
+  --tint: #17584f; --note: #0e3d4d; --note-line: #ffd46b; --radius: 14px; --graph-w: #f3fbf2; --graph-b: #0b3444;
+  --hero: #0000; --hero-text: #f3fbf2; --hero-btn: #8fe3a4; --focus: var(--panel); --strip: #0a2c46;
+  --sq-l: #d9ebcb; --sq-d: #3f8a88; --sq-last: rgba(255, 212, 107, .62); --sq-sel: rgba(255, 170, 60, .62); --sq-text: #05262f;
+  --ar: #f08a24; --ar-b: #2257d6; --ar-r: #c92238; --ar-y: #f08a24; --tab-on: #17584f; --tab-ink: #c9f7d2; --f-body: On; --f-head: Saga; --glass: #0a3042e6; --check: #ffd46b; --check-ink: #3a2500;
+  color-scheme: dark; background: #0a2c46;
+}
+[data-theme="hydra"] {
+  & body { background: none; } & #app { background: none; } & #top { background: none; border: 0; }
+  & body::before { content: ''; position: fixed; z-index: -1; inset: calc(var(--safe-t) + 22px) 0 -60px; pointer-events: none; -webkit-mask: linear-gradient(#0000, #000 110px); mask: linear-gradient(#0000, #000 110px);  background: url(../art/files/hydra-tall.webp) center top / cover no-repeat; }
+  /* Beside a board, and on pages to read, the water takes over. */
+  & body::after { content: ''; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: #082a3b; opacity: 0; transition: opacity .35s; }
+  & body:not(:has(.today-card))::after { opacity: .5; } & body:has(.play-screen, .study-grid)::after { opacity: .86; }
+  & .brand { font-size: 20px; font-weight: 700; } & .brand .mane { fill: #e2574a; }
+  & h2 { font-weight: 700; letter-spacing: -.01em; } & .card h2 { font-size: 20px; line-height: 1.15; } & .section-head h2 { font-size: 29px; line-height: 1.1; } & .focus-card .fc-name { font-size: 20px; line-height: 1.15; font-weight: 700; } & :is(h3, .mg-name) { font-size: 16px; font-weight: 700; font-family: On; }
+  & :is(.card, .focus-card, .map-group, .bk-card, .list .row, .mode, .coach-card, .guide-note, .explorer, .tree, .engine-panel, .edit-bar, .bk-table-box) { border: 1px solid #a9e8d02e; background: var(--glass); box-shadow: 0 10px 28px -18px #001722; }
+  & .card.today-card { background: none; border: 0; box-shadow: none; padding: 12px 4px 0; } & .today-card .today-top { width: auto; min-height: 292px; }
+  & .today-card h2 { font-size: clamp(27px, 7.9vw, 40px); line-height: 1.02; max-width: 7.2em; font-weight: 800; text-shadow: 0 1px 14px #06283acc; } & .today-card .streak { color: var(--gold); font-weight: 650; } & .today-text { width: 47%; text-shadow: 0 0 10px #06283a, 0 0 3px #06283a; }
+  & .today-card .day-steps, & .today-card .week { background: var(--glass); border: 1px solid #a9e8d02e; border-radius: 16px; padding: 10px 4px; margin: 12px 0 0; } & .today-card .week { padding: 9px 10px; }
+  & .week i { border-color: var(--line2); } & .week .on i { background: var(--gold); border-color: var(--gold); color: #3a2500; } & .week .now:not(.on) i { border-color: var(--gold); }
+  & .step-tile { background: #1a5a63; color: #c9f7d2; } & .step-line { background: #26705a; } & .step-lesson { background: #21617c; } & .step-puzzles { background: #3b7650; } & .step-vision { background: #2a5f8a; color: #e2f1ff; } & .day-step.now .step-tile { outline-color: var(--gold); }
+  & .stat { background: var(--panel2); border: 0; } & .stat b { font-size: 23px; }
+  & .btn { border: 1px solid #a9e8d033; border-radius: 11px; font-weight: 600; background: #14505f; min-height: 42px; padding: 8px 14px; } & .nav .btn { padding-inline: 0; } & .btn.small { min-height: 38px; padding: 6px 12px; } & .btn.danger { color: var(--bad); }
+  & .btn.accent { background: linear-gradient(#a4ecae, #7bd796); border-color: #c6f7c5; color: var(--on-accent); } & .btn.on { background: #4b4a1c; border-color: var(--gold); color: #ffe7a6; } & .levels .btn.chosen { background: #26705a; border-color: var(--accent); }
+  & .btn.big { font-family: Saga; font-size: 22px; line-height: 1; font-weight: 800; padding: 16px 34px; border-radius: 15px; box-shadow: 0 10px 26px -12px #00141c; }
+  & .big-score { line-height: 1.4; }
+  & .option.chosen .muted { color: inherit; }
+  & .chip { border: 1px solid #a9e8d040; border-radius: 99px; background: #0d3c4be6; color: var(--text); font-weight: 600; } & .chip.active { background: var(--gold); border-color: var(--gold); color: #3a2500; }
+  & :is(.input, .select, textarea) { border: 1px solid var(--line2); border-radius: 11px; background: #0a3042; min-height: 44px; }
+  & .progress { height: 6px; background: #ffffff26; } & .progress > div { background: var(--gold); }
+  & .row.slim { background: none; border: 0; border-top: 1px solid #a9e8d02e; box-shadow: none; padding: 11px 0; border-radius: 0; }
+  & .cg-wrap-outer { border-radius: 8px; box-shadow: 0 0 0 1px #a9e8d033, 0 16px 40px -16px #00141c; } & .panel-tab.active { background: var(--tint); color: var(--accent2); }
+  & #tabs { background: #082737; border-top: 1px solid #a9e8d026; } & #tabs button { font-weight: 600; } & #tabs button.active { color: var(--gold); }
+}
+@media (min-width: 900px) { [data-theme="hydra"] #tabs#tabs button.active { color: var(--tab-ink); } }
+/* On a computer the scene is wide, and Today keeps to its left. */
+@media (min-width: 900px), (orientation: landscape) {
+  [data-theme="hydra"] body::before { inset: 0; -webkit-mask: none; mask: none; background: url(../art/files/hydra-wide.webp) right center / cover no-repeat; }
+  [data-theme="neon"] body::before { inset: 0; -webkit-mask: none; mask: none; background: url(../art/files/grid-wide.webp) right center / cover no-repeat; }
+}
+@media (min-width: 900px) {
+  :is([data-theme="hydra"], [data-theme="neon"]) .today { max-width: 520px; margin-inline: 0; }
+  :is([data-theme="hydra"], [data-theme="neon"]) main:has(.today) { max-width: none; margin-left: max(24px, calc(50vw - 640px)); }
+  :is([data-theme="hydra"], [data-theme="neon"]) .today-card .today-top { min-height: 0; padding-top: 24px; }
+  [data-theme="hydra"] .today-text { width: auto; }
+}

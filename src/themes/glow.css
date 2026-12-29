@@ -14,7 +14,7 @@
 [data-theme="glow"] :is(.card, .focus-card, .map-group, .explorer, .tree, .row, .comment, .coach-card, .guide-note, .engine-panel) { border: 0; }
 [data-theme="glow"] h2 { font-weight: 600; letter-spacing: -.4px; } [data-theme="glow"] .card h2 { font-size: 17px; } [data-theme="glow"] h3 { font-weight: 600; font-size: 16px; }
 [data-theme="glow"] .today-card { padding: 20px 18px 18px; background: radial-gradient(90% 75% at 88% 4%, #ffd45c, #ff7a2ef0 28%, #f0218fc0 55%, #0000 82%), radial-gradient(90% 100% at 0 100%, #6a22e8, #0000 75%), #3a0f6b; }
-[data-theme="glow"] .today-card h2 { font-size: 29px; line-height: 1.12; font-weight: 700; max-width: 9em; } [data-theme="glow"] .today-card .today-parts { font-size: 17px; font-weight: 600; } [data-theme="glow"] .today-card :is(.muted, .streak) { color: #fff0e0; }
+[data-theme="glow"] .today-card h2 { font-size: 29px; line-height: 1.12; font-weight: 700; max-width: 9em; } [data-theme="glow"] .today-card :is(.muted, .streak) { color: #fff0e0; }
 [data-theme="glow"] .btn { border: 0; border-radius: 99px; font-weight: 600; padding: 10px 17px; } [data-theme="glow"] .btn.small { padding: 8px 14px; } [data-theme="glow"] .btn.icon { padding: 8px 10px; }
 [data-theme="glow"] .btn.accent { background: linear-gradient(90deg, #ff4f7d, #ff7a2e 50%, #ffc53a); }
 [data-theme="glow"] .btn.big { font-family: Wide; font-size: 18px; font-weight: 700; padding: 15px 34px; } [data-theme="glow"] .today-card .btn.big { background: #fff4e4; color: #2a0a4a; }
@@ -33,4 +33,3 @@
 [data-theme="glow"] .ico .a { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; } [data-theme="glow"] .ico .b { fill: none; stroke: currentColor; stroke-width: 1.8; } [data-theme="glow"] #tabs button.active .a { fill: #ff5a26; }
 @media (min-width: 900px) { [data-theme="glow"] #tabs { left: 50%; right: auto; width: 620px; transform: translateX(-50%); bottom: 14px; } }
 @media (max-width: 899px) { [data-theme="glow"] main::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(50px + var(--safe-b)); background: linear-gradient(#0000, var(--bg) 60%); pointer-events: none; z-index: 5; } }
-[data-theme="glow"] .today-card h2 + .today-parts { margin-top: 14px; }

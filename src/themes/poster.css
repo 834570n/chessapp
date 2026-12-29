@@ -32,7 +32,6 @@
 [data-theme="poster"] .today-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: -14px; height: 15px; background: conic-gradient(from -30deg at 50% 100%, #14110f 0 60deg, #0000 0) 0 0 / 18px 15px repeat-x; z-index: 1; }
 [data-theme="poster"] .today-card { --text: #fff1d8; --muted: #d8c6a8; --ok: #ffd60a; --line: #4a4038; padding-bottom: 16px; margin-bottom: 26px; }
 [data-theme="poster"] .today-card h2 { font-size: 58px; line-height: .82; color: #ffd60a; max-width: 7em; }
-[data-theme="poster"] .today-card .today-parts { font-size: 26px; font-weight: 800; text-transform: uppercase; line-height: 1; }
 [data-theme="poster"] .today-card .muted { color: #d8c6a8; } [data-theme="poster"] .today-card .streak { color: #ff8a7a; font-weight: 600; }
 [data-theme="poster"] .today-card .btn.accent { background: #ff4e3a; color: #14110f; }
 [data-theme="poster"] .btn { border: 0; border-radius: 0; font-weight: 700; background: var(--panel2); min-height: 40px; }
@@ -63,4 +62,3 @@
 @media (min-width: 900px) { [data-theme="poster"] #tabs#tabs button { color: #14110f; } [data-theme="poster"]:has(.play-screen, .study-grid) #tabs#tabs button:not(.active) { color: #fff1d8; } }
 [data-theme="poster"] .chev { line-height: 1.4; }
 [data-theme="poster"] .card :is(.input, .select) { background: var(--panel2); }
-[data-theme="poster"] .today-card h2 + .today-parts { margin-top: 14px; }

@@ -62,13 +62,10 @@ handheld.idle = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('k
 const KNIGHT = 'M66 150H138V138C138 126 130 121 131 106C133 78 126 48 100 34L96 16L82 30C62 36 52 52 42 70L30 90C27 97 33 106 42 105L50 102C58 103 66 98 74 95C74 108 60 116 60 130V138H54V150Z';
 const light = (d, c, w = 2.6, cls = '') => `<g fill="none" stroke-linejoin="round" stroke-linecap="round" class="${cls}"><path d="${d}" stroke="${c}" stroke-width="${w * 4.500}" opacity=".1"/><path d="${d}" stroke="${c}" stroke-width="${w * 2.300}" opacity=".22"/><path pathLength="1" class="trail" d="${d}" stroke="${c}" stroke-width="${w}"/><path d="${d}" stroke="#fff" stroke-width="${w * 0.3}" opacity=".8"/></g>`;
 const cyan = '#2fe6ff';
-const orange = '#ff9632';
 const glowKnight = `<path d="${KNIGHT}" fill="#07131a"/>${light(KNIGHT, cyan)}${light('M72 62L80 58', cyan, 2.600)}${light('M100 48C114 62 118 84 114 108', cyan, 1.400)}`;
 const neon = {
-  today: () => svg(200, 176, `${light('M-22 168H24L42 150H54', cyan, 2)}${light('M200 162H168L156 150H138', cyan, 2)}${light('M206 118H182L170 130V142', orange, 2)}${at(36, -6, 1.040, glowKnight)}`),
   cheer: () => svg(200, 176, `${light('M10 150H54', cyan, 2)}${light('M190 150H138', cyan, 2)}${glowKnight}`),
 };
-neon.done = neon.today;
 neon.idle = neon.cheer;
 
 const LOOKS = { blocks, cafe, neon, yard, handheld };

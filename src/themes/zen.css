@@ -9,12 +9,12 @@
   --sq-l: #eceedd; --sq-d: #8fac85; --sq-last: rgba(233, 104, 58, .5); --sq-sel: rgba(47, 90, 65, .55); --sq-text: #1f2d24;
   --ar: #b23a12; --ar-b: #235a97; --ar-r: #7d1128; --ar-y: #c07a00;
   --tab-on: #2f5a41; --tab-ink: #f6f8f1; --f-body: On; --f-head: Brush;
-  color-scheme: light;
+  --check: #c6e2b0; --check-ink: #1d3a2b; color-scheme: light;
 }
 [data-theme="zen"] #top { background: var(--bg); border: 0; } [data-theme="zen"] .brand { font-size: 20px; font-weight: 600; letter-spacing: -.3px; } [data-theme="zen"] .brand .mane { fill: #d4521f; }
 [data-theme="zen"] :is(.card, .focus-card, .map-group, .explorer, .tree, .list .row, .coach-card, .guide-note, .engine-panel) { border: 0; }
 [data-theme="zen"] :is(h2, h3, .fc-name) { font-weight: 550; letter-spacing: -.4px; } [data-theme="zen"] .card h2 { font-size: 21px; } [data-theme="zen"] h3 { font-size: 19px; }
-[data-theme="zen"] .today-card { background: var(--hero); color: #f6f8f1; padding: 24px 20px 20px; border-radius: 26px; --muted: #dbe6d3; --ok: #d4f0c0; --accent2: #f6f8f1; } [data-theme="zen"] .today-card h2 { font-size: 35px; line-height: 1.02; font-weight: 450; letter-spacing: -1px; } [data-theme="zen"] .today-card .streak { color: #ffd2b8; } [data-theme="zen"] .today-parts { font-weight: 500; }
+[data-theme="zen"] .today-card { background: var(--hero); color: #f6f8f1; padding: 24px 20px 20px; border-radius: 26px; --muted: #dbe6d3; --ok: #d4f0c0; --accent2: #f6f8f1; } [data-theme="zen"] .today-card h2 { font-size: 35px; line-height: 1.02; font-weight: 450; letter-spacing: -1px; } [data-theme="zen"] .today-card .streak { color: #ffd2b8; }
 [data-theme="zen"] .today-card .btn { background: #f6f8f1; color: var(--text); } [data-theme="zen"] .today-card .btn.accent { background: #f0794a; color: #231007; }
 [data-theme="zen"] .btn { border: 0; border-radius: 99px; font-weight: 550; padding: 10px 17px; } [data-theme="zen"] .btn.small { padding: 8px 14px; } [data-theme="zen"] .btn.icon { padding: 8px 10px; } [data-theme="zen"] .btn.big { font-size: 18px; font-weight: 650; padding: 14px 34px; }
 [data-theme="zen"] .toolbar > .btn:not(.accent), [data-theme="zen"] .nav .btn:not(.accent) { background: #f6f8f1; } [data-theme="zen"] .btn.option { border-radius: 14px; }
@@ -28,4 +28,3 @@
 [data-theme="zen"] #tabs { background: #f6f8f1; border: 0; } [data-theme="zen"] #tabs button.active { color: var(--text); font-weight: 650; } [data-theme="zen"] #tabs button.active .a { fill: #d4521f; stroke: #d4521f; }
 [data-theme="zen"] .ico .a { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; } [data-theme="zen"] .ico .b { fill: none; stroke: currentColor; stroke-width: 1.5; }
 [data-theme="zen"] .card :is(.input, .select) { background: var(--panel2); }
-[data-theme="zen"] .today-card h2 + .today-parts { margin-top: 14px; }

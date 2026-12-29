@@ -94,6 +94,8 @@ export function drillView(root, params, navigate) {
         h('p', { class: 'muted small' }, known ? `Test yourself on the ${count(known, 'line')} you know.` : 'They open once you have learned your first line.'),
         h('div', { class: 'modes' }, ...Object.values(MODES).map((m) => h('button', { class: 'mode', disabled: !known, onclick: () => navigate('challenge', { mode: m.id }) },
           h('b', {}, m.name), h('small', {}, m.about), bests[m.id] ? h('span', { class: 'best' }, h('b', {}, String(bests[m.id])), 'best') : '')))),
+      h('div', { class: 'card' }, h('h2', {}, 'Practice game'), h('p', { class: 'muted small' }, 'One of your openings against the app, with a coach who speaks up when you leave your lines.'),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => navigate('play', { back: 'drill' }) }, 'Play the app'))),
       trouble.length ? h('div', { class: 'card' },
         h('h2', {}, 'Trouble spots'),
         h('p', { class: 'muted small' }, 'Positions you have missed most. Drilling them now does not wait for their due date.'),
