@@ -111,18 +111,18 @@ The puzzles are in `public/data/puzzles.json`, from the [Lichess puzzle database
 
 ## Visualization
 
-Training for playing without seeing the board, about five minutes a day (`src/vision.js`, `src/views/vision.js`). It is a step of the day on Today, can be switched off on its own page (Drill > **Go to visualization**), and each exercise there can also be done by itself.
+Training for playing without seeing the board, three or four minutes a day (`src/vision.js`, `src/views/vision.js`). It is a step of the day on Today, can be switched off on its own page (Drill > **Go to visualization**), and each exercise there can also be done by itself.
 
-- **Find the square**: 30 seconds on a board without letters or numbers. The side you look from changes every day, and squares you were slow or wrong on come up more often.
+- **Find the square**: 30 seconds on a board without letters or numbers. Each name shows large in the middle of the board first, where you are looking, and then stays above it. Squares you were slow or wrong on come up more often.
 - **Light or dark?**: the colour of a square, later also whether two squares share a diagonal, with no board at all.
 - **Follow the moves**: the moves of one of your openings, one at a time (or read aloud), then questions about where the pieces are. In a line you have learned you also play your next move on the empty board.
 - **Remember the position**: part of a real position from your openings, to rebuild from memory.
 - **Piece routes**: a knight or bishop across an empty board, later past an enemy piece.
 - **Blindfold game**: a practice game with the pieces hidden. **Peek** shows them for two seconds and is counted.
 
-Three clean rounds in a row go up a level, two misses in a row go back one, which settles where about three rounds in four succeed.
+A daily set is one warm-up (squares as White, colours, squares as Black and routes take turns), two openings to follow and one position to remember. Three clean rounds in a row go up a level, two misses in a row go back one, which settles where about three rounds in four succeed.
 
-Why these: training improves what is trained and little else ([Gobet and Sala 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9903001/)), so most of the time goes to following real moves, the thing a blindfold game consists of. Blindfold players remember the parts of a position that matter far better than the rest ([Saariluoma and Kalakoski 1998](https://pubmed.ncbi.nlm.nih.gov/9640433/)), so the positions come from real openings and are never random. An unchanging board in view does no harm, changing pictures do ([Campitelli and Gobet 2005](https://core.ac.uk/download/333506.pdf)), so the board stays empty or covered while you work. The order, from squares to routes to moves to whole games, is the one coaches use; no study has compared orders.
+Why these: training improves what is trained and little else ([Gobet and Sala 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9903001/)), so most of the time goes to following real moves, the thing a blindfold game consists of. Blindfold players remember the parts of a position that matter far better than the rest ([Saariluoma and Kalakoski 1998](https://pubmed.ncbi.nlm.nih.gov/9640433/)), so the positions come from real openings and are never random. An unchanging board in view does no harm, changing pictures do ([Campitelli and Gobet 2005](https://core.ac.uk/download/333506.pdf)), so the board stays empty or covered while you work. No study says how many rounds a day are best. What is known is that practice spread over days beats the same amount at once ([Donovan and Radosevich 1999](https://www.gwern.net/docs/spaced-repetition/1999-donovan.pdf)), so the set is short enough to do every day and the basics rotate. The order, from squares to routes to moves to whole games, is the one coaches use; no study has compared orders.
 
 ## Opening guides
 

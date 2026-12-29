@@ -107,9 +107,15 @@ for (const id of THEME_IDS) {
     await look('vision-move');
     while (!await button('I have it').count()) await button('Next move').click();
     await button('I have it').click();
-    await app.tapSquare('a5');
+    await app.tapSquare('a5'); // where no piece goes this early
     await expect(button('Go on')).toBeVisible();
     await look('vision-answer');
+    await app.tab('drill');
+    await button('Go to visualization').click();
+    await page.locator('.path-row', { hasText: 'Find the square' }).click();
+    await button('Start').click();
+    await expect(page.locator('.vision-flash b')).toBeVisible();
+    await look('vision-flash');
     await app.tab('drill');
     await button('Go to visualization').click();
     await page.locator('.path-row', { hasText: 'Light or dark?' }).click();

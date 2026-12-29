@@ -16,6 +16,7 @@ import { Run, celebrate, moveSound, pulse, scoreRing, sound } from '../feel.js';
 import '../line.css';
 import '../vision.css';
 
+const FLASH_MS = 1000;
 const EMPTY = '8/8/8/8/8/8/8/8';
 const PIECES = { n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -50,7 +51,7 @@ export function visionView(root, params, navigate) {
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back')),
       h('div', { class: 'card' }, h('h2', {}, 'Visualization'),
-        h('p', {}, done ? 'Today’s set is done. More is optional.' : 'About five minutes a day, towards playing without seeing the board. It gets harder as you get better.'),
+        h('p', {}, done ? 'Today’s set is done. More is optional.' : 'Three or four minutes a day, towards playing without seeing the board. It gets harder as you get better.'),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn accent big', onclick: () => today().catch(failed) }, done ? 'Once more' : 'Start')),
         check('Part of my training every day', daily, 'visionDaily'),
         'speechSynthesis' in globalThis ? check('Read the moves aloud, so I can close my eyes', voice, 'visionVoice') : ''),
@@ -88,13 +89,14 @@ export function visionView(root, params, navigate) {
     const clock = h('span', { class: 'clock' });
     const host = h('div', { class: 'cg-board-host' });
     const cover = h('div', { class: 'vision-cover' });
-    const outer = h('div', { class: 'cg-wrap-outer' }, host, cover);
+    const flash = h('div', { class: 'vision-flash', 'aria-hidden': 'true', hidden: true });
+    const outer = h('div', { class: 'cg-wrap-outer' }, host, flash, cover);
     const text = h('div', { class: 'line-text play-text', 'aria-live': 'polite' });
     const controls = h('div', { class: 'btnrow play-controls' });
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stop(); quit(); } }, '‹ Back'), h('div', { class: 'spacer' }), place),
       h('div', { class: 'study-grid play-screen line-screen challenge vision' },
-        h('div', { class: 'board-col' }, h('div', { class: 'challenge-head' }, prompt, h('div', { class: 'spacer' }), clock), outer), h('div', { class: 'side-col' }, text, controls)));
+        h('div', { class: 'board-col' }, h('div', { class: 'challenge-head' }, prompt, clock), outer), h('div', { class: 'side-col' }, text, controls)));
     window.scrollTo(0, 0);
     cg = Chessground(host, { fen: EMPTY, viewOnly: true, coordinates: false, animation: { enabled: false }, drawable: { enabled: false } });
 
@@ -119,11 +121,23 @@ export function visionView(root, params, navigate) {
       pool, more: [...lines.values()].flat(), voice, clock, alive, used: new Set(),
       board: (fen, from = side, shapes = []) => { side = from; cg.set({ fen, orientation: from, lastMove: undefined, drawable: { autoShapes: shapes } }); cover.hidden = true; outer.classList.toggle('waiting', false); },
       cover: (...body) => { clear(cover).append(...body); cover.hidden = false; },
-      ask: (s) => { prompt.textContent = s || title; },
+      // What to look for. `show` puts it in the middle of the board first, where you are looking; you
+      // can tap through it, and it is gone after a second. Above the board it stays.
+      ask: (s, { show = false } = {}) => {
+        prompt.textContent = s || title;
+        prompt.classList.toggle('key', /^[a-h][1-8]$/.test(s));
+        flash.hidden = true;
+        if (!show) return;
+        const now = h('b', {}, s);
+        clear(flash).append(now);
+        flash.classList.toggle('key', prompt.classList.contains('key'));
+        flash.hidden = false;
+        later(() => { if (now.isConnected) flash.hidden = true; }, FLASH_MS);
+      },
       say: (...body) => { clear(text).append(...body); text.scrollTop = 0; },
       add: (...body) => { text.append(...body); text.scrollTop = text.scrollHeight; },
       tap: () => new Promise((resolve) => { outer.classList.add('waiting'); onTap = (sq) => { onTap = null; outer.classList.remove('waiting'); resolve(sq); }; }),
-      noTap: () => { onTap = null; outer.classList.remove('waiting'); },
+      noTap: () => { onTap = null; flash.hidden = true; outer.classList.remove('waiting'); },
       choose: (options, { accent = null } = {}) => new Promise((resolve) => {
         clear(controls);
         controls.classList.toggle('many', options.length > 3);
@@ -207,7 +221,7 @@ async function squaresRound(ui, { state, item }) {
     const sq = nextSquare(weak, side, last);
     const from = performance.now();
     let clean = true;
-    ui.ask(sq);
+    ui.ask(sq, { show: true });
     ui.say(h('p', { class: 'muted' }, count(score, 'square'), ui.badge()));
     for (;;) {
       const tapped = await Promise.race([ui.tap(), time]);
@@ -216,6 +230,7 @@ async function squaresRound(ui, { state, item }) {
       clean = false;
       misses++;
       ui.wrong(tapped);
+      ui.ask(sq, { show: true });
       ui.say(h('p', { class: 'bad' }, `That was ${tapped}. Find ${sq}.`));
     }
     if (over) break;
@@ -280,27 +295,30 @@ async function followRound(ui, { level, first }) {
   while (!await start()) { /* from the start again */ }
 
   let clean = true;
+  // A right answer goes on by itself; after a wrong one you decide when.
+  const onward = (good) => (good ? ui.wait(1000) : ui.choose(['Go on'], { accent: 'Go on' }));
   for (const q of followQuestions(sans, { n: 2 })) {
+    let good;
     ui.board(EMPTY, line.side);
     ui.ask(q.text);
     ui.buttons();
     if (q.kind === 'where') {
       ui.say(h('p', { class: 'muted' }, 'Tap its square on the empty board.'));
       const sq = await ui.tap();
-      const good = sq === q.square;
+      good = sq === q.square;
       if (good) ui.right(sq); else { clean = false; ui.wrong(sq); }
       ui.board(EMPTY, line.side, [ring(q.square)]);
       ui.say(good ? h('p', { class: 'ok' }, `✓ ${q.square}`, ui.badge()) : h('p', { class: 'bad' }, `It is on ${q.square}, not ${sq}.`));
     } else {
       ui.say(h('p', { class: 'muted' }, 'Answer from the picture in your head.'));
-      const good = await ui.choose(q.options) === q.answer;
+      good = await ui.choose(q.options) === q.answer;
       if (good) ui.right(); else { clean = false; ui.wrong(); }
       const truth = q.kind === 'what' ? `${capital(q.answer)} on ${q.square}` : q.answer === 'Yes' ? `Yes, ${q.square} can be taken` : `No, nothing can take on ${q.square}`;
       ui.board(EMPTY, line.side, [ring(q.square)]);
       ui.say(h('p', { class: good ? 'ok' : 'bad' }, `${good ? '✓ ' : ''}${truth}.`, good ? ui.badge() : ''));
     }
     ui.buttons();
-    await ui.choose(['Go on'], { accent: 'Go on' });
+    await onward(good);
   }
   // A line you have learned: your next move, played without seeing the board.
   if (next) {
@@ -365,7 +383,7 @@ async function routesRound(ui, { level, first }) {
   const { piece, from, to, moves, guard, closed } = task;
   const name = PIECES[piece];
   ui.board(EMPTY, 'white');
-  ui.ask(`${capital(name)} ${from} to ${to}`);
+  ui.ask(`${capital(name)} ${from} to ${to}`, { show: true });
   const rule = h('p', {}, `${count(moves, 'move')}. Tap every square it lands on, the last one too.`, guard ? h('b', {}, ` Black has a ${PIECES[guard.type]} on ${guard.square}: never land where it can take you.`) : '');
   const note = h('p', { class: 'muted' }, first ? `The ${name} starts on ${from}. You see the board from White’s side.` : '');
   ui.say(rule, note);

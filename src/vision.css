@@ -1,6 +1,17 @@
 /* Visualization (views/vision.js) and blindfold games */
-.vision .challenge-head { min-height: 34px; align-items: center; }
-.vision-ask { font-family: var(--f-head); font-size: 23px; font-weight: 750; line-height: 1.15; }
+.vision .challenge-head { position: relative; min-height: 42px; align-items: center; justify-content: center; }
+.vision .challenge-head .clock { position: absolute; right: 0; }
+.vision-ask { text-align: center; font-family: var(--f-head); font-size: 23px; font-weight: 750; line-height: 1.15; }
+.vision-ask.key { font-size: 40px; line-height: 1; }
+/* Over the board, but never in the way of a tap. */
+.vision-flash { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; container-type: size; }
+.vision-flash[hidden] { display: none; }
+.vision-flash b { max-width: 92%; padding: 6px 24px; font-family: var(--f-head); font-size: clamp(26px, 11cqw, 52px); font-weight: 750; line-height: 1.15; text-align: center; background: var(--panel2); color: var(--text); border-radius: min(var(--radius), 16px); box-shadow: 0 4px 22px #0006; }
+.vision-flash.key b { font-size: 25cqw; }
+@media (prefers-reduced-motion: no-preference) {
+  .vision-flash b { animation: flash 1s ease-in both; }
+  @keyframes flash { 0%, 75% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-30%) scale(.7); } }
+}
 .vision-cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; background: var(--panel2); color: var(--text); border-radius: inherit; }
 .vision-cover { container-type: size; }
 .vision-cover[hidden] { display: none; }
@@ -16,6 +27,7 @@
 .blind piece { opacity: 0 !important; }
 @media (max-height: 500px) and (orientation: landscape) {
   .vision .board-col { width: calc(100cqh - 72px); }
-  .vision-ask { font-size: 17px; }
+  .vision .challenge-head { min-height: 34px; }
+  .vision-ask { font-size: 17px; } .vision-ask.key { font-size: 30px; }
   .vision-cover .stats { grid-template-columns: 1fr; gap: 4px; } .vision-cover .stat { padding: 2px 8px; }
 }
