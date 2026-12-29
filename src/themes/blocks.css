@@ -9,7 +9,7 @@
   --sq-l: #fffaf0; --sq-d: #9a86e8; --sq-last: rgba(200, 244, 53, .78); --sq-sel: rgba(255, 92, 149, .6); --sq-text: #14120f;
   --ar: #ff2f74; --ar-b: #1247b8; --ar-r: #c1121f; --ar-y: #e07a00; --tab-on: #c8f435; --tab-ink: #14120f; --f-body: Party; --f-head: Party;
   --edge: 2.5px solid var(--ink); --pop: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink); --pop-s: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink);
-  --tab-rise: 8px; --shade: 6px;
+  --tab-rise: 9px; --shade: 6px;
   color-scheme: light;
 }
 [data-theme="blocks"] {
@@ -52,7 +52,7 @@
   & #tabs { background: #fff; border-top: var(--edge); padding-inline: 4px; } & #tabs button { color: #4a443b; font-weight: 700; padding: 7px 0 8px; }
   & #tabs button.active { color: var(--ink); } & #tabs .ico { padding: 3px 0; width: 46px; border-radius: 11px; border: 2.5px solid #0000; box-sizing: content-box; } & #tabs button.active .ico { background: var(--lime); border-color: var(--ink); }
 }
-[data-theme="blocks"] .play-screen .line-text { gap: 4px; }
+[data-theme="blocks"] .play-screen .line-text { gap: 3.5px; }
 [data-theme="blocks"] {
   & .line-eval { height: 13px; } & .line-eval span { line-height: 13px; }
   & .rm-open { border: var(--edge); box-shadow: var(--pop); } & .rm-scroll, & .line-game { border: var(--edge); }
