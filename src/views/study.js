@@ -17,6 +17,7 @@ import { loadGuides, linesInSection } from '../guides.js';
 import { isLearned, loadLines } from '../course.js';
 import { loadBook } from '../book.js';
 import { loadOpenings } from '../openings.js';
+import { repertoireMap } from './repertoireMap.js';
 import { bookContents, BookPage } from './book.js';
 import { guideList, guidePage, guideRow, GuidePlayer } from './guide.js';
 
@@ -277,6 +278,9 @@ export function studyView(root, params, navigate) {
           { label: 'Find gaps in all Black chapters', onclick: () => runGapsAll('black', gapsEl, { disabled: false }) },
         ])),
       gapsEl,
+      h('button', { class: 'row rm-open', onclick: showRepertoire },
+        h('span', { class: 'rm-open-art', 'aria-hidden': 'true', html: '<svg viewBox="0 0 44 32" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M9 16h6c7 0 5-10 13-10h4M15 16h17M15 16c7 0 5 10 13 10h4" stroke="currentColor"/><g fill="currentColor"><circle cx="7" cy="16" r="4"/><circle cx="35" cy="6" r="4"/><circle cx="35" cy="16" r="4"/><circle cx="35" cy="26" r="4"/></g></svg>' }),
+        h('span', { class: 'grow' }, h('b', {}, 'My whole repertoire as one map'), h('span', { class: 'muted small' }, 'Follow every branch, then hide them and test your memory'))),
       focusCards.length ? h('div', { class: 'focus-row' }, ...focusCards) : '',
       filterEl,
       jump,
@@ -290,6 +294,16 @@ export function studyView(root, params, navigate) {
   const gapsEl = h('div');
 
   // ---- Section page --------------------------------------------------------------------------
+
+  // Every line of yours in one drawing.
+  function showRepertoire() {
+    if (board) { board.destroy(); board = null; }
+    repertoireMap(root, {
+      back: showList,
+      explore: (sans) => openExplore(parseGame(`${sans.join(' ')} *`).root, 'end', showRepertoire),
+      learn: (line) => navigate('drill', { line: line.id, back: 'study', backTo: { repertoire: true } }),
+    }).catch((e) => toast(`The map did not open: ${e.message}`));
+  }
 
   async function showSection(id) {
     if (board) { board.destroy(); board = null; }
@@ -706,6 +720,8 @@ export function studyView(root, params, navigate) {
   if (params.guide) {
     loadGuides().then((guides) => showGuide(guides.find((g) => g.id === params.guide), params.back ? () => navigate(params.back) : showList))
       .catch((e) => { toast(e.message); showList(); });
+  } else if (params.repertoire) {
+    showRepertoire();
   } else if (params.section) {
     showSection(params.section);
   } else if (params.freePgn) {
