@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const dir = new URL('../public/icons/', import.meta.url);
 const svg = readFileSync(new URL('icon.svg', dir), 'utf8');
 
