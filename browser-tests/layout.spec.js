@@ -146,7 +146,7 @@ test('a new line from start to end', async ({ app }) => {
   await app.asked(/What do you play\?$/);
   await app.move(mine[1]);
   await expect(page.getByRole('heading', { name: 'Line learned' })).toBeVisible();
-  await expect(page.locator('.line-stars')).toHaveCount(0);
+  await expect(page.locator('.confetti')).toHaveCount(0);
   await app.check('learned');
   // The same with one of the longest texts a line ends with.
   await page.locator('.line-text p').nth(1).evaluate((el) => { el.textContent = 'White has regained the pawn with check. The engine calls it roughly level, but Black’s king is still in the centre, so White has the easier game to play.'; });
@@ -178,6 +178,23 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
   await app.check('remembered');
   await button('Now a new line').click();
   await expect(page.locator('.line-kicker')).toContainText('New line');
+});
+
+test('a session of reviews ends with how it went', async ({ app }) => {
+  const { page, button } = app;
+  await app.open();
+  await button('Start').click();
+  await button('Start').click();
+  await app.asked();
+  await app.learned(FIRST_LINE);
+  await app.cards('due');
+  await app.tab('drill');
+  await button(/^Review \d+ moves/, false).click();
+  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
+  await button('Finish').click();
+  await expect(page.getByRole('heading', { name: 'Session done' })).toBeVisible();
+  await expect(page.locator('.finish-stats')).toContainText('9/9');
+  await app.check('session-done');
 });
 
 // The longest texts of every kind of screen: the lines of one opening as you go through them.

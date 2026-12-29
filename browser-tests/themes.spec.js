@@ -91,7 +91,7 @@ for (const id of THEME_IDS) {
     await app.asked(/What do you play\?$/);
     await app.move(all[1]);
     await expect(page.locator('.line-game')).toBeVisible();
-    await expect(page.locator('.line-stars')).toHaveCount(0);
+    await expect(page.locator('.confetti')).toHaveCount(0);
     await look('line-learned');
     await app.tab('drill');
     await expect(button('Play through')).toBeVisible();

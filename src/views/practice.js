@@ -14,6 +14,7 @@ import { isPromotion, pickPromotion } from '../promotion.js';
 import { loadGuides } from '../guides.js';
 import { guideNotes } from '../guideDrills.js';
 import { richText } from '../glossary.js';
+import { moveSound } from '../feel.js';
 import { PATH, unit as unitById, loadPath } from '../path.js';
 import { LEVELS, level as levelById, opponentBook, opponentMove, gameEnd, practiceRecord } from '../practice.js';
 
@@ -145,6 +146,7 @@ export function practiceView(root, params, navigate) {
     function push(uci) {
       const mv = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
       sans.push(mv.san);
+      moveSound(mv.san);
       turnId++;
       return mv;
     }

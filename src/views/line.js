@@ -6,7 +6,7 @@ import { Chess } from 'chess.js';
 import { h, clear, toast, remeasureOnTouch } from '../ui.js';
 import { ICONS } from '../icons.js';
 import { getSetting, getSrs, putSrs, setSetting } from '../db.js';
-import { cardMoves, grade, legalDests, logReview, noteMistake } from '../srs.js';
+import { cardMoves, grade, legalDests, logReview, noteMistake, streakDays } from '../srs.js';
 import { engine } from '../engine.js';
 import { verdict } from '../book.js';
 import { richText } from '../glossary.js';
@@ -16,7 +16,8 @@ import { lineSteps, loadCourse, newMoves, prepareLine, sayMove, withMarks } from
 import { LineRun, learnStages, reviewStages } from '../lineRun.js';
 import { mainline, treeFromMoves } from '../pgn.js';
 import { updatePath } from '../path.js';
-import { logPlan } from '../plan.js';
+import { activeDays, logPlan } from '../plan.js';
+import { Run, celebrate, moveSound, pulse, scoreRing, sound, weekStrip } from '../feel.js';
 import '../line.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -54,6 +55,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
   window.scrollTo(0, 0);
 
   const answered = new Set(); // positions already found from memory in this session
+  const streak = new Run(); // right answers in a row, from line to line
   let n = -1;
   let tally = { right: 0, asked: 0 };
 
@@ -164,6 +166,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     const auto = (ply) => {
       at = ply;
       place(steps, side, at, { shapes: [] });
+      moveSound(steps[ply].san);
       const upcoming = run.stages[run.stage].moves[run.at];
       later(advance, upcoming && upcoming.how !== 'auto' ? PAUSE.reply : PAUSE.known);
     };
@@ -197,7 +200,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       const hint = () => {
         if (over) return;
         hints++;
-        if (!teaching) clean = false;
+        if (!teaching) { clean = false; streak.miss(); }
         reset();
         if (!teaching && hints === 1) clear(ask).append(h('b', {}, `Move the ${sayPiece(step)} on ${step.from}.`));
         if (hints > 1 || teaching) { clear(ask).append(h('b', {}, `${sayMove(step)}.`)); hintBtn.disabled = true; }
@@ -224,6 +227,9 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         place(steps, side, ply, { shapes: step.shapes, badge: '✓' });
         hintBtn.disabled = true;
         const fromMemory = how !== 'learn' && how !== 'warm';
+        moveSound(step.san);
+        if (clean && fromMemory) sound('right', streak.right());
+        pulse(host, step.to, side, true);
         if (fromMemory) {
           if (!clean && how !== 'repair') await save(ply, 'again');
           else await save(ply, 'good');
@@ -231,7 +237,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         }
         if (destroyed) return;
         if (!teaching) {
-          clear(ask).append(h('b', { class: 'ok' }, `✓ ${step.number}${step.san}`));
+          clear(ask).append(h('b', { class: 'ok' }, `✓ ${step.number}${step.san}`), clean && fromMemory ? streak.badge() : '');
           if (step.text) say(line2('', step.text));
         }
         // A missed move stays on the board until you have read why it is right.
@@ -247,6 +253,9 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
 
       const wrong = async (mv, fen) => {
         tries++;
+        sound('wrong');
+        pulse(host, mv.to, side, false);
+        if (!teaching) streak.miss();
         later(() => { if (open === ply) reset(); }, 450);
         if (teaching) { clear(ask).append(h('span', { class: 'bad' }, `That was ${mv.san}. `), h('b', {}, `${sayMove(step)}.`)); return; }
         const first = clean;
@@ -296,39 +305,34 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     tally = { right: tally.right + run.right, asked: tally.asked + run.asked };
     showProgress(1);
     clear(ask);
-    const score = `${run.right} of ${run.asked} right first time`;
+    const perfect = run.right === run.asked;
+    sound(perfect ? 'perfect' : 'done');
+    const finish = (name, note = '') => h('div', { class: 'finish' }, scoreRing(run.right, run.asked), h('div', {}, h('h2', {}, name), h('p', { class: 'muted' }, `${run.right} of ${run.asked} first try${note}`)));
     if (item.kind === 'review') {
       const next = items[n + 1];
-      say(h('h2', {}, run.right === run.asked ? 'Remembered' : 'Line done'), h('p', { class: 'muted' }, `${line.name}: ${score}.`), whole && final.text ? line2('', final.text) : '');
+      say(finish(perfect ? 'Remembered' : 'Line done'), whole && final.text ? line2('', final.text) : '');
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => start(n + 1) }, !next ? 'Finish' : next.kind === 'learn' ? 'Now a new line' : 'Next line'));
       return;
     }
-    celebrate();
+    celebrate(screen, perfect ? 60 : 30);
     if (item.fresh) await logPlan('lines');
     await updatePath(line.unit, { paused: false });
     const [next, game] = await Promise.all([nextAfter(line), gameOf(line)]);
-    if (!destroyed) learned(line, steps, score, next, game);
+    if (!destroyed) learned(line, steps, finish, next, game);
   }
 
-  function learned(line, steps, score, next, game) {
+  function learned(line, steps, finish, next, game) {
     const final = steps.at(-1);
     const v = final.cp === null ? null : verdict(final.cp);
     place(steps, line.side, steps.length - 1, { shapes: final.shapes });
     clear(ask);
-    say(h('h2', {}, 'Line learned'), h('p', { class: 'muted' }, `${score}${v ? ` · ${v.text}` : ''}`), final.text ? line2('', final.text) : '',
-      game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, score, next, game)) },
+    say(finish('Line learned', v ? ` · ${v.text}` : ''), final.text ? line2('', final.text) : '',
+      game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, finish, next, game)) },
         h('span', {}, game.whole ? 'Played in ' : `First ${count(Math.ceil(game.shared / 2), 'move')} in `, h('b', {}, `${game.white} – ${game.black}, ${game.year}`)), h('span', { class: 'chev' }, '›')) : '');
     clear(controls).append(
       next ? h('button', { class: 'btn accent', onclick: () => { items.splice(n + 1, 0, { line: next.line, kind: 'learn' }); start(n + 1); } }, `Next line (${next.place})`)
         : h('button', { class: 'btn accent', onclick: () => leave() }, 'Done'),
       h('button', { class: 'btn', onclick: () => navigate('play', { opening: line.unit }) }, 'Try it in a game'));
-  }
-
-  function celebrate() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const stars = h('div', { class: 'line-stars', 'aria-hidden': 'true' }, ...Array.from({ length: 22 }, (_, i) => h('i', { style: { left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 70}ms`, fontSize: `${14 + (i * 5) % 14}px` } }, '★')));
-    screen.append(stars);
-    later(() => stars.remove(), 2200);
   }
 
   async function gameOf(line) {
@@ -357,11 +361,17 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     go(ply);
   }
 
-  function finishAll() {
+  async function finishAll() {
+    const days = activeDays(await getSetting('reviewLog', {}), await getSetting('planLog', {}));
+    if (destroyed) return;
+    const stat = (value, label) => h('div', {}, h('b', {}, String(value)), h('span', { class: 'muted' }, label));
     clear(ask);
+    screen.classList.add('wordy'); // the numbers need more room than the board does
     title.textContent = '';
     showProgress(1);
-    say(h('h2', {}, 'Session done'), h('p', {}, `${tally.right} of ${tally.asked} right first time.`), finished ? h('p', { class: 'muted' }, finished) : '');
+    say(h('div', { class: 'finish' }, scoreRing(tally.right, tally.asked), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, finished || `${count(items.length, 'line')} played from memory`))),
+      h('div', { class: 'finish-stats' }, stat(`${tally.right}/${tally.asked}`, 'first try'), stat(streak.best, 'in a row'), stat(streakDays(days), 'day streak')),
+      weekStrip(days));
     clear(controls).append(h('button', { class: 'btn accent', onclick: () => leave() }, 'Done'));
   }
 
