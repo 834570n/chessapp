@@ -9,7 +9,7 @@
   --sq-l: #fffaf0; --sq-d: #9a86e8; --sq-last: rgba(200, 244, 53, .78); --sq-sel: rgba(255, 92, 149, .6); --sq-text: #14120f;
   --ar: #ff2f74; --ar-b: #1247b8; --ar-r: #c1121f; --ar-y: #e07a00; --tab-on: #c8f435; --tab-ink: #14120f; --f-body: Party; --f-head: Party;
   --edge: 2.5px solid var(--ink); --pop: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink); --pop-s: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink);
-  --tab-rise: 9px; --shade: 6px;
+  --tab-rise: 10.5px; --shade: 6px;
   color-scheme: light;
 }
 [data-theme="blocks"] {

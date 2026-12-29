@@ -48,4 +48,4 @@
 .stats.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 560px; }
 .stats.four .stat { min-width: 0; padding: 8px 10px; }
 :is([data-theme="blocks"], [data-theme="handheld"]) :is(.line-eval, .line-screen .line-progress:last-child) { margin-bottom: 7px; }
-.line-text .ring { width: 47px; height: 47px; }
+.line-text .ring { width: 45px; height: 45px; }
