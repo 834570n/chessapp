@@ -3,6 +3,7 @@
 import { test, expect, FIRST_LINE, lineMoves, reviewedGame } from './fixtures.js';
 import { contrast } from './contrast.js';
 import { THEME_IDS } from '../src/themes/ids.js';
+import { SQUARES, trackPieces } from '../src/vision.js';
 
 for (const id of THEME_IDS) {
   test(`theme ${id}`, async ({ app, phone }) => {
@@ -109,9 +110,11 @@ for (const id of THEME_IDS) {
     await page.locator('.path-row', { hasText: 'Follow the moves' }).click();
     await button('First move').click();
     await look('vision-move');
-    while (!await button('I have it').count()) await button('Next move').click();
+    const sans = [await page.locator('.vision-big').textContent()];
+    while (!await button('I have it').count()) { await button('Next move').click(); sans.push(await page.locator('.vision-big').textContent()); }
     await button('I have it').click();
-    await app.tapSquare('a5'); // where no piece goes this early
+    const { pieces } = trackPieces(sans);
+    await app.tapSquare(SQUARES.find((sq) => !pieces.some((p) => p.square === sq))); // no piece there: a wrong answer
     await expect(button('Go on')).toBeVisible();
     await look('vision-answer');
     await app.tab('drill');
