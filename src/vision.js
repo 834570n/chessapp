@@ -2,19 +2,17 @@
 // The rules, without the screen (views/vision.js). What they are based on is in the README.
 //
 // Your progress is the setting 'visionState': {at, levels: {[exercise]: {level, run, misses}},
-// best: {white, black}, colourMs, weak: {[side + square]: weight}, blind: {games, peeks}}.
+// colourMs, blind: {games, peeks}}.
 import { Chess } from 'chess.js';
 import { getSetting, setSetting } from './db.js';
 
 export const EXERCISES = [
-  { id: 'squares', name: 'Find the square', about: '30 seconds on a board without letters or numbers, seen from White or Black.', max: 1, rounds: 1 },
   { id: 'colours', name: 'Light or dark?', about: 'Ten squares by name, with no board. Later also diagonals.', max: 2, rounds: 1 },
   { id: 'follow', name: 'Follow the moves', about: 'Read the moves of an opening, move the pieces in your head, then say where they are.', max: 10, rounds: 4, start: 2 },
   { id: 'memory', name: 'Remember the position', about: 'Look at part of a real position, then put the pieces back.', max: 26, rounds: 4 },
   { id: 'routes', name: 'Piece routes', about: 'Walk a knight or bishop across an empty board in your head.', max: 6, rounds: 5 },
 ];
 export const exercise = (id) => EXERCISES.find((e) => e.id === id);
-export const RACE_SECONDS = 30;
 
 // What a level asks for.
 export const pliesAt = (level) => 2 + 2 * level;
@@ -29,7 +27,6 @@ export const routeRule = (level) => ROUTES[Math.min(level, ROUTES.length) - 1];
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export function levelText(state, id) {
   const { level } = levelOf(state, id);
-  if (id === 'squares') return `Best: ${state.best.white} as White, ${state.best.black} as Black`;
   if (id === 'colours') return `${level > 1 ? 'Squares and diagonals' : 'Squares'}${state.colourMs ? `, ${(state.colourMs / 1000).toFixed(1)} s each at best` : ''}`;
   if (id === 'follow') return `${count(pliesAt(level) / 2, 'move')} by each side`;
   if (id === 'memory') return count(piecesAt(level), 'piece');
@@ -45,19 +42,6 @@ const at = (x, y) => (x >= 0 && x < 8 && y >= 0 && y < 8 ? 'abcdefgh'[x] + (y + 
 export const isLight = (sq) => { const [x, y] = xy(sq); return (x + y) % 2 === 1; };
 export const onDiagonal = (a, b) => { const [p, q] = [xy(a), xy(b)]; return a !== b && Math.abs(p[0] - q[0]) === Math.abs(p[1] - q[1]); };
 const any = (list, random) => list[Math.floor(random() * list.length)];
-
-// The next square to find. One in three is a square you were slow or wrong on.
-export function nextSquare(weak, side, last, random = Math.random) {
-  const hard = SQUARES.filter((s) => weak[side + s] > 0 && s !== last);
-  return any(hard.length && random() < 1 / 3 ? hard : SQUARES.filter((s) => s !== last), random);
-}
-export function noteSquare(weak, side, sq, good) {
-  const key = side + sq;
-  const n = Math.min(4, Math.max(0, (weak[key] || 0) + (good ? -1 : 2)));
-  const next = { ...weak, [key]: n };
-  if (!n) delete next[key];
-  return next;
-}
 
 // Ten questions without a board: {ask, options, answer}.
 export function colourQuestions(level, random = Math.random) {
@@ -240,7 +224,7 @@ export function solveRoute({ piece, from, to, closed }) {
 
 // ---- Progress --------------------------------------------------------------------------------------
 
-export const newVision = () => ({ at: 0, levels: {}, best: { white: 0, black: 0 }, colourMs: 0, weak: {}, blind: { games: 0, peeks: null } });
+export const newVision = () => ({ at: 0, levels: {}, colourMs: 0, blind: { games: 0, peeks: null } });
 export const levelOf = (state, id) => state.levels[id] || { level: exercise(id).start || 1, run: 0, misses: 0 };
 
 // Pure. The state after a round. Three clean ones in a row go up a level, two misses in a row go
@@ -258,7 +242,7 @@ export function afterRound(state, id, clean, now = Date.now()) {
 export function milestones(s) {
   const plies = pliesAt(levelOf(s, 'follow').level);
   return [
-    { name: 'Know the board: 20 squares in 30 seconds from both sides', done: Math.min(s.best.white, s.best.black) >= 20 },
+    { name: 'Know the colour of every square: two clean rounds in a row', done: levelOf(s, 'colours').level >= 2 },
     { name: 'Follow 5 moves by each side in your head', done: plies >= 10 },
     { name: 'Remember 10 pieces', done: piecesAt(levelOf(s, 'memory').level) >= 10 },
     { name: 'Follow 9 moves by each side', done: plies >= 18 },
@@ -269,15 +253,14 @@ export function milestones(s) {
 
 // Today's set, by the size of your training day, one entry for each round. The two things a blindfold
 // game asks for, following moves and remembering positions, come every day. The basics take turns as
-// the warm-up: each comes back after a few days, which keeps a skill for less time than doing all of
-// them daily.
-const WARM_UPS = [{ id: 'squares', side: 'white' }, { id: 'colours' }, { id: 'squares', side: 'black' }, { id: 'routes' }];
+// the warm-up: each comes back every other day, which keeps a skill for less time than doing both daily.
+const WARM_UPS = ['colours', 'routes'];
 export function dailySet(size = 'normal', now = Date.now()) {
   const d = new Date(now);
   const day = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
   const [follow, memory] = { short: [1, 1], normal: [2, 1], long: [3, 2] }[size] || [2, 1];
   const times = (id, n) => Array.from({ length: n }, () => ({ id }));
-  return [WARM_UPS[day % WARM_UPS.length], ...times('follow', follow), ...times('memory', memory)];
+  return [{ id: WARM_UPS[day % WARM_UPS.length] }, ...times('follow', follow), ...times('memory', memory)];
 }
 
 // The progress of two devices: the levels of the one used last, and the best of both.
@@ -288,7 +271,6 @@ export function mergeVision(a, b) {
   const ms = [a.colourMs, b.colourMs].filter(Boolean);
   return {
     ...newer,
-    best: { white: Math.max(a.best.white, b.best.white), black: Math.max(a.best.black, b.best.black) },
     colourMs: ms.length ? Math.min(...ms) : 0,
     blind: { games: Math.max(a.blind?.games || 0, b.blind?.games || 0), peeks: peeks.length ? Math.min(...peeks) : null },
   };

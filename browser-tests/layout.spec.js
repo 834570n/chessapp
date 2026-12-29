@@ -618,23 +618,7 @@ test('visualization: every exercise, and a daily set to its end', async ({ app }
   const { page, button } = app;
   const ask = page.locator('.vision-ask');
   const big = page.locator('.vision-big');
-  const flash = page.locator('.vision-flash b');
   const tap = (sq) => app.tapSquare(sq);
-  const squares = async () => {
-    await expect(ask).toHaveText('Ready?');
-    await app.check('squares-start');
-    await button('Start').click();
-    for (let i = 0; i < 4; i++) {
-      await expect(ask).toHaveText(/^[a-h][1-8]$/);
-      const sq = await ask.textContent();
-      if (!i) { await expect(flash).toHaveText(sq); await app.check('squares-flash'); await expect(flash).toBeHidden(); await app.check('squares-asked'); }
-      if (i === 1) { await tap(sq === 'a1' ? 'b1' : 'a1'); await expect(page.locator('.line-text .bad')).toBeVisible(); await app.check('squares-wrong'); }
-      await tap(sq);
-      await expect(page.locator('.line-text')).toContainText(`${i + 1} square`);
-    }
-    await expect(ask).toHaveText('4 squares', { timeout: 40000 });
-    await app.check('squares-over');
-  };
   // One of them wrong.
   const colours = async () => {
     await app.check('colours-start');
@@ -715,7 +699,7 @@ test('visualization: every exercise, and a daily set to its end', async ({ app }
   await app.row('Visualization').click();
   await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
   await app.check('vision-home');
-  for (const [name, play] of [['Find the square', squares], ['Light or dark?', colours], ['Piece routes', routes]]) {
+  for (const [name, play] of [['Light or dark?', colours], ['Piece routes', routes]]) {
     await page.locator('.path-row', { hasText: name }).click();
     await expect(ask).toBeVisible();
     await play();
@@ -728,7 +712,7 @@ test('visualization: every exercise, and a daily set to its end', async ({ app }
   await expect(page.locator('.play-title')).toHaveText('1 of 3');
   // The warm-up depends on the day.
   const first = await ask.textContent();
-  await (first === 'Ready?' ? squares : first === 'Light or dark?' ? colours : routes)();
+  await (first === 'Light or dark?' ? colours : routes)();
   await button('Next').click();
   await follow(0);
   await button('Next').click();
@@ -746,7 +730,7 @@ test('visualization at the higher levels, and a blindfold game', async ({ app })
   const ask = page.locator('.vision-ask');
   await app.open();
   const level = (n) => ({ level: n, run: 0, misses: 0 });
-  await app.put('settings', [['visionState', { at: 1, levels: { colours: level(2), follow: level(10), memory: level(26), routes: level(6) }, best: { white: 24, black: 21 }, colourMs: 1400, weak: {}, blind: { games: 3, peeks: 4 } }]]);
+  await app.put('settings', [['visionState', { at: 1, levels: { colours: level(2), follow: level(10), memory: level(26), routes: level(6) }, colourMs: 1400, blind: { games: 3, peeks: 4 } }]]);
   await app.tab('drill');
   await app.row('Visualization').click();
   await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
