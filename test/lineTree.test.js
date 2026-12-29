@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
-import { answered, buildMap, isBelow, layout, mergeRecall, pickQuestions, questions, shownMoves } from '../src/repertoireMap.js';
+import { annotated, answered, buildMap, isBelow, mergeRecall, pickQuestions, questions, shownMoves } from '../src/lineTree.js';
 import { readBranches } from '../src/branches.js';
 
 const json = (name) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8'));
@@ -48,14 +48,10 @@ describe('the map of your lines', () => {
     expect(small.stops.map((s) => shownMoves(s, 'white'))).toEqual([1, 2, 2, 2, 2, 2, 2]);
     expect(shownMoves({ parent: {}, from: 2, sans: ['e4', 'e5', 'Nf3', 'Nc6'] }, 'white')).toBe(1);
   });
-  it('puts an open stop in the middle of the ones below it, and none on top of another', () => {
-    const { at, rows, cols } = layout(small.root, (s) => (s === small.stops[2] ? [] : s.kids));
-    expect([rows, cols]).toEqual([3, 3]);
-    expect(at.has(small.stops[3])).toBe(false);
-    expect(at.get(small.stops[1]).y).toBe(0.5);
-    const all = layout(small.root, (s) => s.kids);
-    const places = [...all.at.values()].map((p) => `${p.x} ${p.y}`);
-    expect(new Set(places).size).toBe(small.stops.length);
+  it('has the marks and notes of the lessons with the moves', () => {
+    const m = buildMap([line('e4 e5 Qh5', { marks: ['', '', '?'], notes: [['Centre.', ''], null, null] }), line('e4 e5 Qh5 Nc6', { marks: ['', '', '?', ''], notes: [null, ['Same.', ''], null, null] })], 'white');
+    expect(annotated(m.root)).toEqual([{ at: 0, san: 'e4', note: 'Centre.' }, { at: 1, san: 'e5', note: 'Same.' }, { at: 2, san: 'Qh5?', note: '' }]);
+    expect(annotated(m.root.kids[0])).toEqual([{ at: 3, san: 'Nc6', note: '' }]);
   });
 });
 
@@ -85,7 +81,7 @@ describe('from memory', () => {
   const all = questions(small);
   it('asks for the moves you are not shown and for the ways on', () => {
     expect(all.map((q) => [q.kind, q.stop.id])).toEqual([['fork', 0], ['road', 1], ['fork', 1], ['fork', 2]]);
-    expect(questions(small, small.stops[2]).length).toBe(1);
+    expect(questions(small, { ids: new Set([LINES[1].id]), from: 4 }).map((q) => q.stop.id)).toEqual([1, 1, 2]);
     expect(isBelow(small.stops[3], small.stops[1])).toBe(true);
   });
   it('asks what is due, then what is new from the start on, in the order of the map', () => {
@@ -96,7 +92,7 @@ describe('from memory', () => {
     expect(pickQuestions(all, record, { now: 1000, count: 2 })).toEqual([all[1], all[3]]);
     expect(pickQuestions(all, record, { now: 2 * 864e5, count: 2 })).toEqual([all[0], all[3]]);
     expect(pickQuestions(all, record, { now: 1000, count: 1 })).toEqual([all[3]]);
-    record = answered({}, { ...all[0], size: 9 }, true, 0); // another line has come in since
+    record = answered({}, { ...all[0], size: 1 }, true, 0); // another line has come in since
     expect(pickQuestions(all, record, { now: 1000, count: 1 })).toEqual([all[0]]);
   });
   it('waits longer each time you know it, and starts again when you do not', () => {

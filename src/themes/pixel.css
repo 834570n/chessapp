@@ -35,5 +35,4 @@
 [data-theme="pixel"] .ico { shape-rendering: crispEdges; }
 @media (min-width: 900px) { [data-theme="pixel"] #tabs#tabs button { font-size: 20px; } }
 [data-theme="pixel"] .map-groups + .pad { margin-top: 0; }
-[data-theme="pixel"] .rm-scroll { margin: 0 4px; } [data-theme="pixel"] .rm-card { margin: 4px; }
 [data-theme="pixel"] { --board-r: 0px; }

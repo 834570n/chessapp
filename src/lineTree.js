@@ -1,4 +1,4 @@
-// Your whole repertoire as one tree, for the zoomable map (src/views/repertoireMap.js), and the
+// Your lines as a tree: shown as text that opens where they split (src/views/lines.js), and the
 // questions that ask for it from memory.
 //
 // A stop on the map is a stretch of moves with no choice in it: it ends where your lines part, or
@@ -81,36 +81,27 @@ function joined(a, b) {
 
 export const isBelow = (stop, top) => { for (let x = stop; x; x = x.parent) if (x === top) return true; return false; };
 
-// How many moves of a stop are shown on the map: the choice, and your answer to it.
+// How many moves of a stop answer a question about the split before it: the choice, and your answer to it.
 export function shownMoves(stop, side) {
   if (!stop.parent) return Math.min(stop.sans.length, 3);
   const yours = (stop.from % 2 === 0) === (side === 'white');
   return Math.min(stop.sans.length - stop.from, yours ? 1 : 2);
 }
 
-// Where everything goes, in steps of one column and one row: the stops below one stand to its
-// right, and it stands in the middle of them. `kidsOf` gives the ones to show.
-export function layout(root, kidsOf) {
-  const at = new Map();
-  let row = 0;
-  let cols = 0;
-  const place = (stop) => {
-    cols = Math.max(cols, stop.depth + 1);
-    const kids = kidsOf(stop);
-    if (!kids.length) { at.set(stop, { x: stop.depth, y: row++ }); return; }
-    for (const k of kids) place(k);
-    at.set(stop, { x: stop.depth, y: (at.get(kids[0]).y + at.get(kids.at(-1)).y) / 2 });
-  };
-  place(root);
-  return { at, rows: row, cols };
+// The moves of a stop from move `from` on, with the marks (?, ??) and the notes the lessons give them:
+// [{ at, san, note }].
+export function annotated(stop, from = stop.from, to = stop.sans.length) {
+  const say = (key, i) => { for (const l of stop.lines) { const x = l[key]?.[i]; if (x?.length) return x; } return null; };
+  return stop.sans.slice(from, to).map((san, k) => ({ at: from + k, san: san + (say('marks', from + k) || ''), note: say('notes', from + k)?.[0] || '' }));
 }
 
 // ---- From memory ------------------------------------------------------------------------
 
-// The questions about a stop and everything below it, in the order of the map:
+// The questions of a map in its order; only those about some lines (a set of their ids), after their
+// first `from` moves, if given:
 //   road   the moves you are not shown: how does it go on from here?
 //   fork   which ways does it go from here, and what do you play in each?
-export function questions(map, top = map.root) {
+export function questions(map, { ids = null, from = 0 } = {}) {
   const out = [];
   const visit = (stop) => {
     const shown = stop.from + shownMoves(stop, map.side);
@@ -119,14 +110,14 @@ export function questions(map, top = map.root) {
     if (stop.kids.length > 1) out.push({ kind: 'fork', stop, shown: stop.sans.length, size: stop.kids.length, key: `${map.side[0]}f${textHash(stop.sans.join(' '))}` });
     for (const k of stop.kids) visit(k);
   };
-  visit(top);
-  return out;
+  visit(map.root);
+  return ids ? out.filter((q) => q.stop.sans.length >= from && q.stop.lines.some((l) => ids.has(l.id))) : out;
 }
 
 // The next questions to ask, at most `count`: what is due, then what you have not been asked,
 // nearest the start first, then what is due soonest. They come in the order of the map.
 export function pickQuestions(all, record, { now = Date.now(), count = 8 } = {}) {
-  const rank = (q) => { const r = record[q.key]; return !r ? 1 : r.due <= now || r.size !== q.size ? 0 : 2; };
+  const rank = (q) => { const r = record[q.key]; return !r ? 1 : r.due <= now || q.size > r.size ? 0 : 2; };
   const order = (q) => (record[q.key] ? record[q.key].due : q.stop.depth);
   const chosen = new Set([...all].sort((a, b) => rank(a) - rank(b) || order(a) - order(b)).slice(0, count));
   return all.filter((q) => chosen.has(q));

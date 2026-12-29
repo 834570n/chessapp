@@ -103,6 +103,15 @@ test.describe('the Back button', () => {
   });
 });
 
+test('an opening that loads late does not cover the page you went on to', async ({ page }) => {
+  await open(page);
+  await tab(page, 'study');
+  await expect(page.locator('.map-row').first()).toBeVisible();
+  await page.evaluate(() => { document.querySelector('.map-row').click(); document.querySelector('#tabs [data-tab=study]').click(); });
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.map-row').first()).toBeVisible();
+});
+
 test('Back asks before it drops unsaved moves', async ({ page }) => {
   let asked = 0;
   page.on('dialog', (d) => { asked++; d.dismiss(); });
@@ -153,6 +162,7 @@ test.describe('all openings', () => {
     await expect(page.locator('.bk-info p')).not.toBeEmpty();
     await page.getByRole('button', { name: 'Forward' }).click();
     await expect(page.locator('.bk-now')).toContainText('6.d4');
+    await page.evaluate(() => window.scrollTo(0, 0)); // a tap while the page fills can scroll it
     const [board, table, tabs] = await Promise.all(['.bk-board-box', '.bk-table', '#tabs'].map((s) => page.locator(s).boundingBox()));
     expect(board.y + board.height).toBeLessThan(table.y);
     expect(table.y + table.height).toBeLessThanOrEqual(tabs.y);

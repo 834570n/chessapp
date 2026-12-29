@@ -55,7 +55,7 @@
 [data-theme="blocks"] .play-screen .line-text { gap: 3.5px; }
 [data-theme="blocks"] {
   & .line-eval { height: 13px; } & .line-eval span { line-height: 13px; }
-  & .rm-open { border: var(--edge); box-shadow: var(--pop); } & .rm-scroll, & .line-game { border: var(--edge); }
+  & .line-game { border: var(--edge); }
   & .play-text .comment { box-shadow: none; } & .board-col, & .bk-panel { box-shadow: none; }
 }
 /* The board's frame lines up with the buttons above and below it. */

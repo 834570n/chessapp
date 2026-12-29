@@ -142,10 +142,6 @@ for (const id of THEME_IDS) {
     await app.tab('study');
     await expect(page.locator('.map-row').first()).toBeVisible();
     await look('map');
-    await page.locator('.rm-open').click();
-    await page.locator('.rm-stop', { hasText: 'Italian Game' }).first().click();
-    await look('repertoire');
-    await page.locator('.rm-stop.started.here').waitFor();
     await button('Test my memory').click();
     await look('recall');
     await button('Show answer').click();
@@ -157,6 +153,9 @@ for (const id of THEME_IDS) {
     await page.locator('.map-row', { hasText: 'Italian' }).first().click();
     await expect(button('‹ Map')).toBeVisible();
     await look('section');
+    await page.locator('.ln-item.started > .ln-row').first().click();
+    await page.locator('.ln-kids .ln-item.started > .ln-row').first().click();
+    await look('lines');
     await page.locator('.card.compact .row').first().click();
     await expect(page.locator('cg-board')).toBeVisible();
     for (let i = 0; i < 4; i++) await button('Forward').click();

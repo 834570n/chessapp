@@ -30,4 +30,4 @@
   & #tabs { background: #b4bc97; border-top: 3px solid var(--ink); padding-bottom: 0; } & #tabs button { color: #353c27; font-size: 16.5px; line-height: 1; padding-bottom: calc(10px + var(--safe-b)); } & #tabs button.active { background: var(--ink); color: #d3dab6; }
 }
 [data-theme="handheld"] .book .bk-mv:not(.on):hover { background: #8f9a70; color: var(--ink); }
-[data-theme="handheld"] :is(.rm-open, .rm-scroll, .line-game) { border: 3px solid var(--ink); }
+[data-theme="handheld"] .line-game { border: 3px solid var(--ink); }
