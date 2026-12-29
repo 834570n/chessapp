@@ -28,11 +28,11 @@ describe('themes', () => {
     expect([...classic].filter((v) => !own.has(v))).toEqual([]);
   });
 
-  it('starts with the punk poster, also when the saved theme no longer exists', () => {
-    expect(DEFAULT_THEME).toBe('poster');
-    expect(currentTheme()).toBe('poster');
+  it('starts with Block party, also when the saved theme no longer exists', () => {
+    expect(DEFAULT_THEME).toBe('blocks');
+    expect(currentTheme()).toBe('blocks');
     localStorage.setItem('theme', 'gone');
-    expect(currentTheme()).toBe('poster');
+    expect(currentTheme()).toBe('blocks');
   });
 
   it('applies and remembers a choice', () => {

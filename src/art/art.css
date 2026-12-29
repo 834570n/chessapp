@@ -13,7 +13,7 @@
 @keyframes wave { 0%, 50%, 100% { transform: none; } 60%, 80% { transform: rotate(24deg); } 70%, 90% { transform: rotate(-12deg); } }
 
 /* What the looks with artwork share: the picture beside the headline, and a tile for every step. */
-:is([data-theme="blocks"], [data-theme="cafe"], [data-theme="ronin"], [data-theme="lake"], [data-theme="yard"], [data-theme="handheld"]) {
+:is([data-theme="blocks"], [data-theme="cafe"], [data-theme="yard"], [data-theme="handheld"]) {
   & .today-card { position: relative; }
   & .art-today, & .art-done { position: absolute; top: 10px; right: 8px; width: min(42%, 178px); aspect-ratio: 190 / 170; }
   & .today-card h2 { width: 54%; max-width: none; text-wrap: balance; }
@@ -22,7 +22,7 @@
   & .day-step .lesson-num:not(.done) { display: none; } & .day-step .lesson-num.done { order: 3; } & .day-step.done .chev { display: none; }
 }
 @media (min-width: 900px) {
-  :is([data-theme="blocks"], [data-theme="cafe"], [data-theme="ronin"], [data-theme="lake"], [data-theme="yard"], [data-theme="handheld"]) :is(.art-today, .art-done) { width: 152px; right: 20px; }
+  :is([data-theme="blocks"], [data-theme="cafe"], [data-theme="yard"], [data-theme="handheld"]) :is(.art-today, .art-done) { width: 152px; right: 20px; }
 }
 /* A friend at the end of a session. It takes the room that is left, and steps aside when there is none. */
 .play-text > .art { flex: 0 1 132px; min-height: 0; align-self: center; container-type: size; width: 160px; overflow: visible; }

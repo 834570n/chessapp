@@ -2,8 +2,6 @@
 // look has none. All of it is drawn here, so it needs no files and works offline.
 import { bishop, knight, pawn, queen, rook } from './cast.js';
 import { pixelPiece } from '../themes/pixelPieces.js';
-import lakeUrl from './files/lake.png';
-import lakeKnightUrl from './files/lake-knight.png';
 
 const at = (x, y, s, body, cls = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}">${body}</g></g>`;
 const svg = (w, h, body, extra = '') => `<svg viewBox="0 0 ${w} ${h}" ${extra} fill="none">${body}</svg>`;
@@ -37,34 +35,6 @@ const cafe = {
   idle: () => pose(rook({ ...C, skin: '#aee4ee', dark: '#80c6d3', trim: '#7f7bf5', shoe: '#7f7bf5' })),
 };
 
-// ---- Night ronin ---------------------------------------------------------------------------
-// A knight in armour: a dark horse's head under a horned helmet, lit from behind.
-const slash = (d, c, t = '') => `<path d="${d}" fill="${c}" ${t}/>`;
-const ronin = {
-  today: () => svg(200, 176, `<defs><radialGradient id="rg"><stop offset="0" stop-color="#ff3b46"/><stop offset=".45" stop-color="#e0212f" stop-opacity=".62"/><stop offset="1" stop-color="#e0212f" stop-opacity="0"/></radialGradient>
-      <linearGradient id="rs" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b3f55"/><stop offset=".5" stop-color="#191b29"/><stop offset="1" stop-color="#0b0c15"/></linearGradient><linearGradient id="rh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d8b36a"/></linearGradient></defs>
-    <circle cx="112" cy="92" r="92" fill="url(#rg)"/><circle cx="118" cy="82" r="52" fill="#f2303c"/>
-    ${slash('M4 128C40 112 74 92 96 60C84 98 52 126 10 140C24 132 10 134 4 128Z', '#fff')}${slash('M196 40C176 60 168 78 170 104C162 82 166 56 196 40Z', '#fff', 'opacity=".92"')}${slash('M20 40L34 24L31 38L44 34L26 56L29 44Z', '#ff4a52')}${slash('M182 128L198 116L192 134Z', '#ff4a52')}
-    <g class="bob slow" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M146 56C164 66 172 90 170 116C180 124 184 140 176 152L132 150Z" fill="#c61f2c"/><path d="M158 74C164 92 164 108 158 126M150 70C155 90 154 108 148 130" stroke="#7a0f1b" stroke-width="3" fill="none"/>
-      <path d="M62 172C62 150 78 140 86 122C76 128 66 131 56 134C44 137 35 128 38 117C42 104 53 98 60 86C66 74 76 64 92 58L132 54C152 74 160 104 156 132C154 150 148 160 148 172Z" fill="url(#rs)" stroke="#05060c" stroke-width="3"/>
-      <path d="M86 122C98 116 108 106 112 94" stroke="#565c7a" stroke-width="2.4" fill="none"/><path d="M42 122C49 125 56 123 62 119" stroke="#6b7293" stroke-width="2.4" fill="none"/><ellipse cx="46" cy="113" rx="2.2" ry="3" fill="#ff4a52"/>
-      <path d="M62 92L92 80L90 92L68 98Z" fill="#0a0b13"/><path d="M68 93L89 85L88 90L71 95Z" fill="#ff5a5f"/><path d="M70 93L87 87" stroke="#fff" stroke-width="1.6"/>
-      <path d="M64 82C70 58 92 42 116 44C140 46 154 62 156 86C142 78 124 74 108 76C92 77 78 80 64 82Z" fill="#23263a" stroke="#05060c" stroke-width="3"/><path d="M80 74C86 60 98 52 114 51M100 75C102 62 108 54 118 51M124 76C126 66 126 58 122 51" stroke="#4d5474" stroke-width="2.2" fill="none"/>
-      <path d="M58 86C78 76 104 72 128 76L126 84C104 80 80 84 62 92Z" fill="#c61f2c" stroke="#05060c" stroke-width="2.6"/><path d="M156 84L172 92L166 100L176 108L164 112L170 122L150 118Z" fill="#23263a" stroke="#05060c" stroke-width="2.6"/><path d="M154 94L166 99M153 105L165 109" stroke="#ff4a52" stroke-width="2"/>
-      <path d="M86 74C62 66 50 40 60 8C62 34 74 52 96 60Z" fill="url(#rh)" stroke="#05060c" stroke-width="2.6"/><path d="M98 72C104 48 122 26 150 14C134 34 124 52 118 72Z" fill="url(#rh)" stroke="#05060c" stroke-width="2.6"/><circle cx="96" cy="68" r="9" fill="#ff4a52" stroke="#05060c" stroke-width="2.6"/>
-      <path d="M62 172C62 158 70 150 77 141C98 150 128 152 153 145C150 156 148 162 148 172Z" fill="#c61f2c" stroke="#05060c" stroke-width="3"/><path d="M80 150L76 170M98 154L96 172M118 155L118 172M137 153L139 171" stroke="#7a0f1b" stroke-width="2.6"/>
-    </g>${slash('M150 158C164 150 182 148 198 152C184 154 172 160 164 170C164 162 158 160 150 158Z', '#fff')}`),
-};
-ronin.done = ronin.today;
-ronin.cheer = () => ronin.today().replace('0 0 200 176', '20 0 170 176').replaceAll('"rg"', '"rg2"').replaceAll('#rg)', '#rg2)').replaceAll('"rs"', '"rs2"').replaceAll('#rs)', '#rs2)').replaceAll('"rh"', '"rh2"').replaceAll('#rh)', '#rh2)');
-ronin.idle = ronin.cheer;
-
-// ---- Quiet lake: a pixel picture (scripts/draw-lake.py) --------------------------------------
-const lakePicture = `<img src="${lakeUrl}" alt="">`;
-const lakeKnight = `<img src="${lakeKnightUrl}" alt="">`;
-const lake = { today: () => lakePicture, done: () => lakePicture, cheer: () => lakeKnight, idle: () => lakeKnight };
-
 // ---- Back yard -----------------------------------------------------------------------------
 const Y = { ink: '#2b2622', skin: '#fdf6e2', dark: '#e8dcc0', trim: '#f0703f', shoe: '#8a5a34', glove: '#fdf6e2', cheek: '#f7a58c', w: 2.4 };
 const daisy = (x, y, c = '#fff') => `<g transform="translate(${x} ${y})" stroke="#2b2622" stroke-width="1.6"><path d="M0 4C1 9 0 13 -1 17" fill="none"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a})" cx="0" cy="-4.5" rx="2.8" ry="3.8" fill="${c}"/>`).join('')}<circle r="2.5" fill="#ffc93f"/></g>`;
@@ -87,5 +57,5 @@ handheld.done = () => svg(200, 170, `<g shape-rendering="crispEdges">${sprite('k
 handheld.cheer = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('king', 0, 0, 136)}</g>`);
 handheld.idle = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('knight', 0, 0, 136)}</g>`);
 
-const LOOKS = { blocks, cafe, ronin, lake, yard, handheld };
+const LOOKS = { blocks, cafe, yard, handheld };
 export function scene(look, place) { return LOOKS[look]?.[place]?.() ?? null; }
