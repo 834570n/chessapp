@@ -148,13 +148,16 @@ describe('progress', () => {
     expect(milestones(s).map((m) => m.done)).toEqual([false, false, false, false, true, false]);
   });
 
-  it('is a step of the day if you want it, seen from the other side each day', () => {
+  it('is a step of the day if you want it, with another warm-up each day', () => {
     const day = (vision, log = {}) => daySteps({ plan: { reviews: [], line: null, vision }, size: sizeOf('normal'), log, now: Date.UTC(2026, 11, 29, 12) }).find((s) => s.id === 'vision');
     expect(day(false)).toBeUndefined();
     expect(day(true).done).toBe(false);
     expect(day(true, { '2026-12-29': { vision: 1 } }).done).toBe(true);
     const at = Date.UTC(2026, 11, 29, 12);
-    expect(dailySet('normal', at)[0].side).not.toBe(dailySet('normal', at + 864e5)[0].side);
-    expect(dailySet('normal', at)).toHaveLength(9);
+    const days = [0, 1, 2, 3, 4].map((n) => dailySet('normal', at + n * 864e5));
+    for (const d of days) expect(d.slice(1).map((r) => r.id)).toEqual(['follow', 'follow', 'memory']);
+    expect(new Set(days.slice(0, 4).map((d) => `${d[0].id} ${d[0].side || ''}`)).size).toBe(4);
+    expect(days[4]).toEqual(days[0]);
+    expect(['short', 'long'].map((s) => dailySet(s, at).length)).toEqual([3, 6]);
   });
 });

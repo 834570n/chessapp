@@ -613,58 +613,53 @@ test('puzzles', async ({ app }) => {
   await app.check('puzzle-list');
 });
 
-test('visualization: the page, a daily set and its end', async ({ app }) => {
+test('visualization: every exercise, and a daily set to its end', async ({ app }) => {
   test.setTimeout(200000);
   const { page, button } = app;
   const ask = page.locator('.vision-ask');
   const big = page.locator('.vision-big');
+  const flash = page.locator('.vision-flash b');
   const tap = (sq) => app.tapSquare(sq);
-  await app.open();
-  await app.tab('drill');
-  await app.row('Visualization').click();
-  await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
-  await app.check('vision-home');
-  await app.put('settings', [['planSize', 'short']]);
-  await app.tab('today');
-  await page.locator('.day-step', { hasText: 'Vision' }).click();
-  // Find the square.
-  await expect(ask).toHaveText('Ready?');
-  await app.check('squares-start');
-  await button('Start').click();
-  for (let i = 0; i < 4; i++) {
-    await expect(ask).toHaveText(/^[a-h][1-8]$/);
-    const sq = await ask.textContent();
-    if (i === 1) { await tap(sq === 'a1' ? 'b1' : 'a1'); await expect(page.locator('.line-text .bad')).toBeVisible(); await app.check('squares-wrong'); }
-    await tap(sq);
-    await expect(page.locator('.line-text')).toContainText(`${i + 1} square`);
-  }
-  await expect(ask).toHaveText('4 squares', { timeout: 40000 });
-  await app.check('squares-over');
-  await button('Next').click();
-  // Light or dark, one of them wrong.
-  await app.check('colours-start');
-  await button('Start').click();
-  for (let i = 0; i < 10; i++) {
-    await expect(page.locator('.play-controls .btn').first()).toHaveText('Dark');
-    const light = isLight(await big.textContent());
-    if (i === 2) {
-      await button(light ? 'Dark' : 'Light').click();
-      await expect(page.locator('.line-text .bad')).toBeVisible();
-      await app.check('colours-wrong');
-      await page.waitForTimeout(1200);
-    } else { await button(light ? 'Light' : 'Dark').click(); await page.waitForTimeout(200); }
-  }
-  await expect(big).toHaveText('9 of 10');
-  await app.check('colours-over');
-  await button('Next').click();
-  // Follow the moves: every answer worked out from what was on the screen.
-  for (let round = 0; round < 2; round++) {
-    if (!round) await app.check('follow-start');
+  const squares = async () => {
+    await expect(ask).toHaveText('Ready?');
+    await app.check('squares-start');
+    await button('Start').click();
+    for (let i = 0; i < 4; i++) {
+      await expect(ask).toHaveText(/^[a-h][1-8]$/);
+      const sq = await ask.textContent();
+      if (!i) { await expect(flash).toHaveText(sq); await app.check('squares-flash'); await expect(flash).toBeHidden(); await app.check('squares-asked'); }
+      if (i === 1) { await tap(sq === 'a1' ? 'b1' : 'a1'); await expect(page.locator('.line-text .bad')).toBeVisible(); await app.check('squares-wrong'); }
+      await tap(sq);
+      await expect(page.locator('.line-text')).toContainText(`${i + 1} square`);
+    }
+    await expect(ask).toHaveText('4 squares', { timeout: 40000 });
+    await app.check('squares-over');
+  };
+  // One of them wrong.
+  const colours = async () => {
+    await app.check('colours-start');
+    await button('Start').click();
+    for (let i = 0; i < 10; i++) {
+      await expect(page.locator('.play-controls .btn').first()).toHaveText('Dark');
+      const light = isLight(await big.textContent());
+      if (i === 2) {
+        await button(light ? 'Dark' : 'Light').click();
+        await expect(page.locator('.line-text .bad')).toBeVisible();
+        await app.check('colours-wrong');
+        await page.waitForTimeout(1200);
+      } else { await button(light ? 'Light' : 'Dark').click(); await page.waitForTimeout(200); }
+    }
+    await expect(big).toHaveText('9 of 10');
+    await app.check('colours-over');
+  };
+  // Every answer worked out from what was on the screen.
+  const follow = async (n) => {
+    if (!n) await app.check('follow-start');
     await button('First move').click();
     const sans = [];
     for (;;) {
       sans.push(await big.textContent());
-      if (!round && sans.length === 2) await app.check('follow-move');
+      if (!n && sans.length === 2) await app.check('follow-move');
       if (await button('I have it').count()) break;
       await button('Next move').click();
     }
@@ -673,46 +668,71 @@ test('visualization: the page, a daily set and its end', async ({ app }) => {
     const name = (p) => (p ? `${p.color === 'w' ? 'White' : 'Black'} ${{ p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }[p.type]}` : 'Nothing');
     for (let q = 0; q < 2; q++) {
       const text = await ask.textContent();
-      if (!round) await app.check(`follow-question-${q}`);
+      if (!n) await app.check(`follow-question-${q}`);
       const sq = /([a-h][1-8])\?$/.exec(text)?.[1];
       if (text.startsWith('Where')) await tap(pieces.find((p) => (/ from /.test(text) ? p.from === sq : text.includes(name(p).toLowerCase()))).square);
       else if (text.startsWith('What')) await button(name(chess.get(sq))).click();
       else await button(chess.moves({ verbose: true }).some((m) => m.captured && m.to === sq) ? 'Yes' : 'No').click();
       await expect(page.locator('.line-text .ok')).toBeVisible();
-      if (!round) await app.check(`follow-answer-${q}`);
-      await button('Go on').click();
+      if (!n) await app.check(`follow-answer-${q}`);
+      await expect(ask).not.toHaveText(text); // a right answer goes on by itself
     }
     await expect(ask).toHaveText('You saw it all');
-    await app.check(`follow-over-${round}`);
-    await button('Next').click();
+    await app.check(`follow-over-${n}`);
+  };
+  // All of it wrong but the last piece.
+  const memory = async () => {
+    await app.check('memory-start');
+    await button('Show it').click();
+    await expect(page.locator('cg-board piece')).toHaveCount(3);
+    await app.check('memory-look');
+    await button('I have it').click();
+    for (let i = 0; i < 3; i++) {
+      await expect(page.locator('cg-board piece')).toHaveCount(i);
+      if (i === 1) await app.check('memory-place');
+      await tap(i ? 'e5' : 'e4');
+      await expect(page.locator('cg-board piece')).toHaveCount(i + 1);
+    }
+    await expect(ask).toHaveText(/ of 3$/);
+    await app.check('memory-over');
+  };
+  // A wrong step first, then found by trying knight moves in order.
+  const routes = async () => {
+    await expect(ask).toHaveText(/^Knight/);
+    const [from, to] = (await ask.textContent()).match(/[a-h][1-8]/g);
+    await app.check('route-start');
+    await tap(from);
+    await expect(page.locator('.line-text .bad')).toContainText('does not reach');
+    await app.check('route-wrong');
+    const hops = (sq) => { const x = sq.charCodeAt(0); const y = +sq[1]; return [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]].map(([a, b]) => String.fromCharCode(x + a) + (y + b)).filter((s) => /^[a-h][1-8]$/.test(s)); };
+    await tap(hops(from).find((s) => hops(s).includes(to)));
+    await tap(to);
+    await expect(page.locator('.cg-shapes line')).toHaveCount(2);
+    await app.check('route-over');
+  };
+  await app.open();
+  await app.tab('drill');
+  await app.row('Visualization').click();
+  await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
+  await app.check('vision-home');
+  for (const [name, play] of [['Find the square', squares], ['Light or dark?', colours], ['Piece routes', routes]]) {
+    await page.locator('.path-row', { hasText: name }).click();
+    await expect(ask).toBeVisible();
+    await play();
+    await button('‹ Back').click();
+    await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
   }
-  // Remember the position: all of it wrong but the last piece.
-  await app.check('memory-start');
-  await button('Show it').click();
-  await expect(page.locator('cg-board piece')).toHaveCount(3);
-  await app.check('memory-look');
-  await button('I have it').click();
-  for (let i = 0; i < 3; i++) {
-    await expect(page.locator('cg-board piece')).toHaveCount(i);
-    if (i === 1) await app.check('memory-place');
-    await tap(i ? 'e5' : 'e4');
-    await expect(page.locator('cg-board piece')).toHaveCount(i + 1);
-  }
-  await expect(ask).toHaveText(/ of 3$/);
-  await app.check('memory-over');
+  await app.put('settings', [['planSize', 'short']]);
+  await app.tab('today');
+  await page.locator('.day-step', { hasText: 'Vision' }).click();
+  await expect(page.locator('.play-title')).toHaveText('1 of 3');
+  // The warm-up depends on the day.
+  const first = await ask.textContent();
+  await (first === 'Ready?' ? squares : first === 'Light or dark?' ? colours : routes)();
   await button('Next').click();
-  // A route: a wrong step first, then found by trying knight moves in order.
-  await expect(ask).toHaveText(/^Knight/);
-  const [from, to] = (await ask.textContent()).match(/[a-h][1-8]/g);
-  await app.check('route-start');
-  await tap(from);
-  await expect(page.locator('.line-text .bad')).toContainText('does not reach');
-  await app.check('route-wrong');
-  const hops = (sq) => { const x = sq.charCodeAt(0); const y = +sq[1]; return [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]].map(([a, b]) => String.fromCharCode(x + a) + (y + b)).filter((s) => /^[a-h][1-8]$/.test(s)); };
-  await tap(hops(from).find((s) => hops(s).includes(to)));
-  await tap(to);
-  await expect(page.locator('.cg-shapes line')).toHaveCount(2);
-  await app.check('route-over');
+  await follow(0);
+  await button('Next').click();
+  await memory();
   await button('Finish').click();
   await expect(page.getByRole('heading', { name: 'Set done' })).toBeVisible();
   await app.check('vision-done');
@@ -754,7 +774,9 @@ test('visualization at the higher levels, and a blindfold game', async ({ app })
     await app.check(`far-question-${q}`);
     if (/^Where/.test(await ask.textContent())) await app.tapSquare('a5'); else await page.locator('.play-controls .btn').first().click();
     await app.check(`far-answer-${q}`);
-    await button('Go on').click();
+    // A lucky guess goes on by itself.
+    if (await page.locator('.line-text .bad').count()) await button('Go on').click();
+    else await page.waitForTimeout(1300);
   }
   await app.check('far-over');
   await back();

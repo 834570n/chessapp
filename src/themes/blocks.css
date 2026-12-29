@@ -60,3 +60,4 @@
 }
 /* The board's frame lines up with the buttons above and below it. */
 @media (max-width: 520px) { [data-theme="blocks"] .board-row .cg-wrap-outer { margin-inline: 2.5px; } }
+[data-theme="blocks"] .vision-flash b { border: var(--edge); box-shadow: var(--pop); }
