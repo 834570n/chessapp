@@ -20,6 +20,7 @@ import { isLearned, lineProgress, loadLines, loadToday, nextLine, reviewLines } 
 import { loadSize, logPlan, planLine } from '../plan.js';
 import { playLines } from './line.js';
 import { richText } from '../glossary.js';
+import { Run, moveSound, pulse, scoreRing, sound } from '../feel.js';
 
 // Sections in map order with their depth (top-level sections first, then their sub-sections).
 function mapRows() {
@@ -241,14 +242,16 @@ export function drillView(root, params, navigate) {
     const notes = await loadGuides().catch(() => []).then((guides) => Object.fromEntries(['white', 'black'].map((side) => [side, guideNotes(guides, { side })])));
     if (destroyed) return;
     const session = new DrillSession(cards);
+    const streak = new Run();
     const { info, controls } = boardShell(title);
+    const host = root.querySelector('.cg-board-host');
 
     const finish = async () => {
       const log = await getSetting('reviewLog', {});
       if (destroyed) return;
       const { right, passed, chained } = session;
-      clear(info).append(h('h2', {}, 'Session done'),
-        h('p', {}, `${right} / ${passed} right first time${chained ? `; ${chained} played on along their line` : ''}.`),
+      sound(right === passed ? 'perfect' : 'done');
+      clear(info).append(h('div', { class: 'finish' }, scoreRing(right, passed), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, `${right} of ${passed} first try${chained ? `; ${chained} played on along their line` : ''}`))),
         h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`));
       clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, 'Back'));
     };
@@ -316,6 +319,9 @@ export function drillView(root, params, navigate) {
       };
 
       const wrong = async (mv) => {
+        streak.miss();
+        sound('wrong');
+        pulse(host, mv.to, color, false);
         later(() => { if (!answered) resetBoard(card.fen, card.prevUci, color); }, 500);
         const first = !missed;
         missed = true;
@@ -340,13 +346,16 @@ export function drillView(root, params, navigate) {
         const uci = mv.from + mv.to + (mv.promotion || '');
         if (!moves.some((m) => m.uci === uci)) { wrong(mv); return; }
         answered = true;
+        moveSound(mv.san);
+        pulse(host, mv.to, color, true);
+        if (!missed) sound('right', streak.right());
         const others = moves.filter((m) => m.uci !== uci).map((m) => m.san);
         const reason = reasonFor(card, uci, notes);
         cg.set({ movable: { color: undefined }, drawable: { autoShapes: reason.shapes } });
         clear(controls);
         heading.remove(); // the result takes its place
         info.scrollTop = 0;
-        clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`), reason.text ? h('div', { class: 'comment' }, ...richText(reason.text)) : '');
+        clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`, missed ? '' : streak.badge()), reason.text ? h('div', { class: 'comment' }, ...richText(reason.text)) : '');
         // A miss is saved at once, so leaving now doesn't lose it, and comes back this session.
         const done = async (g) => {
           for (const b of controls.querySelectorAll('button')) b.disabled = true;
@@ -373,6 +382,7 @@ export function drillView(root, params, navigate) {
         if (i >= fens.length - 1) { ask(); return; }
         const m = line[i];
         cg.move(m.uci.slice(0, 2), m.uci.slice(2, 4));
+        moveSound(m.san);
         cg.set({ fen: fens[i + 1], lastMove: [m.uci.slice(0, 2), m.uci.slice(2, 4)] });
         later(() => play(i + 1), 420);
       };

@@ -7,6 +7,7 @@ import { getSetting, setSetting } from '../db.js';
 import { legalDests } from '../srs.js';
 import { richText } from '../glossary.js';
 import { LESSONS, nextLesson } from '../lessons.js';
+import { celebrate, moveSound, pulse, sound } from '../feel.js';
 
 // The position of a step, with the move that led to it.
 export function stepPosition(step) {
@@ -63,7 +64,10 @@ export function playLesson(root, lesson, { exit, open }) {
       const mv = new Chess(fen).move({ from, to, promotion: 'q' });
       const verdict = judge(step, mv.san);
       clear(feedback).append(say(verdict.ok, verdict.text));
-      if (!verdict.ok) { later(reset, 600); return; }
+      pulse(host, to, turn, verdict.ok);
+      if (!verdict.ok) { sound('wrong'); later(reset, 600); return; }
+      moveSound(mv.san);
+      sound('right', 1);
       for (const t of timers) clearTimeout(t);
       panel.querySelector('.lesson-ask').remove(); // the result takes its place, so it fits
       cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
@@ -75,6 +79,7 @@ export function playLesson(root, lesson, { exit, open }) {
       // reason, so the explanation fits on a phone without scrolling.
       const buttons = step.options.map((o) => {
         const b = h('button', { class: 'btn option', onclick: () => {
+          if (o.ok) sound('right', 1); else sound('wrong');
           if (!o.ok) { b.parentElement.querySelector('.comment')?.remove(); b.replaceWith(h('div', { class: 'comment wrong' }, h('b', {}, `✗ ${o.text} `), ...richText(o.why))); return; }
           b.classList.add('is-right');
           b.disabled = true;
@@ -108,6 +113,8 @@ export function playLesson(root, lesson, { exit, open }) {
     if (destroyed) return;
     [...dots.children].forEach((d) => { d.className = 'done'; });
     const after = nextLesson(done);
+    sound('done');
+    celebrate(screen);
     clear(panel).append(h('h2', {}, 'Lesson finished'), h('p', {}, after ? `Next in the course: ${after.name}. ${after.summary}` : 'That was the whole course. You can repeat any lesson when you like.'));
     clear(controls).append(h('button', { class: 'btn accent', onclick: exit }, 'Done'), after ? h('button', { class: 'btn', onclick: () => open(after) }, 'Next lesson') : '');
   }

@@ -289,3 +289,18 @@ test.describe('drills and lessons on a phone', () => {
     });
   }
 });
+
+// The other checks run without motion; this one looks at a lesson as it moves.
+test('answers are seen and counted, and pages settle where they belong', async ({ page }) => {
+  await open(page);
+  await startDrill(page);
+  await move(page, 'e2', 'e4');
+  await expect(page.locator('.fx.good')).toBeAttached();
+  await expect(page.locator('.fx')).toHaveCount(0);
+  await expect(page.locator('.line-ask')).toHaveText('Play the knight to f3.');
+  await move(page, 'h2', 'h3');
+  await expect(page.locator('.cg-wrap-outer.shake')).toBeAttached();
+  await tab(page, 'games');
+  await expect(page.locator('main > .rise')).toHaveCount(0);
+  await expect(page.locator('main > .card').first()).toHaveCSS('opacity', '1');
+});

@@ -16,6 +16,7 @@ import { loadMistakes, readyMistakes } from '../mistakes.js';
 import { LESSONS, nextLesson } from '../lessons.js';
 import { playLesson } from './lesson.js';
 import { richText } from '../glossary.js';
+import { weekStrip } from '../feel.js';
 import '../puzzles.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -61,7 +62,8 @@ export function todayView(root, params, navigate) {
     const lesson = nextLesson(lessonsDone);
     const steps = daySteps({ plan: data, size, log, reviewed, lesson, lessonsDone });
     const left = steps.filter((s) => !s.done);
-    const streak = streakDays(activeDays(reviewLog, log));
+    const days = activeDays(reviewLog, log);
+    const streak = streakDays(days);
     const solved = did.puzzles || 0;
     const today = () => navigate('drill', { today: true, back: 'today' });
     const parts = {
@@ -82,6 +84,7 @@ export function todayView(root, params, navigate) {
     return h('div', { class: 'card today-card' },
       h('h2', {}, left.length ? 'Your training for today' : 'Done for today'),
       h('p', { class: 'streak' }, streak > 1 ? `${streak} days in a row. ` : '', left.length ? `About ${size.name}.` : 'See you tomorrow. More is optional.'),
+      weekStrip(days),
       h('div', { class: 'day-steps' }, ...steps.map((s, i) => {
         const p = parts[s.id];
         return h('button', { class: `row slim day-step ${s.done ? 'done' : ''}`, onclick: s.id === 'lesson' && s.done ? showCourse : p.go },

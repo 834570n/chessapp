@@ -10,6 +10,7 @@ import { engine } from '../engine.js';
 import { explainWrongMove } from '../review.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
 import { richText } from '../glossary.js';
+import { Run, moveSound, pulse, scoreRing, sound } from '../feel.js';
 import { loadMistakes, readyMistakes, mistakePosition, goodEnough, gradeMistake, SESSION } from '../mistakes.js';
 
 const OWNER = 'mistakes';
@@ -41,6 +42,7 @@ export function mistakesView(root, params, navigate) {
     cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false, showDests: true } });
     remeasureOnTouch(host, cg);
     working = true;
+    const streak = new Run();
     const session = new DrillSession(list.map((m) => ({ key: m.id, seen: true, mistake: m })), { flow: false });
 
     const present = (step) => {
@@ -48,7 +50,8 @@ export function mistakesView(root, params, navigate) {
       engine.stop(OWNER);
       if (!step) {
         working = false;
-        clear(info).append(h('h2', {}, 'Session done'), h('p', {}, `${session.right} / ${session.passed} right first time.`),
+        sound(session.right === session.passed ? 'perfect' : 'done');
+        clear(info).append(h('div', { class: 'finish' }, scoreRing(session.right, session.passed), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, `${session.right} of ${session.passed} first try`))),
           h('p', { class: 'muted' }, 'These positions come back later, so the better move sticks.'));
         clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, 'Done'));
         return;
@@ -76,10 +79,13 @@ export function mistakesView(root, params, navigate) {
         movable: { color, dests: legalDests(pos.fen), events: { after: onMove } },
       });
 
-      const right = (text) => {
+      const right = (text, mv) => {
+        moveSound(mv.san);
+        pulse(host, mv.to, color, true);
+        if (!missed) sound('right', streak.right());
         cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
         heading.remove(); // the result takes its place
-        clear(feedback).append(h('div', { class: 'ok' }, text), pos.better ? h('div', { class: 'comment' }, ...richText(pos.better)) : '',
+        clear(feedback).append(h('div', { class: 'ok' }, text, missed ? '' : streak.badge()), pos.better ? h('div', { class: 'comment' }, ...richText(pos.better)) : '',
           h('div', { class: 'comment' }, h('b', {}, `Your ${pos.played.san}: `), ...richText(pos.text)));
         clear(controls).append(h('button', { class: 'btn accent', onclick: async (e) => {
           e.currentTarget.disabled = true;
@@ -91,7 +97,7 @@ export function mistakesView(root, params, navigate) {
         } }, 'Next'), missed ? h('span', { class: 'muted small' }, 'This one comes back before the session ends.') : '');
       };
 
-      const wrong = (text) => { missed = true; clear(feedback).append(h('div', { class: 'bad' }, `✗ ${text}`), h('div', { class: 'muted small' }, 'Try again.')); reset(); };
+      const wrong = (text) => { missed = true; streak.miss(); sound('wrong'); clear(feedback).append(h('div', { class: 'bad' }, `✗ ${text}`), h('div', { class: 'muted small' }, 'Try again.')); reset(); };
 
       const onMove = async (from, to) => {
         const promotion = isPromotion(pos.fen, from, to) ? await pickPromotion(color) : undefined;
@@ -100,7 +106,7 @@ export function mistakesView(root, params, navigate) {
         const after = new Chess(pos.fen);
         const mv = after.move({ from, to, promotion });
         const uci = mv.from + mv.to + (mv.promotion || '');
-        if (uci === pos.best.uci || after.isCheckmate()) { right(`✓ ${mv.san}`); return; }
+        if (uci === pos.best.uci || after.isCheckmate()) { right(`✓ ${mv.san}`, mv); return; }
         if (uci === pos.played.uci) { later(() => wrong(`That is the move from the game. ${pos.text}`), 400); return; }
         // Another move can be just as good: ask the engine.
         cg.set({ movable: { color: undefined } });
@@ -112,7 +118,7 @@ export function mistakesView(root, params, navigate) {
           reply = after.isGameOver() ? { score: 0, pv: [] } : (await engine.analyse(after.fen(), { depth: 13, owner: OWNER }))[0];
         } catch (e) { /* no engine: only the review's move counts */ }
         if (destroyed || !feedback.isConnected) return;
-        if (before && reply && goodEnough(color, before.score, reply.score)) { right(`✓ ${mv.san} is good too. The review’s move was ${pos.best.san}.`); return; }
+        if (before && reply && goodEnough(color, before.score, reply.score)) { right(`✓ ${mv.san} is good too. The review’s move was ${pos.best.san}.`, mv); return; }
         wrong((before && reply && reply.pv.length && explainWrongMove(pos.fen, { san: mv.san, uci }, before, reply)) || `${mv.san} is not the best here.`);
       };
 
