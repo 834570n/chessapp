@@ -8,6 +8,7 @@ import { GROUPS, displayName } from '../openingMap.js';
 import { CHAPTERS, chapter, subChapters, sansOf } from '../bookChapters.js';
 import { gamesFor, layout, loadGames, loadTree, notation, scoreAt, searchLines, verdict } from '../book.js';
 import { movesAt } from '../bookTree.js';
+import { branchesAt, loadBranches } from '../branches.js';
 import { openingAt } from '../openings.js';
 import '../book.css';
 
@@ -126,6 +127,7 @@ export class BookPage {
     if (line) this.show(line, ply ?? line.sans.length); else this.show(columns[0], this.start);
     // Extras: the page works without them.
     loadTree().then((tree) => { this.tree = tree; if (this.el.isConnected) this.renderNext(); }).catch(() => {});
+    loadBranches().then((map) => { this.map = map; if (this.el.isConnected) this.renderNext(); }).catch(() => {});
     loadGames().then((data) => { if (this.el.isConnected) this.renderGames(gamesFor(data, id)); }).catch(() => {});
   }
 
@@ -202,10 +204,13 @@ export class BookPage {
     if (!this.tree) return;
     if (!at || !at.moves.length) { this.nextEl.append(h('span', { class: 'muted small' }, at ? 'The book ends here. Explore goes on.' : 'No master games stored here. Explore goes on.')); return; }
     const next = this.line.sans[this.ply];
+    // Where a move starts another named line, or crosses into another opening.
+    const roads = new Map(this.map ? branchesAt(this.map, this.tree, this.nodes[this.ply].fen).branches.map((b) => [b.san, b]) : []);
+    const leads = (b) => (b?.joins ? h('span', { class: 'bk-joins', title: `Transposes to ${b.joins}` }, `⇄ ${b.joins}`) : b?.title ? h('span', { class: 'muted' }, b.title) : '');
     this.nextEl.append(
       h('span', { class: 'bk-next-head muted small', title: `White won ${at.white}%, ${at.draws}% drawn, Black won ${at.black}%` }, 'Masters play', h('span', { class: 'bk-wide' }, ` · ${at.total.toLocaleString('en')} games: White won ${at.white}%, ${at.draws}% drawn, Black won ${at.black}%`)),
       ...at.moves.map((m) => h('button', { class: `bk-next-mv ${m.san === next ? 'here' : ''}`, onclick: () => this.follow(m.san) },
-        h('b', {}, m.san), h('span', { class: 'muted' }, m.share ? `${m.share}%` : '<1%'), sign(m.cp))));
+        h('b', {}, m.san), h('span', { class: 'muted' }, m.share ? `${m.share}%` : '<1%'), sign(m.cp), leads(roads.get(m.san)))));
     this.nextEl.scrollLeft = 0;
   }
 

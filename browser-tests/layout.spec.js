@@ -341,7 +341,7 @@ test('the opening map and chapters', async ({ app }) => {
   await app.check('section');
   await app.page.locator('.card.compact .row').first().click();
   await expect(app.page.locator('cg-board')).toBeVisible();
-  for (const panel of ['Moves', 'Book', 'Edit']) {
+  for (const panel of ['Moves', 'Branches', 'Book', 'Edit']) {
     if (await app.page.getByRole('tab', { name: panel }).isVisible()) await app.page.getByRole('tab', { name: panel }).click();
     await app.check(`chapter-${panel}`);
   }
@@ -356,6 +356,24 @@ test('the opening map and chapters', async ({ app }) => {
   await app.button('Free board').click();
   await expect(app.page.locator('cg-board')).toBeVisible();
   await app.check('free-board');
+  // Along the branches: many of them, transpositions, long names, and off the map.
+  const branch = async (move) => { await app.branch(move); await expect(app.page.locator('.br-row').first()).toBeVisible(); };
+  await expect(app.page.locator('.br-yours').first()).toBeVisible();
+  await app.check('branches-start');
+  await app.button(/more moves/, false).click();
+  await app.check('branches-all');
+  for (const move of ['1.c4', '1…Nf6', '2.Nc3', '2…g6']) { await branch(move); await app.check(`branches-${move.replace('…', 'b')}`); }
+  await expect(app.page.locator('.br-row.joins')).toContainText('King\'s Indian');
+  await app.page.locator('.br-cross').first().click();
+  await expect(app.page.locator('.br-sep.joins')).toBeVisible();
+  await app.check('branches-transposed');
+  await app.page.locator('.br-step').first().click();
+  await expect(app.page.locator('.br-step')).toHaveCount(1);
+  for (let i = 0; i < 3; i++) { await app.page.locator('.br-then').first().click(); await app.check(`branches-further-${i}`); }
+  await app.button('Start').click();
+  await app.move('h2h4'); await app.move('a7a6'); await app.move('h4h5'); await app.move('a6a5'); await app.move('h5h6');
+  await expect(app.page.getByText('No opening goes through this position')).toBeVisible();
+  await app.check('branches-off-the-map');
   await app.button('Save to chapter…').click();
   await app.check('save-to-chapter');
   await app.button('More actions').click();

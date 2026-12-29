@@ -96,6 +96,8 @@
 .bk-next-mv { display: flex; gap: 6px; align-items: center; min-height: 30px; padding: 2px 4px 2px 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
 .bk-next-mv:hover, .bk-next-mv.here { border-color: var(--accent); }
 .bk-next-mv .verdict { font-size: 14px; line-height: 19px; }
+.bk-next-mv > span:last-child:not(.verdict) { padding-right: 4px; }
+.bk-joins { color: var(--blue); }
 .bk-wide { display: none; }
 
 @media (min-width: 900px) {

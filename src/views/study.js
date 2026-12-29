@@ -490,7 +490,7 @@ export function studyView(root, params, navigate) {
     const host = h('div');
     root.append(host);
     board = new StudyBoard(host, {
-      root: tree, startNode, title: 'Free board: move pieces to explore, then save the moves into a chapter',
+      root: tree, startNode, title: 'Free board: move pieces to explore, then save the moves into a chapter', branches: 'explore',
       onTransposition: (e, fen) => openChapter(e.id, fen, () => openExplore(tree, startNode, back)),
     });
   }
@@ -604,6 +604,7 @@ export function studyView(root, params, navigate) {
     board = new StudyBoard(host, {
       root: tree, headers, title: ch.name, orientation: ch.orientation, startNode: start,
       editable: ch.kind !== 'game',
+      branches: ch.kind === 'game' ? null : 'chapter',
       chapterId: ch.id,
       onTransposition: (e, fen) => openChapter(e.id, fen, () => openChapter(ch.id, fen, back)),
       extra: gapsEl,

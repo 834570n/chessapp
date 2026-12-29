@@ -17,6 +17,19 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 
 Your games, master games and club games share one review screen. **Analyze game** runs Stockfish 19 over every position, then shows a graph of White's winning chances, marks inaccuracies, mistakes and blunders with an explanation and the better move, and lets you step through the key moments. The screen also marks where the game left your repertoire. In your own games the review is written from your side; in master and club games it covers both players, and the repertoire check uses whichever of your two repertoires the game follows longest. Reviews are saved with the game and work offline.
 
+## Branches: how the openings connect
+
+**Branches**, on the free board (Openings > Free board, or **Explore** anywhere) and in every chapter, draws the roads from the position on the board:
+
+- Each move is a branch with the opening it leads to and the moves that matter after it. The road is thicker the more often masters play the move. Tap a branch, or a move behind it, to go there.
+- Moves you play in your own lines have the colour of the arrows, with how many of those lines you have learned.
+- **⇄** marks a move that transposes: it reaches another opening, which is usually entered by other moves. **Transpositions further on** lists the ones up to four moves away, and **Other move orders that lead here** the other ways into the position.
+- The names at the top are the way here; tap one to go back to it. **Arrows** shows the branches on the board.
+
+In **All openings**, the moves under *Masters play* say the same: the line they start, or the opening they cross into.
+
+It works offline from `public/data/branches.json`: every position of the tables, named lines and lessons and the masters' moves around them, each with its usual move order. Every other legal move between two of these positions is a transposition, left out if it costs more than 0.8 of a pawn. Rebuild it with `node scripts/build-branches.mjs` (half a minute) after changing any of those files; a test fails when a line is missing. `src/branches.js` works out what to show, `src/branchPanel.js` shows it.
+
 ## Opening explorer
 
 The **Book** button on any board shows what is played from the current position, how often, and how it scores. A ✓ marks moves already in the chapter; tap a move to play it.
@@ -171,7 +184,7 @@ npm run test:browser  # the main paths in a real browser (Playwright), against d
                       # then every theme (THEME=neon runs the layout checks in one theme)
 ```
 
-Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/course.js` (the lines the lessons teach), `src/plan.js` (the training plan), `src/puzzles.js` (puzzles), `src/lineRun.js` (the order of a line lesson), `src/session.js` (order of a drill over single positions), `src/guideDrills.js` (the guides' notes), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
+Code map: `src/openingMap.js` (the Opening Map sections), `src/sectionIndex.js` (what is in each section), `src/pgn.js` (PGN parser/serializer with variations), `src/engine.js` (UCI engine service: lite/full/bridge), `src/srs.js` (spaced repetition), `src/path.js` (the learning path behind the Today page), `src/course.js` (the lines the lessons teach), `src/plan.js` (the training plan), `src/puzzles.js` (puzzles), `src/lineRun.js` (the order of a line lesson), `src/session.js` (order of a drill over single positions), `src/guideDrills.js` (the guides' notes), `src/explorer.js` + `src/explorerPanel.js` (opening explorer), `src/gaps.js` (gap finder), `src/openings.js` (opening names), `src/branches.js` + `src/branchPanel.js` (branches and transpositions), `src/chesscom.js` (sync, deviation finder, engine pass), `src/review.js` (key moments and explanations), `src/gameReview.js` (review screen for all games), `src/repertoire.js` (seeding, FEN index), `src/board.js` (study board), `src/views/*` (tabs).
 
 ## Licenses
 
