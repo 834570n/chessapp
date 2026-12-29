@@ -181,7 +181,7 @@ export function studyView(root, params, navigate) {
     let filter = 'all';
     try { filter = sessionStorage.getItem('mapFilter') || 'all'; } catch (e) { /* storage blocked */ }
     const opened = readOpen();
-    const search = h('input', { class: 'input', type: 'search', placeholder: 'Name or moves (e4 c5)', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
+    const search = h('input', { class: 'input', type: 'search', placeholder: 'Name or e4 c5', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     const groupsEl = h('div', { class: 'map-groups' });
     const filterEl = h('div', { class: 'chips map-filters' });
     const has = (t) => t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames > 0;
