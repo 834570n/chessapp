@@ -454,6 +454,13 @@ test('the map of the whole repertoire', async ({ app }) => {
   const pick = async (item) => { await button('More actions').click(); await page.getByRole('menuitem', { name: item }).click(); };
   const stop = (text) => page.locator('button.rm-stop', { hasText: text }).first();
   await app.open();
+  // Nothing learned yet: asked about all lines.
+  await app.tab('study');
+  await page.locator('.rm-open').click();
+  await button('Test my memory').click();
+  await expect(page.locator('.rm-stop.blank')).toBeVisible();
+  await app.check('recall-new-player');
+  await button('‹ Map').click();
   await app.learned('Fried Liver: the king steps back, 7...Ke8');
   await app.tab('study');
   await page.locator('.rm-open').click();

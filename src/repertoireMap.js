@@ -58,7 +58,7 @@ export function buildMap(lines, side, openings = null) {
     stop.asks = (chess.turn() === 'w') === (side === 'white');
     stop.line = n.end;
     stop.opening = name || parent?.opening || '';
-    stop.name = !n.next.size ? n.end.name : shortName(name, parent?.opening || '');
+    stop.name = !n.next.size && n.end ? n.end.name : shortName(name, parent?.opening || '');
     const kids = [...n.next.values()].sort((a, b) => b.lines.length - a.lines.length);
     for (const k of kids) stop.kids.push(walk(k, stop, sans));
     for (; played; played--) chess.undo();

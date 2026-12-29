@@ -33,6 +33,11 @@ describe('the map of your lines', () => {
     expect(names(m.stops)).toEqual(['e4 e5', 'Nf3 Nc6']);
     expect(m.root.line.sans).toEqual(['e4', 'e5']);
   });
+  it('is only the start without lines', () => {
+    const m = buildMap([], 'black', openings);
+    expect(m.stops.length).toBe(1);
+    expect(questions(m)).toEqual([]);
+  });
   it('joins two roads to one position, once', () => {
     const m = buildMap([line('e4 e5 Nf3 Nc6 Bc4 Nf6'), line('e4 e5 Bc4 Nc6 Nf3 Nf6 d3')], 'white');
     const [a, b] = m.root.kids;
