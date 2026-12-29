@@ -391,6 +391,7 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
   .has-coach .board-col { position: sticky; top: var(--safe-t); z-index: 3; background: var(--bg); padding-bottom: 8px; box-shadow: 0 8px 12px -10px rgba(0,0,0,.7); }
   .has-coach .cg-wrap-outer { max-width: max(250px, min(560px, calc(100dvh - 390px - var(--safe-t) - var(--safe-b)))); }
   .study-grid .board-row { justify-content: center; } /* over the middle of its buttons */
+  .study-grid .board-col > .cg-wrap-outer { margin: 0 auto; }
 }
 .drill-mode { color: var(--ok); }
 .drill-mode.learn { color: var(--warn); }
@@ -480,7 +481,8 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 @media (max-height: 500px) and (orientation: landscape) {
   .study-grid { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
   .study-grid .board-col { position: sticky; top: var(--safe-t); }
-  .study-grid .cg-wrap-outer { flex: none; width: calc(100dvh - 122px - var(--safe-b)); max-width: 45vw; margin: 0; }
+  .study-grid .cg-wrap-outer { flex: none; width: calc(100dvh - 122px - var(--safe-b)); max-width: 45vw; margin: 0 auto; }
+  .study-grid .board-row .cg-wrap-outer { margin: 0; }
   .study-grid .board-row { justify-content: center; }
 }
 
