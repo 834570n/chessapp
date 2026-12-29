@@ -31,7 +31,7 @@
 [data-theme="poster"] .today-card { background: var(--spikes), #14110f; color: #fff1d8; padding: 18px 16px 34px; margin: 0 0 14px; background: #14110f; position: relative; }
 [data-theme="poster"] .today-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: -14px; height: 15px; background: conic-gradient(from -30deg at 50% 100%, #14110f 0 60deg, #0000 0) 0 0 / 18px 15px repeat-x; z-index: 1; }
 [data-theme="poster"] .today-card { --text: #fff1d8; --muted: #d8c6a8; --ok: #ffd60a; --line: #4a4038; padding-bottom: 16px; margin-bottom: 26px; }
-[data-theme="poster"] .today-card h2 { font-size: 58px; line-height: .82; color: #ffd60a; max-width: 7em; }
+[data-theme="poster"] .today-card h2 { font-size: clamp(46px, 12.6vw, 58px); line-height: .88; color: #ffd60a; max-width: 7em; }
 [data-theme="poster"] .today-card .muted { color: #d8c6a8; } [data-theme="poster"] .today-card .streak { color: #ff8a7a; font-weight: 600; }
 [data-theme="poster"] .today-card .btn.accent { background: #ff4e3a; color: #14110f; }
 [data-theme="poster"] .btn { border: 0; border-radius: 0; font-weight: 700; background: var(--panel2); min-height: 40px; }
@@ -51,7 +51,7 @@
 [data-theme="poster"] .focus-card { padding: 14px; } [data-theme="poster"] .focus-card .btn:not(.accent) { background: #ffd998; }
 [data-theme="poster"] .map-group summary .mg-name { font-size: 22px; font-weight: 800; }
 [data-theme="poster"] .panel-tabs { border: 0; border-radius: 0; padding: 0; background: #14110f; } [data-theme="poster"] .panel-tab { border-radius: 0; color: #fff1d8; } [data-theme="poster"] .panel-tab.active { background: #ffd60a; color: #14110f; }
-[data-theme="poster"] :is(.cg-wrap-outer, .guide-diagram) { border-radius: 0; }
+[data-theme="poster"] { --board-r: 0px; }
 [data-theme="poster"] #tabs { background: #14110f; border: 0; }
 [data-theme="poster"] #tabs button { color: #cdbda1; font-weight: 700; position: relative; padding: 9px 0 9px; }
 /* The lit tab, teeth and all, is one shape down to the bottom of the screen. Teeth drawn as a repeated background are rounded on their own in Safari and don't line up with the box. */

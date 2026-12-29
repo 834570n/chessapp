@@ -6,7 +6,7 @@ import { dayKey, syncSrsFromChapters, reviewsToday, streakDays } from '../srs.js
 import { allGames, getSetting, setSetting } from '../db.js';
 import { treeFromMoves, mainline } from '../pgn.js';
 import { PATH, updatePath, unit as unitById } from '../path.js';
-import { isLearned, lineProgress, loadLines, loadToday, newMoves } from '../course.js';
+import { isLearned, lineProgress, lineSteps, loadLines, loadToday, newMoves } from '../course.js';
 import { SIZES, activeDays, currentStage, daySteps, gameStep, isSlow, planLine, progressOf, sizeOf, stageLines, weekStart } from '../plan.js';
 import { loadState as loadPuzzleState } from '../puzzles.js';
 import { levelText, loadVision, visionDaily } from '../vision.js';
@@ -15,13 +15,13 @@ import { checkpoint, markSeen, waitingCheckpoints } from '../checkpoints.js';
 import { loadOngoing, refreshOngoing, timeLeft, toMove } from '../ongoing.js';
 import { loadMistakes, readyMistakes } from '../mistakes.js';
 import { LESSONS, nextLesson } from '../lessons.js';
-import { playLesson } from './lesson.js';
+import { playLesson, stepPosition } from './lesson.js';
 import { richText } from '../glossary.js';
 import { firstTimeToday, nextStep } from '../nextStep.js';
 import { celebrate, sound, weekStrip } from '../feel.js';
-import { STEP_SIGNS, picture } from '../art/index.js';
+import { STEP_SIGNS } from '../art/index.js';
+import { alsoRow } from './alsoRow.js';
 import '../puzzles.css';
-import '../today.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const bar = (seen, total) => h('div', { class: 'progress' }, h('div', { style: { width: `${total ? (100 * seen) / total : 0}%` } }));
@@ -94,11 +94,10 @@ export function todayView(root, params, navigate) {
     const minutes = parseInt(size.name, 10) + (data.vision ? 5 : 0);
     const kicker = [streak > 1 ? `${streak} days in a row` : '', !left.length ? '' : started ? `${steps.length - left.length} of ${steps.length} done` : `Today, about ${minutes} minutes`];
     return h('div', { class: `card today-card ${left.length ? '' : 'complete'}` },
-      picture(left.length ? 'today' : 'done'),
-      h('div', { class: 'today-top' },
+      h('div', { class: 'today-top' }, h('div', { class: 'today-say' },
         h('p', { class: 'streak' }, kicker.filter(Boolean).join(' · ') || 'Today'),
         h('h2', {}, next ? parts[next.id].name : 'Done for today'),
-        h('p', { class: 'today-text' }, next ? parts[next.id].text : 'See you tomorrow. More is optional.')),
+        h('p', { class: 'today-text' }, next ? parts[next.id].text : 'See you tomorrow. More is optional.')), nextBoard(next?.id, line, lesson, state)),
       next ? h('div', { class: 'btnrow' }, h('button', { class: 'btn accent big', onclick: parts[next.id].go }, started ? 'Continue' : 'Start'))
         : h('div', { class: 'btnrow' },
           another ? h('button', { class: 'btn', onclick: () => learn(another) }, 'Learn another line') : '',
@@ -114,15 +113,20 @@ export function todayView(root, params, navigate) {
       weekStrip(days));
   }
 
-  // ---- The rest: one short line each -------------------------------------------------------
-
-  function alsoRow(sign, title, text, { value = '', go, href, cls = '' } = {}) {
-    const inside = [
-      h('span', { class: `step-tile step-${sign}`, 'aria-hidden': 'true', html: STEP_SIGNS[sign] }),
-      h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, title), h('span', { class: 'row-sub' }, text)),
-      value ? h('b', { class: 'also-value' }, value) : '', h('span', { class: 'chev' }, '›')];
-    return href ? h('a', { class: `row slim also-row ${cls}`, href, target: '_blank', rel: 'noopener' }, ...inside) : h('button', { class: `row slim also-row ${cls}`, onclick: go }, ...inside);
+  // The position you train next, from your side: where the new line leads, the lesson's first question, or an empty
+  // board for the work without one.
+  function nextBoard(id, line, lesson, state) {
+    const first = PATH.find((u) => state[u.id] && !state[u.id].paused) || PATH[0];
+    const opening = () => { const { fen, orientation, lastMove } = planPosition(line ? unitById(line.unit) : first); return { fen, orientation, lastMove }; };
+    let at;
+    if (id === 'vision') at = { fen: '8/8/8/8/8/8/8/8', orientation: 'white' };
+    else if (id === 'lesson' && lesson) { const { fen, lastMove } = stepPosition(lesson.steps[0]); at = { fen, lastMove, orientation: lesson.steps[0].side || 'white' }; } else if (id === 'line' && line) { const end = lineSteps(line).at(-1); at = { fen: end.fen, lastMove: [end.from, end.to], orientation: line.side }; } else at = opening();
+    const host = h('div', { class: 'today-board', 'aria-hidden': 'true' });
+    queueMicrotask(() => { if (host.isConnected) Chessground(host, { ...at, viewOnly: true, coordinates: false, animation: { enabled: false } }); });
+    return host;
   }
+
+  // ---- The rest: one short line each -------------------------------------------------------
 
   function gamesRow(step, mistakes, unfinished) {
     const value = `${step.played} of ${step.target}`;
@@ -151,7 +155,7 @@ export function todayView(root, params, navigate) {
 
   const KINDS = { week: 'Weekly checkpoint', month: 'Monthly checkpoint' };
 
-  const checkpointRows = (waiting) => waiting.map((kind) => alsoRow('report', KINDS[kind], 'See whether your training works', { go: () => showCheckpoint(kind), cls: 'also-checkpoint' }));
+  const checkpointRows = (waiting) => waiting.map((kind) => alsoRow(kind === 'month' ? 'month' : 'report', KINDS[kind], 'See whether your training works', { go: () => showCheckpoint(kind), cls: 'also-checkpoint' }));
 
   async function checkpointData() {
     return { reviewLog: await getSetting('reviewLog', {}), log: await getSetting('planLog', {}), games: await allGames(), puzzleState: await loadPuzzleState() };

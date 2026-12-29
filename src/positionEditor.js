@@ -53,6 +53,7 @@ export function buildFen(placement, turn, castling) {
 }
 
 const ROLES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+const HAND = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
 const ICON = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
 // Opens the editor in `container`. onDone(fen) when the player confirms; onCancel() otherwise.
@@ -84,8 +85,8 @@ export function openPositionEditor(container, { fen = `${START} w KQkq - 0 1`, o
     h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)),
     h('div', { class: 'side-col' }, h('div', { class: 'card compact editor' },
       h('b', {}, 'Set up a position'),
-      h('div', { class: 'muted small' }, 'Pick a piece and tap squares to place it, or the eraser to remove. With ✋ you can drag pieces; drag one off the board to remove it.'),
-      h('div', { class: 'tool-row' }, toolBtn('move', '✋', 'Move pieces', 'on'), toolBtn('erase', '⌫', 'Eraser')),
+      h('div', { class: 'muted small' }, 'Pick a piece and tap squares to place it, or the eraser to remove. With the arrows you can drag pieces; drag one off the board to remove it.'),
+      h('div', { class: 'tool-row' }, toolBtn('move', h('span', { html: HAND }), 'Move pieces', 'on'), toolBtn('erase', '⌫', 'Eraser')),
       palette('w'), palette('b'),
       turnSel, castleBoxes, fenOut,
       h('div', { class: 'btnrow' },

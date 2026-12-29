@@ -331,9 +331,9 @@ export function practiceView(root, params, navigate) {
           : dev.type === 'complete' ? `You followed your line to its end, on move ${at}.` : '';
       say(h('h3', {}, `${title}: ${reason}`), h('p', {}, game.blind ? `Blindfold, with ${peeks} ${peeks === 1 ? 'peek' : 'peeks'}. ` : '', opening));
       clear(controls).append(
-        h('button', { class: 'btn accent', onclick: () => navigate('games', { game: record.id }) }, 'Review this game'),
+        h('button', { class: 'btn accent', onclick: () => navigate('games', { game: record.id }) }, 'Review game'),
         h('button', { class: 'btn', onclick: () => play({ opening: u.id, level: lv.id, sans: [], blind: game.blind, peeks: 0 }) }, 'Play again'),
-        h('button', { class: 'btn', onclick: () => navigate('today') }, 'Back to Today'));
+        h('button', { class: 'btn', onclick: () => navigate('today') }, 'Today'));
     }
 
     // A resumed game: whether it had already left your lines.

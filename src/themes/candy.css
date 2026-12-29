@@ -37,7 +37,7 @@
 [data-theme="candy"] .input { border: 0; border-radius: 15px; padding: 12px 16px; background: #fff; }
 [data-theme="candy"] .row.slim { border: 0; background: none; padding: 9px 0; }
 [data-theme="candy"] .path-row { --muted: #2a1c52; }
-[data-theme="candy"] .cg-wrap-outer { border-radius: 12px; overflow: hidden; } [data-theme="candy"] :is(.guide-diagram, .plan-board) { border-radius: 12px !important; }
+[data-theme="candy"] { --board-r: 12px; }
 [data-theme="candy"] .play-screen h3 { font-size: 22px; } [data-theme="candy"] .comment { border-radius: 16px; padding: 10px 14px; border: 0; }
 [data-theme="candy"] .panel-tabs { border: 0; border-radius: 16px; background: #2c14c4; } [data-theme="candy"] .panel-tab { color: #fff; border-radius: 13px; } [data-theme="candy"] .panel-tab.active { background: #fff; color: #1c1147; }
 [data-theme="candy"] #tabs { left: 10px; right: 10px; bottom: max(8px, calc(var(--safe-b) - 12px)); padding: 0 4px; background: #fff; border: 0; border-radius: 24px; box-shadow: 0 5px 0 #21109c; }
@@ -50,4 +50,4 @@
 [data-theme="candy"] .guide-legend .green { box-shadow: 0 0 0 2px #fff; }
 [data-theme="candy"] .card :is(.input, .select) { background: var(--panel2); }
 [data-theme="candy"] .map-groups + .pad { margin-top: 0; }
-[data-theme="candy"] .today > .also-card.card { background: #fff; box-shadow: 0 6px 0 #c9bdf5; }
+[data-theme="candy"] :is(main, .today) > .also-card.card { background: #fff; box-shadow: 0 6px 0 #c9bdf5; }

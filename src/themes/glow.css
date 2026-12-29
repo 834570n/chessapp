@@ -25,7 +25,7 @@
 [data-theme="glow"] .focus-card .fc-name { font-size: 19px; font-weight: 600; } [data-theme="glow"] .focus-card .muted, [data-theme="glow"] .focus-card .moves-line { color: #e6d8f5; }
 [data-theme="glow"] .input { border: 0; border-radius: 99px; padding: 11px 18px; }
 [data-theme="glow"] .row.slim { background: none; padding: 9px 0; }
-[data-theme="glow"] .cg-wrap-outer { border-radius: 10px; overflow: hidden; }
+[data-theme="glow"] { --board-r: 10px; }
 [data-theme="glow"] .panel-tabs { border: 0; border-radius: 99px; } [data-theme="glow"] .panel-tab { border-radius: 99px; }
 [data-theme="glow"] .comment { padding: 10px 14px; border-radius: 16px; }
 [data-theme="glow"] #tabs { left: 12px; right: 12px; bottom: max(8px, calc(var(--safe-b) - 12px)); padding: 0 4px; background: #2a1945e8; backdrop-filter: blur(18px) saturate(1.6); border: 0; border-radius: 99px; box-shadow: 0 10px 30px #0008; }

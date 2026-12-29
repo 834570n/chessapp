@@ -1,4 +1,4 @@
-@font-face { font-family: Party; src: url(@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Party; src: url(@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2); font-weight: 200 800; font-display: swap; unicode-range: U+0-2038, U+203B-FFFF; /* its ‹ is tiny */ }
 /* Block party: paper, ink outlines, solid shadows that buttons sink into, one loud colour for each job. */
 [data-theme="blocks"] {
   --ink: #14120f; --sun: #ffd21f; --pink: #ff5c95; --grape: #9a78ff; --lime: #c8f435; --sky: #8fd8ff;
@@ -9,11 +9,11 @@
   --sq-l: #fffaf0; --sq-d: #9a86e8; --sq-last: rgba(200, 244, 53, .78); --sq-sel: rgba(255, 92, 149, .6); --sq-text: #14120f;
   --ar: #ff2f74; --ar-b: #1247b8; --ar-r: #c1121f; --ar-y: #e07a00; --tab-on: #c8f435; --tab-ink: #14120f; --f-body: Party; --f-head: Party;
   --edge: 2.5px solid var(--ink); --pop: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink); --pop-s: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink);
-  --tab-rise: 10px;
+  --tab-rise: 8px; --shade: 6px;
   color-scheme: light;
 }
 [data-theme="blocks"] {
-  & body { background: radial-gradient(#14120f1c 1.1px, #0000 1.3px) 0 0 / 18px 18px, var(--bg); }
+  & body { background: var(--bg); }
   & #top { background: var(--bg); border: 0; }
   & .brand { font-size: 21px; font-weight: 800; letter-spacing: -.6px; } & .brand .mane { fill: var(--pink); }
   & :is(h2, h3, .fc-name, .mg-name) { font-weight: 800; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
@@ -30,7 +30,7 @@
   & .today-card h2 { font-size: clamp(29px, 8.6vw, 42px); line-height: .98; letter-spacing: -.045em; margin-bottom: 8px; }
   & .today-card .streak { font-weight: 600; }
   & .week i { border-color: var(--ink); background: #fff; } & .week .on i { background: var(--lime); border-color: var(--ink); } & .week .now:not(.on) i { box-shadow: inset 0 0 0 3px var(--pink); }
-  & .step-tile { border: var(--edge); border-radius: 10px; } & .step-reviews { background: var(--sky); } & .step-line { background: var(--pink); } & .step-lesson { background: var(--grape); } & .step-vision { background: #ff9d42; } & .step-games { background: var(--sky); } & .step-mail { background: var(--pink); } & .step-plan { background: var(--lime); } & .step-report { background: var(--sun); } & .step-puzzles { background: var(--lime); }
+  & .step-tile { border: var(--edge); border-radius: 10px; } & .step-reviews { background: var(--sky); } & .step-line { background: var(--pink); } & .step-lesson { background: var(--grape); } & .step-vision { background: #ff9d42; } & .step-games { background: var(--sky); } & .step-mail { background: var(--pink); } & .step-plan { background: var(--lime); } & .step-report { background: var(--sun); } & .step-month { background: var(--grape); } & .step-trouble { background: #ff9d42; } & .step-puzzles { background: var(--lime); }
   & .btn { border: var(--edge); border-radius: 12px; font-weight: 700; background: #fff; min-height: 42px; padding: 8px 14px; box-shadow: var(--pop-s); transition: transform .09s, box-shadow .09s; }
   & .btn:not(:disabled):active, & .mode:not(:disabled):active, & .list .row:active, & .focus-card:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
   & .btn:disabled { box-shadow: none; } & .btn.small { min-height: 38px; padding: 6px 11px; } & .btn.icon { padding: 6px 10px; }
@@ -45,7 +45,7 @@
   & .row.slim { background: none; border: 0; border-top: 2px solid #14120f26; border-radius: 0; box-shadow: none; padding: 11px 0; }
   & .badge, & .sbadge { border: 1.5px solid var(--ink); background: #fff; color: var(--ink); font-weight: 650; } & .badge.bad { background: #ffd0e0; color: #8e0b2c; } & .badge.ok { background: #e4f99a; color: #0b4a30; } & .badge.warn { background: #ffe98a; color: #6b3a00; }
   & .run { background: var(--pink); color: var(--ink); border: 2px solid var(--ink); }
-  & .cg-wrap-outer { border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2.5px var(--ink); } & :is(.mini-board, .guide-diagram, .plan-board) { border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2.5px var(--ink); }
+  --board-r: 10px; --board-edge: 0 0 0 2.5px var(--ink);
   & .panel-tabs { border: var(--edge); border-radius: 13px; background: #fff; } & .panel-tab { border-radius: 9px; font-weight: 700; } & .panel-tab.active { background: var(--ink); color: var(--lime); }
   & .chev { color: var(--ink); font-weight: 700; }
   & .finish-stats > div { border: var(--edge); }
@@ -53,3 +53,10 @@
   & #tabs button.active { color: var(--ink); } & #tabs .ico { padding: 3px 0; width: 46px; border-radius: 11px; border: 2.5px solid #0000; box-sizing: content-box; } & #tabs button.active .ico { background: var(--lime); border-color: var(--ink); }
 }
 [data-theme="blocks"] .play-screen .line-text { gap: 4px; }
+[data-theme="blocks"] {
+  & .line-eval { height: 13px; } & .line-eval span { line-height: 13px; }
+  & .rm-open { border: var(--edge); box-shadow: var(--pop); } & .rm-scroll, & .line-game { border: var(--edge); }
+  & .play-text .comment { box-shadow: none; } & .board-col, & .bk-panel { box-shadow: none; }
+}
+/* The board's frame lines up with the buttons above and below it. */
+@media (max-width: 520px) { [data-theme="blocks"] .board-row .cg-wrap-outer { margin-inline: 2.5px; } }

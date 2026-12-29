@@ -8,7 +8,7 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 | --- | --- |
 | Today | **Your training for today**, opened with one clear next step and one button. Under it, the day's steps as a row of signs (reviews, one new line, a fundamentals lesson until the course is done, puzzles, visualization) and the days of this week. Everything else is one line each: a checkpoint when one is ready, your games of the week and what to do next with them (play, review, practise the mistakes), correspondence games waiting for your move, and your plan. **My plan** shows the whole plan and your openings with all their lines, sets how much time a training day takes, and measures whether it works. See **The training plan** below. **Practice games** (`src/practice.js`, `src/views/practice.js`): play one of your openings against the app. The opponent answers from your chapters, sometimes leaves them, then plays on with a weakened engine at one of three strengths. The coach speaks up when you leave your lines or make a big mistake. Finished games are saved in My Games for review, but are kept out of "Where I go wrong" and your opening statistics. |
 | Openings | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with your focus openings (Fried Liver, Evans Gambit, Dubov's Gambit, King's Indian) pinned on top. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. Also lists by set: White, Black, Ideas (plans and annotated games), Main lines (of the common openings). Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
-| Drill | Reviews and new lines for any opening, section or chapter (see **Lessons** below), your **trouble spots** one position at a time, **Puzzles**, and **Play through a chapter**, which goes through every line of one chapter. |
+| Drill | Reviews and new lines (see **Lessons** below), for one opening, colour or chapter under **One opening**, your **trouble spots** one position at a time, **Puzzles**, and **Play through a chapter**, which goes through every line of one chapter. |
 | My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and opens it in the **game review**. **Learn from my mistakes** reviews your latest games in one go and turns the biggest mistakes in each into positions to solve, repeated like the drills (`src/mistakes.js`). **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
 | Library | **Masters** and **Club** games with search, each opening in the game review. Import any PGN collection into either list; add club games from Lichess by game link, or by username (the player's latest 20 games) where Lichess allows it. A game can be moved between the lists from its ⋯ menu. |
 | Settings (⚙) | Chess.com username, engine choice, depth, backup export/import. |
@@ -111,7 +111,7 @@ The puzzles are in `public/data/puzzles.json`, from the [Lichess puzzle database
 
 ## Visualization
 
-Training for playing without seeing the board, about five minutes a day (`src/vision.js`, `src/views/vision.js`). It is a step of the day on Today, can be switched off on its own page (Drill > **Go to visualization**), and each exercise there can also be done by itself.
+Training for playing without seeing the board, about five minutes a day (`src/vision.js`, `src/views/vision.js`). It is a step of the day on Today, can be switched off on its own page (Drill > **Visualization**), and each exercise there can also be done by itself.
 
 - **Find the square**: 30 seconds on a board without letters or numbers. The side you look from changes every day, and squares you were slow or wrong on come up more often.
 - **Light or dark?**: the colour of a square, later also whether two squares share a diagonal, with no board at all.
@@ -189,9 +189,9 @@ Each finished step of the day offers the next one (`src/nextStep.js`), so a sess
 
 ## Themes
 
-Settings (top right) > **Theme** has thirteen looks. Six have their own artwork: Block party (the default), Corner café, Hydra bay, Light trail, Back yard and Handheld. The others: Punk poster, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.
+Settings (top right) > **Theme** has eleven looks: Block party (the default), Corner café, Light trail, Handheld, Punk poster, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.
 
-The artwork is drawn in code: `src/art/cast.js` has the chess pieces with faces, `src/art/scenes.js` the picture each look shows beside the day's headline, at the end of a session and on empty pages. `picture(place)` returns nothing for a look without artwork. The scenes behind Hydra bay and Light trail come from `scripts/draw-hydra.py` and `scripts/draw-grid.py`; `node scripts/draw-scenes.mjs` paints them again, tall for a phone and wide for a computer.
+No characters: the app is for all ages, so pieces have no faces, arms or legs, and the picture on Today is a real board with the position you train next. The scene behind Light trail comes from `scripts/draw-grid.py`; `node scripts/draw-scenes.mjs` paints it again, tall for a phone and wide for a computer. The signs of the steps are in `src/art/index.js`.
 
 To add one: copy a file in `src/themes/`, change its colours, lettering and shapes, and add it to `src/themes/index.js` (name, piece colours) and `src/themes/ids.js`. The tests then check that it sets every colour, that its text can be read, and that nothing overlaps on a phone.
 

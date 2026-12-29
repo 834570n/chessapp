@@ -127,7 +127,7 @@ export class Run {
 // A ring that fills up to the share of right answers.
 export function scoreRing(right, asked) {
   const part = asked ? right / asked : 1;
-  const el = h('div', { class: `ring ${part === 1 ? 'full' : ''}`, role: 'img', 'aria-label': `${right} of ${asked} right first time`,
+  const el = h('div', { class: `ring ${part === 1 ? 'full' : part ? '' : 'none'}`, role: 'img', 'aria-label': `${right} of ${asked} right first time`,
     html: '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="part" cx="22" cy="22" r="19" pathLength="100"/></svg>' });
   el.style.setProperty('--part', Math.round(100 * part));
   el.append(h('b', { 'aria-hidden': 'true' }, part === 1 ? '✓' : `${Math.round(100 * part)}%`));

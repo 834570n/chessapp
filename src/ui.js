@@ -115,3 +115,9 @@ export function menu(items, { label = 'More actions' } = {}) {
   const wrap = h('div', { class: 'menu' }, btn, list);
   return wrap;
 }
+
+// How a game ended for you: a flat tile with a letter, so it doesn't depend on seeing its colour.
+export function resultMark(score) {
+  const [cls, letter, name] = score === 1 ? ['won', 'W', 'Won'] : score === 0.5 ? ['drawn', 'D', 'Drawn'] : ['lost', 'L', 'Lost'];
+  return h('span', { class: `result ${cls}`, role: 'img', 'aria-label': name, title: name }, letter);
+}
