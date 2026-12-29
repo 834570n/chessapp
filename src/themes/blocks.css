@@ -56,3 +56,4 @@
   & #tabs { background: #fff; border-top: var(--edge); padding-inline: 4px; } & #tabs button { color: #4a443b; font-weight: 700; padding: 7px 0 8px; }
   & #tabs button.active { color: var(--ink); } & #tabs .ico { padding: 3px 0; width: 46px; border-radius: 11px; border: 2.5px solid #0000; box-sizing: content-box; } & #tabs button.active .ico { background: var(--lime); border-color: var(--ink); }
 }
+[data-theme="blocks"] .play-screen .line-text { gap: 4px; }

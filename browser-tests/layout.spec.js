@@ -2,6 +2,7 @@
 // scrolling. Each stop runs audit() (audit.js); a finding fails the test and names the screen.
 // LAYOUT_SHOTS=folder also saves a picture of every stop, and THEME=id uses another theme.
 import { test, expect, SANS, FIRST_LINE, lineMoves, reviewedGame } from './fixtures.js';
+import { THEME_IDS } from '../src/themes/ids.js';
 import { LESSONS } from '../src/lessons.js';
 import { learnStages } from '../src/lineRun.js';
 
@@ -262,12 +263,20 @@ test('the reasons in every line fit', async ({ app, phone }) => {
     });
     return out.sort((a, b) => (b[0] + b[1]).length - (a[0] + a[1]).length).slice(0, 40);
   });
-  const cut = await page.evaluate((list) => {
+  const cut = await page.evaluate(async ([list, themes]) => {
     const [theirs, yours] = document.querySelectorAll('.line-text p');
     const box = document.querySelector('.line-text');
     document.querySelector('.line-ask b').textContent = 'Take the knight on d5 with the bishop from c4, check.';
-    return list.filter(([a, b]) => { theirs.innerHTML = `<b>10...Nxd4</b> ${a}`; yours.textContent = b; return box.scrollHeight > box.clientHeight + 1; }).map(([a, b, name]) => `${name}: ${(a + b).length}`);
-  }, texts);
+    const cut = [];
+    for (const id of themes) {
+      document.documentElement.dataset.theme = id;
+      await document.fonts.ready;
+      window.dispatchEvent(new Event('resize'));
+      await new Promise((done) => { setTimeout(done, 300); });
+      cut.push(...list.filter(([a, b]) => { theirs.innerHTML = `<b>10...Nxd4</b> ${a}`; yours.textContent = b; box.classList.remove('tight'); if (box.scrollHeight > box.clientHeight + 1) box.classList.add('tight'); return box.scrollHeight > box.clientHeight + 1; }).map(([a, b, name]) => `${id}, ${name}: ${(a + b).length}`));
+    }
+    return cut;
+  }, [texts, THEME_IDS]);
   expect(cut).toEqual([]);
 });
 
@@ -427,11 +436,11 @@ test('the opening map and chapters', async ({ app }) => {
   const branch = async (move) => { await app.branch(move); await expect(app.page.locator('.br-row').first()).toBeVisible(); };
   await expect(app.page.locator('.br-yours').first()).toBeVisible();
   await app.check('branches-start');
-  await app.button(/more moves/, false).click();
+  await app.branch('', app.button(/more moves/, false));
   await app.check('branches-all');
   for (const move of ['1.c4', '1…Nf6', '2.Nc3', '2…g6']) { await branch(move); await app.check(`branches-${move.replace('…', 'b')}`); }
   await expect(app.page.locator('.br-row.joins')).toContainText('King\'s Indian');
-  await app.page.locator('.br-cross').first().click();
+  await app.branch('', app.page.locator('.br-cross').first());
   await expect(app.page.locator('.br-sep.joins')).toBeVisible();
   await app.check('branches-transposed');
   await app.page.locator('.br-step').first().click();

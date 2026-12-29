@@ -84,7 +84,12 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     evalBar.title = v.text;
   };
   const showProgress = (p) => { bar.firstChild.style.width = `${Math.round(100 * p)}%`; bar.setAttribute('aria-valuenow', Math.round(100 * p)); };
-  const say = (...parts) => { clear(text).append(...parts); text.scrollTop = 0; };
+  const say = (...parts) => {
+    text.classList.remove('tight');
+    clear(text).append(...parts);
+    text.scrollTop = 0;
+    if (text.scrollHeight > text.clientHeight + 1) text.classList.add('tight'); // a long reason, on a small screen
+  };
   const line2 = (label, body, cls = '') => h('p', { class: cls }, label ? h('b', {}, `${label} `) : '', ...richText(body));
 
   // ---- One line ----------------------------------------------------------------------------

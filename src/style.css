@@ -529,6 +529,9 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 @media (max-height: 500px) and (orientation: landscape) {
   .play-screen { flex-direction: row; align-items: stretch; }
   .play-screen .cg-wrap-outer, .play-screen.wordy .cg-wrap-outer { width: 100cqh; max-width: 55cqw; }
+  main:has(.play-screen) .toolbar .btn { min-height: 34px; padding-top: 4px; padding-bottom: 4px; }
+  .lesson-panel.play-text { font-size: 14px; line-height: 1.35; }
+  .play-text .btn.option.btn { min-height: 34px; padding: 5px 10px; line-height: 1.25; } .lesson-panel .options { gap: 5px; }
 }
 
 /* Set up a position */

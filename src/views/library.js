@@ -82,7 +82,7 @@ export function libraryView(root, params, navigate) {
   }
 
   function lichessRow(token) {
-    const input = h('input', { class: 'input', placeholder: 'Game link or username', autocapitalize: 'off', autocorrect: 'off' });
+    const input = h('input', { class: 'input', placeholder: 'Link or username', autocapitalize: 'off', autocorrect: 'off' });
     const btn = h('button', { class: 'btn small accent', title: 'One game from its link, or a player\'s latest 20 games', onclick: async () => {
       if (!input.value.trim()) return toast('Enter a Lichess game link or username');
       btn.disabled = true;

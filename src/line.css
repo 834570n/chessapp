@@ -7,6 +7,8 @@
 .line-eval span { position: absolute; right: 6px; top: 0; padding: 0 5px; font-size: 11px; line-height: 16px; font-weight: 600; color: #fff; background: #2f2f2f; }
 .line-text { display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4; }
 .line-text p, .line-text h2 { margin: 0; }
+.line-text.tight { gap: 4px; }
+.line-text.tight > p { font-size: .88em; line-height: 1.3; }
 .line-text .theirs { color: var(--muted); }
 .line-text .slip { color: var(--text); padding-left: 10px; border-left: 3px solid var(--warn); }
 .line-kicker { font-size: 13px; font-weight: 600; color: var(--accent2); }
