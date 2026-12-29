@@ -30,15 +30,15 @@ In **All openings**, the moves under *Masters play* say the same: the line they 
 
 It works offline from `public/data/branches.json`: every position of the tables, named lines and lessons and the masters' moves around them, each with its usual move order. Every other legal move between two of these positions is a transposition, left out if it costs more than 0.8 of a pawn. Rebuild it with `node scripts/build-branches.mjs` (half a minute) after changing any of those files; a test fails when a line is missing. `src/branches.js` works out what to show, `src/branchPanel.js` shows it.
 
-## The map of your whole repertoire
+## Your lines on an opening's page
 
-**Openings > My whole repertoire as one map** draws every line you have, White or Black, as one tree. A box is a stretch without a choice: the move you have to meet, your answer and the opening it leads to.
+Tap an opening on the Openings map: **Your lines as White** (or Black) shows the lines you have in it as text. A row is a stretch of moves without a choice, with the move you meet and your answer in bold.
 
-- Tap a box to open its branches and see its position, its moves and how many of its lines you have learned; tap it again to close it. Roads and boxes you have learned lines in have the colour of the arrows. A dashed road joins two boxes that reach the same position by different moves.
-- Zoom with two fingers, − and +, or Ctrl and the mouse wheel. *See the whole map* is in the ⋯ menu.
-- **Test my memory** hides the branches after the box you are on and asks for them, eight questions at a time: which moves can they play here and what do you answer, or how a line goes on. Say the answer, then look; the board stays hidden unless you ask for it. What you missed comes once more at the end and first next time; what you knew comes back after 1, 3, 7, 16, 35 and 90 days. It asks about the lines you have learned, or about all of them.
+- Tap a row to see where it splits, with the notes of the lessons on its moves; tap it again to close it. The number says how many lines go that way, ✓ that you have learned them all. *Open all* shows everything at once.
+- An open row leads to its lesson, to the free board and to a test from there. **⇄** goes to the row that reaches the same position by other moves.
+- **Test my memory** asks for your lines without showing them, eight questions at a time: which moves can they play here and what do you answer, or how a line goes on. Say the answer, then look; there is no board unless you ask for it. What you missed comes once more at the end and first next time; what you knew comes back after 1, 3, 7, 16, 35 and 90 days. It asks about the lines you have learned, or about all of them. On the Openings page it covers everything you play as White or as Black.
 
-`src/repertoireMap.js` builds the tree and picks the questions, `src/views/repertoireMap.js` draws it. The answers are the setting `mapRecall`, which follows you between devices.
+`src/lineTree.js` builds the tree and picks the questions, `src/views/lines.js` shows the rows and `src/views/recall.js` asks. The answers are the setting `mapRecall`, which follows you between devices.
 
 ## Opening explorer
 

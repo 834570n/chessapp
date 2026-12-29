@@ -312,7 +312,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .sub-title { width: 100%; }
 .sub-chip .sc-name { font-weight: 600; }
 .sibling-nav { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
-.sibling-nav .btn { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.sibling-nav .btn { max-width: 48%; line-height: 1.25; }
 .sbadges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .sbadge { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .sbadge.w { color: var(--text); }

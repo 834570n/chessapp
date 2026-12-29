@@ -11,7 +11,7 @@
 //  - review log: per day, the larger count; learning path: opening by opening, the last change;
 //    finished lessons: union; mistakes from your games: each one's last review;
 //    plan log: per day and kind, the larger count; puzzles: everything solved on either; visualization: the levels used last, the best scores of both; best scores: the higher; answers on the map: the later; other synced settings: the newer change.
-import { mergeRecall } from './repertoireMap.js';
+import { mergeRecall } from './lineTree.js';
 import { exportBackup, applySynced, writeCount, getSetting, setSetting, SYNCED_SETTINGS, DEVICE_ONLY } from './db.js';
 import { loadBundleHashes, textHash } from './repertoire.js';
 import { mergeLogs } from './plan.js';

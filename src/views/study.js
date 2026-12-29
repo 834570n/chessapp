@@ -17,7 +17,9 @@ import { loadGuides, linesInSection } from '../guides.js';
 import { isLearned, loadLines } from '../course.js';
 import { loadBook } from '../book.js';
 import { loadOpenings } from '../openings.js';
-import { repertoireMap } from './repertoireMap.js';
+import { linesCard } from './lines.js';
+import { recallView } from './recall.js';
+import { loadBranches } from '../branches.js';
 import { bookContents, BookPage } from './book.js';
 import { guideList, guidePage, guideRow, GuidePlayer } from './guide.js';
 
@@ -270,6 +272,7 @@ export function studyView(root, params, navigate) {
     clear(root).append(
       h('div', { class: 'toolbar' }, setChips()),
       h('div', { class: 'toolbar map-search' }, search,
+        h('button', { class: 'btn small', onclick: () => showRecall() }, 'Test my memory'),
         h('button', { class: 'btn small', onclick: () => openExplore() }, 'Free board'),
         menu([
           { label: 'Unfold all variations', onclick: () => { for (const x of SECTIONS) if (children(x.id).length) opened[x.id] = true; writeOpen(opened); render(); } },
@@ -278,9 +281,6 @@ export function studyView(root, params, navigate) {
           { label: 'Find gaps in all Black chapters', onclick: () => runGapsAll('black', gapsEl, { disabled: false }) },
         ])),
       gapsEl,
-      h('button', { class: 'row rm-open', onclick: showRepertoire },
-        h('span', { class: 'rm-open-art', 'aria-hidden': 'true', html: '<svg viewBox="0 0 44 32" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M9 16h6c7 0 5-10 13-10h4M15 16h17M15 16c7 0 5 10 13 10h4" stroke="currentColor"/><g fill="currentColor"><circle cx="7" cy="16" r="4"/><circle cx="35" cy="6" r="4"/><circle cx="35" cy="16" r="4"/><circle cx="35" cy="26" r="4"/></g></svg>' }),
-        h('span', { class: 'grow' }, h('b', {}, 'My whole repertoire as one map'), h('span', { class: 'muted small' }, 'Follow every branch, then hide them and test your memory'))),
       focusCards.length ? h('div', { class: 'focus-row' }, ...focusCards) : '',
       filterEl,
       jump,
@@ -295,14 +295,31 @@ export function studyView(root, params, navigate) {
 
   // ---- Section page --------------------------------------------------------------------------
 
-  // Every line of yours in one drawing.
-  function showRepertoire() {
+  // Asks for lines of yours from memory: those of an opening, or a whole side.
+  async function showRecall({ side = 'white', ids = null, from = 0 } = {}, title = '', back = showList) {
+    const [{ lines }, openings] = await Promise.all([loadLines(), loadBranches().catch(() => null)]);
     if (board) { board.destroy(); board = null; }
-    repertoireMap(root, {
-      back: showList,
-      explore: (sans) => openExplore(parseGame(`${sans.join(' ')} *`).root, 'end', showRepertoire),
-      learn: (line) => navigate('drill', { line: line.id, back: 'study', backTo: { repertoire: true } }),
-    }).catch((e) => toast(`The map did not open: ${e.message}`));
+    recallView(root, { lines: [...lines.values()].flat(), openings, of: { side, ids, from }, title, back });
+  }
+
+  // Your lines in an opening and its variations, one card for each side you play it from.
+  async function lineCards(id) {
+    const [{ lines }, openings] = await Promise.all([loadLines(), loadBranches().catch(() => null)]);
+    const s = section(id);
+    const start = parseGame(`${s.moves} *`).root;
+    const sans = mainline(start).slice(1).map((n) => n.san);
+    const inside = (l) => (section(l.section) ? l.section === id || ancestors(l.section).some((a) => a.id === id) : sans.every((m, i) => l.sans[i] === m));
+    const mine = [...lines.values()].flat().filter(inside);
+    return ['white', 'black'].map((side) => {
+      const some = mine.filter((l) => l.side === side);
+      if (!some.length) return '';
+      const back = () => showSection(id);
+      return linesCard({ lines: some, side, openings, title: `Your lines as ${side === 'white' ? 'White' : 'Black'}`, place: `${id} ${side}`, go: {
+        test: (stop) => showRecall({ side, ids: new Set(stop.lines.map((l) => l.id)), from: stop.sans.length }, displayName(s), back),
+        explore: (moves) => openExplore(parseGame(`${moves.join(' ')} *`).root, 'end', back),
+        learn: (line) => navigate('drill', { line: line.id, back: 'study', backTo: { section: id } }),
+      } });
+    });
   }
 
   async function showSection(id) {
@@ -313,6 +330,7 @@ export function studyView(root, params, navigate) {
     const focus = await getSetting('focusSections', DEFAULT_FOCUS);
     const t = idx.total(id);
     const guided = linesInSection(await guidesOrNone(), id);
+    const lineList = await lineCards(id);
     const guide = guided.map((x) => x.guide).find((g) => g.section === id);
     const group = GROUPS.find((g) => g.id === s.group);
     const back = () => showSection(id);
@@ -378,6 +396,7 @@ export function studyView(root, params, navigate) {
           h('div', { class: 'section-moves' }, movesLine(s, { full: true })),
           badges(t))),
       h('p', { class: 'section-idea' }, s.idea),
+      ...lineList,
       subs.length ? h('div', { class: 'sub-sections' }, h('div', { class: 'muted small sub-title' }, 'Variations'), ...subs.map((c) => h('button', { class: 'sub-chip', onclick: () => showSection(c.id) },
         h('span', { class: 'sc-name' }, displayName(c)), h('span', { class: 'sc-moves' }, movesLine(c)), badges(idx.total(c.id), { compact: true })))) : '',
       siblingNav(s),
@@ -720,8 +739,6 @@ export function studyView(root, params, navigate) {
   if (params.guide) {
     loadGuides().then((guides) => showGuide(guides.find((g) => g.id === params.guide), params.back ? () => navigate(params.back) : showList))
       .catch((e) => { toast(e.message); showList(); });
-  } else if (params.repertoire) {
-    showRepertoire();
   } else if (params.section) {
     showSection(params.section);
   } else if (params.freePgn) {

@@ -46,8 +46,6 @@ export function audit() {
         const scrollsX = /auto|scroll/.test(s.overflowX);
         const outY = r.bottom <= c.top + 3 || r.top >= c.bottom - 3;
         const cutY = !outY && (r.top < c.top - 3 || r.bottom > c.bottom + 3);
-        // The map of your lines goes on past its edges.
-        if (p.matches('.rm-scroll')) { if (outY || cutY || r.left < c.left || r.right > c.right) shown = false; break; }
         if (cutY || (outY && !scrollsY)) found.add(`cut off: "${short(node.data)}" in ${name(p)}`);
         if (outY || r.left >= c.right || r.right <= c.left) shown = false;
         // Scrolled out of view here: what lies further out doesn't matter.
@@ -101,7 +99,7 @@ export function audit() {
     }
     if (hidden) continue;
     if (x < 0 || x > innerWidth) { found.add(`off the side of the screen: ${label}`); continue; }
-    if (atEnd && r.bottom > tabs.top + 1 && !overlay && !el.closest('.rm-scroll')) { found.add(`behind the tabs: ${label}`); continue; }
+    if (atEnd && r.bottom > tabs.top + 1 && !overlay) { found.add(`behind the tabs: ${label}`); continue; }
     if (!top || y < 0 || y > tabs.top - 2) continue;
     const hit = document.elementFromPoint(x, y);
     if (hit && css(hit).position === 'sticky') continue; // a fixed column of a table
