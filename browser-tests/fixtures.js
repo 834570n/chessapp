@@ -4,6 +4,7 @@ import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { audit } from './audit.js';
+import { spacing } from './spacing.js';
 import { gameNodes } from '../src/chesscom.js';
 import { fenKey } from '../src/pgn.js';
 import { reviewGame } from '../src/review.js';
@@ -84,12 +85,14 @@ export const test = base.extend({
           tx.onerror = () => reject(tx.error);
         };
       }), [store, entries]),
-      // Checks the screen as it is, and scrolled to its end.
+      // Checks the screen as it is, and scrolled to its end. On a desktop only the spacing.
       check: async (name, { end = true } = {}) => {
         await page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
         const shot = async (part) => { if (process.env.LAYOUT_SHOTS) await page.screenshot({ path: `${process.env.LAYOUT_SHOTS}/${info.project.metadata.phone}-${info.title.replace(/\W+/g, '-').slice(0, 24)}-${String(++n).padStart(2, '0')}-${name.replace(/\W+/g, '-')}${part}.png` }); };
         await page.evaluate(() => window.scrollTo(0, 0));
-        const found = await page.evaluate(audit);
+        const even = await page.evaluate(spacing);
+        if (phone.mobile === false) { await shot(''); expect.soft(even, name).toEqual([]); return; }
+        const found = [...await page.evaluate(audit), ...even];
         await shot('');
         if (end && await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)) {
           await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

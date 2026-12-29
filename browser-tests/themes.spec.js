@@ -12,8 +12,7 @@ for (const id of THEME_IDS) {
       const unreadable = await page.evaluate(contrast);
       if (process.env.LAYOUT_SHOTS) for (const f of unreadable) console.log(`${id} | ${name} | ${f}`);
       expect.soft(unreadable, `${id}, ${name}`).toEqual([]);
-      if (phone.mobile !== false) await app.check(name, opts);
-      else if (process.env.LAYOUT_SHOTS) await page.screenshot({ path: `${process.env.LAYOUT_SHOTS}/desktop-theme-${id}-${name}.png` });
+      await app.check(name, opts);
     };
     await app.open();
     await page.locator('#gear').click();

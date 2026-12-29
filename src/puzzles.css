@@ -12,6 +12,9 @@
 .plan-list li { margin: 4px 0; }
 .plan-stage { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid transparent; border-radius: var(--radius); }
 .plan-stage.now { background: var(--panel2); border-color: var(--line); }
+.plan-stage.now .progress { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.card > .plan-stage:last-child { padding-bottom: 0; }
+.card > :is(.plan-measure, .checkpoint-advice):last-child { padding-bottom: 0; }
 .plan-stage .lesson-num:not(.done) { background: none; border: 1.5px solid currentColor; color: inherit; }
 .plan-measure { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 .plan-measure:first-of-type { border-top: 0; }

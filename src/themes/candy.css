@@ -17,7 +17,7 @@
 [data-theme="candy"] :is(h2, h3, .fc-name, .mg-name) { font-weight: 800; letter-spacing: -.4px; }
 [data-theme="candy"] .card h2 { font-size: 22px; }
 [data-theme="candy"] :is(.card, .focus-card, .map-group, .explorer, .tree, .list .row, .coach-card, .guide-note, .engine-panel) { border: 0; box-shadow: 0 6px 0 #21109c; margin-bottom: 18px; }
-[data-theme="candy"] .list .row { margin-bottom: 8px; } [data-theme="candy"] :is(.tree, .explorer, .coach-card, .guide-note) { margin-bottom: 6px; }
+[data-theme="candy"] .list .row { margin-bottom: 8px; } [data-theme="candy"] .focus-row { margin-bottom: 0; } [data-theme="candy"] :is(.tree, .explorer, .coach-card, .guide-note) { margin-bottom: 6px; }
 [data-theme="candy"] .today-card { background: #ffd02d; box-shadow: 0 7px 0 #d18f00; } [data-theme="candy"] .today-card h2 { font-size: 38px; line-height: 1; letter-spacing: -1.4px; font-weight: 900; }
 [data-theme="candy"] .today-card :is(.muted, .streak, p) { color: #3f2a05; } [data-theme="candy"] .today-card .streak { font-weight: 600; }
 [data-theme="candy"] main > .card:nth-child(-n+4), [data-theme="candy"] .focus-card { --muted: #2a1c52; --accent2: #1c1147; --ok: #0b3d2b; --bad: #6e0a20; --warn: #4a2200; --line: #1c114733; }

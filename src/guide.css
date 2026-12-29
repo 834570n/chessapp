@@ -1,7 +1,12 @@
 /* Opening guides (Study tab > Guides) */
-.guide-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; align-items: start; }
-.guide-card { margin: 0; }
-.guide-card-top { display: grid; grid-template-columns: 132px 1fr; gap: 14px; align-items: start; }
+.guide-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
+.guide-card { margin: 0; display: flex; flex-direction: column; }
+.guide-cards > .guide-card { margin: 0; }
+.guide-card-top { display: grid; grid-template-columns: 132px 1fr; gap: 14px; flex: 1; }
+.guide-card-top > .guide-diagram.cg-wrap { align-self: start; }
+/* The cards of a row are equally high, with their buttons on one line. */
+.guide-card-top > div:last-child { display: flex; flex-direction: column; align-items: flex-start; }
+.guide-card-top .btn { margin-top: auto; }
 .guide-card p { margin: 6px 0 10px; font-size: 14px; }
 .guide-diagram, .guide-diagram.cg-wrap { width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; overflow: hidden; pointer-events: none; }
 .guide-ideas { margin: 0; padding-left: 20px; line-height: 1.6; }
@@ -25,4 +30,12 @@
 .guide-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
 .guide-legend .green { background: var(--ar); } .guide-legend .red { background: var(--ar-r); }
 .guide-legend .blue { background: var(--ar-b); } .guide-legend .yellow { background: var(--ar-y); }
+/* Phones: the name beside the board, and the text under both at full width. */
+@media (max-width: 520px) {
+  .guide-card-top { grid-template-columns: 96px 1fr; grid-template-rows: auto 1fr; column-gap: 12px; row-gap: 0; }
+  .guide-card-top > .guide-diagram.cg-wrap { grid-row: 1 / 3; }
+  .guide-card-top > div:last-child { display: contents; }
+  .guide-card-top :is(p, .btn) { grid-column: 1 / -1; }
+  .guide-card-top .btn { justify-self: start; }
+}
 @media (max-width: 899px) { .guide-note { min-height: 96px; padding: 10px 12px; } }
