@@ -60,7 +60,7 @@ for (const id of THEME_IDS) {
     await look('opening');
 
     await app.tab('today');
-    await button('Start').click();
+    await button(/^(Start|Continue)$/).click(); // a puzzle of one move counts as a start
     await expect(page.locator('.line-kicker')).toBeVisible();
     await look('line-intro');
     await button('Start').click();
