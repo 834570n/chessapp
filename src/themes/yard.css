@@ -42,3 +42,4 @@
   & main > .empty, & .empty:has(.art) { background: #fdf6e2; border: var(--edge); border-radius: var(--wob); padding: 20px 18px; color: var(--ink); }
   & #tabs { background: #fdf6e2; border-top: var(--edge); } & #tabs button { color: #463d33; font-size: 14px; line-height: 1.1; padding: 6px 0 7px; } & #tabs button.active { color: var(--ink); -webkit-text-stroke: .4px currentColor; } & #tabs .ico { width: 44px; border-radius: 48% 52% 46% 54% / 60% 50% 50% 40%; } & #tabs button.active .ico { background: #ffc93f; box-shadow: 0 0 0 2px var(--ink); }
 }
+[data-theme="yard"] .rm-card h3 { line-height: 1.5; }
