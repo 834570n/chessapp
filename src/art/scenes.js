@@ -2,7 +2,6 @@
 // look has none. All of it is drawn here, so it needs no files and works offline.
 import { bishop, knight, pawn, queen, rook } from './cast.js';
 import { pixelPiece } from '../themes/pixelPieces.js';
-import helmUrl from './files/helm.svg';
 
 const at = (x, y, s, body, cls = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}">${body}</g></g>`;
 const svg = (w, h, body, extra = '') => `<svg viewBox="0 0 ${w} ${h}" ${extra} fill="none">${body}</svg>`;
@@ -58,10 +57,6 @@ handheld.done = () => svg(200, 170, `<g shape-rendering="crispEdges">${sprite('k
 handheld.cheer = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('king', 0, 0, 136)}</g>`);
 handheld.idle = () => svg(136, 136, `<g shape-rendering="crispEdges">${sprite('knight', 0, 0, 136)}</g>`);
 
-// ---- Iron knight: the knight himself stands behind the app (themes/knight.css) -----------------
-const helm = () => `<img src="${helmUrl}" alt="">`;
-const ironKnight = { cheer: helm };
-
 // ---- Light trail --------------------------------------------------------------------------------
 // A chess knight drawn in one line of light, and the trail it leaves; the other side answers in orange.
 const KNIGHT = 'M66 150H138V138C138 126 130 121 131 106C133 78 126 48 100 34L96 16L82 30C62 36 52 52 42 70L30 90C27 97 33 106 42 105L50 102C58 103 66 98 74 95C74 108 60 116 60 130V138H54V150Z';
@@ -76,5 +71,5 @@ const neon = {
 neon.done = neon.today;
 neon.idle = neon.cheer;
 
-const LOOKS = { blocks, cafe, knight: ironKnight, neon, yard, handheld };
+const LOOKS = { blocks, cafe, neon, yard, handheld };
 export function scene(look, place) { return LOOKS[look]?.[place]?.() ?? null; }

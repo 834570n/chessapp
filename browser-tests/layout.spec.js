@@ -184,7 +184,7 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
 });
 
 // In the looks with artwork a character stands at the end of a session, where the screen is fullest.
-for (const look of ['blocks', 'poster', 'knight', 'yard']) test(`a session of reviews ends with how it went, in ${look}`, async ({ app }) => {
+for (const look of ['blocks', 'poster', 'neon', 'yard']) test(`a session of reviews ends with how it went, in ${look}`, async ({ app }) => {
   const { page, button } = app;
   await page.addInitScript((id) => localStorage.setItem('theme', id), look);
   await app.open();

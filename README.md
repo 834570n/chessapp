@@ -189,9 +189,9 @@ Each finished step of the day offers the next one (`src/nextStep.js`), so a sess
 
 ## Themes
 
-Settings (top right) > **Theme** has thirteen looks. Six have their own artwork: Block party (the default), Corner café, Iron knight, Light trail, Back yard and Handheld. The others: Punk poster, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.
+Settings (top right) > **Theme** has twelve looks. Five have their own artwork: Block party (the default), Corner café, Light trail, Back yard and Handheld. The others: Punk poster, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.
 
-The artwork is drawn in code: `src/art/cast.js` has the chess pieces with faces, `src/art/scenes.js` the picture each look shows beside the day's headline, at the end of a session and on empty pages. `scripts/draw-knight.py` draws the knight that stands behind Iron knight. `picture(place)` returns nothing for a look without artwork.
+The artwork is drawn in code: `src/art/cast.js` has the chess pieces with faces, `src/art/scenes.js` the picture each look shows beside the day's headline, at the end of a session and on empty pages. `picture(place)` returns nothing for a look without artwork.
 
 To add one: copy a file in `src/themes/`, change its colours, lettering and shapes, and add it to `src/themes/index.js` (name, piece colours) and `src/themes/ids.js`. The tests then check that it sets every colour, that its text can be read, and that nothing overlaps on a phone.
 
