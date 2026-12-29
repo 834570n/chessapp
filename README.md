@@ -156,7 +156,7 @@ Edit in the app (Save changes), build lines on the free board and use **Save to 
 
 ## Develop
 
-`.github/checks.sh` lists what must pass: both kinds of tests and the build. The pipeline (`.github/workflows/pipeline.yml`) runs it on every pull request, and again before a deploy unless the same code already passed in its pull request. That is the case when the branch held all of `main` when it was merged, so merge `main` into a branch first. It also refuses saved passwords or keys in the code. Run `bash -ex .github/checks.sh` here before pushing: every failed run on GitHub sends an email. On GitHub the browser tests stop after 8 failures.
+`.github/checks.sh` lists what must pass: both kinds of tests and the build. The [pipeline shared by all projects](https://github.com/834570n/pipeline) (called from `.github/workflows/pipeline.yml`) runs it on every pull request, and again before a deploy unless the same code already passed in its pull request. That is the case when the branch held all of `main` when it was merged, so merge `main` into a branch first. It also refuses saved passwords or keys in the code. Run `bash -ex .github/checks.sh` here before pushing: every failed run on GitHub sends an email. On GitHub the browser tests stop after 8 failures.
 
 To go back to an earlier version: open its run under **Actions > Pipeline** and choose **Re-run all jobs** (possible for 30 days). For anything older, revert the change in a pull request.
 
