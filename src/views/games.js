@@ -1,6 +1,5 @@
 // My Games tab: Chess.com sync, per-game deviation + engine review, and the "where I go wrong" report.
-import { picture } from '../art/index.js';
-import { h, clear, toast, fmtDate } from '../ui.js';
+import { h, clear, toast, fmtDate, resultMark } from '../ui.js';
 import { allGames, getGame, getSetting, setSetting } from '../db.js';
 import { syncGames } from '../syncGames.js';
 import { refreshDeviations, deviationReport } from '../chesscom.js';
@@ -67,7 +66,7 @@ export function gamesView(root, params, navigate) {
     const games = await allGames();
     const seen = await seenKeys();
     if (stale()) return;
-    if (!games.length) { root.append(h('div', { class: 'empty' }, picture('idle'), 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
+    if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
     const mistakes = await mistakesCard(games);
     if (stale()) return;
     root.append(mistakes);
@@ -81,9 +80,9 @@ export function gamesView(root, params, navigate) {
           : d.type === 'complete' ? h('span', { class: 'badge ok' }, 'Followed prep to the end')
             : h('span', { class: 'badge' }, 'Outside repertoire');
       const flags = g.analysis ? g.analysis.flags.filter((f) => f.severity === 'blunder').length : null;
-      list.append(h('div', { class: 'row', onclick: () => openGame(g.id) },
+      list.append(h('div', { class: 'row', onclick: () => openGame(g.id) }, resultMark(g.score),
         h('div', { class: 'row-main' },
-          h('div', { class: 'row-title' }, `${resultIcon(g.score)} ${g.white} – ${g.black}`),
+          h('div', { class: 'row-title' }, `${g.white} – ${g.black}`),
           h('div', { class: 'row-sub' }, `${g.myColor} · ${g.timeClass} · ${fmtDate(g.endTime)}${g.eco ? ` · ${g.eco.replace(/-/g, ' ').slice(0, 40)}` : ''}`),
           h('div', {}, badge, flags !== null ? h('span', { class: `badge ${flags ? 'bad' : 'ok'}` }, flags ? `${flags} ${flags === 1 ? 'blunder' : 'blunders'}` : 'No blunders') : '')),
         h('span', { class: 'chev' }, '›')));
@@ -126,12 +125,11 @@ export function gamesView(root, params, navigate) {
       h('p', {}, ready ? `${ready} position${ready === 1 ? '' : 's'} from your games where you can find a better move.`
         : list.length ? 'Nothing to repeat right now. Analyze more games, or come back later.'
           : 'Analyze your games, and your biggest mistakes become positions to practise.'),
-      h('div', { class: 'btnrow' },
+      h('div', { class: 'btnrow even' },
         ready ? h('button', { class: 'btn accent', onclick: () => navigate('mistakes') }, 'Practise my mistakes') : '',
         waiting.length || runningBatch() ? reviewBtn : ''), status);
   }
 
-  function resultIcon(s) { return s === 1 ? '🟢' : s === 0.5 ? '⚪' : '🔴'; }
 
   function report(games, seen) {
     const r = deviationReport(games.filter((g) => g.source !== 'practice'), seen); // real games only

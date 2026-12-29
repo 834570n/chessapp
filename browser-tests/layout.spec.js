@@ -158,7 +158,7 @@ test('a new line from start to end', async ({ app }) => {
   await app.check('master-game');
   for (let k = 0; k < 6; k++) await button('Forward').click();
   await app.check('master-game-later');
-  await button('Back to the line').click();
+  await button('Back to line').click();
   await expect(button('Next: Fundamentals')).toBeVisible();
   await button('Another line').click();
   await expect(page.locator('.line-kicker')).toContainText('New line');
@@ -185,7 +185,7 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
 });
 
 // In the looks with artwork a character stands at the end of a session, where the screen is fullest.
-for (const look of ['blocks', 'poster', 'neon', 'yard']) test(`a session of reviews ends with how it went, in ${look}`, async ({ app }) => {
+for (const look of ['blocks', 'poster', 'neon', 'cafe']) test(`a session of reviews ends with how it went, in ${look}`, async ({ app }) => {
   const { page, button } = app;
   await page.addInitScript((id) => localStorage.setItem('theme', id), look);
   await app.open();
@@ -288,9 +288,9 @@ test('trouble spots, the drill page and playing through a chapter', async ({ app
   await app.open();
   await app.missed(2);
   await app.tab('drill');
-  await expect(button('Play through')).toBeVisible();
+  await expect(app.row('Trouble spots')).toBeVisible();
   await app.check('drill-page');
-  await button(/^Drill 2 trouble spots/, false).click();
+  await app.row('Trouble spots').click();
   await expect(button('Show answer')).toBeVisible();
   await app.check('question');
   await button('Show answer').click();
@@ -311,6 +311,9 @@ test('trouble spots, the drill page and playing through a chapter', async ({ app
     await button('Next').click();
   }
   await app.tab('drill');
+  await app.row('One opening').click();
+  await expect(button('Play through')).toBeVisible();
+  await app.check('drill-one');
   await button('Play through').click();
   await expect(page.locator('cg-board')).toBeVisible();
   await app.check('play-through');
@@ -342,7 +345,7 @@ test('practice games, short and long', async ({ app }) => {
     await app.check(`game-${n}-coach`);
   }
   await app.button('Resign').click();
-  await expect(app.button('Review this game')).toBeVisible();
+  await expect(app.button('Review game')).toBeVisible();
   await app.check('finished');
 });
 
@@ -582,6 +585,7 @@ test('puzzles', async ({ app }) => {
   await app.open();
   await app.put('settings', [['planSize', 'short']]);
   await page.locator('.day-step', { hasText: 'Puzzles' }).click();
+  await expect(page.locator('cg-board')).toBeVisible();
   await app.check('puzzle-start');
   for (let i = 0; i < 5; i++) {
     await expect(page.locator('.play-title')).toHaveText(`Puzzle ${i + 1} of 5`);
@@ -604,7 +608,7 @@ test('puzzles', async ({ app }) => {
   await app.tab('today');
   await expect(page.locator('.day-step.done', { hasText: 'Puzzles' })).toBeVisible();
   await app.tab('drill');
-  await button('Go to puzzles').click();
+  await app.row('Puzzles').click();
   await expect(page.getByRole('heading', { name: 'By idea' })).toBeVisible();
   await app.check('puzzle-list');
 });
@@ -708,7 +712,7 @@ test('visualization: every exercise, and a daily set to its end', async ({ app }
   };
   await app.open();
   await app.tab('drill');
-  await button('Go to visualization').click();
+  await app.row('Visualization').click();
   await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
   await app.check('vision-home');
   for (const [name, play] of [['Find the square', squares], ['Light or dark?', colours], ['Piece routes', routes]]) {
@@ -744,7 +748,7 @@ test('visualization at the higher levels, and a blindfold game', async ({ app })
   const level = (n) => ({ level: n, run: 0, misses: 0 });
   await app.put('settings', [['visionState', { at: 1, levels: { colours: level(2), follow: level(10), memory: level(26), routes: level(6) }, best: { white: 24, black: 21 }, colourMs: 1400, weak: {}, blind: { games: 3, peeks: 4 } }]]);
   await app.tab('drill');
-  await button('Go to visualization').click();
+  await app.row('Visualization').click();
   await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
   await app.check('vision-home-far');
   const open = async (name) => { await page.locator('.path-row', { hasText: name }).click(); await expect(ask).toBeVisible(); };

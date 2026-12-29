@@ -1,6 +1,6 @@
 // Study tab: the Opening Map (sections with everything you have in each), chapter lists by
 // set, and the study board.
-import { h, clear, toast, pickFile, download, menu } from '../ui.js';
+import { h, clear, toast, pickFile, download, menu, resultMark } from '../ui.js';
 import { chaptersBySet, getChapter, deleteChapter, getSetting, setSetting, allChapters } from '../db.js';
 import { parseGame, toPgn, walkTree, fenKey, mainline } from '../pgn.js';
 import { importPgnText, saveChapterTree, repertoireIndex, createChapter, addLineToChapter, readPosition, mergedRepertoire } from '../repertoire.js';
@@ -335,7 +335,7 @@ export function studyView(root, params, navigate) {
         h('div', { class: 'row-sub' }, [item.headers?.Event, item.headers?.Date?.slice(0, 4), item.headers?.Result].filter((x) => x && x !== '?').join(' · '))),
       h('span', { class: 'chev' }, '›')));
     const mine = gather('myGames').sort((a, b) => (b.item.endTime || 0) - (a.item.endTime || 0)).slice(0, 30).map(({ item: g }) => h('div', { class: 'row slim', onclick: () => navigate('games', { game: g.id }) },
-      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, `${g.score === 1 ? '🟢' : g.score === 0.5 ? '⚪' : '🔴'} ${g.white} – ${g.black}`),
+      resultMark(g.score), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, `${g.white} – ${g.black}`),
         h('div', { class: 'row-sub' }, `${g.myColor} · ${g.timeClass || ''}`)),
       h('span', { class: 'chev' }, '›')));
 

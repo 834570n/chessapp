@@ -1,4 +1,4 @@
-// Draws the scenes behind Hydra bay and Light trail: node scripts/draw-scenes.mjs (needs Python 3 and Playwright).
+// Draws the scene behind Light trail: node scripts/draw-scenes.mjs (needs Python 3 and Playwright).
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,7 +7,7 @@ import { chromium } from '@playwright/test';
 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage();
-for (const [scene, name, scale] of [['hydra', 'tall', 2.75], ['hydra', 'wide', 1.25], ['grid', 'tall', 2.75], ['grid', 'wide', 1.25]]) {
+for (const [scene, name, scale] of [['grid', 'tall', 2.75], ['grid', 'wide', 1.25]]) {
   const folder = mkdtempSync(join(tmpdir(), `${scene}-`));
   execFileSync('python3', [`scripts/draw-${scene}.py`, folder]);
   const svg = readFileSync(join(folder, `${name}.svg`), 'utf8');

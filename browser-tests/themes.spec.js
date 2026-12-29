@@ -96,10 +96,14 @@ for (const id of THEME_IDS) {
     await expect(page.locator('.confetti')).toHaveCount(0);
     await look('line-learned');
     await app.tab('drill');
-    await expect(button('Play through')).toBeVisible();
+    await expect(app.row('Puzzles')).toBeVisible();
     await look('drill-page');
+    await app.row('One opening').click();
+    await expect(button('Play through')).toBeVisible();
+    await look('drill-one');
+    await app.tab('drill');
 
-    await button('Go to visualization').click();
+    await app.row('Visualization').click();
     await expect(page.getByRole('heading', { name: 'The way there' })).toBeVisible();
     await look('vision');
     await page.locator('.path-row', { hasText: 'Follow the moves' }).click();
@@ -111,14 +115,14 @@ for (const id of THEME_IDS) {
     await expect(button('Go on')).toBeVisible();
     await look('vision-answer');
     await app.tab('drill');
-    await button('Go to visualization').click();
+    await app.row('Visualization').click();
     await page.locator('.path-row', { hasText: 'Find the square' }).click();
     await expect(page.locator('.vision-ask')).toHaveText('Ready?');
     await button('Start').click();
     await expect(page.locator('.vision-flash b')).toBeVisible();
     await look('vision-flash');
     await app.tab('drill');
-    await button('Go to visualization').click();
+    await app.row('Visualization').click();
     await page.locator('.path-row', { hasText: 'Light or dark?' }).click();
     await expect(page.locator('.vision-ask')).toBeVisible();
     await button('Start').click();
@@ -194,7 +198,7 @@ for (const id of THEME_IDS) {
     await expect(page.locator('.row').first()).toBeVisible();
     await look('library');
     await app.tab('drill');
-    await button('Play the app').click();
+    await app.row('Practice game').click();
     await expect(page.locator('.btn.big')).toBeVisible();
     await look('game-setup');
     await page.locator('.btn.big').click();

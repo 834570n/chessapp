@@ -6,8 +6,6 @@ import { pixelPiece } from './pixelPieces.js';
 import './blocks.css';
 import './cafe.css';
 import './neon.css';
-import './hydra.css';
-import './yard.css';
 import './handheld.css';
 import './poster.css';
 import './transit.css';
@@ -19,16 +17,12 @@ import './zen.css';
 // pieces: colours of the white and black men; leave it out for the usual ones.
 // bar: colour of the browser's own bar on Android and desktop.
 export const THEMES = [
-  { id: 'blocks', name: 'Block party', about: 'Ink outlines, loud colours and a lively cast', bar: '#fdf7e9',
+  { id: 'blocks', name: 'Block party', about: 'Ink outlines and loud, solid colours', bar: '#fdf7e9',
     pieces: { white: { fill: '#ffffff', line: '#14120f' }, black: { fill: '#14120f', line: '#14120f', detail: '#ffffff' }, width: 1.9 } },
   { id: 'cafe', name: 'Corner café', about: 'Warm blocks of colour on charcoal', bar: '#1f1e1d',
     pieces: { white: { fill: '#fdf5e4', line: '#191817' }, black: { fill: '#2b2a28', line: '#191817', detail: '#fdf5e4' }, width: 1.6 } },
-  { id: 'hydra', name: 'Hydra bay', about: 'A knight on a cliff, and what rises from the water', bar: '#0a2c46',
-    pieces: { white: { fill: '#fbfdf3', line: '#0b2f38' }, black: { fill: '#0c3a44', line: '#062028', detail: '#c9f0d0' }, width: 1.6 } },
   { id: 'neon', name: 'Light trail', about: 'Cyan against orange on a floor of light', bar: '#020408',
     pieces: { white: { fill: '#eafcff', line: '#0fa7c0' }, black: { fill: '#0a0f15', line: '#ff9632', detail: '#ffb469' }, width: 1.6 } },
-  { id: 'yard', name: 'Back yard', about: 'Drawn by hand, with paper notes and friends', bar: '#a9d3f5',
-    pieces: { white: { fill: '#fffaf0', line: '#2b2622' }, black: { fill: '#2b2622', line: '#2b2622', detail: '#fffaf0' }, width: 1.8 } },
   { id: 'handheld', name: 'Handheld', about: 'One green screen, chunky pixels', bar: '#1f2417',
     pieces: { pixel: true, white: { fill: '#e3e8c8', line: '#1f2417', detail: '#a3ad82' }, black: { fill: '#2f3622', line: '#14180e', detail: '#59633f' } } },
   { id: 'poster', name: 'Punk poster', about: 'Loud coral menus, calm teal boards', bar: '#ff4e3a',

@@ -15,6 +15,7 @@
 .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke: color-mix(in srgb, currentColor 18%, transparent); stroke-width: 5; }
 .ring .part { stroke: var(--ok); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--part)); }
+.ring.none .part { display: none; }
 .ring b { font-size: 13px; font-variant-numeric: tabular-nums; }
 .ring.full b { font-size: 21px; color: var(--ok); }
 .finish-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

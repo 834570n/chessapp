@@ -23,7 +23,7 @@
 [data-theme="zen"] .focus-card { background: repeating-radial-gradient(circle at 100% 0, #0000 0 9px, #2f5a4117 9px 11px), var(--panel); } [data-theme="zen"] .focus-card .fc-name { font-size: 23px; }
 [data-theme="zen"] .input { border: 0; border-radius: 99px; background: #f6f8f1; padding: 11px 18px; }
 [data-theme="zen"] .row.slim { background: none; border: 0; padding: 9px 0; }
-[data-theme="zen"] .cg-wrap-outer { border-radius: 10px; overflow: hidden; } [data-theme="zen"] .comment { border: 0; background: var(--panel); border-radius: 14px; padding: 10px 14px; }
+[data-theme="zen"] { --board-r: 10px; } [data-theme="zen"] .comment { border: 0; background: var(--panel); border-radius: 14px; padding: 10px 14px; }
 [data-theme="zen"] .panel-tabs { border: 0; border-radius: 99px; } [data-theme="zen"] .panel-tab { border-radius: 99px; } [data-theme="zen"] .panel-tab.active { background: #2f5a41; color: #f6f8f1; }
 [data-theme="zen"] #tabs { background: #f6f8f1; border: 0; } [data-theme="zen"] #tabs button.active { color: var(--text); font-weight: 650; } [data-theme="zen"] #tabs button.active .a { fill: #d4521f; stroke: #d4521f; }
 [data-theme="zen"] .ico .a { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; } [data-theme="zen"] .ico .b { fill: none; stroke: currentColor; stroke-width: 1.5; }

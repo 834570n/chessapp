@@ -8,7 +8,7 @@
 .guide-card-top > div:last-child { display: flex; flex-direction: column; align-items: flex-start; }
 .guide-card-top .btn { margin-top: auto; }
 .guide-card p { margin: 6px 0 10px; font-size: 14px; }
-.guide-diagram, .guide-diagram.cg-wrap { width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; overflow: hidden; pointer-events: none; }
+.guide-diagram, .guide-diagram.cg-wrap { width: 100%; height: auto; aspect-ratio: 1; pointer-events: none; }
 .guide-ideas { margin: 0; padding-left: 20px; line-height: 1.6; }
 .guide-row { width: 100%; color: var(--text); font: inherit; text-align: left; }
 .guide-row .row-main { display: flex; flex-direction: column; }

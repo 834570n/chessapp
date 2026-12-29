@@ -12,7 +12,7 @@
   .vision-flash b { animation: flash 1s ease-in both; }
   @keyframes flash { 0%, 75% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-30%) scale(.7); } }
 }
-.vision-cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; background: var(--panel2); color: var(--text); border-radius: inherit; }
+.vision-cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; background: var(--panel2); color: var(--text); border-radius: var(--board-r, 4px); box-shadow: var(--board-edge, none); }
 .vision-cover { container-type: size; }
 .vision-cover[hidden] { display: none; }
 .vision-big { font-family: var(--f-head); font-size: clamp(30px, 17cqw, 64px); font-weight: 750; line-height: 1.1; }
@@ -26,7 +26,7 @@
 .card > .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .blind piece { opacity: 0 !important; }
 @media (max-height: 500px) and (orientation: landscape) {
-  .vision .board-col { width: calc(100cqh - 72px); }
+  .vision .board-col { width: calc(100cqh - 60px); }
   .vision .challenge-head { min-height: 34px; }
   .vision-ask { font-size: 17px; } .vision-ask.key { font-size: 30px; }
   .vision-cover .stats { grid-template-columns: 1fr; gap: 4px; } .vision-cover .stat { padding: 2px 8px; }

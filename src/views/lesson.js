@@ -45,7 +45,7 @@ export function playLesson(root, lesson, { exit, open, onward = async () => null
   remeasureOnTouch(host, cg);
 
   const drawings = (step) => (step.shapes || []).map(([orig, dest, brush]) => ({ orig, dest: dest || undefined, brush }));
-  const back = () => (i ? h('button', { class: 'btn', onclick: () => { i--; show(); } }, 'Back') : '');
+  const back = () => (i ? h('button', { class: 'btn', onclick: () => { i--; show(); } }, 'Previous') : '');
   const next = () => h('button', { class: 'btn accent', onclick: () => { i++; if (i < lesson.steps.length) show(); else finish(); } }, i + 1 < lesson.steps.length ? 'Next' : 'Finish lesson');
   const say = (ok, text) => h('div', { class: `comment ${ok ? 'right' : 'wrong'}` }, h('b', {}, ok ? '✓ ' : '✗ '), ...richText(text));
 

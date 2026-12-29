@@ -197,7 +197,7 @@ export function openReview(root, game, { fen = null, navigate, onBack, reopen, m
     ...keys.map((k) => {
       const m = momentAt.get(k.ply);
       return h('div', { class: 'flag', onclick: () => goPly(k.ply + 1) },
-        h('span', { class: `sev ${m ? m.severity : 'book'}` }, m ? SEVERITY_MARK[m.severity] : '📖'), ' ',
+        h('span', { class: `sev ${m ? m.severity : 'book'}` }, m ? SEVERITY_MARK[m.severity] : ''), ' ',
         `${moveNo(k.ply)}${byPly[k.ply + 1].san}`, ' ',
         h('span', { class: 'muted' }, m ? `${mover(m)} · ${SEVERITY_LABEL[m.severity]}` : neutral ? 'Leaves your repertoire' : 'Left book'));
     })) : '';

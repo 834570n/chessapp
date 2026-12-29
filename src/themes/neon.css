@@ -34,10 +34,18 @@
   & :is(.input, .select, textarea) { background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; min-height: 44px; }
   & .progress { height: 3px; overflow: visible; background: #22303d; } & .progress > div { background: var(--accent); box-shadow: 0 0 10px #2fe6ff; } & .line-eval, & .line-progress { overflow: hidden; }
   & .row.slim { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; padding: 11px 0; }
-  & .cg-wrap-outer { border-radius: 10px; box-shadow: 0 0 0 1px #2fe6ff73, 0 0 34px -8px #2fe6ff73; } & .panel-tab.active { background: var(--tint); color: var(--accent2); }
+  --board-r: 10px; --board-edge: 0 0 0 1px #2fe6ff73, 0 0 34px -8px #2fe6ff73; & .panel-tab.active { background: var(--tint); color: var(--accent2); }
   & .ico .a { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; } & .ico .b { fill: none; stroke: currentColor; stroke-width: 1.7; }
   & #tabs { background: #070b10; border-top: 1px solid var(--line); } & #tabs button { font-weight: 500; } & #tabs button.active { color: var(--accent2); position: relative; } & #tabs button.active::before { content: ''; position: absolute; top: -1px; left: 26%; right: 26%; height: 2px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 12px 1px #2fe6ff; }
 }
-[data-theme="neon"] .art .trail { stroke-dasharray: 1; stroke-dashoffset: 0; }
-@media (prefers-reduced-motion: no-preference) { [data-theme="neon"] .art .trail { animation: trail 1.6s cubic-bezier(.3, .1, .2, 1) backwards; } }
-@keyframes trail { from { stroke-dashoffset: 1; } }
+/* On a computer the scene is wide, and Today keeps to its left. */
+@media (min-width: 900px), (orientation: landscape) {
+  [data-theme="neon"] body::before { inset: 0; -webkit-mask: none; mask: none; background: url(../art/files/grid-wide.webp) right center / cover no-repeat; }
+}
+@media (min-width: 900px) {
+  [data-theme="neon"] {
+    & .today { max-width: 520px; margin-inline: 0; } & main:has(.today) { max-width: none; margin-left: max(24px, calc(50vw - 640px)); }
+    & .today-card .today-top { min-height: 0; padding-top: 24px; } .today-card .today-top { min-height: 0; padding-top: 24px; } & .today-card h2 { font-size: 33px; max-width: none; }
+  }
+}
+[data-theme="neon"] .today-board { display: none; } /* the scene takes its place */

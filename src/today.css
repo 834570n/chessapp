@@ -1,6 +1,8 @@
 /* Today (views/today.js): what comes next, the day as a row of steps, and a line for everything else. */
 .today { display: grid; gap: 14px; } :root .today.today > .card { margin-block: 0; }
-.today-card .streak { margin: 0 0 6px; } .today-card h2 { margin: 0 0 6px; } .today-card .today-text { margin: 0; text-wrap: pretty; }
+.today-card .streak { margin: 0 0 6px; } .today-card h2 { margin: 0 0 6px; text-wrap: balance; } .today-card .today-text { margin: 0; text-wrap: pretty; }
+.today-top { display: flex; align-items: flex-start; gap: 14px; } .today-say { flex: 1; min-width: 0; }
+.today-board { flex: none; width: 132px; aspect-ratio: 1; pointer-events: none; } @media (min-width: 900px) { .today-board { width: 168px; } }
 .today-card .btnrow { margin-top: 14px; } .today-card .btnrow .btn { flex: 1; justify-content: center; }
 .day-steps { display: flex; margin: 16px -4px 0; }
 .day-step { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 5px 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
@@ -17,5 +19,5 @@
 .also-row { width: 100%; font: inherit; color: var(--text); text-align: left; text-decoration: none; min-height: 60px; margin: 0; }
 .also-row .row-main { display: flex; flex-direction: column; } .also-row .step-tile { width: 38px; height: 38px; border-radius: 11px; } .also-row .step-tile svg { width: 21px; height: 21px; }
 .also-value { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
-.today .also-row:first-child { border-top-color: transparent; }
+.also-card .also-row:first-child { border-top-color: transparent; }
 @media (min-width: 900px) { .today { max-width: 680px; margin-inline: auto; } }

@@ -108,6 +108,25 @@ export function audit() {
     if (hit && !el.contains(hit) && !hit.contains(el) && !hit.closest('label')?.contains(el)) found.add(`covered by ${name(hit)}: ${label}`);
   }
 
+  // The frame of a board fits the board itself, which is up to 3px smaller than its box.
+  const seen = (el) => el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().width > 0;
+  for (const wrap of [...document.querySelectorAll('main .cg-wrap')].filter(seen)) {
+    const b = wrap.querySelector('cg-container')?.getBoundingClientRect(); if (!b) continue;
+    for (const el of [wrap, wrap.parentElement]) {
+      const s = css(el); const r = el.getBoundingClientRect();
+      const frame = s.boxShadow !== 'none' || parseFloat(s.borderTopWidth) > 0 || parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== 'none';
+      if (frame && el.matches('.cg-wrap, .cg-wrap-outer') && Math.max(b.left - r.left, r.right - b.right, b.top - r.top, r.bottom - b.bottom) > 0.4) found.add(`a gap between the board and its frame (${name(el)})`);
+    }
+  }
+  // A button's solid shadow is part of it: it stays clear of the tabs and of the board below.
+  const depth = (el) => Math.max(0, ...css(el).boxShadow.split(/,(?![^(]*\))/).map((x) => { const [, y, blur] = (x.match(/-?[\d.]+px/g) || []).map(parseFloat); return blur === 0 && !x.includes('inset') ? y : 0; }).filter(Number.isFinite));
+  for (const el of [...document.querySelectorAll('main .btn')].filter(seen)) {
+    const end = el.getBoundingClientRect().bottom + depth(el);
+    if (el.closest('.play-controls') && document.querySelector('#tabs').checkVisibility() && tabs.top - end < 5) found.add(`too close to the tabs (${(tabs.top - end).toFixed(1)}px): ${name(el)} "${short(el.textContent)}"`);
+    const board = el.closest('.toolbar') && document.querySelector('main .play-screen cg-container')?.getBoundingClientRect();
+    if (board && board.top > end - 8 && el.getBoundingClientRect().left < board.right && board.top - end < 5) found.add(`too close to the board (${(board.top - end).toFixed(1)}px): ${name(el)} "${short(el.textContent)}"`);
+  }
+
   // Drills, lessons and games: one screen, buttons in view, and no scrolling next to empty space.
   const play = document.querySelector('.play-screen');
   if (play) {

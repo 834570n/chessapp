@@ -37,7 +37,7 @@
 [data-theme="transit"] .focus-card .btn.accent { background: var(--c); } [data-theme="transit"] .focus-card .fc-name { font-size: 23px; } [data-theme="transit"] .focus-card .ml-key { color: var(--c); }
 [data-theme="transit"] .input { border: 0; background: #fff; border-radius: 99px; padding: 11px 18px; }
 [data-theme="transit"] .row.slim { background: none; padding: 9px 0; }
-[data-theme="transit"] .cg-wrap-outer { border-radius: 8px; overflow: hidden; } 
+[data-theme="transit"] { --board-r: 8px; } 
 [data-theme="transit"] .comment { background: #fff; padding: 12px 14px; } [data-theme="transit"] .drill-mode { background: var(--l2); color: #fff !important; border-radius: 99px; padding: 2px 10px; font-weight: 700; } [data-theme="transit"] .ok { font-weight: 800; }
 [data-theme="transit"] .play-screen h3 { font-size: 22px; }
 [data-theme="transit"] .panel-tabs { border: 0; border-radius: 99px; } [data-theme="transit"] .panel-tab { border-radius: 99px; } [data-theme="transit"] .panel-tab.active { background: var(--text); color: #fff; }
@@ -49,3 +49,4 @@
 [data-theme="transit"] #tabs .ti svg { width: 16px; height: 16px; }
 [data-theme="transit"] #tabs button.active { color: var(--l1); } [data-theme="transit"] #tabs button.active .ti { background: var(--l1); color: #fff; box-shadow: 0 0 0 3px #ffc400; }
 [data-theme="transit"] .card :is(.input, .select) { background: var(--panel2); }
+[data-theme="transit"] .today-board { width: 118px; }

@@ -2,10 +2,10 @@
 .line-screen { position: relative; }
 .line-progress { height: 8px; margin: 0 0 6px; }
 /* The engine's verdict: White's share from the left. */
-.line-eval { position: relative; height: 16px; margin: 0 0 4px; background: #2f2f2f; border-radius: 4px; overflow: hidden; }
+.line-eval { position: relative; box-sizing: content-box; height: 16px; margin: 0 0 4px; background: #2f2f2f; border-radius: 4px; overflow: hidden; }
 .line-eval i { display: block; height: 100%; background: #f2f2f2; transition: width .4s; }
-.line-eval span { position: absolute; right: 6px; top: 0; padding: 0 5px; font-size: 11px; line-height: 16px; font-weight: 600; color: #fff; background: #2f2f2f; }
-.line-text { display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4; }
+.line-eval span { position: absolute; right: 6px; top: 0; padding: 0 5px; font-size: 11px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; background: #2f2f2f; }
+.line-text { display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.33; }
 .line-text p, .line-text h2 { margin: 0; }
 .line-text.tight { gap: 4px; }
 .line-text.tight > p { font-size: .88em; line-height: 1.3; }
@@ -27,7 +27,7 @@
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .line-screen .cg-wrap-outer, .line-screen.wordy .cg-wrap-outer { width: calc(100cqh - 36px); max-width: 55cqw; }
-  .line-screen.challenge .cg-wrap-outer { width: calc(100cqh - 72px); }
+  .line-screen.challenge .cg-wrap-outer { width: calc(100cqh - 60px); }
 }
 
 /* Perfect run and Beat the clock (views/challenge.js) */
@@ -47,3 +47,5 @@
 /* The four numbers on the Drill page: one row, also on a phone. */
 .stats.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 560px; }
 .stats.four .stat { min-width: 0; padding: 8px 10px; }
+:is([data-theme="blocks"], [data-theme="handheld"]) :is(.line-eval, .line-screen .line-progress:last-child) { margin-bottom: 7px; }
+.line-text .ring { width: 45px; height: 45px; }
