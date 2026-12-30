@@ -21,7 +21,8 @@ export const STAGES = [
     id: 'basics', name: 'Fundamentals', about: 'How the Italian starts, for both colours, and one answer to everything else you meet often.',
     steps: [
       { ...start('italian'), traps: false },
-      { unit: 'italianblack', groups: ['Start here', 'Early attacks and tricks'] },
+      { unit: 'italianblack', groups: ['Start here'] },
+      { unit: 'italianblack', groups: ['Early attacks and tricks'], most: 4 },
       start('kid', 1), start('london', 1), start('blackopen', 1),
       start('scandinavian', 1), start('sicilian', 1), start('french', 1), start('carokann', 1),
     ],
@@ -29,10 +30,10 @@ export const STAGES = [
   {
     id: 'italian', name: 'Common Italian lines', about: 'What opponents usually play in the Italian, as White and as Black.',
     steps: [
-      { unit: 'italian', groups: ['Main lines'], traps: false },
+      { unit: 'italian', groups: ['Main lines'], traps: false, most: 7 },
       { unit: 'italian', groups: ['Punish early mistakes'], traps: false, most: 6 },
       { unit: 'italian', groups: ['Next steps'], traps: false, most: 3 },
-      { unit: 'italianblack', groups: ['Main lines', 'Next steps'] },
+      { unit: 'italianblack', groups: ['Next steps'] },
     ],
   },
   {
@@ -66,6 +67,10 @@ export const STAGES = [
       { unit: 'whiteopen', groups: ['Start here'] },
       { unit: 'whiteother', groups: ['Start here'] },
     ],
+  },
+  {
+    id: 'common', name: 'Common replies', about: 'The other moves you will often meet in each opening, and a simple answer to each.',
+    steps: PATH.map((u) => ({ unit: u.id, groups: ['Main lines'], traps: false })),
   },
   {
     id: 'punish', name: 'Punish mistakes', about: 'The tricks and early mistakes you will meet in every opening.',

@@ -96,7 +96,7 @@ The lines come from two files: `public/data/guides.pgn` and `public/data/lines.p
 
 `src/plan.js` holds the plan the Today page follows.
 
-- **Stages** (`STAGES`): lines are not learned opening by opening, but in stages: fundamentals (the Italian and one answer to everything else you meet often), common Italian lines, the trap lines (Evans, Fried Liver, Dubov's Gambit), the other openings, and depth. A new line belongs to the first stage that names its opening (or guide) and group. The order follows how often each opening came up in about 9,000 club games.
+- **Stages** (`STAGES`): lines are not learned opening by opening, but in stages: fundamentals (the Italian and one answer to everything else you meet often), common Italian lines, the trap lines (Evans, Fried Liver, Dubov's Gambit), one answer to each of the other openings, the common replies in all of them (the 'Main lines' group), the tricks and early mistakes, and depth. A new line belongs to the first stage that names its opening (or guide) and group. The order follows how often each opening came up in about 9,000 club games.
 - **New lines wait for reviews**: a day has one new line, and none while more moves are due than one session holds. Without that limit the reviews pile up faster than anyone can do them.
 - **Sizes** (`SIZES`): how many reviews, puzzles and weekly games a 15, 25 or 40 minute day holds.
 - **Games**: rapid and classical games count for the week, blitz and bullet do not. Correspondence games are reviewed once they are over. While they run, `src/ongoing.js` only counts them and links to them: the app never analyses a game in progress.

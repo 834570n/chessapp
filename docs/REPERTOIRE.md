@@ -158,6 +158,13 @@ Lichess choose: 3.e3 and 4.e3, 3.d5 and 5.d5, 3.Bg5, 5.Be3 (with the slip 6.Bd3)
 are in two new chapters. The two e3 lines are taught among the first King's Indian lines, because e3
 is the commonest of these moves.
 
+## Version 11 content changes
+
+246 more lines in every opening, for both colours (561 in all), chosen by what players rated 900 to 1350
+on Lichess play in 12,418 games: the commonest replies that had no answer yet, and the early mistakes they
+make. Each opening's new moves are in a chapter of their own ("more replies"). The commonest ones are
+in the group "Main lines", which the training plan teaches in the stage "Common replies".
+
 ## Quality checks
 
 `node scripts/qa-lines.mjs <file.pgn>` checks every move against the Lichess masters database

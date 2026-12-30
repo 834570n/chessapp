@@ -24,7 +24,8 @@ export const BUNDLES = [
 // 8: chapters for the Fried Liver (4.Ng5) and Dubov's gambit (4.c3, 5.d4, 6.b4).
 // 9: more replies to the Italian: after 4.d3, and early mistakes on moves 3 and 4.
 // 10: more replies to the King's Indian: e3 instead of e4, early d5, and early bishop moves.
-export const BUNDLE_VERSION = 10;
+// 11: more replies in every other opening, for both colours, so that common club moves have an answer.
+export const BUNDLE_VERSION = 11;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';
