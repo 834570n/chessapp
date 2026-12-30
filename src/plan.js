@@ -81,14 +81,15 @@ export function gameStep({ games, mistakes, size, log = {}, now = Date.now() }) 
 
 // Pure. Today's steps in order: [{id, done}]. `plan` is what todayPlan gives, `reviewed` how many
 // moves you played from memory today. A move missed earlier today is due again within minutes; it
-// can wait for tomorrow's session. There is no step for a new line on a day with too much to review, and
+// can wait for tomorrow's session, and so can moves that fall due after you finished (`reviewed` in
+// today's log, see daySoFar in nextStep.js). There is no step for a new line on a day with too much to review, and
 // one for visualization only if you want it every day (`plan.vision`).
 export function daySteps({ plan, size, log = {}, reviewed = 0, lesson, lessonsDone = {}, now = Date.now() }) {
   const today = log[dayKey(now)] || {};
   const waiting = plan.reviews.some((r) => r.due.some((c) => dayKey(c.lastReview || 0) !== dayKey(now)));
   const lessonToday = Object.values(lessonsDone).some((t) => Number(t) && dayKey(Number(t)) === dayKey(now));
   return [
-    { id: 'reviews', done: !waiting || (!!today.held && reviewed >= size.reviews) },
+    { id: 'reviews', done: !!today.reviewed || !waiting || (!!today.held && reviewed >= size.reviews) },
     ...(plan.line || today.lines ? [{ id: 'line', done: !!today.lines }] : []),
     ...(lesson || lessonToday ? [{ id: 'lesson', done: lessonToday }] : []),
     { id: 'puzzles', done: (today.puzzles || 0) >= size.puzzles },
@@ -117,7 +118,8 @@ export function progressOf(games) {
 export const loadSize = async () => sizeOf(await getSetting('planSize', 'normal'));
 
 // What you did each day besides the moves in the review log: {[day]: {lines, puzzles, mistakes,
-// vision, held}}; `held` marks a day with too many reviews for a new line.
+// vision, held, reviewed}}; `held` marks a day with too many reviews for a new line, `reviewed` one whose
+// reviews are finished.
 export async function logPlan(kind, now = Date.now()) {
   const log = await getSetting('planLog', {});
   const day = dayKey(now);

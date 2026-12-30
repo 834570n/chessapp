@@ -8,7 +8,7 @@ import { treeFromMoves, mainline } from '../pgn.js';
 import { PATH, updatePath, unit as unitById } from '../path.js';
 import { addOpenings } from '../training.js';
 import { isLearned, lineProgress, lineSteps, loadLines, loadToday, newMoves } from '../course.js';
-import { SIZES, activeDays, currentStage, daySteps, gameStep, isSlow, planLine, progressOf, sizeOf, stageLines, weekStart } from '../plan.js';
+import { SIZES, activeDays, currentStage, gameStep, isSlow, planLine, progressOf, sizeOf, stageLines, weekStart } from '../plan.js';
 import { loadState as loadPuzzleState } from '../puzzles.js';
 import { levelText, loadVision, visionDaily } from '../vision.js';
 import { syncGamesQuietly } from '../syncGames.js';
@@ -18,7 +18,7 @@ import { loadMistakes, readyMistakes } from '../mistakes.js';
 import { LESSONS, nextLesson } from '../lessons.js';
 import { playLesson, stepPosition } from './lesson.js';
 import { richText } from '../glossary.js';
-import { firstTimeToday, nextStep } from '../nextStep.js';
+import { daySoFar, firstTimeToday, nextStep } from '../nextStep.js';
 import { celebrate, sound, weekStrip } from '../feel.js';
 import { STEP_SIGNS } from '../art/index.js';
 import { alsoRow } from './alsoRow.js';
@@ -64,12 +64,11 @@ export function todayView(root, params, navigate) {
   // ---- Today's training ------------------------------------------------------------------
 
   // The steps of the day; the big button starts the first one that is left.
-  function dayCard(data, { reviewLog, lessonsDone, puzzleState, vision }) {
+  function dayCard(data, { steps, reviewLog, lessonsDone, puzzleState, vision }) {
     const { lines, state, training, size, log, due, held, line } = data;
     const reviewed = reviewsToday(reviewLog);
     const did = log[dayKey(Date.now())] || {};
     const lesson = nextLesson(lessonsDone);
-    const steps = daySteps({ plan: data, size, log, reviewed, lesson, lessonsDone });
     const left = steps.filter((s) => !s.done);
     const days = activeDays(reviewLog, log);
     const streak = streakDays(days);
@@ -83,7 +82,7 @@ export function todayView(root, params, navigate) {
         done: reviewed ? `${count(reviewed, 'move')} played from memory` : 'nothing is due today',
       },
       line: {
-        short: 'New line', name: 'Learn a new line', go: () => (line && steps[0].done ? today() : line ? learn(line, {}, { onward: true }) : showOpening(training.openings[0])),
+        short: 'New line', name: 'Learn a new line', go: () => (line && !due ? today() : line ? learn(line, {}, { onward: true }) : showOpening(training.openings[0])),
         text: line ? `${unitById(line.unit).name}: ${line.name}` : '', done: `${count(did.lines || 0, 'line')} learned`,
       },
       lesson: { short: 'Lesson', name: lesson?.name || 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Fundamentals, lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}.` : '', done: 'finished' },
@@ -304,8 +303,9 @@ export function todayView(root, params, navigate) {
     const ongoing = await loadOngoing();
     const progress = await progressLine({ lines: data.lines, games });
     const waiting = waitingCheckpoints({ reviewLog, log: data.log, games, puzzleState }, await getSetting('checkpointsSeen', {}));
+    const steps = await daySoFar(data);
     if (destroyed) return;
-    const day = dayCard(data, { reviewLog, lessonsDone, puzzleState, vision: await loadVision() });
+    const day = dayCard(data, { steps, reviewLog, lessonsDone, puzzleState, vision: await loadVision() });
     if (!day) return; // a step of it has opened instead
     if (day.matches('.complete') && firstTimeToday()) { celebrate(70); sound('perfect'); }
     clear(root).append(h('div', { class: 'today' }, day, h('div', { class: 'card also-card' },

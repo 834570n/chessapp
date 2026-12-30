@@ -5,6 +5,7 @@ import { PATH, loadPath } from '../src/path.js';
 import { activeDays, currentStage, daySteps, gameStep, logPlan, mergeLogs, planLine, progressOf, sizeOf, stageLines, weekStart } from '../src/plan.js';
 import { PLANS } from '../src/plans.js';
 import { buildLines, loadToday, todayPlan } from '../src/course.js';
+import { daySoFar } from '../src/nextStep.js';
 import { importPgnText } from '../src/repertoire.js';
 import { dayKey, syncSrsFromChapters } from '../src/srs.js';
 import { allSrs, putSrs, setSetting, getSetting } from '../src/db.js';
@@ -98,6 +99,20 @@ describe('today', () => {
     const log = { [dayKey(NOW)]: { held: 1 } };
     expect(openings(card(NOW - DAY), { log, reviewed: size.reviews - 1 })).toBe(false);
     expect(openings(card(NOW - DAY), { log, reviewed: size.reviews })).toBe(true);
+  });
+
+  it('keeps finished reviews done when more moves fall due later in the day', async () => {
+    const reviews = async (due) => (await daySoFar({ reviews: due ? [{ due: [{ lastReview: Date.now() - 2 * DAY }] }] : [], line: null, size, log: await getSetting('planLog', {}) }))[0].done;
+    // Nothing due and nothing done yet: moves that fall due later still get their turn.
+    expect(await reviews(false)).toBe(true);
+    expect(await reviews(true)).toBe(false);
+    await setSetting('reviewLog', { [dayKey(Date.now())]: 5 });
+    expect(await reviews(true)).toBe(false); // begun, not finished
+    expect(await reviews(false)).toBe(true);
+    expect(await reviews(true)).toBe(true);
+    expect((await getSetting('planLog'))[dayKey(Date.now())]).toEqual({ reviewed: 1 });
+    // Tomorrow starts afresh.
+    expect(daySteps({ plan: { reviews: [{ due: [{ lastReview: 0 }] }], line: null }, size, log: await getSetting('planLog'), now: Date.now() + DAY })[0].done).toBe(false);
   });
 
   it('has a fundamentals lesson until the course is finished', () => {
