@@ -9,7 +9,7 @@
 .plan-stage.now .progress { background: color-mix(in srgb, var(--text) 16%, transparent); }
 .card > .plan-stage:last-child:not(.now) { padding-bottom: 0; }
 .card > :is(.plan-measure, .checkpoint-advice):last-child { padding-bottom: 0; }
-.plan-stage .lesson-num:not(.done) { background: none; border: 1.5px solid currentColor; color: inherit; }
+.plan-stage .lesson-num:not(.done), .path-row[role=checkbox] .lesson-num:not(.done) { background: none; border: 1.5px solid currentColor; color: inherit; }
 .plan-measure { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 .plan-measure:first-of-type { border-top: 0; }
 .plan-value { flex: none; font-size: 21px; min-width: 56px; text-align: right; }

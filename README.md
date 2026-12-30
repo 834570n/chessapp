@@ -96,9 +96,15 @@ The lines come from two files: `public/data/guides.pgn` and `public/data/lines.p
 
 ## The training plan
 
-`src/plan.js` holds the plan the Today page follows.
+What the app teaches and what one person learns are kept apart:
 
-- **Stages** (`STAGES`): lines are not learned opening by opening, but in stages: fundamentals (the Italian and one answer to everything else you meet often), common Italian lines, the trap lines (Evans, Fried Liver, Dubov's Gambit), one answer to each of the other openings, the common replies in all of them (the 'Main lines' group), the tricks and early mistakes, and depth. A new line belongs to the first stage that names its opening (or guide) and group. The order follows how often each opening came up in about 9,000 club games.
+- **The catalogue** is the same for everyone: the openings (`src/path.js`), their lines (`public/data/course.json`), chapters (`public/data/*.pgn`), and the plans (`src/plans.js`): the ready-made *whole course*, and one built from any openings someone picks.
+- **Your training** is your own data, the setting `training` (`src/training.js`): the whole course, or the openings you picked. It is in backups and device sync. A new player picks on the first screen (`src/views/start.js`) and gets the chapters of those openings only; more can be added under **My plan**.
+- Someone who used the app before there was a choice keeps the whole course, in the same order, with every chapter and card untouched. When two devices meet, the whole course wins over picked openings, and picked openings add up, so nothing learned is ever dropped (`test/training.test.js`).
+
+`src/plan.js` turns the plan into what the Today page shows.
+
+- **Stages** (of the whole course, in `src/plans.js`): lines are not learned opening by opening, but in stages: fundamentals (the Italian and one answer to everything else you meet often), common Italian lines, the trap lines (Evans, Fried Liver, Dubov's Gambit), one answer to each of the other openings, the common replies in all of them (the 'Main lines' group), the tricks and early mistakes, and depth. A new line belongs to the first stage that names its opening (or guide) and group. The order follows how often each opening came up in about 9,000 club games.
 - **New lines wait for reviews**: a day has one new line, and none while more moves are due than one session holds. Without that limit the reviews pile up faster than anyone can do them.
 - **Sizes** (`SIZES`): how many reviews, puzzles and weekly games a 15, 25 or 40 minute day holds.
 - **Games**: rapid and classical games count for the week, blitz and bullet do not. Correspondence games are reviewed once they are over. While they run, `src/ongoing.js` only counts them and links to them: the app never analyses a game in progress.
@@ -178,7 +184,7 @@ Each device keeps its own local database. With a GitHub token saved in Settings 
 
 ## Privacy and sharing
 
-The app has no accounts and no server of its own. Everyone who opens the link gets their own empty copy, and their progress and games stay in their browser unless they turn on device sync, which stores them in a secret (unlisted, not encrypted) gist in their own GitHub account. Saved tokens never go into a backup, and are never taken from one.
+The app has no accounts and no server of its own. Everyone who opens the link gets their own empty copy, picks what to learn, and their progress and games stay in their browser unless they turn on device sync, which stores them in a secret (unlisted, not encrypted) gist in their own GitHub account. Saved tokens never go into a backup, and are never taken from one.
 
 The published page carries a Content-Security-Policy, set in `vite.config.js`: the browser refuses code that is not part of the app, and connections to any address not on the list. When the app needs a new outside service, add it there.
 

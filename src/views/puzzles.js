@@ -7,7 +7,8 @@ import { h, clear } from '../ui.js';
 import { dayKey } from '../srs.js';
 import { getSetting } from '../db.js';
 import { PATH, loadPath, unit as unitById } from '../path.js';
-import { STAGES, loadSize, logPlan } from '../plan.js';
+import { loadSize, logPlan } from '../plan.js';
+import { loadTraining } from '../training.js';
 import { THEMES, dueCards, loadPuzzles, loadState, mainTheme, pickPuzzles, savePuzzle, solver } from '../puzzles.js';
 import { nextStep } from '../nextStep.js';
 import { engine } from '../engine.js';
@@ -34,10 +35,10 @@ export function puzzlesView(root, params, navigate) {
   const leave = () => navigate(params.back || 'drill', params.backTo || {});
 
   const load = async () => {
-    const [all, state, size, path, log] = [await loadPuzzles(), await loadState(), await loadSize(), await loadPath(), await getSetting('planLog', {})];
+    const [all, state, size, path, training, log] = [await loadPuzzles(), await loadState(), await loadSize(), await loadPath(), await loadTraining(), await getSetting('planLog', {})];
     // Puzzles come from the openings you have started, or from the first ones of the plan.
     const own = PATH.filter((u) => path.state[u.id] && !path.state[u.id].paused).map((u) => u.id);
-    return { all, state, size, units: [...new Set([...own, ...STAGES[0].steps.map((s) => s.unit)])], done: log[dayKey(Date.now())]?.puzzles || 0 };
+    return { all, state, size, units: [...new Set([...own, ...training.stages[0].steps.map((s) => s.unit)])], done: log[dayKey(Date.now())]?.puzzles || 0 };
   };
 
   // ---- The list of what you can practise ---------------------------------------------------

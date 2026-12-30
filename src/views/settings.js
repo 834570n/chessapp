@@ -134,6 +134,7 @@ export function settingsView(root) {
       try {
         const r = await syncNow({ token: await getSetting('githubToken', ''), onProgress: (m) => (syncStatus.textContent = m) });
         await setSetting('syncError', '');
+        await seedIfNeeded(); // the other device may learn more openings
         await syncSrsFromChapters();
         invalidateLocalExplorer();
         toast(`Synced: ${r.chapters} chapters, ${r.cards} drill positions, ${r.games} games`, 5000);
@@ -175,10 +176,10 @@ export function settingsView(root) {
           h('button', { class: 'btn', onclick: async () => {
             const f = await pickFile('.json,application/json');
             if (!f) return;
-            try { await importBackup(JSON.parse(f.text)); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Backup imported'); render(); } catch (e) { toast(e.message); }
+            try { await importBackup(JSON.parse(f.text)); await seedIfNeeded(); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Backup imported'); render(); } catch (e) { toast(e.message); }
           } }, 'Import backup'))),
       h('div', { class: 'card' }, h('h2', {}, 'Repertoire files'),
-        h('p', { class: 'muted' }, 'Reload the bundled repertoire, plans and starter library. Bundled chapters you edited are kept as "(my edits)" copies; your own chapters, drill progress and games are kept.'),
+        h('p', { class: 'muted' }, 'Reload the bundled chapters of your openings, plans and starter library. Bundled chapters you edited are kept as "(my edits)" copies; your own chapters, drill progress and games are kept.'),
         h('button', { class: 'btn', onclick: async () => { await seedIfNeeded(true); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Bundled files reloaded'); } }, 'Reload bundled files'),
         h('button', { class: 'btn danger', onclick: async () => { if (confirm('Erase all data on this device?')) { await wipeAll(); location.reload(); } } }, 'Erase all data')),
       h('p', { class: 'muted small pad' }, `Version ${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'}`, h('br'),

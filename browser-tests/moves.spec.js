@@ -1,5 +1,6 @@
 // Moving fast: your pieces can be picked up, and moved, while the other side is still moving.
 import { test, expect } from '@playwright/test';
+import { openApp } from './start.js';
 import { test as phoneTest, FIRST_LINE, lineMoves } from './fixtures.js';
 
 test.beforeEach(({ page }) => { page.on('pageerror', (e) => { throw e; }); });
@@ -7,7 +8,7 @@ test.beforeEach(({ page }) => { page.on('pageerror', (e) => { throw e; }); });
 const ask = (page) => page.locator('.line-ask');
 
 async function startLesson(page) {
-  await page.goto('./');
+  await openApp(page);
   await page.locator('.today-card').getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.locator('.line-kicker')).toBeVisible();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
@@ -74,7 +75,7 @@ test('a pre-move is tapped too, taken back by a tap elsewhere, and dropped when 
 });
 
 test('a practice game takes a pre-move while the opponent thinks, and says when it was ruled out', async ({ page }) => {
-  await page.goto('./');
+  await openApp(page);
   await page.locator('.also-row', { hasText: 'Play a slow game' }).click();
   await page.locator('.also-row', { hasText: 'Practice game' }).click();
   await page.locator('select').first().selectOption('italian');
@@ -90,7 +91,7 @@ test('a practice game takes a pre-move while the opponent thinks, and says when 
 });
 
 test('leaving "Play through" between two moves breaks nothing', async ({ page }) => {
-  await page.goto('./');
+  await openApp(page);
   await expect(page.locator('.today-card')).toBeVisible();
   await page.locator('#tabs [data-tab=drill]').click();
   await page.locator('.also-row', { hasText: 'One opening' }).click();

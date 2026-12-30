@@ -13,6 +13,7 @@ import { positionId, unpackShapes } from './lineFormat.js';
 import { PATH, loadPath, pathReviews } from './path.js';
 import { GUIDES } from './guides.js';
 import { loadSize, planLine } from './plan.js';
+import { loadTraining } from './training.js';
 import { visionDaily } from './vision.js';
 
 export const OWN_GROUP = 'From your chapters';
@@ -199,22 +200,23 @@ export function sayMove(step) {
 
 // ---- With the database ------------------------------------------------------------------
 
-// Everything the lessons need: {units, state, lines}.
+// Everything the lessons need: {units, state, training, lines}. `lines` has every opening of the catalogue;
+// `training` says which are yours, and in which order they are learned.
 export async function loadLines() {
-  const [path, course] = await Promise.all([loadPath(), loadCourse()]);
-  return { ...path, lines: buildLines({ course, units: path.units, cards: await allSrs() }) };
+  const [path, course, training] = await Promise.all([loadPath(), loadCourse(), loadTraining()]);
+  return { ...path, training, lines: buildLines({ course, units: path.units, cards: await allSrs() }) };
 }
 
 // Today's work: lines due for review, about `limit` positions at most, and the next line of the
 // plan. `line` is null once you have learned one today, and while more is due than one session
 // holds (`held`): new lines on top of a pile of reviews would only be forgotten.
-export function todayPlan({ units, state, lines }, { now = Date.now(), limit = 18, learned = 0 } = {}) {
+export function todayPlan({ units, state, lines, training }, { now = Date.now(), limit = 18, learned = 0 } = {}) {
   const due = pathReviews(units, state, { now });
   const held = due.length > limit;
-  return { due: due.length, held, reviews: reviewLines(due, lines, limit), line: held || learned ? null : planLine(lines, state) };
+  return { due: due.length, held, reviews: reviewLines(due, lines, limit), line: held || learned ? null : planLine(lines, state, training.stages) };
 }
 
-// loadLines with today's work added: {units, state, lines, size, log, vision, due, held, reviews, line}. `log`
+// loadLines with today's work added: {units, state, training, lines, size, log, vision, due, held, reviews, line}. `log`
 // is the plan's log.
 export async function loadToday(now = Date.now()) {
   const [path, size, log] = [await loadLines(), await loadSize(), await getSetting('planLog', {})];

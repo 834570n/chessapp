@@ -2,6 +2,8 @@
 import { Chess } from 'chess.js';
 import { parsePgnFile, splitGames, parseHeaders, parseGame, fenKey, walkTree, toPgn, mergeLine, START_FEN } from './pgn.js';
 import { RETIRED } from './retired.js';
+import { covers, unitOf } from './path.js';
+import { chapterSection } from './sectionIndex.js';
 import { allChapters, putChapter, chaptersBySet, getChapter, getSetting, setSetting, deleteChapter } from './db.js';
 
 // Sets: 'white' and 'black' (your repertoire, drilled), 'plans' (ideas, plans and annotated
@@ -65,12 +67,32 @@ const libraryId = (prefix, headers, n) => `${prefix}-lib-${slug(`${headers.White
 export function bundleEntries(text, set) {
   return splitGames(text).map((g, n) => {
     const headers = parseHeaders(g);
-    return { id: set === 'library' ? libraryId('b', headers, n) : `b-${set}-${slug(chapterName(headers))}`, pgn: g.trim() + '\n' };
+    const name = chapterName(headers);
+    return { id: set === 'library' ? libraryId('b', headers, n) : `b-${set}-${slug(name)}`, set, name, pgn: g.trim() + '\n' };
   });
 }
 
 // The date of chapters installed on a new device: older than anything done on another device.
 const FIRST_INSTALL = 1;
+
+// A game of one person's own, in the bundle since it was their app alone. It stays where it is installed,
+// and nobody else gets it.
+const PERSONAL = new Set(['b-plans-my-game-jobava-london-annotated']);
+
+// Whether a bundled chapter is for someone who learns these openings (path.js ids; null: all of them). The
+// basics of every opening and the famous games are for everyone.
+function isFor(openings, entry) {
+  if (PERSONAL.has(entry.id)) return false;
+  if (!openings || entry.set === 'fundamentals') return true;
+  if (entry.file === 'data/gm_kid.pgn') return openings.includes('kid');
+  if (entry.set === 'library') return true;
+  if (entry.set === 'plans') return covers(openings, chapterSection(entry));
+  return openings.includes(unitOf(entry.set, chapterSection(entry)).id);
+}
+
+// Which openings a player chose to learn: null for all of them, as for everyone who began before there was a
+// choice. Kept in the setting 'training' (src/training.js).
+const chosenOpenings = async () => { const t = await getSetting('training', null); return t?.plan === 'chosen' ? t.openings : null; };
 
 // Bundled chapters change between versions. data/bundle.json fingerprints the current
 // bundle, and data/bundle-v<N>.json each earlier one, so an upgrade can tell which chapters
@@ -80,27 +102,63 @@ const FIRST_INSTALL = 1;
 //    "<name> (my edits)" next to the new one;
 //  - not edited: replaced (or removed, if the bundle dropped it).
 // Drill progress is stored per position, so it carries over either way.
+//
+// Only the chapters of the openings a player chose are installed. 'installedOpenings' says which those are on
+// this device (nothing saved: all), so that openings added later, here or by device sync, are filled in.
 export async function seedIfNeeded(force = false, { fetchText = fetchBundleText } = {}) {
   const seeded = await getSetting('bundleVersion', 0);
-  if (seeded >= BUNDLE_VERSION && !force) return false;
+  const openings = await chosenOpenings();
+  const installed = await getSetting('installedOpenings', null);
+  const lacking = !!installed && (!openings || openings.some((id) => !installed.includes(id)));
+  if (seeded >= BUNDLE_VERSION && !force && !lacking) return false;
   // Fetch everything first, so nothing is changed unless all files arrived.
   const texts = [];
   for (const b of BUNDLES) texts.push(await fetchText(b.file));
   const current = JSON.parse(await fetchText('data/bundle.json'));
-  const entries = BUNDLES.flatMap((b, i) => bundleEntries(texts[i], b.set));
+  const entries = BUNDLES.flatMap((b, i) => bundleEntries(texts[i], b.set).map((e) => ({ ...e, file: b.file })));
   // An old copy of any file would quietly bring old chapters back.
   if (current.version !== BUNDLE_VERSION || entries.some((e) => current.chapters[e.id] !== textHash(e.pgn))) {
     throw new Error('The app received an outdated copy of its repertoire files. Reopen it while online to finish the update.');
+  }
+  const here = new Map((await allChapters()).map((c) => [c.id, c]));
+  const wanted = entries.filter((e) => here.has(e.id) || isFor(openings, e));
+  const install = async (list, updated) => {
+    const ids = new Set(list.map((e) => e.id));
+    const skip = new Set(entries.filter((e) => !ids.has(e.id)).map((e) => e.id));
+    for (let i = 0; i < BUNDLES.length; i++) await importPgnText(texts[i], BUNDLES[i].set, { prefix: 'b', skip, updated });
+  };
+  const finish = async () => {
+    if (openings || installed) await setSetting('installedOpenings', openings);
+    await setSetting('bundleVersion', BUNDLE_VERSION);
+    return true;
+  };
+  if (seeded >= BUNDLE_VERSION && !force) {
+    await install(await lackingChapters(wanted, current, here, fetchText), FIRST_INSTALL);
+    return finish();
   }
   let keep = new Set();
   if (seeded) {
     const old = seeded >= BUNDLE_VERSION ? current.chapters : JSON.parse(await fetchText(`data/bundle-v${seeded}.json`));
     keep = await retireOldChapters(old, new Map(entries.map((e) => [e.id, e.pgn])), { restore: force });
   }
-  for (let i = 0; i < BUNDLES.length; i++) await importPgnText(texts[i], BUNDLES[i].set, { prefix: 'b', skip: keep, updated: seeded ? Date.now() : FIRST_INSTALL });
+  await install(wanted.filter((e) => !keep.has(e.id)), seeded ? Date.now() : FIRST_INSTALL);
   if (seeded && seeded < 12) await dropRetiredMoves();
-  await setSetting('bundleVersion', BUNDLE_VERSION);
-  return true;
+  return finish();
+}
+
+// The chapters to fill in when openings were added on a device that is otherwise up to date: those that are
+// missing, and those that device sync brought in the text of an older version. Never one you deleted, edited, or
+// have your own chapter by the same name of.
+async function lackingChapters(wanted, current, here, fetchText) {
+  const older = (await loadBundleHashes({ fetchText })).slice(0, -1);
+  const deleted = await getSetting('tombstones', {});
+  const names = new Set([...here.values()].filter((c) => c.set !== 'library').map((c) => `${c.set} ${c.name}`));
+  return wanted.filter((e) => {
+    const ch = here.get(e.id);
+    if (!ch) return !deleted[e.id] && !names.has(`${e.set} ${e.name}`);
+    const hash = textHash(ch.pgn);
+    return hash !== current.chapters[e.id] && older.some((b) => b.chapters[e.id] === hash);
+  });
 }
 
 // Learning a line saves the moves your chapters lack in a chapter of its own ("Guide: …", "Lines:

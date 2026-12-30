@@ -1,0 +1,68 @@
+// What someone is training: their own choice, saved with their progress and synced like it.
+//
+// The openings (path.js), their lines (public/data/course.json) and the plans (plans.js) are a catalogue that
+// everyone shares. The setting 'training' picks from it:
+//   {plan: 'italian-kid'}                 a ready-made plan, with all its openings
+//   {plan: 'chosen', openings: [ids]}     openings someone chose; none yet on a new device
+// Without the setting it is the whole course, which is what everyone had before there was a choice.
+import { allChapters, allSrs, getSetting, setSetting } from './db.js';
+import { PATH, unit } from './path.js';
+import { PLANS, planFor } from './plans.js';
+import { seedIfNeeded } from './repertoire.js';
+import { syncSrsFromChapters } from './srs.js';
+
+export const WHOLE = 'italian-kid';
+const WHOLE_FOCUS = ['friedliver', 'evans', 'dubov', 'kid'];
+
+export const isChosen = (t) => t?.plan === 'chosen';
+const inOrder = (ids) => PATH.map((u) => u.id).filter((id) => ids.includes(id));
+
+// Pure. {chosen, openings, stages}: whether the openings were picked one by one, which they are, and the stages
+// in which their lines are learned.
+export function resolveTraining(t) {
+  if (isChosen(t)) return { chosen: true, openings: t.openings.filter(unit), stages: planFor(t.openings) };
+  return { chosen: false, openings: PATH.map((u) => u.id), stages: (PLANS[t?.plan] || PLANS[WHOLE]).stages };
+}
+export const loadTraining = async () => resolveTraining(await getSetting('training', null));
+
+// Pure. Two devices' choices. Openings are only ever added (pausing one is in the learning path), and whoever
+// learns the whole course on one device goes on with it on the other.
+export function mergeTraining(a, b) {
+  if (!a || !b) return a || b;
+  if (isChosen(a) && isChosen(b)) return { plan: 'chosen', openings: inOrder([...a.openings, ...b.openings]) };
+  const whole = [a, b].find((t) => t.plan && !isChosen(t));
+  return whole || { plan: WHOLE };
+}
+
+// When the app starts, before anything is installed: writes down the plan of someone who has been learning
+// here already, exactly as it was, and marks a new device as one where nothing has been chosen.
+export async function startTraining() {
+  if (await getSetting('training', null)) return;
+  const known = await getSetting('bundleVersion', 0) || (await allChapters()).length || (await allSrs()).length;
+  await setSetting('training', known ? { plan: WHOLE } : { plan: 'chosen', openings: [] }, { stamp: false });
+}
+
+export const needsChoice = async () => { const t = await getSetting('training', null); return isChosen(t) && !t.openings.length; };
+
+// Installs what the choice now covers. If that fails, the next start of the app tries again.
+async function choose(training) {
+  await setSetting('training', training);
+  await seedIfNeeded();
+  await syncSrsFromChapters();
+}
+
+// Adds openings to the ones you learn. Someone on the whole course has them all.
+export async function addOpenings(ids) {
+  const t = await getSetting('training', null);
+  if (!isChosen(t) || ids.every((id) => t.openings.includes(id))) return;
+  await choose({ plan: 'chosen', openings: inOrder([...t.openings, ...ids]) });
+}
+export const takeWholeCourse = () => choose({ plan: WHOLE });
+
+// The map sections pinned at the top of Openings: the ones you pinned, or else your plan's.
+export async function loadFocus() {
+  const own = await getSetting('focusSections', null);
+  if (own) return own;
+  const { chosen, openings } = await loadTraining();
+  return chosen ? [...new Set(openings.map((id) => unit(id).sections[0]))].slice(0, 4) : WHOLE_FOCUS;
+}

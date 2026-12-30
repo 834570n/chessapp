@@ -15,6 +15,7 @@ import { Chessground } from '../chessboard.js';
 import { loadSectionIndex } from '../sectionIndex.js';
 import { loadGuides, linesInSection } from '../guides.js';
 import { isLearned, loadLines } from '../course.js';
+import { loadFocus } from '../training.js';
 import { loadBook } from '../book.js';
 import { loadOpenings } from '../openings.js';
 import { linesCard } from './lines.js';
@@ -38,8 +39,6 @@ const SET_HELP = {
   plans: 'Plans, ideas and annotated games: play them through as lessons.',
   fundamentals: 'Main lines and key ideas of the common openings, for understanding (not drilled).',
 };
-// Your two main openings; more can be pinned from a section's ⋯ menu.
-const DEFAULT_FOCUS = ['friedliver', 'evans', 'dubov', 'kid'];
 
 // Sections in map order: each group's top-level sections, each followed by its sub-sections.
 function mapOrder(groupId) {
@@ -190,7 +189,7 @@ export function studyView(root, params, navigate) {
     const still = opening();
     const idx = await loadSectionIndex();
     const guides = await guidesOrNone();
-    const focus = await getSetting('focusSections', DEFAULT_FOCUS);
+    const focus = await loadFocus();
     if (!still()) return;
     let filter = 'all';
     try { filter = sessionStorage.getItem('mapFilter') || 'all'; } catch (e) { /* storage blocked */ }
@@ -341,7 +340,7 @@ export function studyView(root, params, navigate) {
     const s = section(id);
     if (!s) return showList();
     const idx = await loadSectionIndex();
-    const focus = await getSetting('focusSections', DEFAULT_FOCUS);
+    const focus = await loadFocus();
     const t = idx.total(id);
     const guided = linesInSection(await guidesOrNone(), id);
     const lineList = await lineCards(id);

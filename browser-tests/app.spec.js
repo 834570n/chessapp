@@ -1,14 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { openApp as open } from './start.js';
 
 test.beforeEach(({ page }) => { page.on('pageerror', (e) => { throw e; }); });
 
 const today = (page) => page.locator('.today-card');
 const tab = (page, id) => page.locator(`#tabs [data-tab=${id}]`).click();
-
-async function open(page) {
-  await page.goto('./');
-  await expect(today(page)).toBeVisible();
-}
 
 // Plays a move on the board, seen from White's side.
 async function move(page, from, to) {
@@ -314,4 +310,74 @@ test('answers are seen and counted, and pages settle where they belong', async (
   await tab(page, 'games');
   await expect(page.locator('main > .rise')).toHaveCount(0);
   await expect(page.locator('main > .card').first()).toHaveCSS('opacity', '1');
+});
+
+test('a new player picks openings, learns those, and adds another later', async ({ page }) => {
+  await page.goto('./');
+  const start = page.getByRole('button', { name: 'Start learning' });
+  await expect(start).toBeDisabled();
+  await tab(page, 'study'); // nothing to see there before you have chosen
+  await expect(start).toBeVisible();
+  await page.getByRole('checkbox', { name: /King’s Indian/ }).click();
+  await page.getByRole('checkbox', { name: /French/ }).click();
+  await page.getByRole('checkbox', { name: /French/ }).click();
+  await start.click();
+  await expect(today(page)).toBeVisible();
+  const openings = async () => new Set((await readAll(page, 'chapters')).filter((c) => c.kind === 'repertoire').map((c) => c.name.slice(0, 3)));
+  expect(await openings()).toEqual(new Set(['KID']));
+  await page.reload();
+  await expect(today(page)).toBeVisible();
+  await page.locator('.also-row', { hasText: 'My plan' }).click();
+  await page.locator('.more-openings .row', { hasText: 'Against the French' }).click();
+  await page.getByRole('button', { name: 'Start learning' }).click();
+  await expect(page.locator('.line-kicker')).toBeVisible();
+  expect([...await openings()].sort()).toEqual(['Fre', 'KID']);
+});
+
+test('progress from before there was a choice stays, also on a new device that syncs before choosing', async ({ browser }) => {
+  let gist = null;
+  const device = async () => {
+    const context = await browser.newContext();
+    await context.route('https://api.github.com/**', async (route) => {
+      const r = route.request();
+      if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+      if (r.method() !== 'GET') gist = { id: 'G', description: 'Chess Study sync (written by the app; do not edit)', files: r.postDataJSON().files };
+      return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: r.url().includes('per_page') ? [gist].filter(Boolean) : gist });
+    });
+    return context.newPage();
+  };
+  const sync = async (page) => {
+    await page.locator('#gear').click();
+    await page.getByPlaceholder(/github_pat/).fill('test');
+    await page.getByPlaceholder(/github_pat/).blur();
+    await page.getByRole('button', { name: 'Sync now' }).click();
+    await expect(page.getByText(/^Synced: /)).toBeVisible({ timeout: 15000 });
+  };
+  const old = await device();
+  await open(old);
+  // As the app was: no plan saved, and something learned.
+  await old.evaluate(() => new Promise((resolve) => {
+    const open = indexedDB.open('chess-study');
+    open.onsuccess = () => {
+      const tx = open.result.transaction(['srs', 'settings'], 'readwrite');
+      for (const key of ['training', 'installedOpenings']) tx.objectStore('settings').delete(key);
+      const all = tx.objectStore('srs').getAll();
+      all.onsuccess = () => { for (const c of all.result.slice(0, 40)) tx.objectStore('srs').put({ ...c, seen: true, reps: 3, interval: 9, due: Date.now() + 9e8, lastReview: Date.now() }); };
+      tx.oncomplete = () => { open.result.close(); resolve(); };
+    };
+  }));
+  const cards = await readAll(old, 'srs');
+  await old.reload();
+  await expect(today(old)).toBeVisible();
+  expect(await readAll(old, 'srs')).toEqual(cards);
+  await sync(old);
+  const fresh = await device();
+  await fresh.goto('./');
+  await fresh.getByRole('button', { name: 'Bring my progress' }).click();
+  await sync(fresh);
+  await tab(fresh, 'today');
+  await expect(today(fresh)).toBeVisible();
+  const schedule = (list) => list.map((c) => [c.key, c.seen, c.reps, c.seen && c.due]);
+  expect(schedule(await readAll(fresh, 'srs'))).toEqual(schedule(cards));
+  expect((await readAll(fresh, 'chapters')).length).toBe((await readAll(old, 'chapters')).length);
 });

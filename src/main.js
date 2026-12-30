@@ -9,6 +9,8 @@ import { registerSW } from 'virtual:pwa-register';
 import { h, clear, toast } from './ui.js';
 import { seedIfNeeded } from './repertoire.js';
 import { syncSrsFromChapters } from './srs.js';
+import { needsChoice, startTraining } from './training.js';
+import { startView } from './views/start.js';
 import { todayView } from './views/today.js';
 import { studyView } from './views/study.js';
 import { practiceView } from './views/practice.js';
@@ -48,6 +50,7 @@ const TABS = [
   { id: 'vision', view: visionView, hidden: true, under: 'drill' },
   { id: 'progress', view: progressView, hidden: true, under: 'today' },
   { id: 'exam', view: examView, hidden: true, under: 'today' },
+  { id: 'start', view: startView, hidden: true, under: 'today' },
   { id: 'mistakes', view: mistakesView, hidden: true, under: 'games' },
 ];
 
@@ -63,7 +66,10 @@ steadyRotation();
 
 let current = null;
 let currentTab = null;
+let choosing = false; // a new player who has not picked an opening yet: everything but Settings waits for that
 export function navigate(tabId, params = {}) {
+  if (tabId === 'start') choosing = !params.chosen;
+  if (choosing && tabId !== 'settings') tabId = 'start'; else if (tabId === 'start') tabId = 'today';
   const tab = TABS.find((t) => t.id === tabId) || TABS[0];
   if (current && current.canLeave && !current.canLeave()) return;
   if (current && current.destroy) current.destroy();
@@ -73,7 +79,7 @@ export function navigate(tabId, params = {}) {
   current = tab.view(main, params, navigate) || null;
 }
 
-const back = backButton({ main, goHome: () => navigate('today'), isHome: () => currentTab === 'today', openHash: (id) => navigate(id) });
+const back = backButton({ main, goHome: () => navigate('today'), isHome: () => currentTab === 'today' || currentTab === 'start', openHash: (id) => navigate(id) });
 
 // Panels deep inside a view (the explorer's game lists) open other tabs through this event.
 window.addEventListener('app:navigate', (e) => navigate(e.detail.tab, e.detail.params || {}));
@@ -104,8 +110,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // Another device's progress came in: show it, unless you are in the middle of something.
 async function showSynced() {
+  await seedIfNeeded(); // the other device may learn more openings
   await syncSrsFromChapters();
   invalidateLocalExplorer();
+  if (choosing && !(await needsChoice())) { choosing = false; if (currentTab === 'start') navigate('today'); return; }
   if (currentTab !== 'today' || busy() || main.querySelector('[data-back]')) return;
   const y = window.scrollY;
   navigate('today');
@@ -126,14 +134,16 @@ registerSW({
 });
 
 (async () => {
-  main.append(h('div', { class: 'loading' }, 'Loading your repertoire…'));
+  main.append(h('div', { class: 'loading' }, 'Loading…'));
   try {
+    await startTraining();
     const seeded = await seedIfNeeded();
     if (seeded) await syncSrsFromChapters();
   } catch (e) {
     toast(`Setup error: ${e.message}`, 6000);
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  choosing = await needsChoice().catch(() => false);
   navigate((location.hash || '#today').slice(1));
   new AutoSync({ busy, onChanged: showSynced }).start();
 })();

@@ -9,12 +9,13 @@
 //  - drill cards: the copy reviewed (or rescheduled) last wins;
 //  - games: union; an analysed copy wins over an unanalysed one;
 //  - review log: per day, the larger count; learning path: opening by opening, the last change;
-//    finished lessons: union; mistakes from your games: each one's last review;
+//    training plan: the whole course wins over chosen openings, which add up; finished lessons: union; mistakes from your games: each one's last review;
 //    plan log: per day and kind, the larger count; puzzles: everything solved on either; visualization: the levels used last, the best of both; best scores: the higher; opening exams: the higher level; milestones: every mark reached on either; the ladder: for each rating the larger counts; answers on the map: the later; other synced settings: the newer change.
 import { mergeRecall } from './lineTree.js';
 import { exportBackup, applySynced, writeCount, getSetting, setSetting, SYNCED_SETTINGS, DEVICE_ONLY } from './db.js';
 import { loadBundleHashes, textHash } from './repertoire.js';
 import { mergeLogs } from './plan.js';
+import { isChosen, mergeTraining } from './training.js';
 import { mergePuzzles } from './puzzles.js';
 import { mergeVision } from './vision.js';
 import { mergeBests } from './challenge.js';
@@ -93,7 +94,16 @@ export function mergeData(local, remote, { bundles = [] } = {}) {
   const log = { ...(rs.reviewLog || {}) };
   for (const [day, n] of Object.entries(ls.reviewLog || {})) log[day] = Math.max(n, log[day] || 0);
   settings.reviewLog = log;
-  if (ls.openingPath || rs.openingPath) settings.openingPath = mergePaths(ls.openingPath || {}, rs.openingPath);
+  if (ls.training || rs.training) {
+    // A copy with progress but no plan of its own is from before there was a choice: it learns the whole course.
+    const own = (d, st) => st.training || (d.srs?.length ? {} : null);
+    settings.training = mergeTraining(own(local, ls), own(remote, rs));
+  }
+  if (ls.openingPath || rs.openingPath) {
+    // The opening a new device suggested to start with is not a choice, so it adds nothing to an older plan.
+    const real = (st) => (isChosen(st.training) && !isChosen(settings.training) ? Object.fromEntries(Object.entries(st.openingPath || {}).filter(([, p]) => p.at)) : st.openingPath || {});
+    settings.openingPath = mergePaths(real(ls), real(rs));
+  }
   if (ls.lessonsDone || rs.lessonsDone) settings.lessonsDone = { ...rs.lessonsDone, ...ls.lessonsDone };
   if (ls.mistakeCards || rs.mistakeCards) {
     const cards = { ...rs.mistakeCards };

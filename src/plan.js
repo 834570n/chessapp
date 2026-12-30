@@ -1,86 +1,10 @@
 // The training plan: what to do today and this week, and the order in which lines are learned.
 //
-// Openings are learned in stages. A stage names openings and the groups of lines in them, so the
-// first answers to everything you meet often come before the depths of any one opening. How often
-// each opening comes up was counted in club games (README, "The training plan").
-import { PATH } from './path.js';
+// Openings are learned in stages, which belong to a plan (src/plans.js). Which plan and which openings
+// are yours is saved with your progress (src/training.js); nothing here assumes one.
+import { TRAPS } from './plans.js';
 import { dayKey } from './srs.js';
 import { getSetting, setSetting } from './db.js';
-
-const FIRST = ['Start here', 'Early attacks and tricks', 'Punish early mistakes', 'Tricks', 'When White does something else', 'Tricks and mistakes', 'Tricks and other systems'];
-
-// The Italian's trap lines, by guide.
-const TRAPS = ['friedliver', 'evans', 'dubov'];
-const start = (unit, most) => ({ unit, groups: ['Start here'], ...(most ? { most } : {}) });
-
-// steps: {unit, guide, groups, traps, most}, in teaching order: the lines of an opening, or of one guide
-// in it, that are in one of the groups. Without `groups`, all of them; `traps: false` leaves the
-// trap lines out; with `most`, only that many, and the others wait for a later stage.
-export const STAGES = [
-  {
-    id: 'basics', name: 'Fundamentals', about: 'How the Italian starts, for both colours, and one answer to everything else you meet often.',
-    steps: [
-      { ...start('italian'), traps: false },
-      { unit: 'italianblack', groups: ['Start here'] },
-      { unit: 'italianblack', groups: ['Early attacks and tricks'], most: 4 },
-      start('kid', 1), start('london', 1), start('blackopen', 1),
-      start('scandinavian', 1), start('sicilian', 1), start('french', 1), start('carokann', 1),
-    ],
-  },
-  {
-    id: 'italian', name: 'Common Italian lines', about: 'What opponents usually play in the Italian, as White and as Black.',
-    steps: [
-      { unit: 'italian', groups: ['Main lines'], traps: false, most: 7 },
-      { unit: 'italian', groups: ['Punish early mistakes'], traps: false, most: 6 },
-      { unit: 'italian', groups: ['Next steps'], traps: false, most: 3 },
-      { unit: 'italianblack', groups: ['Next steps'] },
-    ],
-  },
-  {
-    id: 'traps', name: 'Trap lines', about: 'The Evans Gambit, the Fried Liver and Dubov’s gambit: the traps, and what to do when Black avoids them.',
-    steps: [
-      { unit: 'italian', guide: 'evans', groups: ['Start here', 'Main lines', 'Traps and warnings'], most: 6 },
-      { unit: 'italian', guide: 'friedliver', groups: ['Start here', 'The trap'], most: 5 },
-      { unit: 'italian', guide: 'friedliver', groups: ['If Black avoids it'], most: 3 },
-      { unit: 'italian', guide: 'dubov', groups: ['Start here', 'The trap'], most: 4 },
-      { unit: 'italian', guide: 'dubov', groups: ['If Black avoids it'], most: 2 },
-    ],
-  },
-  {
-    id: 'black', name: 'Ready as Black', about: 'One sound answer to each of White’s usual openings.',
-    steps: [
-      { unit: 'blackopen', groups: ['Start here'] },
-      { unit: 'kid', groups: ['Start here'] },
-      { unit: 'london', groups: ['Start here'] },
-      { unit: 'scotch', groups: ['Start here'] },
-      { unit: 'ruy', groups: ['Start here'] },
-      { unit: 'blackother', groups: ['Start here'] },
-    ],
-  },
-  {
-    id: 'white', name: 'Ready as White', about: 'One sound answer to each reply to 1.e4.',
-    steps: [
-      { unit: 'scandinavian', groups: ['Start here'] },
-      { unit: 'sicilian', groups: ['Start here'] },
-      { unit: 'french', groups: ['Start here'] },
-      { unit: 'carokann', groups: ['Start here'] },
-      { unit: 'whiteopen', groups: ['Start here'] },
-      { unit: 'whiteother', groups: ['Start here'] },
-    ],
-  },
-  {
-    id: 'common', name: 'Common replies', about: 'The other moves you will often meet in each opening, and a simple answer to each.',
-    steps: PATH.map((u) => ({ unit: u.id, groups: ['Main lines'], traps: false })),
-  },
-  {
-    id: 'punish', name: 'Punish mistakes', about: 'The tricks and early mistakes you will meet in every opening.',
-    steps: PATH.map((u) => ({ unit: u.id, groups: FIRST })),
-  },
-  {
-    id: 'deeper', name: 'Go deeper', about: 'The rest of your lines, opening by opening.',
-    steps: PATH.map((u) => ({ unit: u.id })),
-  },
-];
 
 // How much a training day holds. reviews: moves to review in one go; also how many may be due
 // before new lines wait, because lines you forget are lines you learn twice. games: a week.
@@ -95,10 +19,10 @@ const isTrap = (l) => TRAPS.includes(l.guide) || TRAPS.includes(l.section);
 const known = (line) => line.own.every((o) => o.card?.seen);
 
 // Pure. The lines of each stage in the order they are learned, each line in the first stage that
-// names it: [{stage, lines, done}].
-export function stageLines(lines) {
+// names it: [{stage, lines, done}]. `stages` are those of the player's plan.
+export function stageLines(lines, stages) {
   const taken = new Set();
-  return STAGES.map((stage) => {
+  return stages.map((stage) => {
     const own = [];
     for (const step of stage.steps) {
       let room = step.most || Infinity;
@@ -110,13 +34,13 @@ export function stageLines(lines) {
       }
     }
     return { stage, lines: own, done: own.filter(known).length };
-  });
+  }).filter((s) => s.lines.length || !s.stage.optional);
 }
 
 // The next line of the plan: the first one not learned, leaving out paused openings.
-export function planLine(lines, state = {}) {
-  for (const s of stageLines(lines)) {
-    const line = s.lines.find((l) => !known(l) && !state[l.unit]?.paused);
+export function planLine(lines, state, stages) {
+  for (const s of stageLines(lines, stages)) {
+    const line = s.lines.find((l) => !known(l) && !state?.[l.unit]?.paused);
     if (line) return line;
   }
   return null;

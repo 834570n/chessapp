@@ -6,6 +6,7 @@ import { dayKey, syncSrsFromChapters, reviewsToday, streakDays } from '../srs.js
 import { allGames, getSetting, setSetting } from '../db.js';
 import { treeFromMoves, mainline } from '../pgn.js';
 import { PATH, updatePath, unit as unitById } from '../path.js';
+import { addOpenings } from '../training.js';
 import { isLearned, lineProgress, lineSteps, loadLines, loadToday, newMoves } from '../course.js';
 import { SIZES, activeDays, currentStage, daySteps, gameStep, isSlow, planLine, progressOf, sizeOf, stageLines, weekStart } from '../plan.js';
 import { loadState as loadPuzzleState } from '../puzzles.js';
@@ -64,7 +65,7 @@ export function todayView(root, params, navigate) {
 
   // The steps of the day; the big button starts the first one that is left.
   function dayCard(data, { reviewLog, lessonsDone, puzzleState, vision }) {
-    const { lines, state, size, log, due, held, line } = data;
+    const { lines, state, training, size, log, due, held, line } = data;
     const reviewed = reviewsToday(reviewLog);
     const did = log[dayKey(Date.now())] || {};
     const lesson = nextLesson(lessonsDone);
@@ -82,7 +83,7 @@ export function todayView(root, params, navigate) {
         done: reviewed ? `${count(reviewed, 'move')} played from memory` : 'nothing is due today',
       },
       line: {
-        short: 'New line', name: 'Learn a new line', go: () => (line && steps[0].done ? today() : line ? learn(line, {}, { onward: true }) : showOpening('italian')),
+        short: 'New line', name: 'Learn a new line', go: () => (line && steps[0].done ? today() : line ? learn(line, {}, { onward: true }) : showOpening(training.openings[0])),
         text: line ? `${unitById(line.unit).name}: ${line.name}` : '', done: `${count(did.lines || 0, 'line')} learned`,
       },
       lesson: { short: 'Lesson', name: lesson?.name || 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Fundamentals, lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}.` : '', done: 'finished' },
@@ -91,7 +92,7 @@ export function todayView(root, params, navigate) {
     };
     if (go) { const step = left.find((s) => s.id === go); go = null; if (step) { parts[step.id].go(); return null; } }
     const started = steps.some((s) => s.done && s.id !== 'reviews') || reviewed || solved; // nothing due is not a start
-    const another = !held && planLine(lines, state);
+    const another = !held && planLine(lines, state, training.stages);
     const next = left[0];
     const minutes = parseInt(size.name, 10) + (data.vision ? 4 : 0);
     const kicker = [streak > 1 ? `${streak}-day streak` : '', !left.length ? '' : started ? `${steps.length - left.length} of ${steps.length} done` : `Today, about ${minutes} minutes`];
@@ -196,24 +197,25 @@ export function todayView(root, params, navigate) {
 
   // ---- The plan --------------------------------------------------------------------------
 
-  function planRow(lines) {
-    const stages = stageLines(lines);
+  function planRow({ lines, training }) {
+    const stages = stageLines(lines, training.stages);
     const now = currentStage(stages);
     return alsoRow('plan', 'My plan', `Stage ${stages.indexOf(now) + 1}: ${now.stage.name}`, { value: `${now.done} of ${now.lines.length}`, go: showPlan });
   }
 
   async function showPlan() {
     home = false;
-    const { lines, state } = await loadLines();
+    const { lines, state, training } = await loadLines();
     const [size, lessonsDone, puzzleState, log, games] = [sizeOf(await getSetting('planSize', 'normal')), await getSetting('lessonsDone', {}), await loadPuzzleState(), await getSetting('planLog', {}), await allGames()];
     const [reviewLog, daily] = [await getSetting('reviewLog', {}), await visionDaily()];
     if (destroyed) return;
-    const stages = stageLines(lines);
+    const stages = stageLines(lines, training.stages);
     const now = currentStage(stages);
-    const next = planLine(lines, state);
+    const next = planLine(lines, state, training.stages);
     const usable = PATH.filter((u) => lines.get(u.id).length);
     const started = usable.filter((u) => state[u.id]);
-    const ahead = usable.filter((u) => !state[u.id]);
+    const ahead = usable.filter((u) => !state[u.id] && training.openings.includes(u.id));
+    const more = usable.filter((u) => !state[u.id] && !training.openings.includes(u.id)); // in the catalogue, not chosen
     const sizes = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'Time for each training day' }, ...SIZES.map((s) => h('button', {
       class: `chip ${s === size ? 'active' : ''}`, role: 'radio', 'aria-checked': String(s === size), onclick: async () => { await setSetting('planSize', s.id); showPlan(); },
     }, s.name)));
@@ -246,6 +248,9 @@ export function todayView(root, params, navigate) {
       ahead.length ? h('div', { class: 'card' }, h('h2', {}, 'Later in your plan'),
         h('p', { class: 'muted small' }, 'The plan gets to these by itself. You can start any of them now.'),
         ...ahead.map((u) => row(u, lines.get(u.id), null))) : '',
+      more.length ? h('div', { class: 'card more-openings' }, h('h2', {}, 'More openings'),
+        h('p', { class: 'muted small' }, 'Not in your plan. Open one to add it.'),
+        ...more.map((u) => row(u, lines.get(u.id), null))) : '',
       progressCard(progressOf(games), puzzleState),
       h('div', { class: 'card' }, h('h2', {}, 'Opening fundamentals'),
         h('p', {}, 'Eight short lessons on how to play any opening, also when you don’t know the moves.'), bar(n, LESSONS.length),
@@ -308,7 +313,7 @@ export function todayView(root, params, navigate) {
       gamesRow(gameStep({ games, mistakes, size: data.size, log: data.log }), mistakes, unfinished),
       ongoingRow(ongoing),
       alsoRow('award', 'Progress', progress.text, { value: progress.value, go: () => navigate('progress'), cls: 'also-progress' }),
-      planRow(data.lines))));
+      planRow(data))));
     home = true;
   }
 
@@ -327,6 +332,7 @@ export function todayView(root, params, navigate) {
     const due = entry.cards.some((c) => c.seen && c.due <= Date.now());
     const change = async (c) => { await updatePath(id, c); showOpening(id); };
     const go = async () => {
+      await addOpenings([id]);
       if (!s || s.paused) await updatePath(id, { paused: false });
       navigate('drill', { unit: id, back: 'today', backTo: { opening: id } });
     };

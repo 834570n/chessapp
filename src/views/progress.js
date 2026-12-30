@@ -5,6 +5,7 @@ import { h, clear } from '../ui.js';
 import { syncSrsFromChapters } from '../srs.js';
 import { isLearned, loadLines } from '../course.js';
 import { PATH } from '../path.js';
+import { loadTraining } from '../training.js';
 import { LEVELS, examStatus, inDays, loadExams } from '../exams.js';
 import { GROUPS, freshCount, isStuck, markShown } from '../milestones.js';
 import { loadRewards } from '../rewards.js';
@@ -21,10 +22,10 @@ import '../today.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-// Where every opening with lines stands: [{unit, status}].
+// Where each opening you learn stands: [{unit, status}].
 export async function examOverview(known = null) {
-  const [lines, exams] = [known || (await loadLines()).lines, await loadExams()];
-  return PATH.filter((u) => lines.get(u.id)?.length).map((u) => ({ unit: u, status: examStatus(lines.get(u.id), exams[u.id]), lines: lines.get(u.id) }));
+  const [lines, exams, { openings }] = [known || (await loadLines()).lines, await loadExams(), await loadTraining()];
+  return PATH.filter((u) => lines.get(u.id)?.length && (openings.includes(u.id) || exams[u.id] || lines.get(u.id).some(isLearned))).map((u) => ({ unit: u, status: examStatus(lines.get(u.id), exams[u.id]), lines: lines.get(u.id) }));
 }
 
 const big = (n) => n.toLocaleString('en-US');

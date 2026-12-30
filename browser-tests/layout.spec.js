@@ -9,6 +9,23 @@ import { isLight, onDiagonal, trackPieces } from '../src/vision.js';
 
 const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
+test('a new player’s first choice, and their plan', async ({ app }) => {
+  await app.page.goto('./');
+  await expect(app.button('Take it all')).toBeVisible({ timeout: 20000 });
+  await app.check('start');
+  for (const name of [/Italian Game You/, /Ruy Lopez/]) await app.page.getByRole('checkbox', { name }).click();
+  await app.check('start-picked');
+  await app.button('Start learning').click();
+  await expect(app.page.locator('.today-card')).toBeVisible({ timeout: 20000 });
+  await app.check('today-chosen');
+  await app.row('My plan').click();
+  await expect(app.page.locator('.more-openings')).toBeVisible();
+  await app.check('plan-chosen');
+  await app.tab('study');
+  await expect(app.page.locator('.focus-row')).toBeVisible();
+  await app.check('openings-chosen');
+});
+
 test('Today and the pages of an opening', async ({ app }) => {
   await app.open();
   await app.check('today');

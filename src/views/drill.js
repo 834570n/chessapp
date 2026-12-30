@@ -20,6 +20,7 @@ import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 import { pathReviews, unit as unitById } from '../path.js';
 import { isLearned, learnedLines, lineProgress, loadLines, loadToday, nextLine, reviewLines } from '../course.js';
 import { loadSize, logPlan, planLine } from '../plan.js';
+import { loadTraining } from '../training.js';
 import { MODES, loadBests, playable } from '../challenge.js';
 import { nextStep } from '../nextStep.js';
 import { loadLadder, nextRung } from '../ladder.js';
@@ -71,7 +72,7 @@ export function drillView(root, params, navigate) {
     if (destroyed) return;
 
     const left = started.filter((l) => !isLearned(l)).length;
-    const inAll = [...path.lines.values()].flat().length;
+    const inAll = [...path.lines].flatMap(([id, list]) => (path.training.openings.includes(id) ? list : list.filter(isLearned))).length;
     const openings = Object.keys(path.state).length;
     root.append(
       h('div', { class: 'card drill-top' },
@@ -135,7 +136,7 @@ export function drillView(root, params, navigate) {
 
   // Work on one opening, one colour or one chapter instead of what the plan offers.
   async function choose() {
-    const idx = await loadSectionIndex();
+    const [idx, training] = [await loadSectionIndex(), await loadTraining()];
     const sectionRows = mapRows().filter(({ s }) => idx.total(s.id).cards > 0); // in map order
     if (destroyed) return;
     clear(root).append(
@@ -145,7 +146,7 @@ export function drillView(root, params, navigate) {
       h('div', { class: 'card' }, ...sectionRows.map(({ s, depth }) => {
         const t = idx.total(s.id);
         return h('button', { class: `chapter-progress d${Math.min(depth, 2)}`, onclick: () => startSession(`section:${s.id}`) },
-          h('div', { class: 'cp-head' }, h('span', {}, s.focus && depth === 0 ? '★ ' : '', s.name),
+          h('div', { class: 'cp-head' }, h('span', {}, s.focus && depth === 0 && !training.chosen ? '★ ' : '', s.name),
             h('span', { class: 'muted small' }, `${t.learned}/${t.cards}`, t.due ? h('span', { class: 'badge warn' }, `${t.due} due`) : '')),
           h('div', { class: 'progress' }, h('div', { style: { width: `${(100 * t.learned) / t.cards}%` } })));
       })),
@@ -211,9 +212,9 @@ export function drillView(root, params, navigate) {
       back: params.back ? '‹ Back' : '‹ Drill', leave, navigate, more,
       onward: async () => { const step = params.onward ? await nextStep() : null; return step && { name: step.name, go: () => navigate('today', { go: step.id }) }; },
       nextAfter: async (line) => {
-        const { lines, state } = await loadLines();
+        const { lines, state, training } = await loadLines();
         // In today's session the plan says what comes next; elsewhere you stay with the opening you chose.
-        const next = params.today ? planLine(lines, state) : nextLine(lines, state, { after: line.unit }) || planLine(lines, state);
+        const next = params.today ? planLine(lines, state, training.stages) : nextLine(lines, state, { after: line.unit }) || planLine(lines, state, training.stages);
         if (!next) return null;
         const { done, total } = lineProgress(lines.get(next.unit));
         return { line: next, place: next.unit === line.unit ? `${done + 1} of ${total}` : unitById(next.unit).name };
@@ -237,7 +238,7 @@ export function drillView(root, params, navigate) {
 
   // Lines due among some positions, or else the first line that teaches one of them.
   async function startSession(filter, { learn = false } = {}) {
-    const { state, lines } = await loadLines();
+    const { state, lines, training } = await loadLines();
     if (destroyed) return;
     const all = [...lines.values()].flat();
     let line; let findDue; let label = 'the openings you have started';
@@ -245,7 +246,7 @@ export function drillView(root, params, navigate) {
       const side = filter.slice(6) || null;
       findDue = () => allDue(side);
       const mine = new Map([...lines].filter(([id]) => !side || unitById(id).side === side));
-      line = nextLine(mine, state) || planLine(mine, state); // once your openings are done, the plan's next one
+      line = nextLine(mine, state) || planLine(mine, state, training.stages); // once your openings are done, the plan's next one
     } else {
       const chapters = filter.startsWith('section:') ? sectionChapterIds(await loadSectionIndex(), filter.slice(8)) : [filter];
       if (filter.startsWith('section:')) label = section(filter.slice(8))?.name || 'this opening';
