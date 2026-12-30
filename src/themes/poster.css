@@ -4,7 +4,7 @@
   --bg: #ff4e3a; --panel: #fff1d8; --panel2: #ffe2b0; --line: #ffd998; --text: #14110f; --muted: #5d4c3c;
   --accent: #14110f; --on-accent: #ffd60a; --accent2: #b3210f; --ok: #00635c; --bad: #b3210f; --warn: #7d5200; --blue: #174ea6;
   --tint: #ffd60a; --note: #ffd60a; --note-line: #ffd60a; --radius: 0px; --graph-b: #14110f; --graph-w: #fff1d8;
-  --sq-l: #fff1d8; --sq-d: #17807a; --sq-last: rgba(255, 214, 10, .72); --sq-sel: rgba(255, 78, 58, .7); --sq-text: #14110f;
+  --sq-l: #fff1d8; --sq-d: #17807a; --sq-last: rgba(255, 214, 10, .88); --sq-sel: rgba(255, 78, 58, .7); --sq-text: #14110f;
   --f-body: Say; --f-head: Shout; --spikes: conic-gradient(from 150deg at 50% 0, #14110f 0 60deg, #0000 0) 0 100% / 18px 15px repeat-x;
   --ar: #7b2cff; --tab-on: #ffd60a; --tab-ink: #14110f; --tab-r: 0; --tab-rise: 7px; --line2: #14110f; --soft: #3a2f26; --hero: #14110f; --hero-text: #ffd60a; --hero-btn: #ff4e3a; --focus: var(--panel); --strip: var(--bg); --ar-b: #1247b8; --ar-r: #c8102e; --ar-y: #e68f00;
   color-scheme: light;

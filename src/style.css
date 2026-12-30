@@ -159,6 +159,9 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 /* Pieces leave the corner of their square to its letter. A smaller picture would repeat: no-repeat keeps the edge of
    a second queen out of the square. */
 .cg-wrap piece { background-repeat: no-repeat; background-size: 91% !important; background-position: 50% 38% !important; }
+:is([data-theme="pixel"], [data-theme="handheld"]) .cg-wrap:has(coords) piece { background-size: 86% !important; background-position: 34% 20% !important; } /* wider at the foot */
+/* Without letters, as on every small board, a piece stands in the middle of its square. */
+.cg-wrap:not(:has(coords)) piece { background-size: 97% !important; background-position: 50% 50% !important; }
 .cg-wrap coords.files { left: 0; bottom: 1.5px; height: auto; line-height: 1.1; text-transform: lowercase; }
 .cg-wrap coords.files coord { text-align: right; padding-right: 2.5px; }
 /* Phones with enough height: pin the board + controls at the top so the notation scrolls beneath it */
@@ -172,9 +175,8 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .promo-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 50; }
 .promo-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; text-align: center; }
 .promo-row { display: flex; gap: 8px; margin-top: 8px; }
-.promo-btn { width: 60px; height: 60px; font-size: 40px; line-height: 1; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; }
-.promo-box.white .promo-btn { color: #f4f4f4; text-shadow: 0 0 2px #000, 0 0 1px #000; }
-.promo-box.black .promo-btn { color: #111; text-shadow: 0 0 2px #fff; }
+.promo-btn { width: 60px; height: 60px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; }
+.piece-btn { background: var(--sq-l) center / min(84%, 50px) no-repeat; }
 .promo-btn:hover, .promo-btn:focus-visible { border-color: var(--accent); outline: none; }
 
 /* Opening name and explorer */
@@ -308,6 +310,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .fc-moves .moves-line { font-size: 13px; }
 .section-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
 .section-top .section-head { flex: 1; min-width: 0; margin-bottom: 0; }
+:is(.mini-board, .today-board, .guide-diagram, .bk-board) :is(cg-board, cg-container) { border-radius: min(var(--board-r, 4px), 8px); }
 .mini-board { width: 132px; height: 132px; flex: none; cursor: pointer; }
 @media (min-width: 700px) { .mini-board { width: 200px; height: 200px; } }
 .sub-title { width: 100%; }
@@ -545,7 +548,7 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 /* Set up a position */
 .tool-row { display: flex; gap: 4px; margin-top: 6px; }
 .tool-btn { flex: 1; max-width: 52px; height: 40px; padding: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-size: 24px; line-height: 1; cursor: pointer; }
-.tool-btn.white { color: #fff; background: #8b93a1; -webkit-text-stroke: .8px #15171b; } .tool-btn.black { color: #0b0c0e; background: #7d8492; }
+.tool-btn.piece-btn { background: var(--sq-l) center / 36px no-repeat; }
 .tool-btn.on { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--accent2); }
 .editor .select, .editor .small-input { margin-top: 8px; width: 100%; }
 .castle-row { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
@@ -558,9 +561,13 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 :root :is(.mv.cur .num, .mv.cur .share) { color: inherit; }
 :root :is(.chip.active, .map-row.hit) { background: var(--tint); color: var(--text); }
 cg-board { background: repeating-conic-gradient(var(--sq-d) 0 25%, var(--sq-l) 0 50%) 0 0 / 25% 25%; }
-cg-board square.last-move { background: var(--sq-last); }
-cg-board square.selected { background: var(--sq-sel); }
-cg-board square.check { background: color-mix(in srgb, var(--bad) 70%, transparent); }
+/* Colours are only the background colour, so that the dot of a possible move also shows on a coloured square. */
+cg-board square.last-move { background-color: var(--sq-last); }
+cg-board square.selected { background-color: var(--sq-sel); }
+cg-board square.check { background: color-mix(in srgb, var(--ar-r) 50%, var(--sq-l)); box-shadow: inset 0 0 0 3px var(--ar-r); }
+cg-board square.move-dest { --dot: color-mix(in srgb, var(--sq-text) 42%, transparent); background-image: radial-gradient(circle closest-side, var(--dot) 30%, transparent 33%); }
+cg-board square.oc.move-dest { background-image: radial-gradient(circle closest-side, transparent 80%, var(--dot) 83%, var(--dot) 96%, transparent 99%); }
+@media (hover: hover) { cg-board square.move-dest:hover { background: var(--sq-sel); } }
 .cg-wrap coords coord { color: var(--sq-text) !important; opacity: .85; }
 .cg-wrap svg.cg-shapes { opacity: .85; }
 .cg-shapes [stroke="#15781B"] { stroke: var(--ar); } .cg-shapes [fill="#15781B"] { fill: var(--ar); }

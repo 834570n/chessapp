@@ -7,7 +7,7 @@
   --accent: #f2614d; --on-accent: #1a0c08; --accent2: #f6c95c; --ok: #a6dcb8; --bad: #ff9d8e; --warn: #f6c95c; --blue: #aee4ee;
   --tint: #4b3b2a; --note: #38352f; --note-line: #4a4643; --radius: 24px; --graph-w: #f4ead7; --graph-b: #191817;
   --hero: #c4d3c9; --hero-text: #191817; --hero-btn: #f2614d; --focus: var(--panel); --strip: #1f1e1d;
-  --sq-l: #f4ead7; --sq-d: #85a596; --sq-last: rgba(246, 201, 92, .72); --sq-sel: rgba(242, 97, 77, .55); --sq-text: #191817;
+  --sq-l: #f4ead7; --sq-d: #85a596; --sq-last: rgba(246, 201, 92, .86); --sq-sel: rgba(242, 97, 77, .55); --sq-text: #191817;
   --ar: #e23d26; --ar-b: #3d37d6; --ar-r: #a3122e; --ar-y: #c47a00; --tab-on: #aee4ee; --tab-ink: #191817; --f-body: Menu; --f-head: Menu;
   --tab-rise: 10px;
   color-scheme: dark;
