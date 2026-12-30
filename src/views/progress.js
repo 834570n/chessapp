@@ -1,6 +1,6 @@
 // Progress: the badge of each opening, the milestones and what you know. Everything here is earned by
 // playing from memory or in real games (exams.js, milestones.js).
-import { Chessground } from 'chessground';
+import { Chessground } from '../chessboard.js';
 import { h, clear } from '../ui.js';
 import { allSrs } from '../db.js';
 import { syncSrsFromChapters } from '../srs.js';

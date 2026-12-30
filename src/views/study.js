@@ -11,7 +11,7 @@ import { findGaps } from '../gaps.js';
 import { explore, SOURCES, dataSource } from '../explorer.js';
 import { explorerOptions, levelText } from '../explorerPanel.js';
 import { GROUPS, SECTIONS, section, ancestors, children, sectionsOnLine, sectionFen, displayName, movesParts, sectionsByMoves } from '../openingMap.js';
-import { Chessground } from 'chessground';
+import { Chessground } from '../chessboard.js';
 import { loadSectionIndex } from '../sectionIndex.js';
 import { loadGuides, linesInSection } from '../guides.js';
 import { isLearned, loadLines } from '../course.js';

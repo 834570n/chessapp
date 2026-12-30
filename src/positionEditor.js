@@ -1,5 +1,5 @@
 // Visual position editor: place pieces on a board, pick side to move and castling, get a FEN.
-import { Chessground } from 'chessground';
+import { Chessground } from './chessboard.js';
 import { Chess } from 'chess.js';
 import { h, clear, toast } from './ui.js';
 import { pieceButton } from './themes/index.js';
