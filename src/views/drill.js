@@ -1,6 +1,7 @@
 // Drill tab: review what is due and learn new lines, for any opening. Both are played as whole
 // lines (line.js). Trouble spots are drilled one position at a time, and "Play through a chapter"
 // goes through every line of one chapter.
+import { withoutArrows, withoutMoves } from '../spoilers.js';
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { h, clear, toast, remeasureOnTouch } from '../ui.js';
@@ -276,8 +277,9 @@ export function drillView(root, params, navigate) {
       const status = step.again ? 'Once more' : 'Your turn';
       const line = card.line || [];
       const heading = h('h3', {}, `${side} to move: find your repertoire move`);
+      const chapter = h('span'); // the chapter, once you have answered: its name can give the move away
       clear(info).append(
-        h('div', { class: 'muted play-status' }, h('b', { class: 'drill-mode' }, status), ` · ${session.passed} / ${session.total} done · ${card.chapterName}`),
+        h('div', { class: 'muted play-status' }, h('b', { class: 'drill-mode' }, status), ` · ${session.passed} / ${session.total} done`, chapter),
         h('div', { class: 'drill-line' }, lineText(card)), heading);
       info.scrollTop = 0;
       clear(controls);
@@ -342,11 +344,15 @@ export function drillView(root, params, navigate) {
         const uci = mv.from + mv.to + (mv.promotion || '');
         if (!moves.some((m) => m.uci === uci)) { wrong(mv); return; }
         answered = true;
+        chapter.textContent = ` · ${card.chapterName}`;
         moveSound(mv.san);
         pulse(host, mv.to, color, true);
         if (!missed) sound('right', streak.right());
         const others = moves.filter((m) => m.uci !== uci).map((m) => m.san);
-        const reason = reasonFor(card, uci, notes);
+        // The next question may carry on from here, so the reason keeps quiet about its answer.
+        const ahead = cards.filter((c) => c.parentKey === card.key).flatMap(cardMoves);
+        const note = reasonFor(card, uci, notes);
+        const reason = { text: withoutMoves(note.text, ahead.map((m) => m.san)), shapes: withoutArrows(note.shapes, ahead.map((m) => m.uci)) };
         cg.set({ movable: { color: undefined }, drawable: { autoShapes: reason.shapes } });
         clear(controls);
         heading.remove(); // the result takes its place
@@ -397,13 +403,16 @@ export function drillView(root, params, navigate) {
     const lines = [];
     const walk = (n, path) => { if (!n.children.length) { lines.push(path); return; } for (const c of n.children) walk(c, [...path, c]); };
     walk(tree, []);
-    const { info, controls } = boardShell(`Lesson · ${ch.name}`);
+    const { info, controls } = boardShell('Play through');
     let li = 0, mistakes = 0;
+    let said = null; // the note on the opponent's move, shown with your answer because it can name it
     const playLine = () => {
       if (destroyed) return;
       if (li >= lines.length) { clear(info).append(h('h2', {}, 'Lesson complete'), h('p', {}, `${lines.length} line(s), ${mistakes} mistake(s).`)); clear(controls).append(h('button', { class: 'btn accent', onclick: home }, 'Back')); return; }
       const line = lines[li];
       let k = 0;
+      said = null;
+      const own = (i) => withoutMoves(line[i].comment, line.slice(i + 1).filter((n, j) => j % 2).map((n) => n.san));
       // find where the user's job starts (first point where this line differs from previous)
       const step = () => {
         if (destroyed) return;
@@ -415,8 +424,9 @@ export function drillView(root, params, navigate) {
         if (stm !== myColor) {
           // opponent move: auto-play
           cg.set({ fen: node.fen, lastMove: [node.uci.slice(0, 2), node.uci.slice(2, 4)], turnColor: stm === 'w' ? 'black' : 'white', movable: { color: undefined } });
-          if (node.comment) clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), h('div', { class: 'comment' }, node.comment));
+          said = node.comment ? h('div', { class: 'comment' }, node.comment) : null;
           k++;
+          if (k >= line.length && said) info.append(said);
           setTimeout(step, 450);
           return;
         }
@@ -434,7 +444,8 @@ export function drillView(root, params, navigate) {
                 const c = new Chess(parentFen);
                 const mv = c.move({ from, to, promotion });
                 if (mv.from + mv.to + (mv.promotion || '') === node.uci) {
-                  clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), h('div', { class: 'ok' }, `✓ ${node.san}`), node.comment ? h('div', { class: 'comment' }, node.comment) : '');
+                  clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), said || '', h('div', { class: 'ok' }, `✓ ${node.san}`), own(k) ? h('div', { class: 'comment' }, own(k)) : '');
+                  said = null;
                   k++;
                   setTimeout(step, 350);
                 } else {

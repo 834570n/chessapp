@@ -1,5 +1,6 @@
 // Practice games against the app: pick an opening and a level, then play. While the opening
 // lasts, the coach says when you leave your lines; after that it warns about big mistakes.
+import { withoutMoves } from '../spoilers.js';
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { h, clear, remeasureOnTouch, wholeLines } from '../ui.js';
@@ -190,6 +191,9 @@ export function practiceView(root, params, navigate) {
       before = { fen, job };
     }
 
+    // Your book moves after any reply to this position: what the coach must not say before you play them.
+    const comingMoves = () => chess.moves({ verbose: true }).flatMap((m) => [...(mine.get(fenKey(m.after))?.moves.values() || [])]);
+
     function announceExit(lastSan) {
       if (left || bookMoves()) return '';
       left = true;
@@ -240,9 +244,9 @@ export function practiceView(root, params, navigate) {
       if (end) { finish(end); return; }
       if (known) {
         if (known.has(uci)) {
-          const note = notes.get(fenKey(chess.fen()));
-          say(h('p', {}, h('span', { class: 'ok' }, `✓ ${mv.san} `), ...richText(note?.text || 'That is your line.')));
-          opponent(note ? h('p', { class: 'muted' }, `Your ${mv.san}: `, ...richText(note.text)) : null);
+          const note = withoutMoves(notes.get(fenKey(chess.fen()))?.text, comingMoves());
+          say(h('p', {}, h('span', { class: 'ok' }, `✓ ${mv.san} `), ...richText(note || 'That is your line.')));
+          opponent(note ? h('p', { class: 'muted' }, `Your ${mv.san}: `, ...richText(note)) : null);
           return;
         }
         // Say so at once, and add what is wrong with the move when the engine has looked.

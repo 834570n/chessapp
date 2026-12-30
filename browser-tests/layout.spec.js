@@ -177,8 +177,10 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
   await expect(page.locator('.today-card')).toBeVisible();
   await app.check('today-reviews');
   await button('Start').click();
-  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
+  // Nothing names the line, whose name has moves in it, until it is over.
+  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await expect(page.locator('.play-title')).toHaveText('Review'); await expect(page.locator('main')).not.toContainText(FIRST_LINE); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
   await expect(page.getByRole('heading', { name: 'Remembered' })).toBeVisible();
+  await expect(page.locator('.play-title')).toHaveText(FIRST_LINE);
   await app.check('remembered');
   await button('Now a new line').click();
   await expect(page.locator('.line-kicker')).toContainText('New line');

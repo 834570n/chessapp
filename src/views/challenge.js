@@ -6,7 +6,6 @@ import { h, clear, remeasureOnTouch } from '../ui.js';
 import { getSetting, getSrs, setSetting } from '../db.js';
 import { cardMoves, grade, legalDests, logReview, noteMistake } from '../srs.js';
 import { lineSteps, loadLines, sayMove } from '../course.js';
-import { unit as unitById } from '../path.js';
 import { logPlan } from '../plan.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
 import { richText } from '../glossary.js';
@@ -88,7 +87,7 @@ export function challengeView(root, params, navigate) {
       const line = pack.next().value;
       const steps = lineSteps(line);
       const at = skipTo(line, before);
-      clear(text).append(h('p', { class: 'muted' }, h('b', {}, unitById(line.unit).name), ` · you play ${line.side === 'white' ? 'White' : 'Black'}`));
+      clear(text).append(h('p', { class: 'muted' }, `You play ${line.side === 'white' ? 'White' : 'Black'}.`)); // the opening's name would tell its first moves
       clear(ask);
       show(steps, line.side, at);
       later(() => go(line, steps, at + 1), at ? 450 : 250);
@@ -117,9 +116,7 @@ export function challengeView(root, params, navigate) {
       let answered = false;
       const arrow = [{ orig: step.from, dest: step.to, brush: 'green' }];
       const reset = () => show(steps, side, ply - 1, { movable: onMove, shapes: missed ? arrow : [] });
-      // Several answers in your repertoire: say which line this is.
-      const forks = own.card && cardMoves(own.card).length > 1;
-      clear(ask).append(h('b', {}, forks ? `“${line.name}”` : 'Your move'));
+      clear(ask).append(h('b', {}, 'Your move'));
       const onMove = async (from, to) => {
         const promotion = isPromotion(fen, from, to) ? await pickPromotion(side) : undefined;
         if (over || answered) return;
@@ -143,7 +140,7 @@ export function challengeView(root, params, navigate) {
           later(() => go(line, steps, ply + 1), 240);
           return;
         }
-        if (own.card && cardMoves(own.card).some((m) => m.uci === uci)) { clear(ask).append(h('b', {}, `${mv.san} is good too. This is “${line.name}”.`)); later(() => { if (!answered && !over) reset(); }, 350); return; }
+        if (own.card && cardMoves(own.card).some((m) => m.uci === uci)) { clear(ask).append(h('b', {}, `${mv.san} is good too. Now ${sayMove(step)[0].toLowerCase()}${sayMove(step).slice(1)}.`)); later(() => { if (!answered && !over) reset(); }, 350); return; }
         sound('wrong');
         pulse(host, mv.to, side, false);
         if (!missed) await save(own, false, mv.san);

@@ -18,6 +18,7 @@ import { mainline, treeFromMoves } from '../pgn.js';
 import { updatePath } from '../path.js';
 import { activeDays, logPlan } from '../plan.js';
 import { Run, celebrate, moveSound, pulse, scoreRing, sound, weekStrip } from '../feel.js';
+import { withoutArrows, withoutMoves } from '../spoilers.js';
 import '../line.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -99,7 +100,6 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     const item = items[n];
     if (!item) { finishAll(); return; }
     const { line } = item;
-    title.textContent = line.name;
     showProgress(0);
     if (item.kind === 'learn') { intro(item); return; }
     const own = line.own.map((o) => ({ ply: o.at + 1, seen: !!o.card?.seen }));
@@ -112,14 +112,15 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
   // Where the line leads, before it starts.
   function intro(item) {
     const { line } = item;
+    title.textContent = line.name;
     const steps = withMarks(lineSteps(line), line.side);
     const fresh = newMoves(line);
     const known = line.own.findIndex((o) => !o.card?.seen);
     item.fresh = fresh > 0;
     const ready = prepareLine(line); // the drill cards of its moves, while you read
     ready.catch(() => {});
-    place(steps, line.side, steps.length - 1);
-    say(h('div', { class: 'line-kicker' }, fresh ? 'New line' : 'You know this line', ` · you play ${sideName(line.side === 'white')}`), h('h2', {}, line.name), line2('', line.summary),
+    place(steps, line.side, fresh ? steps.length - 1 : 0); // a line you know is asked for next, so it isn't shown
+    say(h('div', { class: 'line-kicker' }, fresh ? 'New line' : 'You know this line', ` · you play ${sideName(line.side === 'white')}`), h('h2', {}, line.name), fresh ? line2('', line.summary) : '',
       h('p', { class: 'muted' }, !fresh ? 'Play it from memory, or go through it again with the explanations.'
         : `${count(line.own.length, 'move')} of yours${known > 0 ? `; you know the first ${known === 1 ? 'one' : known}` : ''}. This is where it leads.`));
     clear(ask);
@@ -142,6 +143,15 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     const white = side === 'white';
     let at = 0; // the position reached
     let open = 0; // the ply of the question on the board, 0 while there is none
+    // While you play from memory nothing may name the line: most names have its moves in them.
+    const reviews = items.filter((i) => i.kind === 'review');
+    const which = reviews.length > 1 ? ` ${reviews.indexOf(item) + 1} of ${reviews.length}` : '';
+    const untold = item.kind === 'review' ? `Review${which}` : 'From memory';
+    title.textContent = untold;
+    // Nor may the reason of one move give away your next ones.
+    const ahead = (ply) => steps.slice(ply + 1).filter((s) => s.mine);
+    const reason = (ply) => withoutMoves(steps[ply].text, ahead(ply).map((s) => s.san));
+    const drawn = (ply) => withoutArrows(steps[ply].shapes, ahead(ply).map((s) => s.uci));
 
     const save = async (ply, g) => {
       const card = cards.get(ply) && await getSrs(cards.get(ply));
@@ -182,6 +192,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       const step = steps[ply];
       const prev = steps[ply - 1];
       const teaching = how === 'learn';
+      title.textContent = teaching ? line.name : untold;
       let clean = true;
       let tries = 0;
       let hints = 0;
@@ -198,9 +209,10 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       } else {
         say(theirs ? h('p', { class: 'theirs' }, theirs) : '');
         clear(ask).append(h('b', {}, how === 'warm' ? 'You know this one. Your move?' : 'What do you play?'));
-        // Your repertoire has several answers here (Evans or Dubov's gambit): say which line this is.
+        // Your repertoire has several answers here (Evans or Dubov's gambit): each one counts, and another() tells
+        // which one this line goes on with.
         const card = line.own.find((o) => o.at === ply - 1).card;
-        if (card && cardMoves(card).length > 1) clear(ask).append(h('span', { class: 'line-fork' }, `Your repertoire has ${cardMoves(card).length} moves here. This line is “${line.name}”. `), h('b', {}, 'What do you play?'));
+        if (card && cardMoves(card).length > 1) clear(ask).append(h('span', { class: 'line-fork' }, `Your repertoire has ${cardMoves(card).length} moves here. Play any of them. `), h('b', {}, 'What do you play?'));
       }
 
       const hint = () => {
@@ -230,7 +242,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         at = ply;
         run.answered({ ply, how }, clean);
         showProgress(run.progress);
-        place(steps, side, ply, { shapes: step.shapes, badge: '✓' });
+        place(steps, side, ply, { shapes: teaching ? step.shapes : drawn(ply), badge: '✓' });
         hintBtn.disabled = true;
         const fromMemory = how !== 'learn' && how !== 'warm';
         moveSound(step.san);
@@ -244,7 +256,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         if (destroyed) return;
         if (!teaching) {
           clear(ask).append(h('b', { class: 'ok' }, `✓ ${step.number}${step.san}`), clean && fromMemory ? streak.badge() : '');
-          if (step.text) say(line2('', step.text));
+          say(reason(ply) ? line2('', reason(ply)) : '');
         }
         // A missed move stays on the board until you have read why it is right.
         if (!clean && !teaching) { clear(controls).append(h('button', { class: 'btn accent', onclick: advance }, 'Go on')); return; }
@@ -267,13 +279,13 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         const first = clean;
         clean = false;
         if (tries > 1) { hints = 2; hintBtn.disabled = true; clear(ask).append(h('b', {}, `${sayMove(step)}.`)); }
-        const reason = h('p', { class: 'muted' }, `Checking ${mv.san}…`);
-        say(h('p', { class: 'bad' }, `✗ ${mv.san} isn’t the move here.${tries > 1 ? ' Follow the arrow.' : ' Try again.'}`), reason);
+        const checking = h('p', { class: 'muted' }, `Checking ${mv.san}…`);
+        say(h('p', { class: 'bad' }, `✗ ${mv.san} isn’t the move here.${tries > 1 ? ' Follow the arrow.' : ' Try again.'}`), checking);
         if (first && cards.get(ply)) { const card = await getSrs(cards.get(ply)); if (card) await putSrs(noteMistake(card, mv.san)); }
         engineBusy = true;
         const why = await whyWrong(fen, mv, 'line');
-        if (!reason.isConnected) return;
-        if (why) { reason.textContent = why; reason.className = ''; } else reason.remove();
+        if (!checking.isConnected) return;
+        if (why) { checking.textContent = why; checking.className = ''; } else checking.remove();
       };
 
       // Look back at what was played, and return to the question.
@@ -289,8 +301,8 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         hintBtn.disabled = look !== ply - 1 || hints > 1 || (teaching && hints > 0);
         if (look === ply - 1) { reset(); say(...saved[0]); clear(ask).append(...saved[1]); return; }
         const s = steps[look];
-        place(steps, side, look, { shapes: s.shapes });
-        say(look ? line2('', s.text) : h('p', {}, 'The starting position.'));
+        place(steps, side, look, { shapes: teaching ? s.shapes : drawn(look) });
+        say(look ? line2('', teaching ? s.text : reason(look)) : h('p', {}, 'The starting position.'));
         clear(ask).append(h('b', {}, look ? `${s.number}${s.san}${s.mark}` : 'Start'));
       };
       let saved = null;
@@ -306,6 +318,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
   // ---- The end of a line -------------------------------------------------------------------
 
   async function done(item, line, steps, run) {
+    title.textContent = line.name;
     const final = steps.at(-1);
     const whole = item.kind === 'learn' || item.until === line.own.at(-1).at;
     tally = { right: tally.right + run.right, asked: tally.asked + run.asked };
