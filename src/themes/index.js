@@ -3,6 +3,7 @@
 // and the computer can look different; index.html applies it before the first paint.
 import cburnett from 'chessground/assets/chessground.cburnett.css?raw';
 import { pixelPiece } from './pixelPieces.js';
+import { drawSet } from './pieceSets.js';
 import { h } from '../ui.js';
 import './blocks.css';
 import './cafe.css';
@@ -15,29 +16,29 @@ import './glow.css';
 import './pixel.css';
 import './zen.css';
 
-// pieces: colours of the white and black men; leave it out for the usual ones.
+// pieces: the set (pieceSets.js), or pixel, and the colours of the white and black men; leave it out for the usual ones.
 // bar: colour of the browser's own bar on Android and desktop.
 export const THEMES = [
   { id: 'blocks', name: 'Block party', about: 'Ink outlines and loud, solid colours', bar: '#fdf7e9',
-    pieces: { white: { fill: '#ffffff', line: '#14120f' }, black: { fill: '#14120f', line: '#14120f', detail: '#ffffff' }, width: 1.9 } },
+    pieces: { set: 'bold', white: { fill: '#ffffff', line: '#14120f', detail: '#14120f' }, black: { fill: '#14120f', line: '#14120f', detail: '#ffffff' }, width: 2.4 } },
   { id: 'cafe', name: 'Corner café', about: 'Warm blocks of colour on charcoal', bar: '#1f1e1d',
-    pieces: { white: { fill: '#fdf5e4', line: '#191817' }, black: { fill: '#2b2a28', line: '#191817', detail: '#fdf5e4' }, width: 1.6 } },
+    pieces: { set: 'rounded', white: { fill: '#fdf5e4', line: '#191817', shade: '#e6d5b4', detail: '#191817' }, black: { fill: '#2b2a28', line: '#191817', shade: '#4a4742', detail: '#fdf5e4' }, width: 1.8 } },
   { id: 'neon', name: 'Light trail', about: 'Cyan against orange on a floor of light', bar: '#020408',
-    pieces: { white: { fill: '#eafcff', line: '#0fa7c0' }, black: { fill: '#0a0f15', line: '#ff9632', detail: '#ffb469' }, width: 1.6 } },
+    pieces: { set: 'bold', white: { fill: '#eafcff', line: '#0fa7c0', detail: '#0b7f93' }, black: { fill: '#0a0f15', line: '#ff9632', detail: '#ffb469' }, width: 2.1 } },
   { id: 'handheld', name: 'Handheld', about: 'One green screen, chunky pixels', bar: '#1f2417',
     pieces: { pixel: true, white: { fill: '#e3e8c8', line: '#1f2417', detail: '#a3ad82' }, black: { fill: '#2f3622', line: '#14180e', detail: '#59633f' } } },
   { id: 'poster', name: 'Punk poster', about: 'Loud coral menus, calm teal boards', bar: '#ff4e3a',
-    pieces: { white: { fill: '#fff8e7', line: '#10100f' }, black: { fill: '#10100f', line: '#10100f', detail: '#fff8e7' }, width: 1.7 } },
+    pieces: { set: 'bold', white: { fill: '#fff8e7', line: '#10100f', detail: '#10100f' }, black: { fill: '#10100f', line: '#10100f', detail: '#fff8e7' }, width: 2.3 } },
   { id: 'glow', name: 'Sunset glow', about: 'Dark, with warm light where to look next', bar: '#0d0618',
-    pieces: { white: { fill: '#fff3df', line: '#120822' }, black: { fill: '#120822', line: '#120822', detail: '#fff3df' }, width: 1.5 } },
+    pieces: { set: 'rounded', white: { fill: '#fff3df', line: '#120822', shade: '#f3cfa4', detail: '#120822' }, black: { fill: '#1c0d33', line: '#120822', shade: '#46276e', detail: '#fff3df' }, width: 1.8 } },
   { id: 'pixel', name: 'Pixel arcade', about: 'An 8-bit cabinet, pixel pieces included', bar: '#1a1c2c',
     pieces: { pixel: true, white: { fill: '#f4f4f4', line: '#1a1c2c', detail: '#94b0c2' }, black: { fill: '#33304f', line: '#0b0c16', detail: '#5d5a86' } } },
   { id: 'candy', name: 'Candy blocks', about: 'Chunky colours and buttons that press down', bar: '#4327f0',
-    pieces: { white: { fill: '#ffffff', line: '#1c1147' }, black: { fill: '#1c1147', line: '#1c1147', detail: '#ffffff' }, width: 2 } },
+    pieces: { set: 'bold', white: { fill: '#ffffff', line: '#1c1147', detail: '#1c1147' }, black: { fill: '#1c1147', line: '#1c1147', detail: '#ffffff' }, width: 2.5 } },
   { id: 'transit', name: 'Transit map', about: 'Light and crisp; every card is a stop', bar: '#eef1f6',
-    pieces: { white: { fill: '#ffffff', line: '#0b1b3a' }, black: { fill: '#0b1b3a', line: '#0b1b3a', detail: '#ffffff' }, width: 1.6 } },
+    pieces: { set: 'bold', white: { fill: '#ffffff', line: '#0b1b3a', detail: '#0b1b3a' }, black: { fill: '#0b1b3a', line: '#0b1b3a', detail: '#ffffff' }, width: 2.1 } },
   { id: 'zen', name: 'Zen garden', about: 'Raked sand, moss and quiet', bar: '#e3e8dc',
-    pieces: { white: { fill: '#fffdf6', line: '#26352b' }, black: { fill: '#26352b', line: '#26352b', detail: '#e9eee2' }, width: 1.4 } },
+    pieces: { set: 'rounded', white: { fill: '#fffdf6', line: '#26352b', shade: '#dfe3cd', detail: '#26352b' }, black: { fill: '#26352b', line: '#1c2920', shade: '#465a4c', detail: '#e9eee2' }, width: 1.6 } },
   { id: 'classic', name: 'Classic', about: 'The dark green look from before', bar: '#1b1d22' },
 ];
 export const DEFAULT_THEME = 'blocks';
@@ -55,14 +56,7 @@ const drawings = new Map([...cburnett.matchAll(/piece\.(\w+)\.(\w+)\s*{[^}]*?bas
 function drawPiece(pieces, role, side) {
   const c = pieces[side];
   if (pieces.pixel) return pixelPiece(role, c);
-  return drawings.get(`${role} ${side}`)
-    .replace('<svg ', `<svg fill="${side === 'black' ? c.fill : 'none'}" `)
-    .replace('<g stroke="none">', '<g>') // the balls of the black queen's crown
-    .replace(/fill="#000"/g, `fill="${side === 'black' ? c.fill : c.line}"`)
-    .replace(/fill="#fff"/g, `fill="${c.fill}"`)
-    .replace(/stroke="#000"/g, `stroke="${c.line}"`)
-    .replace(/#ececec/g, c.detail)
-    .replace(/stroke-width="1\.5"/g, `stroke-width="${pieces.width}"`);
+  return drawSet(pieces.set, role, c, pieces.width);
 }
 
 // A CSS url() with one piece as this theme draws it.
