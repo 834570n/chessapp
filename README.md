@@ -220,6 +220,8 @@ To add one: copy a file in `src/themes/`, change its colours, lettering and shap
 
 How the content is organized, and why: [docs/REPERTOIRE.md](docs/REPERTOIRE.md). `node scripts/qa-lines.mjs file.pgn` checks lines against the Lichess masters database.
 
+`node scripts/audit-moves.mjs` checks every move the app teaches you to play: `engine` asks Stockfish what each one gives away against its own first choice (run it again with more nodes, such as `engine 1500000`, to look harder at the doubtful ones), `masters` counts how often masters play it, and `report` lists the moves to look at. A move is replaced when it gives away about half a pawn or more and the better move is one you can explain, unless you are winning either way or it is the move masters play. When a move of yours is replaced, the drill card starts over (`src/srs.js`), and `src/retired.js` lists the old moves for the chapters that lessons made.
+
 
 Edit in the app (Save changes), build lines on the free board and use **Save to chapter…**, start one with **New chapter**, or import a PGN into any set (Openings > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter. Arrows and squares are stored as `[%cal …]` / `[%csl …]` in comments, the same as Lichess and ChessBase, so they survive export and import.
 

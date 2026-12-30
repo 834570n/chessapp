@@ -31,8 +31,9 @@ O-O) 5... d6 6. O-O O-O 7. Re1 a6 8. Bb3 Ba7 { Modern slow Italian. Plans:
 (3...Nf6). } 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 { Asks the bishop what it wants. You
 don't lose the e5 pawn: after 4.Bxc6 dxc6 5.Nxe5 Qd4 you win it back. } 4. Ba4
 (4. Bxc6 dxc6 5. O-O (5. d4 exd4 6. Qxd4 Qxd4 7. Nxd4 Bd7 { Next: ...O-O-O.
-Black is comfortable. }) 5... f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1 Bd6 {
-The bishop pair makes up for the damaged pawns. Next: ...Bd7, ...O-O-O. }) 4...
+Black is comfortable. }) 5... f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1 Bg4 {
+Attack the rook, so that White has to spend a move. } 10. f3 Be6 { Step back.
+White has the better pawns, you have the two bishops. Next: castle long. }) 4...
 Nf6 { Develops and attacks e4. } 5. O-O (5. d3 d6 6. c3 Be7) 5... Be7 { Prepares
 to castle and keeps the e-file closed in front of your king. } 6. Re1 (6. d3 b5
 7. Bb3 d6) 6... b5 { White now protects e4, so taking on c6 and e5 is a real
@@ -219,17 +220,12 @@ h4. Black must hit back in the centre before White's attack starts. } 1. d4 Nf6
 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O { Castle first, then hit the centre with
 ...e5. } 6. Be3 (6. Bg5 c5 7. d5 e6 8. Qd2 exd5 9. cxd5 a6 { The same Benoni
 plan: ...b5. }) (6. Nge2 c5 7. d5 e6 8. Ng3 exd5 9. cxd5 a6 { The same Benoni
-plan: ...b5. }) 6... e5 { The direct central answer. 6...c5 is a pawn sacrifice
-for long-term dark-square pressure; 6...Nc6 aims for ...a6 and ...Rb8. } (6...
-c5 7. dxc5 (7. Nge2 { The most common reply: White keeps d4 protected. } Nc6 8.
-d5 Ne5 { The knight is strong on e5 and eyes c4. } 9. Ng3 h5 { Threatens ...h4,
-chasing the g3 knight. }) (7. d5 e6 8. Qd2 exd5 9. cxd5 a6 { A Benoni structure:
-...b5 and the queenside majority are Black's play. }) 7... dxc5 8. Qxd8 Rxd8 9.
-Bxc5 Nc6 { A gambit: Black has fast development, pressure on d4 and the dark
-squares for the pawn. }) 7. d5 (7. Nge2 c6 8. Qd2 Nbd7 { Black keeps the centre
-fluid and prepares ...exd4 or ...b5. }) 7... Nh5 { Prepares ...f5 at once. } 8.
-Qd2 f5 9. O-O-O Nd7 { Black develops and keeps ...f4 or ...Nc5 in reserve;
-White's king on the queenside becomes a target for ...a6 and ...b5 too. } *
+plan: ...b5. }) 6... c5 7. dxc5 (7. Nge2 { The most common reply: White keeps d4
+protected. } Nc6 8. d5 Ne5 { The knight is strong on e5 and eyes c4. } 9. Ng3 h5
+{ Threatens ...h4, chasing the g3 knight. }) (7. d5 e6 8. Qd2 exd5 9. cxd5 a6 {
+A Benoni structure: ...b5 and the queenside majority are Black's play. }) 7...
+dxc5 8. Qxd8 Rxd8 9. Bxc5 Nc6 { A gambit: Black has fast development, pressure
+on d4 and the dark squares for the pawn. } *
 
 [Event "KID: Four Pawns (5.f4)"]
 [Result "*"]
@@ -443,14 +439,15 @@ time on the bishop. } *
 3.Nc3 (Barry), 3.Bg5 (Torre). 3.c4 and 3.g3 lead to main-line King's Indians. }
 3. e3 Bg7 { Your usual set-up. } 4. Bd3 { Colle-style. White wants e4 or a Bd3
 kingside attack. The King's Indian ...e5 break hits its center hardest. } (4. b3
-O-O 5. Bb2 d6 6. Be2 e5 { If dxe5, then ...Ng4 regains the pawn with play. })
-4... O-O { King to safety. } 5. O-O (5. Nbd2 d6 6. e4 e5) 5... d6 { Controls e5
-and prepares to push there. } 6. c3 (6. b3 e5 { Zukertort (b3/Bb2). Strike
-before Bb2 is ready. } 7. dxe5 dxe5 8. e4 Nc6) (6. e4 c5 { White went e4 in one
-go, so hit d4 with ...c5. After ...Bg4, d4 is under pressure. } 7. c3 cxd4 8.
-cxd4 Bg4) 6... Nc6 { Supports ...e5, which hits White's centre. } 7. e4 e5 8. d5
-Ne7 { A King's Indian structure where White has spent extra time on c3 and e3.
-Plans: ...Nh5 and ...f5. } *
+O-O 5. Bb2 d6 6. Be2 Nbd7 { Support ...e5 first. Masters play this most. } 7.
+O-O Re8 { The rook gets behind the pawn. } 8. c4 e5 { Now push. If White waits,
+...e4 chases the knight. }) 4... O-O { King to safety. } 5. O-O (5. Nbd2 d6 6.
+e4 e5) 5... d6 { Controls e5 and prepares to push there. } 6. c3 (6. b3 e5 {
+Zukertort (b3/Bb2). Strike before Bb2 is ready. } 7. dxe5 dxe5 8. e4 Nc6) (6. e4
+c5 { White went e4 in one go, so hit d4 with ...c5. After ...Bg4, d4 is under
+pressure. } 7. c3 cxd4 8. cxd4 Bg4) 6... Nc6 { Supports ...e5, which hits
+White's centre. } 7. e4 e5 8. d5 Ne7 { A King's Indian structure where White has
+spent extra time on c3 and e3. Plans: ...Nh5 and ...f5. } *
 
 [Event "vs Bird's Opening (1.f4)"]
 [Result "*"]
@@ -523,11 +520,13 @@ Indian with colours reversed. You have the full centre. } *
 1. d4 Nf6 2. c4 g6 3. d5 (3. Bg5 Bg7 4. Bxf6 Bxf6 5. e3 c5 6. Nf3 cxd4 7. exd4
 O-O 8. Nc3 d6 9. Be2 Nc6 10. O-O Bg4) (3. Nc3 Bg7 4. e4 d6 5. Be3 (5. d5 O-O 6.
 Nf3 e6 7. Be2 exd5 8. cxd5 Re8 9. Nd2 Na6 10. O-O Nc5) (5. Nf3 O-O 6. Bf4 (6.
-Bg5 h6 7. Bh4 g5 8. Bg3 Nh5 9. Be2 e5 10. d5 Nf4) 6... Nh5 7. Be3 e5 8. d5 f5 9.
-exf5 gxf5) 5... O-O 6. Nf3 (6. Bd3 Ng4 7. Nf3 Nxe3 8. fxe3 c5 9. O-O cxd4 10.
-exd4 Nc6) 6... e5 7. d5 Ng4 8. Bg5 f6 9. Bh4 Na6 10. Be2 Nh6 11. O-O g5 12. Bg3
-f5) 3... Bg7 4. Nc3 O-O 5. e4 d6 6. Bd3 e6 7. Nge2 exd5 8. exd5 Nbd7 9. O-O Ne5
-*
+Bg5 h6 7. Bh4 g5 8. Bg3 Nh5 9. Be2 e5 10. d5 Nf4) 6... Bg4 { The knight on f3
+guards d4. Pin it, and d4 becomes weak. } 7. Be2 Nc6 { Attack d4 while its guard is pinned. } 8. d5 e5 { Leave the knight and hit the bishop. If White takes the knight,
+you take the bishop. } 9. Be3 Bxf3 { Remove the knight that guards d4. } 10.
+Bxf3 Nd4 { The knight lands on the best square on the board. }) 5... O-O 6. Nf3
+(6. Bd3 Ng4 7. Nf3 Nxe3 8. fxe3 c5 9. O-O cxd4 10. exd4 Nc6) 6... e5 7. d5 Ng4
+8. Bg5 f6 9. Bh4 Na6 10. Be2 Nh6 11. O-O g5 12. Bg3 f5) 3... Bg7 4. Nc3 O-O 5.
+e4 d6 6. Bd3 e6 7. Nge2 exd5 8. exd5 Nbd7 9. O-O Ne5 *
 
 [Event "vs Ruy Lopez: more replies"]
 [Result "*"]
@@ -568,8 +567,10 @@ exd4 5. Nxd4 Bxd4 6. O-O Nf6 7. Re1 d6 8. c3 Bb6 *
 [Section "qh5"]
 
 1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. Qb3 (5. g4 Nd4 6. Qd1 d5 7. exd5
-Bxg4) (5. d3 Bg7 6. Bg5 h6 7. Bxf6 Bxf6 8. Nc3 Nd4) 5... Nd4 6. Bxf7+ Ke7 7. Qc4
-b5 *
+Bxg4) (5. d3 Nd4 { White protected e4 and forgot d4. Attack the queen and the
+pawn on c2 at once. } 6. Qd1 { The queen goes home to protect c2. } 6... d5 {
+Hit the bishop and open the centre. White has moved the queen three times and
+has only one piece out. }) 5... Nd4 6. Bxf7+ Ke7 7. Qc4 b5 *
 
 [Event "vs Scotch: more replies"]
 [Result "*"]
@@ -578,12 +579,15 @@ b5 *
 
 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Ng5 (4. Nxd4 Bc5 5. Nf3 (5. Nxc6 Qf6 6. Qf3
 bxc6 7. Qxf6 Nxf6 8. Nc3 O-O) (5. Be3 Qf6 6. Nxc6 (6. Nb5 Bxe3 7. fxe3 Qh4+ 8.
-g3 Qd8 9. Qg4 g6) 6... Bxe3 7. fxe3 Qh4+ 8. g3 Qxe4) (5. Nf5 d6 6. Nxg7+ Kf8 7.
-Nh5 Qh4 8. Ng3 Nf6 9. Be2 Rg8) 5... Nf6 6. Bd3 d5 7. exd5 Nxd5 8. O-O O-O) (4.
-Bc4 Bc5 5. Ng5 (5. Bxf7+ Kxf7 6. Ng5+ Ke8 7. O-O Qf6 8. Nf3 d6 9. c3 Nge7) 5...
-Nh6 6. Nxf7 Nxf7 7. Bxf7+ Kxf7 8. Qh5+ g6 9. Qxc5 d5 10. exd5 Re8+) (4. Bb5 a6
-5. Bxc6 dxc6 6. Qxd4 Qxd4 7. Nxd4 Bd7 8. Be3 O-O-O) 4... Be7 5. Nf3 Nf6 6. Bd3
-d5 7. e5 Ne4 8. O-O Bg4 *
+g3 Qd8 9. Qg4 g6) 6... Bxe3 7. fxe3 dxc6 { Take the knight back and open the way
+for your bishop. White is left with two weak pawns on the e-file. } 8. Nc3 Qh4+
+{ A check that asks for a weakness: g3 loosens the squares round White's king. }
+9. g3 Qe7 { The queen has done her job. She looks at e4, and your knight comes
+to f6. }) (5. Nf5 d6 6. Nxg7+ Kf8 7. Nh5 Qh4 8. Ng3 Nf6 9. Be2 Rg8) 5... Nf6 6.
+Bd3 d5 7. exd5 Nxd5 8. O-O O-O) (4. Bc4 Bc5 5. Ng5 (5. Bxf7+ Kxf7 6. Ng5+ Ke8 7.
+O-O Qf6 8. Nf3 d6 9. c3 Nge7) 5... Nh6 6. Nxf7 Nxf7 7. Bxf7+ Kxf7 8. Qh5+ g6 9.
+Qxc5 d5 10. exd5 Re8+) (4. Bb5 a6 5. Bxc6 dxc6 6. Qxd4 Qxd4 7. Nxd4 Bd7 8. Be3
+O-O-O) 4... Be7 5. Nf3 Nf6 6. Bd3 d5 7. e5 Ne4 8. O-O Bg4 *
 
 [Event "vs Four Knights: more replies"]
 [Result "*"]
@@ -591,13 +595,15 @@ d5 7. e5 Ne4 8. O-O Bg4 *
 [Section "knights"]
 
 1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bc4 (4. d3 d5 5. exd5 Nxd5 6. Nxd5 Qxd5 7. Be2
-Be7 8. O-O O-O) (4. Nxe5 Nxe5 5. d4 Ng6 6. e5 Ng8 7. h4 Bb4 8. h5 N6e7) (4. Be2
-d5 5. exd5 Nxd5 6. O-O Nxc3 7. bxc3 e4 8. Ne1 Bd6 9. d4 O-O) (4. h3 d5 5. exd5
-Nxd5 6. Bb5 Nxc3 7. bxc3 Bd6 8. O-O O-O) (4. Bb5 Bb4 5. Bxc6 (5. Nd5 Nxd5 6.
-exd5 e4 7. dxc6 dxc6 8. Be2 exf3) 5... dxc6 6. Nxe5 Bxc3 7. dxc3 Qxd1+ 8. Kxd1
-Nxe4) 4... Nxe4 5. Nxe4 (5. Bxf7+ Kxf7 6. Nxe4 d5 7. Neg5+ Kg8 8. d3 h6) (5. O-O
-Nxc3 6. dxc3 Qe7 7. Re1 d6 8. Nd4 g6) 5... d5 6. Bxd5 Qxd5 7. Nc3 Qd6 8. O-O Bg4
-9. d3 O-O-O *
+Be7 8. O-O O-O) (4. Nxe5 Nxe5 5. d4 Ng6 6. e5 Ng8 7. h4 d5 { Take your share of
+the centre and open the way for your bishop. } 8. h5 N6e7 { Step away from the
+pawn. You keep the extra piece, and your position is solid. }) (4. Be2 d5 5.
+exd5 Nxd5 6. O-O Nxc3 7. bxc3 e4 8. Ne1 Bd6 9. d4 O-O) (4. h3 d5 5. exd5 Nxd5 6.
+Bb5 Nxc3 7. bxc3 Bd6 8. O-O O-O) (4. Bb5 Bb4 5. Bxc6 (5. Nd5 Nxd5 6. exd5 e4 7.
+dxc6 dxc6 8. Be2 exf3) 5... dxc6 6. Nxe5 Bxc3 7. dxc3 Qxd1+ 8. Kxd1 Nxe4) 4...
+Nxe4 5. Nxe4 (5. Bxf7+ Kxf7 6. Nxe4 d5 7. Neg5+ Kg8 8. d3 h6) (5. O-O Nxc3 6.
+dxc3 Qe7 7. Re1 d6 8. Nd4 g6) 5... d5 6. Bxd5 Qxd5 7. Nc3 Qd6 8. O-O Bg4 9. d3
+O-O-O *
 
 [Event "vs Bishop's Opening: more replies"]
 [Result "*"]
@@ -632,7 +638,9 @@ Bc4 Nf6 4. e5 d5 5. Bb3 Ne4 6. Nf3 g5 7. O-O Nc6 8. d4 Be6) (3. d4 Qh4+ 4. Ke2
 d5 5. e5 Bg4+ 6. Nf3 Nc6 7. Bxf4 Bxf3+ 8. gxf3 Qxf4) 3... d5 4. exd5 (4. e5 g5
 5. d4 g4 6. Ng1 Qh4+ 7. Ke2 f3+) 4... Nf6 5. Nc3 (5. Bb5+ c6 6. dxc6 Nxc6 7. d4
 Bd6 8. O-O O-O) (5. c4 c6 6. d4 cxd5 7. c5 Nc6 8. Bxf4 Be7) 5... Nxd5 6. Nxd5
-Qxd5 7. d4 Nc6 8. Bxf4 Bg4 9. Be2 O-O-O *
+Qxd5 7. d4 Be7 { Get ready to castle, and support ...g5. } 8. Bd3 g5 { Protect
+the pawn on f4. White hasn't won it back, so you are a pawn up. Masters play
+this most. } *
 
 [Event "vs Center Game: more replies"]
 [Result "*"]
@@ -651,11 +659,12 @@ Nf6 5. Qd1 Nxe4 6. Bd3 d5 7. Nf3 Bc5) 4... Nf6 5. Nc3 Bb4 6. Bd3 d5 7. exd5 Qxd5
 [Section "quiet"]
 
 1. e4 e5 2. f3 (2. d3 Nf6 3. f4 exf4 4. Bxf4 d5 5. e5 Nfd7 6. d4 c5 7. Nf3 Nc6
-8. Nc3 cxd4) (2. g3 Nf6 3. Bg2 d5 4. exd5 Nxd5 5. Ne2 Nc6 6. O-O Be7 7. d3 O-O)
-(2. Ne2 Nf6 3. Nbc3 d5 4. exd5 Nxd5 5. g3 Nxc3 6. Nxc3 Be6 7. Bg2 Nc6) (2. c4
-Bc5 3. Nf3 d6 4. d3 Nc6 5. Be2 f5 6. exf5 Bxf5 7. Nc3 Nf6 8. O-O O-O) (2. b3 Nc6
-3. Bb2 Nf6 4. d3 d5 5. exd5 Nxd5 6. Nf3 Bg4 7. Be2 f6 8. O-O Qd7) 2... Bc5 3.
-Ne2 Nc6 4. Nbc3 a6 5. Na4 Ba7 6. d4 exd4 7. Nxd4 Nxd4 *
+8. Nc3 cxd4) (2. g3 Nf6 3. Bg2 d5 4. exd5 Nxd5 5. Ne2 Nc6 6. O-O Bc5 { Develop
+actively. From c5 the bishop looks at f2. } 7. d3 O-O { King safe, with more
+space. }) (2. Ne2 Nf6 3. Nbc3 d5 4. exd5 Nxd5 5. g3 Nxc3 6. Nxc3 Be6 7. Bg2 Nc6)
+(2. c4 Bc5 3. Nf3 d6 4. d3 Nc6 5. Be2 f5 6. exf5 Bxf5 7. Nc3 Nf6 8. O-O O-O) (2.
+b3 Nc6 3. Bb2 Nf6 4. d3 d5 5. exd5 Nxd5 6. Nf3 Bg4 7. Be2 f6 8. O-O Qd7) 2...
+Bc5 3. Ne2 Nc6 4. Nbc3 a6 5. Na4 Ba7 6. d4 exd4 7. Nxd4 Nxd4 *
 
 [Event "vs Ponziani: 5.dxe5"]
 [Result "*"]
@@ -699,7 +708,15 @@ Bg5 h6 8. Bh4 g5) 4... d6 5. h3 O-O 6. Nf3 Nfd7 7. Be2 e5) 3... Bg7 4. Nbd2 d6
 
 1. d4 Nf6 2. c4 g6 3. f3 (3. Nc3 Bg7 4. e4 (4. Bf4 d6 5. e3 O-O 6. Nf3 c5 7. Be2
 cxd4 8. exd4 d5 9. O-O Nc6) 4... d6 5. Nge2 O-O 6. Ng3 e5 7. d5 a5 8. Be2 Na6)
-3... Bg7 4. e4 d6 5. Nc3 O-O 6. Be3 e5 7. Nge2 c6 8. d5 cxd5 *
+3... Bg7 4. e4 d6 5. Nc3 O-O 6. Be3 c5 { Against f3, hit d4 from the side. It is
+the move masters choose most here, and the engine likes it better than ...e5. }
+7. d5 { White closes the centre and gains space. } (7. Nge2 { White keeps d4
+protected. } Nc6 { Another attacker on d4. } 8. d5 Ne5 { The knight is strong
+here and eyes c4. If White chases it with f4, it can jump to g4. }) 7... e6 {
+Chip at the d5 pawn, because it is the front of the chain. } 8. Qd2 exd5 {
+Trade, so that your rook gets the e-file. } 9. cxd5 a6 { Next comes ...b5. You
+have three pawns against two on that side, and the g7 bishop helps from far
+away. } *
 
 [Event "KID vs 1.c4 and 1.Nf3: more replies"]
 [Result "*"]
@@ -719,8 +736,9 @@ Nxc3 6. bxc3 g6 *
 
 1. e3 (1. d3 e5 2. e4 Nf6 3. Be2 d5 4. exd5 Nxd5 5. Nf3 Nc6 6. O-O Be7) (1. c3
 e5 2. d4 exd4 3. cxd4 d5 4. Nc3 Nf6 5. Nf3 Bd6 6. Bg5 c6 7. e3 O-O) (1. f3 e5 2.
-e4 Bc5 3. Nc3 Nc6 4. Bc4 Nf6 5. d3 d6 6. Nge2 Na5) (1. h3 e5 2. e4 Nf6 3. Bc4
-Nxe4 4. Qe2 d5 5. Bb3 Nc6 6. d3 Nc5) (1. g3 e5 2. Bg2 d5 3. b3 Nf6 4. Bb2 Bd6 5.
-d3 O-O 6. Nf3 Nbd7) 1... e5 2. Bc4 (2. b3 d5 3. Bb2 Nc6 4. Bb5 Bd6 5. Nf3 Qe7 6.
-O-O Nf6) (2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. Ne2 e4 6. Qg3 Nh5) 2... Nf6 3. Nc3
-d5 4. Bb3 c6 5. d4 e4 6. Nge2 Bd6 *
+e4 Bc5 3. Nc3 Nc6 4. Bc4 Nf6 5. d3 d6 6. Nge2 a6 { Make a home on a7. Now Na4
+can't trade off your best bishop, and White can't castle while it looks at g1.
+}) (1. h3 e5 2. e4 Nf6 3. Bc4 Nxe4 4. Qe2 d5 5. Bb3 Nc6 6. d3 Nc5) (1. g3 e5 2.
+Bg2 d5 3. b3 Nf6 4. Bb2 Bd6 5. d3 O-O 6. Nf3 Nbd7) 1... e5 2. Bc4 (2. b3 d5 3.
+Bb2 Nc6 4. Bb5 Bd6 5. Nf3 Qe7 6. O-O Nf6) (2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5.
+Ne2 e4 6. Qg3 Nh5) 2... Nf6 3. Nc3 d5 4. Bb3 c6 5. d4 e4 6. Nge2 Bd6 *

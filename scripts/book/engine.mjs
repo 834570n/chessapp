@@ -17,7 +17,7 @@ export const DEEP_NODES = 1000000;
 export const BRANCH_NODES = 100000; // moves that leave the tables
 
 // Node runs the engine only from outside this package, whose files count as ES modules.
-function enginePath() {
+export function enginePath() {
   const dir = join(tmpdir(), 'chess-book-engine');
   mkdirSync(dir, { recursive: true });
   for (const ext of ['js', 'wasm']) {
@@ -27,7 +27,7 @@ function enginePath() {
   return join(dir, 'stockfish-19-single.js');
 }
 
-function startEngine(path) {
+export function startEngine(path) {
   const p = spawn(process.execPath, [path], { stdio: ['pipe', 'pipe', 'ignore'] });
   let onLine = () => {};
   let buffer = '';
@@ -41,7 +41,8 @@ function startEngine(path) {
   send('uci');
   send('setoption name Hash value 64');
   return {
-    evaluate: (fen, nodes) => new Promise((resolve) => {
+    // `only` limits the search to one move of the position.
+    evaluate: (fen, nodes, only = '') => new Promise((resolve) => {
       let score = null;
       onLine = (l) => {
         const m = /\bscore (cp|mate) (-?\d+)/.exec(l);
@@ -51,7 +52,7 @@ function startEngine(path) {
       };
       send('ucinewgame');
       send(`position fen ${fen}`);
-      send(`go nodes ${nodes}`);
+      send(`go nodes ${nodes}${only && ` searchmoves ${only}`}`);
     }),
     quit: () => p.kill(),
   };

@@ -92,7 +92,7 @@ function cardSource(chapters) {
 }
 
 // Bring the drill cards in line with the repertoire chapters: add new positions, update
-// changed ones (keeping their schedule), and delete cards no chapter contains any more. Reading
+// changed ones (keeping their schedule, unless the move to play is now another one), and delete cards no chapter contains any more. Reading
 // every chapter is slow on a phone, so while they are unchanged only the schedules are checked.
 export async function syncSrsFromChapters() {
   const chapters = (await allChapters()).filter((c) => c.kind === 'repertoire');
@@ -111,7 +111,9 @@ export async function syncSrsFromChapters() {
       changed.push({ ...pos, due: Date.now(), interval: 0, ease: 2.5, reps: 0, lapses: 0, seen: false });
       added++;
     } else {
-      const sound = repairSchedule(ex);
+      // Another move than the one you learned: it has to be taught before it is reviewed.
+      const other = ex.seen && !cardMoves(ex).some((m) => pos.moves.some((x) => x.uci === m.uci));
+      const sound = other ? { ...ex, due: Date.now(), interval: 0, reps: 0, seen: false, edited: Date.now() } : repairSchedule(ex);
       if (sound !== ex || !samePosition(ex, pos)) changed.push({ ...sound, ...pos });
     }
   }

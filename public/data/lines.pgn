@@ -66,9 +66,9 @@
 [Section "kid"]
 [Line "The bishop on f4: 6.Bf4"]
 [Group "When White does something else"]
-[Summary "The bishop stands where your knight can hit it. That also frees your f-pawn, so ...f5 comes early."]
+[Summary "The bishop stops ...e5 for now. Go after d4 instead, and ...e5 comes with gain of time."]
 
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Bf4 { [%cal Rf4e5] The bishop looks at e5 to stop your push. } 6... Nh5 { [%cal Gh5f4] Attack the bishop, and clear the way for the f-pawn. If it goes to g5, ask again with ...h6. } 7. Be3 e5 { [%cal Ge5d4] The bishop has left, so here comes the push. } 8. d5 f5 { [%cal Gf5e4] You usually have to move the knight first. Here it has already moved. } 9. exf5 gxf5 { [%csl Ge5,Gf5] Take back with the pawn. Your two pawns side by side control the centre. } *
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Bf4 { [%cal Rf4e5] The bishop looks at e5 to stop your push. } 6... Bg4 { [%cal Gg4f3,Rf3d4] The knight on f3 guards d4. Pin it, and d4 becomes weak. } 7. Be2 7... Nc6 { [%csl Yd4] [%cal Gc6d4,Gg7d4] Attack d4 while its guard is pinned. } 8. d5 8... e5 { [%cal Ge5f4] Leave the knight and hit the bishop. If White takes the knight, you take the bishop. } 9. Be3 9... Bxf3 { Remove the knight that guards d4. } 10. Bxf3 10... Nd4 { [%csl Gd4] The knight lands on the best square on the board. } *
 
 [Event "The bishop on g5: 6.Bg5"]
 [Orientation "black"]
@@ -219,9 +219,9 @@
 [Section "italian"]
 [Line "3...Nd4 again: Black develops with 5...Nf6"]
 [Group "Next steps"]
-[Summary "Black avoids the tricks. Attack along the e-file, open the c-file and build a big centre."]
+[Summary "Black avoids the tricks. Attack along the e-file, then aim queen and bishop at f7."]
 
-1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxd4 exd4 5. O-O Nf6 { [%cal Rf6e4] The best answer: it develops and attacks e4. } 6. Re1 { [%cal Ge1e4,Be4e5] Protects e4 and gets ready to push it to e5. } 6... d6 { Stops e5. } 7. c3 { [%cal Gc3d4] Attack the d4 pawn. } 7... dxc3 8. Nxc3 { Take back with a new piece. You have three pieces out against one. } 8... Be7 9. d4 { [%csl Yd4,Ye4] The full centre. } 9... O-O 10. h3 { [%csl Yg4] Keep the black bishop out of g4 before you attack. You have more space and easier moves. } *
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxd4 exd4 5. O-O Nf6 { [%cal Rf6e4] The best answer: it develops and attacks e4. } 6. Re1 { [%cal Ge1e4,Be4e5] Protects e4 and gets ready to push it to e5. } 6... d6 { Stops e5. } 7. c3 { [%cal Gc3d4] Attack the d4 pawn. } 7... dxc3 8. Qb3 { [%csl Rf7] [%cal Gb3f7,Gc4f7] Don't hurry to take back. Queen and bishop both attack f7. } 8... Be6 { Blocks the way to f7. } 9. Bxe6 { Trade, so that Black gets a weak pawn on e6. } 9... fxe6 10. Nxc3 { [%csl Re6,Rb7] [%cal Gb3e6,Gb3b7] Now take back. The queen attacks e6 and b7 at once. } *
 
 [Event "Black gives the pawn back: 7...d3"]
 [Orientation "white"]
@@ -268,23 +268,23 @@
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d6 { Solid, but it uses the move that Black needs against Ng5. } 5. Ng5 { [%cal Gg5f7,Gc4f7] Knight and bishop both attack f7. } 5... d5 { The usual way to block the bishop. } 6. exd5 { Open the bishop's path again. } 6... Na5 { Black attacks the bishop instead of taking back. } 7. Bb5+ { [%cal Gb5e8] Save the bishop with check, so Black has no time. } 7... c6 8. dxc6 { Take a second pawn. Black has to spend a move taking back. } 8... bxc6 9. Ba4 { [%cal Ga4c6] Step back, still looking at c6. You are a pawn up with a safe position. } *
 
-[Event "Black takes on d5: the knight sacrifice"]
+[Event "Quiet 4.d3: Black takes on d5 with the knight"]
 [Orientation "white"]
 [Section "twoknights"]
-[Line "Quiet 4.d3: Black takes on d5: the knight sacrifice"]
+[Line "Quiet 4.d3: Black takes on d5 with the knight"]
 [Group "Punish early mistakes"]
-[Summary "If Black takes back on d5 with the knight, Nxf7 drags the king into the open."]
+[Summary "If Black takes back on d5 with the knight, attack it again and break open the king."]
 
-1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d6 5. Ng5 d5 6. exd5 Nxd5 $2 { The natural move, and a mistake. } 7. Nxf7 { [%cal Gf7d8,Gf7h8] Give the knight. It attacks queen and rook, so Black has to take. } 7... Kxf7 8. Qf3+ { [%cal Gf3f7,Gf3d5] A double attack: check to the king and a second attacker on d5. } 8... Ke6 { Only the king can hold the knight. } 9. Nc3 { [%cal Gc3d5,Gc4d5] A third attacker on d5. Black's king is stuck in the middle of the board. } *
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d6 5. Ng5 d5 6. exd5 Nxd5 $2 { The natural move, and a mistake. } 7. Nc3 { [%cal Gc3d5,Gc4d5] Attack d5 a second time. With your pawn on d3 this is stronger than taking on f7 at once, which is the right idea in the Fried Liver. } 7... Be6 { Protects d5 and blocks the way to f7. } 8. Nxe6 { Take the bishop that holds everything together. } 8... fxe6 9. Qg4 { [%csl Re6] [%cal Gg4e6,Gg4g7] Attack the weak pawn on e6. Black's king is stuck in the middle. } *
 
 [Event "Hungarian: Black grabs with 5...dxc3"]
 [Orientation "white"]
 [Section "italian"]
 [Line "Hungarian: Black grabs with 5...dxc3"]
 [Group "Next steps"]
-[Summary "Black takes one pawn too many, and the queen lands on d5 with a mate threat."]
+[Summary "Black takes one pawn too many. Take back with the knight and hit f7 with Qb3."]
 
-1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 4. d4 exd4 5. c3 { [%cal Gd1d5] Offer the pawn. If Black takes it, your queen gets a wonderful square. } 5... dxc3 $2 { Greedy. } 6. Qd5 { [%cal Gd5f7,Gc4f7] Threatens checkmate on f7, with queen and bishop together. } 6... Nh6 { Protects f7. } 7. Bxh6 { Remove the defender. The threat on f7 is back. } 7... O-O 8. Bxg7 { Open the king's cover. The bishop has done its job. } 8... Kxg7 9. Nxc3 { Take the pawn back and develop. Black's king has lost its cover and you are ahead in development. } *
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 4. d4 exd4 5. c3 { [%cal Gd1d5] Offer the pawn. If Black takes it, your queen gets a wonderful square. } 5... dxc3 $2 { Greedy. } 6. Nxc3 { [%cal Gd1b3] Take back and develop. You gave one pawn, and Qb3 comes next. } 6... d6 7. Qb3 { [%csl Rf7] [%cal Gb3f7,Gc4f7,Gb3b7] Queen and bishop attack f7, and the queen also looks at b7. } 7... Na5 { Attacks both queen and bishop. It looks strong. } 8. Bxf7+ { Take with check, so Black has no time to take you. } 8... Kf8 9. Qa4 { [%csl Ra5] [%cal Ga4a5] The queen steps away and attacks the knight. If Black's king takes the bishop, you take the knight. Black's king has lost its cover. } *
 
 [Event "Hungarian: Black develops with 5...Nf6"]
 [Orientation "white"]
@@ -419,7 +419,7 @@
 [Group "Punish early mistakes"]
 [Summary "Protect the knight with d4, and the bishop has to run."]
 
-1. e4 e5 2. Nf3 Bc5 3. Nxe5 Qe7 { Attacks the knight. } 4. d4 { [%cal Gd4c5] Protects the knight and hits the bishop. You are a pawn up with the whole centre. } 4... Bb6 5. Nc3 { [%cal Gc3d5] Develop. The knight can jump to d5, where it hits the queen. } 5... Nf6 6. Bc4 { [%cal Gc4f7,Ge5f7] The bishop and the e5 knight both look at f7. } 6... O-O 7. O-O { Safe king, extra pawn, better pieces. } *
+1. e4 e5 2. Nf3 Bc5 3. Nxe5 Qe7 { Attacks the knight. } 4. d4 { [%cal Gd4c5] Protects the knight and hits the bishop. You are a pawn up with the whole centre. } 4... Bb6 5. Nc3 { [%cal Gc3d5] Develop. The knight can jump to d5, where it hits the queen. } 5... Nf6 6. Nc4 { [%cal Gc4b6] Attack the bishop, and step out of the queen's way. } 6... O-O 7. Nxb6 { Take it. A bishop in an open position is worth a little more than a knight. } 7... axb6 8. Bd3 { [%cal Gd3e4,Ge1g1] Protect e4 and get ready to castle. You are a pawn up with the whole centre. } *
 
 [Event "The free pawn: 2...h6"]
 [Orientation "white"]
@@ -462,9 +462,9 @@
 [Section "weaksecond"]
 [Line "The blocked pawn: 2...Bd6"]
 [Group "Punish early mistakes"]
-[Summary "The bishop stands in front of its own d-pawn. Open the centre."]
+[Summary "The bishop stands in front of its own d-pawn. Open the centre and attack it."]
 
-1. e4 e5 2. Nf3 Bd6 { It protects e5, but the d7 pawn and the c8 bishop are stuck. } 3. d4 { [%cal Gd4e5] Open the centre before Black gets untangled. } 3... exd4 4. Nxd4 { Your knight is strong in the middle. } 4... Nf6 5. Nc3 { Develop and protect e4. } 5... O-O 6. Be2 { Next you castle. Black still has to move the d6 bishop again to free the others. } *
+1. e4 e5 2. Nf3 Bd6 { It protects e5, but the d7 pawn and the c8 bishop are stuck. } 3. d4 { [%cal Gd4e5] Open the centre before Black gets untangled. } 3... exd4 4. Nxd4 { Your knight is strong in the middle. } 4... Nf6 5. Nf5 { [%cal Gf5d6,Gf5g7] Attack the bishop and the pawn on g7. } 5... O-O 6. Nxd6 { Take the bishop. Black has to take back with a pawn and gets a weak one on d6. } 6... cxd6 7. Nc3 { [%csl Rd6] [%cal Gc3e4,Gd1d6] Protect e4 and develop. You have both bishops, and d6 stays weak. } *
 
 [Event "2...d5: Black develops with ...Nc6"]
 [Orientation "white"]
@@ -583,42 +583,6 @@
 
 1. e4 c5 2. c3 e5 3. Nf3 Nc6 4. Bc4 Nf6 5. d3 Be7 6. O-O { Same moves as in your Italian. } 6... O-O 7. Re1 { [%cal Gb1d2,Gd2f1] Protects e4 and frees f1 for the knight. } 7... d6 8. Nbd2 { The knight starts its trip to f1 and g3, as you have learned. } *
 
-[Event "French: win the queen after 7...Nxd4?"]
-[Orientation "white"]
-[Section "frenchadvance"]
-[Line "French: win the queen after 7...Nxd4?"]
-[Group "Sidelines"]
-[Summary "If Black grabs d4 too early, a check uncovers your queen."]
-
-1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 { A second way to play. It leaves d4 hanging on purpose. } 6... cxd4 7. cxd4 { Take back. } 7... Nxd4 $4 { It looks like a free pawn. } 8. Nxd4 { Take the knight. } 8... Qxd4 9. Bb5+ { [%cal Gb5e8,Gd1d4] Check, and your queen now attacks the queen on d4. Black loses it. } *
-
-[Event "French: the pawn gambit with 6.Bd3"]
-[Orientation "white"]
-[Section "frenchadvance"]
-[Line "French: the pawn gambit with 6.Bd3"]
-[Group "Sidelines"]
-[Summary "A pawn for fast development. Risky, but unpleasant for Black to meet."]
-
-1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 cxd4 7. cxd4 Bd7 { Now the threat to take d4 is real. } 8. O-O { Offer the pawn. Safer players choose 6.a3, the other line of this course. } 8... Nxd4 9. Nxd4 { Trade knights. } 9... Qxd4 10. Nc3 { [%cal Gc3b5] You are a pawn down, but Black has only the queen out. } 10... a6 { Stops Nb5. } 11. Qe2 { Protects e5 and clears d1 for a rook. } 11... Ne7 12. Kh1 { Steps off the diagonal, so f4 comes without a check from the queen. } 12... Ng6 13. f4 { [%cal Gf4f5] Holds e5 and prepares f5, to open lines to the king. } *
-
-[Event "French: the greedy 10...Qxe5"]
-[Orientation "white"]
-[Section "frenchadvance"]
-[Line "French: the greedy 10...Qxe5"]
-[Group "Sidelines"]
-[Summary "Black takes a second pawn, and the king gets caught in the middle."]
-
-1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 cxd4 7. cxd4 Bd7 8. O-O Nxd4 9. Nxd4 Qxd4 10. Nc3 Qxe5 { Too greedy for comfort. } 11. Re1 { [%cal Ge1e5] Attack the queen down the open file. } 11... Qb8 12. Nxd5 { [%cal Ge1e8] The e6 pawn is pinned against the king, so Black can't take back. } 12... Bd6 13. Qg4 { [%cal Gg4g7] Attacks g7. Black's king is stuck in the centre and has to be defended with care. } *
-
-[Event "French: 6.Bd3 Bd7 7.dxc5"]
-[Orientation "white"]
-[Section "frenchadvance"]
-[Line "French: 6.Bd3 Bd7 7.dxc5"]
-[Group "Sidelines"]
-[Summary "When Black waits, take on c5 and gain time on the way."]
-
-1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 Bd7 7. dxc5 { Now that Black protected against the trick, take the pawn and bring the bishop out to c5. } 7... Bxc5 8. O-O { Castle. Next you gain space with b4, and Bf4 or Re1 holds e5. } 8... Nge7 9. b4 { [%cal Gb4c5] Chase the bishop and gain space on the queen's side. } *
-
 [Event "Caro-Kann: 5...c5 and 6...Nd7"]
 [Orientation "white"]
 [Section "ckadvance"]
@@ -662,7 +626,7 @@
 [Group "Next steps"]
 [Summary "After Bg2 the pin on f3 is harmless. Ask the bishop and castle."]
 
-1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 4. d4 Nf6 5. Nf3 a6 6. g3 Bg4 7. Bg2 Nc6 { [%cal Rc6d4] Attacks d4. } 8. h3 { Ask the bishop. If it takes on f3, your g2 bishop becomes a monster. } 8... Bh5 9. O-O { King to safety. Now g4 or Bf4 comes with gain of time. } *
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 4. d4 Nf6 5. Nf3 a6 6. g3 Bg4 7. Bg2 Nc6 { [%cal Rc6d4] Attacks d4. } 8. O-O { [%key Just castle] [%cal Gc1f4] Your king is safe. Bf4 will come with an attack on the queen. } *
 
 [Event "2...Nf6: Black castles"]
 [Orientation "white"]
@@ -671,7 +635,7 @@
 [Group "Next steps"]
 [Summary "You have the big centre. Hold it, then castle."]
 
-1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. c4 Nb6 6. Nc3 Bg7 7. Be3 O-O { Black will attack your centre with ...Bg4 and ...Nc6. } 8. Be2 { Stops the pin from hurting. Castle next, and your centre stays solid. } *
+1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. c4 Nb6 6. Nc3 Bg7 7. Be3 O-O { Black will attack your centre with ...Bg4 and ...Nc6. } 8. h3 { [%key Stop the pin first] [%csl Gg4] [%cal Rc8g4] Black wants ...Bg4 to weaken d4. Take that square away. Then Be2 and castle, with a strong centre. } *
 
 [Event "2...Nf6 and 4...Bg4"]
 [Orientation "white"]
@@ -1339,15 +1303,6 @@
 
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. Be3 Ng4 8. Bg5 f6 9. Bc1 Nc6 { [%cal Gc6d4] Attack d4. } 10. d5 Nd4 { Jump in instead of going back. } 11. Nxd4 exd4 { [%cal Gg7d4] It looks like a weak pawn, but taking it is dangerous: 12.Qxd4 f5 opens your bishop on the queen. } 12. Nb5 f5 { [%cal Gg7d4,Gf5e4] Opens the bishop's diagonal to d4 and hits e4. } *
 
-[Event "Sämisch: 6.f3 with ...e5 and ...c6"]
-[Orientation "black"]
-[Section "kid"]
-[Line "Sämisch: 6.f3 with ...e5 and ...c6"]
-[Group "More answers"]
-[Summary "The solid way: keep the centre flexible."]
-
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 { [%cal Ge5d4] Strike in the centre as usual. } 7. Nge2 c6 { [%cal Gc6d5] Prepares ...d5 or ...b5. } 8. Qd2 Nbd7 { Develop and support e5. You choose later between ...exd4 and ...b5. } *
-
 [Event "Sämisch: 6.f3 c5 7.dxc5"]
 [Orientation "black"]
 [Section "kid"]
@@ -1365,15 +1320,6 @@
 [Summary "Put a knight on e5 and gain space with the h-pawn."]
 
 1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 c5 7. Nge2 { Protects d4. } 7... Nc6 { [%cal Gc6d4] Attack it again. } 8. d5 Ne5 { [%cal Ge5c4] A strong square, with an eye on c4. } 9. Ng3 h5 { [%cal Gh5h4,Gh4g3] Threatens ...h4, chasing the knight. } *
-
-[Event "Sämisch: 6.f3 c5 7.d5"]
-[Orientation "black"]
-[Section "kid"]
-[Line "Sämisch: 6.f3 c5 7.d5"]
-[Group "More answers"]
-[Summary "A Benoni: open the e-file and play ...b5."]
-
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 c5 7. d5 e6 { [%cal Ge6d5] Attack d5 and open the e-file. } 8. Qd2 exd5 { Trade. } 9. cxd5 a6 { [%cal Ga6b5] Prepares ...b5. Your extra pawn on the queen's side is your trump. } *
 
 [Event "Sämisch: 6.f3 O-O 7.Bg5"]
 [Orientation "black"]
@@ -1794,9 +1740,9 @@
 [Section "d4-systems"]
 [Line "Colle with an early b3"]
 [Group "More answers"]
-[Summary "Play ...e5 even though it looks protected."]
+[Summary "Prepare ...e5 with the knight and the rook, then push."]
 
-1. d4 Nf6 2. Nf3 g6 3. e3 Bg7 4. b3 O-O { King to safety. } 5. Bb2 d6 { Prepares ...e5. } 6. Be2 e5 { [%cal Ge5d4] You can play it: if White takes, you win the pawn back. } 7. dxe5 Nfd7 { [%cal Gd7e5,Gg7e5,Gd6e5] Knight, bishop and pawn all attack e5. White can't keep the pawn. } *
+1. d4 Nf6 2. Nf3 g6 3. e3 Bg7 4. b3 O-O { King to safety. } 5. Bb2 d6 { Prepares ...e5. } 6. Be2 6... Nbd7 { [%cal Gd7e5,Ge7e5] Support ...e5 first. Masters play this most. } 7. O-O 7... Re8 { [%cal Ge8e5] The rook gets behind the pawn. } 8. c4 8... e5 { [%cal Ge5d4,Ge5e4] Now push. If White waits, ...e4 chases the knight. } *
 
 [Event "2.e3: the bare Colle"]
 [Orientation "black"]
@@ -2019,9 +1965,9 @@
 [Section "petrov"]
 [Line "Petrov 3...Qe7: Black takes with the knight"]
 [Group "Main lines"]
-[Summary "Black's knight and queen share the e-file. Put your rook there and add a second attacker."]
+[Summary "Black's knight and queen share the e-file. Put your rook there and open it."]
 
-1. e4 e5 2. Nf3 Nf6 3. Nxe5 Qe7 4. d4 d6 5. Nf3 Nxe4 6. Be2 { Develop and block the e-file in front of your king. } 6... g6 7. O-O { King safe. } 7... Bg7 8. Re1 { [%cal Ge1e7] The rook looks down the file at Black's knight and queen. } 8... O-O 9. Bd3 { [%cal Gd3e4] A second attacker on the knight. } *
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 Qe7 4. d4 d6 5. Nf3 Nxe4 6. Be2 { Develop and block the e-file in front of your king. } 6... g6 7. O-O { King safe. } 7... Bg7 8. Re1 { [%cal Ge1e7] The rook looks down the file at Black's knight and queen. } 8... O-O 9. Bc4 { [%csl Re4,Re7] [%cal Ge1e7,Gc4f7] Clear the e-file. Your rook attacks the knight, and the queen stands behind it. } *
 
 [Event "Petrov: Black ignores the pawn, 3...Bc5"]
 [Orientation "white"]
@@ -2181,9 +2127,9 @@
 [Section "elephant"]
 [Line "Elephant Gambit: the queen takes, 3...Qxd5"]
 [Group "Punish early mistakes"]
-[Summary "The queen comes out too early. Develop and gain time on her."]
+[Summary "The queen comes out too early. Gain time on her, then attack f7."]
 
-1. e4 e5 2. Nf3 d5 $2 3. exd5 Qxd5 4. Nc3 { [%cal Gc3d5] Develop with an attack on the queen. } 4... Qa5 5. Bc4 { [%cal Gc4f7] Develop and look at f7. } 5... Nf6 6. O-O { King safe. The e-file will open for your rook. } 6... Bg4 7. h3 { [%cal Gh3g4] Ask the bishop to decide. } *
+1. e4 e5 2. Nf3 d5 $2 3. exd5 Qxd5 4. Nc3 { [%cal Gc3d5] Develop with an attack on the queen. } 4... Qa5 5. Bc4 { [%cal Gc4f7] Develop and look at f7. } 5... Nf6 6. Ng5 { [%csl Rf7] [%cal Gg5f7,Gc4f7] Knight and bishop both attack f7, and only the king protects it. } 6... Be6 { Blocks the bishop. } 7. Nxe6 { Take the bishop that protects f7. } 7... fxe6 8. Bxe6 { [%csl Re8] [%cal Ge6g8] Win the pawn. Black can't castle on the king's side while your bishop looks at g8. } *
 
 [Event "Elephant Gambit: 3...Bd6"]
 [Orientation "white"]
@@ -2275,14 +2221,14 @@
 
 1. e4 c5 2. c3 d6 3. d4 cxd4 4. cxd4 e5 5. dxe5 { Open the d-file. } 5... dxe5 6. Qxd8+ { The king must take back and cannot castle any more. } 6... Kxd8 7. Nf3 { [%cal Gf3e5] Develop and attack e5. } 7... f6 8. Bc4 { [%cal Gc4g8] Develop. You can still castle, Black cannot. } *
 
-[Event "2...Nc6 with ...e6: an isolated pawn"]
+[Event "2...Nc6 with ...e6: push past with d5"]
 [Orientation "white"]
 [Section "sicilian"]
-[Line "2...Nc6 with ...e6: an isolated pawn"]
+[Line "2...Nc6 with ...e6: push past with d5"]
 [Group "Main lines"]
-[Summary "Black gets a lonely pawn on d5. Block it with a knight and aim at it."]
+[Summary "Black lets you push d5 and gain time on the knight. Take the space."]
 
-1. e4 c5 2. c3 Nc6 3. d4 e6 4. Nf3 { Develop. This often becomes the line with 2...e6. } 4... d5 5. exd5 { Trade, so that Black is left with a lonely d-pawn. } 5... exd5 6. Bb5 cxd4 7. O-O { King first. The pawn on d4 will not run away. } 7... Bd6 8. Nxd4 { [%csl Rd5] The knight blocks the lonely pawn, which has no pawn to protect it. } *
+1. e4 c5 2. c3 Nc6 3. d4 e6 4. d5 { [%cal Gd5c6] Push past and chase the knight. Your pawn takes space in the middle of the board. } 4... exd5 5. exd5 { [%cal Gd5c6] Take back. The knight still has to move. } 5... Ne5 6. Nf3 { [%cal Gf3e5] Develop and offer to trade the only black piece that is out. } 6... Nxf3+ 7. Qxf3 { [%csl Gd5] Take back with the queen. You have more space, and the d5 pawn holds Black's pieces back. } *
 
 [Event "2...Nc6 3.d4 cxd4 with ...d6"]
 [Orientation "white"]
@@ -2352,9 +2298,9 @@
 [Section "sicilian"]
 [Line "2...a6: a free move for you"]
 [Group "Next steps"]
-[Summary "Black has wasted a move with the a-pawn. Open the centre before the king castles."]
+[Summary "Black has wasted a move with the a-pawn. Open the centre, then hit the pawn on b7."]
 
-1. e4 c5 2. c3 a6 3. d4 { Take the centre with an extra move in hand. } 3... cxd4 4. cxd4 { Two pawns in the centre. } 4... d5 5. exd5 { Trade, so the queen has to come out. } 5... Qxd5 6. Nf3 { [%cal Gf3d4] Protects d4. } 6... Bg4 7. Nc3 { [%cal Gc3d5] Gain a move on the queen. } 7... Qa5 8. Bc4 { Develop. The queen no longer attacks this square. } 8... e6 9. O-O { King safe. Black's is still in the middle. } 9... Nf6 10. d5 { [%cal Gd5e6] Break the centre open while Black's king is there. } *
+1. e4 c5 2. c3 a6 3. d4 { Take the centre with an extra move in hand. } 3... cxd4 4. cxd4 { Two pawns in the centre. } 4... d5 5. exd5 { Trade, so the queen has to come out. } 5... Qxd5 6. Nf3 { [%cal Gf3d4] Protects d4. } 6... Bg4 7. Nc3 { [%cal Gc3d5] Gain a move on the queen. } 7... Qa5 8. Qb3 { [%cal Gb3b7,Gb3f7] The bishop on g4 has left b7 without a guard. Attack it, and keep an eye on f7. } 8... Bxf3 9. gxf3 { [%csl Rb7] Take back. Your pawns are doubled, but you have both bishops and b7 is still attacked. } *
 
 [Event "2...g6 without ...d5"]
 [Orientation "white"]
@@ -2901,9 +2847,9 @@
 [Section "pirc"]
 [Line "1...d6 and 3...c6: the Czech set-up"]
 [Group "Next steps"]
-[Summary "Black keeps a small, solid position. Develop and take the centre."]
+[Summary "Black keeps a small, solid position. Chase the bishop with your pawns."]
 
-1. e4 d6 2. d4 Nf6 3. Nc3 c6 4. Nf3 Bg4 5. h3 Bh5 6. Be2 { Breaks the pin. } 6... e6 7. O-O { King safe. } 7... Be7 8. Re1 { The rook backs up the e-file. You have more space. } *
+1. e4 d6 2. d4 Nf6 3. Nc3 c6 4. Nf3 Bg4 5. h3 Bh5 6. Qe2 { [%cal Ge2e4,Ge2f3] Protect e4 and the knight, and get ready to castle long. Masters play this most. } 6... e6 7. g4 { [%cal Gg4h5] Chase the bishop and gain space. } 7... Bg6 8. h4 { [%cal Gh4h5] Threatens h5, which would trap the bishop. } *
 
 [Event "1...d6 and ...e6: Black stays small"]
 [Orientation "white"]
@@ -2912,7 +2858,7 @@
 [Group "Next steps"]
 [Summary "Black hides behind small pawn moves. Develop and push e5."]
 
-1. e4 d6 2. d4 Nf6 3. Nc3 e6 4. Nf3 { Develop. } 4... Be7 5. Bd3 { Develop and protect e4. } 5... O-O 6. O-O { King safe. } 6... Nbd7 7. e5 { [%cal Ge5f6] Chase the knight, the best protector of Black's king. } *
+1. e4 d6 2. d4 Nf6 3. Nc3 e6 4. Nf3 { Develop. } 4... Be7 5. Bd3 { Develop and protect e4. } 5... O-O 6. e5 { [%cal Ge5f6,Gd3h7] Push at once, as soon as Black castles. It chases the knight, the best protector of Black's king, and opens your bishop's path to h7. } *
 
 [Event "1...d6 2.d4 e5: back to the Philidor"]
 [Orientation "white"]
@@ -2964,9 +2910,9 @@
 [Section "alekhine"]
 [Line "Alekhine: the knight goes home, 2...Ng8"]
 [Group "Main lines"]
-[Summary "Black goes back home. Take the centre and keep the pieces on."]
+[Summary "Black goes back home. Take the centre and protect your strong knight."]
 
-1. e4 Nf6 2. e5 Ng8 3. d4 { Take the centre with two moves in hand. } 3... d6 4. Nf3 { [%cal Gf3e5] Protects e5. } 4... dxe5 5. Nxe5 { Take back with the knight. } 5... Nd7 6. Nf3 { Do not trade. The side with more space wants pieces on the board. } 6... Ngf6 7. Bd3 { [%cal Gd3h7] Develop. } 7... e6 8. O-O { King safe. } *
+1. e4 Nf6 2. e5 Ng8 3. d4 { Take the centre with two moves in hand. } 3... d6 4. Nf3 { [%cal Gf3e5] Protects e5. } 4... dxe5 5. Nxe5 { Take back with the knight. } 5... Nd7 6. Bf4 { [%cal Gf4e5] Protect the knight and develop. It is too good on e5 to step back. } 6... Nxe5 7. Bxe5 { [%csl Ge5] Your bishop takes over the strong square. } 7... Nf6 8. Nc3 { Develop. You have more space and easier moves. } *
 
 [Event "Alekhine: the knight jumps too far, 2...Ne4"]
 [Orientation "white"]
@@ -3056,7 +3002,7 @@
 [Group "Next steps"]
 [Summary "Black attacks e4 with bishop and knight. The queen protects it, and you have the centre."]
 
-1. e4 a6 2. d4 b5 3. Nf3 Bb7 4. Bd3 Nf6 5. Qe2 { [%cal Ge2e4] Protects e4 again and gets ready for e5. } 5... e6 6. O-O { King safe. } 6... c5 7. c3 { [%cal Gc3d4] Supports d4. } 7... Be7 8. Re1 { The rook stands behind your queen. The push to e5 is ready. } *
+1. e4 a6 2. d4 b5 3. Nf3 Bb7 4. Bd3 Nf6 5. Qe2 { [%cal Ge2e4] Protects e4 again and gets ready for e5. } 5... e6 6. O-O { King safe. } 6... c5 7. c3 { [%cal Gc3d4] Supports d4. } 7... Be7 8. dxc5 { Wait until the bishop has moved, then trade: it needs a second move to take back. } 8... Bxc5 9. e5 { [%cal Ge5f6] Chase the knight and gain space. } *
 
 [Event "The wild 1...g5: take the centre"]
 [Orientation "white"]
@@ -3065,7 +3011,7 @@
 [Group "Punish early mistakes"]
 [Summary "Black pushes the pawn that should protect the king. Take the centre, then open the h-file."]
 
-1. e4 g5 2. d4 { [%cal Gc1g5] Take the centre. Your bishop also looks at g5. } 2... h6 3. Nc3 { Develop. } 3... d6 4. h4 { [%cal Gh4g5] Open the h-file. } 4... gxh4 5. Rxh4 { [%cal Gh4h6] The rook is active at once. } 5... Bg7 6. Be3 { [%cal Ge3h6] Aim at h6 as well. } 6... Nf6 7. Nf3 { Develop. Black's king will never be safe on that side. } *
+1. e4 g5 2. d4 { [%cal Gc1g5] Take the centre. Your bishop also looks at g5. } 2... h6 3. Nc3 { Develop. } 3... d6 4. h4 { [%cal Gh4g5] Open the h-file. } 4... gxh4 5. Rxh4 { [%cal Gh4h6] The rook is active at once. } 5... Bg7 6. Be3 { [%cal Ge3h6] Aim at h6 as well. } 6... Nf6 7. e5 { [%cal Ge5f6] Chase the knight and open the centre while more of your pieces are out. } 7... dxe5 8. dxe5 { [%cal Ge5f6] The knight is attacked again. } 8... Qxd1+ 9. Rxd1 { [%cal Gd1d8] Take back with the rook, which lands on the open file. Black has to move the knight, and your pieces are far ahead. } *
 
 [Event "The loose pawn: 1...b5"]
 [Orientation "white"]
@@ -3382,14 +3328,14 @@
 
 1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. g4 $2 { It wants to chase your knight, but it forgets d4. } 5... Nd4 { [%cal Gd4f3,Gd4c2] Attack the queen and the pawn on c2. } 6. Qd1 d5 { [%cal Gc8g4,Gd5c4] Attack the bishop, and open your own against g4. } 7. exd5 Bxg4 { [%cal Gg4d1] Take the pawn and attack the queen again. } *
 
-[Event "2.Qh5 with 5.d3 and 6.Bg5"]
+[Event "2.Qh5 with 5.d3: jump into d4"]
 [Orientation "black"]
 [Section "qh5"]
-[Line "2.Qh5 with 5.d3 and 6.Bg5"]
+[Line "2.Qh5 with 5.d3: jump into d4"]
 [Group "Early attacks and tricks"]
-[Summary "White develops at last. Trade on f6 and jump into d4."]
+[Summary "White protects e4 and forgets d4. Your knight jumps in and gains time on the queen."]
 
-1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. d3 Bg7 { Develop. The bishop protects your knight on f6. } 6. Bg5 h6 { [%cal Gh6g5] Ask the bishop. } 7. Bxf6 Bxf6 { Take back with the bishop. } 8. Nc3 Nd4 { [%cal Gd4f3] Attack the queen. White's early queen moves have cost time. } *
+1. e4 e5 2. Qh5 Nc6 3. Bc4 g6 4. Qf3 Nf6 5. d3 5... Nd4 { [%cal Gd4f3,Gd4c2] White protected e4 and forgot d4. Attack the queen and the pawn on c2 at once. } 6. Qd1 { The queen goes home to protect c2. } 6... d5 { [%cal Gd5c4,Gd5e4] Hit the bishop and open the centre. White has moved the queen three times and has only one piece out. } *
 
 [Event "The Scotch with 4.Ng5: just protect"]
 [Orientation "black"]
@@ -3423,9 +3369,9 @@
 [Section "scotch"]
 [Line "The Scotch: White takes too much, 6.Nxc6"]
 [Group "Next steps"]
-[Summary "White takes the knight before saving the bishop. A check wins material."]
+[Summary "White takes the knight before saving the bishop. Take the bishop, then take back with the d-pawn."]
 
-1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. Nxc6 { White opens the diagonal to e3. } 6... Bxe3 { Take the bishop. You will not lose the piece. } 7. fxe3 Qh4+ { [%cal Gh4e1,Gh4e4] Check, and e4 is on the same row. } 8. g3 Qxe4 { [%cal Ge4h1,Ge4c6] The queen attacks the rook on h1 and the knight on c6. } *
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Qf6 6. Nxc6 { White opens the diagonal to e3. } 6... Bxe3 { Take the bishop. You will not lose the piece. } 7. fxe3 7... dxc6 { [%csl Re3,Re4] [%cal Gc8g4] Take the knight back and open the way for your bishop. White is left with two weak pawns on the e-file. } 8. Nc3 8... Qh4+ { [%cal Gh4e1] A check that asks for a weakness: g3 loosens the squares round White's king. } 9. g3 9... Qe7 { [%cal Gg8f6,Ge7e4] The queen has done her job. She looks at e4, and your knight comes to f6. } *
 
 [Event "The Scotch: the knight jump 6.Nb5"]
 [Orientation "black"]
@@ -3515,7 +3461,7 @@
 [Group "Tricks"]
 [Summary "White gives a knight for a big centre. Go back calmly and keep the piece."]
 
-1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 { Take the knight. } 5. d4 Ng6 { Step back. You have a knight for a pawn. } 6. e5 Ng8 { It looks shy, but nothing can attack you here. } 7. h4 Bb4 { [%cal Gb4c3] Pin the knight. } 8. h5 N6e7 { Step away from the pawn. ...d5 comes next. } *
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 { Take the knight. } 5. d4 Ng6 { Step back. You have a knight for a pawn. } 6. e5 Ng8 { It looks shy, but nothing can attack you here. } 7. h4 7... d5 { [%cal Gc8g4] Take your share of the centre and open the way for your bishop. } 8. h5 8... N6e7 { Step away from the pawn. You keep the extra piece, and your position is solid. } *
 
 [Event "Four Knights: the modest 4.Be2"]
 [Orientation "black"]
@@ -3666,9 +3612,9 @@
 [Section "kingsgambit"]
 [Line "King's Gambit: 4.exd5 and 5.Nc3"]
 [Group "Main lines"]
-[Summary "White develops instead of holding d5. Trade, and castle long quickly."]
+[Summary "White develops instead of holding d5. Trade, then keep the extra pawn."]
 
-1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Nc3 Nxd5 { Take the pawn back. } 6. Nxd5 Qxd5 { The queen stands in the centre, and the knight that could chase her is gone. } 7. d4 Nc6 { [%cal Gc6d4] Develop and attack d4. } 8. Bxf4 Bg4 { [%cal Gg4f3] Pin the knight that protects d4. } 9. Be2 O-O-O { [%cal Gd8d5] King safe, and the rook joins the attack on d4. } *
+1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Nc3 Nxd5 { Take the pawn back. } 6. Nxd5 Qxd5 { The queen stands in the centre, and the knight that could chase her is gone. } 7. d4 7... Be7 { [%cal Ge8g8,Gg7g5] Get ready to castle, and support ...g5. } 8. Bd3 8... g5 { [%cal Gg5f4] Protect the pawn on f4. White hasn't won it back, so you are a pawn up. Masters play this most. } *
 
 [Event "King's Gambit: White checks on b5"]
 [Orientation "black"]
@@ -3794,7 +3740,7 @@
 [Group "Next steps"]
 [Summary "White puts the bishop on g2. Take the centre and develop."]
 
-1. e4 e5 2. g3 Nf6 { [%cal Gf6e4] Develop and attack e4. } 3. Bg2 d5 { [%cal Gd5e4] Take the centre at once. } 4. exd5 Nxd5 { Take back. } 5. Ne2 Nc6 { [%cal Gc6e5] Protects e5. } 6. O-O Be7 { Get ready to castle. } 7. d3 O-O { King safe, with more space. } *
+1. e4 e5 2. g3 Nf6 { [%cal Gf6e4] Develop and attack e4. } 3. Bg2 d5 { [%cal Gd5e4] Take the centre at once. } 4. exd5 Nxd5 { Take back. } 5. Ne2 Nc6 { [%cal Gc6e5] Protects e5. } 6. O-O 6... Bc5 { [%cal Gc5f2] Develop actively. From c5 the bishop looks at f2. } 7. d3 7... O-O { King safe, with more space. } *
 
 [Event "2.Ne2: the knight in the way"]
 [Orientation "black"]
@@ -3927,9 +3873,9 @@
 [Section "kid"]
 [Line "White plays f3 on move 3"]
 [Group "When White does something else"]
-[Summary "White supports e4 before pushing it. It usually becomes the Sämisch, and your moves do not change."]
+[Summary "White supports e4 before pushing it. It usually becomes the Sämisch: answer with ...c5."]
 
-1. d4 Nf6 2. c4 g6 3. f3 Bg7 { The same set-up as always. } 4. e4 d6 { [%cal Ge7e5] Gets ready for ...e5. } 5. Nc3 O-O 6. Be3 e5 7. Nge2 c6 8. d5 cxd5 { Open the c-file. Your play will come on that side. } *
+1. d4 Nf6 2. c4 g6 3. f3 Bg7 { The same set-up as always. } 4. e4 d6 { [%cal Ge7e5] Gets ready for ...e5. } 5. Nc3 O-O 6. Be3 6... c5 { [%csl Yd4] [%cal Gc5d4,Bg7d4] Against f3, hit d4 from the side. } 7. Nge2 { White keeps d4 protected. } 7... Nc6 { [%cal Gc6d4] Another attacker on d4. } 8. d5 8... Ne5 { [%csl Ge5] [%cal Ge5c4] The knight is strong here and eyes c4. If White chases it with f4, it can jump to g4. } *
 
 [Event "The knight on e2: 5.Nge2"]
 [Orientation "black"]
@@ -4046,7 +3992,7 @@
 [Group "Punish early mistakes"]
 [Summary "The f-pawn weakens White's king and takes a square from the knight."]
 
-1. f3 { It opens the diagonal to the king and takes the knight's best square. } 1... e5 { Take the centre. } 2. e4 Bc5 3. Nc3 Nc6 { Develop. } 4. Bc4 Nf6 { Develop. } 5. d3 d6 { [%cal Gd6e5] Protects e5 and opens your c8 bishop. } 6. Nge2 Na5 { [%cal Ga5c4] Go for White's good bishop. White cannot castle while yours is on c5. } *
+1. f3 { It opens the diagonal to the king and takes the knight's best square. } 1... e5 { Take the centre. } 2. e4 Bc5 3. Nc3 Nc6 { Develop. } 4. Bc4 Nf6 { Develop. } 5. d3 d6 { [%cal Gd6e5] Protects e5 and opens your c8 bishop. } 6. Nge2 6... a6 { [%csl Ga7] [%cal Rc3a4,Gc5a7] Make a home on a7. Now Na4 can't trade off your best bishop, and White can't castle while it looks at g1. } *
 
 [Event "1.h3: a free move for you"]
 [Orientation "black"]
