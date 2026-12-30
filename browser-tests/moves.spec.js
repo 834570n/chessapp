@@ -118,3 +118,23 @@ phoneTest('a perfect run as fast as you can tap', async ({ app }) => {
     await expect(app.page.locator('.challenge .count')).toHaveText(String(i + 1));
   }
 });
+
+phoneTest('an exam takes pre-moves, and still shows the right move after a miss', async ({ app }) => {
+  const { page, button } = app;
+  await app.open();
+  await app.row('Progress').click();
+  await app.knowOpening('italian');
+  await button('‹ Today').click();
+  await app.row('Progress').click();
+  await page.locator('[data-unit=italian]').click();
+  await button('Start exam').click();
+  await app.move('e2e4'); // before the line has begun
+  await expect(page.locator('.line-ask')).toHaveText('✓ 1.e4');
+  await expect(page.locator('.line-ask')).toHaveText('Your move');
+  await app.move('h2h3');
+  await expect(page.locator('.line-ask')).toHaveText(/^✗ h3/);
+  const missed = Date.now();
+  await app.move('a2a3');
+  await expect(page.locator('.exam-tally')).toContainText('3 of', { timeout: 10000 });
+  expect(Date.now() - missed).toBeGreaterThan(1000);
+});

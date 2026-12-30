@@ -1,10 +1,10 @@
 // The exam of one opening (exams.js has the rules): lines you know from memory, every position once.
 // Nothing helps: a wrong move is put right on the board and the line goes on. The reasons come at the end.
-import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, remeasureOnTouch } from '../ui.js';
+import { playBoard } from '../playBoard.js';
+import { h, clear } from '../ui.js';
 import { getSetting, getSrs, setSetting } from '../db.js';
-import { cardMoves, grade, legalDests, logReview, noteMistake } from '../srs.js';
+import { cardMoves, grade, logReview, noteMistake } from '../srs.js';
 import { lineSteps, loadLines } from '../course.js';
 import { unit as unitById } from '../path.js';
 import { logPlan } from '../plan.js';
@@ -23,7 +23,7 @@ export function examView(root, params, navigate) {
   const opening = unitById(params.unit);
   let destroyed = false;
   let playing = false;
-  let cg = null;
+  let board = null;
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
   const leave = () => navigate(params.back || 'progress', params.backTo || {});
@@ -36,13 +36,12 @@ export function examView(root, params, navigate) {
   const controls = h('div', { class: 'btnrow play-controls' });
   const side = opening?.side || 'white';
 
-  const show = (steps, ply, { movable = null, shapes = [] } = {}) => {
+  const show = (steps, ply, { onMove = null, wait = false, shapes = [] } = {}) => {
     const s = steps[ply];
     const turn = s.fen.split(' ')[1] === 'w' ? 'white' : 'black';
-    cg.set({
+    board.show({
       fen: s.fen, orientation: side, turnColor: turn, lastMove: s.uci ? [s.from, s.to] : undefined, check: /[+#]/.test(s.san || '') ? turn : false, drawable: { autoShapes: shapes },
-      movable: movable ? { color: side, dests: legalDests(s.fen), events: { after: movable } } : { color: undefined, dests: new Map(), events: { after: undefined } },
-    });
+    }, { side, onMove, wait });
   };
 
   const say = (...parts) => {
@@ -63,8 +62,8 @@ export function examView(root, params, navigate) {
         h('div', { class: 'board-col' }, h('div', { class: 'challenge-head' }, tally), bar, h('div', { class: 'cg-wrap-outer' }, host)),
         h('div', { class: 'side-col' }, text, ask, controls)));
     window.scrollTo(0, 0);
-    cg = Chessground(host, { orientation: side, animation: { duration: 160 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false } });
-    remeasureOnTouch(host, cg);
+    board = playBoard(host, { orientation: side, animation: 160 });
+    board.lock();
     const lines = examLines(own, status.need);
     const total = questions(lines);
     tally.textContent = `${count(total, 'move')} to find`;
@@ -104,19 +103,20 @@ export function examView(root, params, navigate) {
       if (!first) { line(n + 1); return; } // the lines before went through all of it
       const steps = lineSteps(lines[n]);
       const from = Math.max(0, first.at - 2); // what you have already played is not played out again
-      show(steps, from);
+      board.cancelMove(); // another position
+      show(steps, from, { wait: true });
       clear(ask).append(h('b', {}, `Line ${n + 1} of ${lines.length}`));
-      later(() => go(n, steps, from + 1), 800);
+      board.pause(() => go(n, steps, from + 1), 800);
     };
 
     const go = (n, steps, ply) => {
       if (over) return;
-      if (ply >= steps.length) { later(() => line(n + 1), 500); return; }
+      if (ply >= steps.length) { board.pause(() => line(n + 1), 500); return; }
       const own = lines[n].own.find((o) => o.at === ply - 1);
       if (own && !answered.has(position(own))) { question(n, steps, ply, own); return; }
-      show(steps, ply);
+      show(steps, ply, { wait: ply + 1 < steps.length });
       moveSound(steps[ply].san);
-      later(() => go(n, steps, ply + 1), PAUSE.played);
+      board.pause(() => go(n, steps, ply + 1), PAUSE.played);
     };
 
     const question = (n, steps, ply, own) => {
@@ -127,7 +127,7 @@ export function examView(root, params, navigate) {
       const onMove = async (from, to) => {
         const promotion = isPromotion(fen, from, to) ? await pickPromotion(side) : undefined;
         if (over || done) return;
-        if (promotion === null) { show(steps, ply - 1, { movable: onMove }); return; }
+        if (promotion === null) { show(steps, ply - 1, { onMove }); return; }
         done = true;
         const mv = new Chess(fen).move({ from, to, promotion });
         const uci = mv.from + mv.to + (mv.promotion || '');
@@ -143,13 +143,16 @@ export function examView(root, params, navigate) {
           sound('wrong');
           clear(ask).append(h('span', { class: 'bad' }, `✗ ${mv.san}. `), h('b', {}, `The move was ${step.san}.`));
         }
+        const on = () => { if (!over) show(steps, ply, { wait: ply + 1 < steps.length }); };
+        if (same) on();
         await save(own, right, mv.san);
         if (over || destroyed) return;
-        // The right move takes the place of another one, after a moment to see it.
-        later(() => { if (!over) show(steps, ply); }, same ? 0 : 450);
-        later(() => go(n, steps, ply + 1), same ? PAUSE.next : PAUSE.missed);
+        if (same) { board.pause(() => go(n, steps, ply + 1), PAUSE.next); return; }
+        // The right move takes the place of another one, after a moment to see it. A pre-move does not shorten this.
+        later(on, 450);
+        later(() => go(n, steps, ply + 1), PAUSE.missed);
       };
-      show(steps, ply - 1, { movable: onMove });
+      show(steps, ply - 1, { onMove });
     };
 
     const finish = async (stopped = false) => {
@@ -157,6 +160,8 @@ export function examView(root, params, navigate) {
       over = true;
       for (const t of timers) clearTimeout(t);
       timers.clear();
+      board.clearPause();
+      board.lock();
       const asked = answered.size;
       const won = !stopped && passed(misses.length, asked);
       if (won) await examPassed(opening.id);
@@ -171,7 +176,7 @@ export function examView(root, params, navigate) {
 
   function result(end) {
     const { won, asked, misses, stopped, total, level } = end;
-    cg.set({ movable: { color: undefined, dests: new Map() }, drawable: { autoShapes: [] } });
+    board.lock({ shapes: [] });
     clear(ask); clear(controls);
     if (!asked) { leave(); return; }
     if (won && !end.seen) { celebrate(80); sound('perfect'); } else if (!end.seen) sound('done');
@@ -199,5 +204,5 @@ export function examView(root, params, navigate) {
   }
 
   open().catch((e) => { if (!destroyed) clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back')), h('div', { class: 'empty' }, e.message)); });
-  return { busy: () => playing, destroy() { destroyed = true; for (const t of timers) clearTimeout(t); cg?.destroy(); } };
+  return { busy: () => playing, destroy() { destroyed = true; for (const t of timers) clearTimeout(t); board?.destroy(); } };
 }

@@ -186,7 +186,7 @@ The published page carries a Content-Security-Policy, set in `vite.config.js`: t
 
 ## Moving while the other side moves
 
-Boards where the app moves too (lessons, drills, puzzles, challenges, practice games, your mistakes) are made by `playBoard` in `src/playBoard.js`. Your pieces are never frozen there: a move made early is a pre-move, played as soon as it is your turn if the position allows it and dropped if not. It also cuts short the pause it was made in. A pre-move that is played counts as your answer. A new screen of this kind should use `board.show` (with `onMove` on your turn, `wait` on theirs) and `board.pause` for what comes next, not its own timers.
+Boards where the app moves too (lessons, drills, puzzles, challenges, exams, practice games, your mistakes) are made by `playBoard` in `src/playBoard.js`. Your pieces are never frozen there: a move made early is a pre-move, played as soon as it is your turn if the position allows it and dropped if not. It also cuts short the pause it was made in. A pre-move that is played counts as your answer. A new screen of this kind should use `board.show` (with `onMove` on your turn, `wait` on theirs) and `board.pause` for what comes next, not its own timers.
 
 ## One flow, and challenges
 
