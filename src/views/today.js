@@ -1,6 +1,6 @@
 // Today tab: today's training step by step, the games of this week, the plan and the openings you
 // are learning.
-import { Chessground } from 'chessground';
+import { Chessground } from '../chessboard.js';
 import { h, clear } from '../ui.js';
 import { dayKey, syncSrsFromChapters, reviewsToday, streakDays } from '../srs.js';
 import { allGames, getSetting, setSetting } from '../db.js';

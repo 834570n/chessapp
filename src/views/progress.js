@@ -1,6 +1,6 @@
 // Progress: your rank and the goals of this week, the badge of each opening, achievements, and what there is to
 // unlock. All of it is worked out from what the app keeps (rewards.js, exams.js, milestones.js, unlocks.js).
-import { Chessground } from 'chessground';
+import { Chessground } from '../chessboard.js';
 import { h, clear } from '../ui.js';
 import { syncSrsFromChapters } from '../srs.js';
 import { isLearned, loadLines } from '../course.js';

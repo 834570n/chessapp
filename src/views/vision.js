@@ -1,7 +1,7 @@
 // Visualization: today's set, or one exercise at a time (vision.js has the rules). The board is
 // empty or covered while you work, and shows the position once you have answered.
 import { rewardNote } from './rewardNote.js';
-import { Chessground } from 'chessground';
+import { Chessground } from '../chessboard.js';
 import { h, clear } from '../ui.js';
 import { getSetting, setSetting } from '../db.js';
 import { cardMoves, dayKey } from '../srs.js';
