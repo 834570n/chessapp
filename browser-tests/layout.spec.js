@@ -257,7 +257,13 @@ test('more is due than one session holds, and lines are practised before they ar
   await app.knowOpening('scandinavian');
   await app.tab('drill');
   await expect(button('Learn a new line')).toBeVisible();
+  await expect(page.locator('.drill-top')).toContainText(/\d+ of 5\d\d lines learned\. \d+ to go in the /);
   await app.check('drill-nothing-due');
+  // Without a line left in an opening you started (here: none is started), the plan gives the next one.
+  await app.put('settings', [['openingPath', {}]]);
+  await button('Learn a new line').click();
+  await expect(page.locator('.line-kicker')).toContainText('New line');
+  await app.tab('drill');
   await button(/^Review \d+ lines/, false).click();
   await expect(page.locator('.play-title')).toHaveText('Review 1 of 5');
   await app.tab('today');

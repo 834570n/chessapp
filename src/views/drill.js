@@ -68,6 +68,8 @@ export function drillView(root, params, navigate) {
     if (destroyed) return;
 
     const left = started.filter((l) => !isLearned(l)).length;
+    const inAll = [...path.lines.values()].flat().length;
+    const openings = Object.keys(path.state).length;
     root.append(
       h('div', { class: 'card drill-top' },
         h('p', { class: 'streak' }, [streak > 1 ? `${streak}-day streak` : '', `${today} of ${goal} reviews today`].filter(Boolean).join(' · ')),
@@ -75,8 +77,8 @@ export function drillView(root, params, navigate) {
         h('div', { class: 'progress' }, h('div', { style: { width: `${Math.min(100, (100 * today) / goal)}%` } })),
         h('div', { class: 'btnrow' },
           h('button', { class: 'btn accent big', onclick: () => startSession('') }, due.length ? `Review ${count(due.length, 'move')}` : weak ? `Review ${count(weak, 'line')}` : 'Learn a new line'),
-          !due.length && weak && left ? h('button', { class: 'btn big', onclick: () => startSession('', { learn: true }) }, 'Learn a new line') : ''),
-        h('p', { class: 'muted small' }, `${count(learned.length, 'line')} learned, ${left} to go in your openings.${due.length > most ? ` Reviews come about ${most} moves at a time.` : !due.length && weak ? ` ${count(weak, 'line')} not solid yet.` : ''}`)),
+          !due.length && weak && learned.length < inAll ? h('button', { class: 'btn big', onclick: () => startSession('', { learn: true }) }, 'Learn a new line') : ''),
+        h('p', { class: 'muted small' }, `${learned.length} of ${inAll} lines learned. ${left} to go in the ${openings === 1 ? 'opening' : `${openings} openings`} you have started.${due.length > most ? ` Reviews come about ${most} moves at a time.` : !due.length && weak ? ` ${count(weak, 'line')} not solid yet.` : ''}`)),
       h('div', { class: 'card' }, h('h2', {}, 'Challenges'),
         known ? '' : h('p', { class: 'muted small' }, 'They open once you have learned your first line.'),
         h('div', { class: 'modes' }, ...Object.values(MODES).map((m) => h('button', { class: 'mode', disabled: !known, onclick: () => navigate('challenge', { mode: m.id }) },
@@ -207,7 +209,7 @@ export function drillView(root, params, navigate) {
       nextAfter: async (line) => {
         const { lines, state } = await loadLines();
         // In today's session the plan says what comes next; elsewhere you stay with the opening you chose.
-        const next = params.today ? planLine(lines, state) : nextLine(lines, state, { after: line.unit });
+        const next = params.today ? planLine(lines, state) : nextLine(lines, state, { after: line.unit }) || planLine(lines, state);
         if (!next) return null;
         const { done, total } = lineProgress(lines.get(next.unit));
         return { line: next, place: next.unit === line.unit ? `${done + 1} of ${total}` : unitById(next.unit).name };
@@ -238,7 +240,8 @@ export function drillView(root, params, navigate) {
     if (!filter || filter.startsWith('color:')) {
       const side = filter.slice(6) || null;
       findDue = () => allDue(side);
-      line = nextLine(new Map([...lines].filter(([id]) => !side || unitById(id).side === side)), state);
+      const mine = new Map([...lines].filter(([id]) => !side || unitById(id).side === side));
+      line = nextLine(mine, state) || planLine(mine, state); // once your openings are done, the plan's next one
     } else {
       const chapters = filter.startsWith('section:') ? sectionChapterIds(await loadSectionIndex(), filter.slice(8)) : [filter];
       if (filter.startsWith('section:')) label = section(filter.slice(8))?.name || 'this opening';
