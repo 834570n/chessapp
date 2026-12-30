@@ -4,7 +4,7 @@
   --bg: #eef1f6; --panel: #ffffff; --panel2: #e6ebf4; --line: #d3dae7; --text: #0b1b3a; --muted: #52607c;
   --accent: #0a4bff; --on-accent: #ffffff; --accent2: #0a4bff; --ok: #007a4b; --bad: #d1132a; --warn: #a14a00; --blue: #0a4bff;
   --tint: #dbe5ff; --note: #ffffff; --note-line: #ffffff; --radius: 16px; --graph-b: #0b1b3a; --graph-w: #c9d6f5;
-  --sq-l: #edf2ff; --sq-d: #8fb0ff; --sq-last: rgba(255, 196, 0, .62); --sq-sel: rgba(240, 38, 60, .45); --sq-text: #0b1b3a;
+  --sq-l: #edf2ff; --sq-d: #8fb0ff; --sq-last: rgba(255, 196, 40, .82); --sq-sel: rgba(240, 38, 60, .45); --sq-text: #0b1b3a;
   --f-body: Sign; --f-head: Sign; 
   --ar: #00935a; --ar-b: #0a2fb5; --tab-on: #fff; --tab-ink: #0a4bff; --line2: #0a4bff; --soft: #33415f; --hero: #0a4bff; --hero-text: #fff; --hero-btn: #ffc400; --focus: var(--panel); --strip: linear-gradient(#0a4bff var(--inset-t), #eef1f6 0); --ar-r: #d1132a; --ar-y: #e07b00;
   color-scheme: light;

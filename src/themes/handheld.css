@@ -4,7 +4,7 @@
   --accent: #1f2417; --on-accent: #d3dab6; --accent2: #1f2417; --ok: #1f2417; --bad: #571a10; --warn: #3f2f05; --blue: #1c2c5c;
   --tint: #8f9a70; --note: #b4bc97; --note-line: #1f2417; --radius: 0px; --graph-w: #d3dab6; --graph-b: #1f2417;
   --hero: #b4bc97; --hero-text: #1f2417; --hero-btn: #1f2417; --focus: var(--panel); --strip: #a4ad86;
-  --sq-l: #c6cea6; --sq-d: #7f8a60; --sq-last: rgba(40, 60, 110, .38); --sq-sel: rgba(31, 36, 23, .5); --sq-text: #1f2417;
+  --sq-l: #c6cea6; --sq-d: #8e9a6c; --sq-last: rgba(228, 236, 120, .85); --sq-sel: rgba(31, 36, 23, .5); --sq-text: #1f2417;
   --ar: #22386f; --ar-b: #22386f; --ar-r: #6b1d10; --ar-y: #1f2417; --tab-on: #1f2417; --tab-ink: #d3dab6; --f-body: Bits; --f-head: Bits;
   --box: inset 0 0 0 3px var(--ink), inset 6px 6px 0 #7f8a6088;
   --tab-rise: 7px;

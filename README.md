@@ -194,6 +194,8 @@ Settings (top right) > **Theme** has eleven looks: Block party (the default), Co
 
 No characters: the app is for all ages, so pieces have no faces, arms or legs, and the picture on Today is a real board with the position you train next. The scene behind Light trail comes from `scripts/draw-grid.py`; `node scripts/draw-scenes.mjs` paints it again, tall for a phone and wide for a computer. The signs of the steps are in `src/art/index.js`.
 
+On the board, `--sq-last`, `--sq-sel` and `--ar-r` colour the last move, the chosen square and a check; the dots of possible moves come from `--sq-text`. Keep `--sq-last` nearly solid, or it turns muddy on dark squares. Anything else that shows a piece uses `pieceButton` or `pieceImage` from `src/themes/index.js`, never a chess letter of the font.
+
 To add one: copy a file in `src/themes/`, change its colours, lettering and shapes, and add it to `src/themes/index.js` (name, piece colours) and `src/themes/ids.js`. The tests then check that it sets every colour, that its text can be read, and that nothing overlaps on a phone.
 
 ## Updating your repertoire

@@ -458,6 +458,12 @@ test('the opening map and chapters', async ({ app }) => {
   await app.move('h2h4'); await app.move('a7a6'); await app.move('h4h5'); await app.move('a6a5'); await app.move('h5h6');
   await expect(app.page.getByText('No opening goes through this position')).toBeVisible();
   await app.check('branches-off-the-map');
+  // A pawn that reaches the end: the four pieces, as the theme draws them.
+  for (const m of ['a5a4', 'h6g7', 'b7b6', 'g7h8']) await app.move(m);
+  await expect(app.page.locator('.promo-btn')).toHaveCount(4);
+  await app.check('promotion');
+  await app.button('Queen').click();
+  await expect(app.page.locator('.promo-btn')).toHaveCount(0);
   await app.button('Save to chapter…').click();
   await app.check('save-to-chapter');
   await app.button('More actions').click();

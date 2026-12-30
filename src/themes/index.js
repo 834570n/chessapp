@@ -3,6 +3,7 @@
 // and the computer can look different; index.html applies it before the first paint.
 import cburnett from 'chessground/assets/chessground.cburnett.css?raw';
 import { pixelPiece } from './pixelPieces.js';
+import { h } from '../ui.js';
 import './blocks.css';
 import './cafe.css';
 import './neon.css';
@@ -69,6 +70,9 @@ export function pieceImage(id, role, side) {
   const { pieces } = byId(id);
   return `url("data:image/svg+xml;base64,${btoa(pieces ? drawPiece(pieces, role, side) : drawings.get(`${role} ${side}`))}")`;
 }
+
+// A button that shows a piece as the current theme draws it, on a light square of its board.
+export const pieceButton = (role, side, props) => h('button', { ...props, class: `piece-btn ${props.class || ''}`, style: { backgroundImage: pieceImage(currentTheme(), role, side) } });
 
 export function applyTheme(id = currentTheme()) {
   const theme = byId(id);

@@ -5,7 +5,7 @@
   --bg: #0d0618; --panel: #1b0f2e; --panel2: #2a1945; --line: #38235a; --text: #fff4e4; --muted: #b9a5d6;
   --accent: #ff7a2e; --on-accent: #1a0626; --accent2: #ffa04d; --ok: #ffc53a; --bad: #ff6f91; --warn: #ffc53a; --blue: #c79bff;
   --tint: #4a1a5e; --note: #26133f; --note-line: #26133f; --radius: 20px; --graph-b: #1a0b30; --graph-w: #c9aef0;
-  --sq-l: #d9c4f5; --sq-d: #8159bd; --sq-last: linear-gradient(135deg, #ff5a26e0, #ffc53ae0); --sq-sel: rgba(240, 33, 143, .6); --sq-text: #1a0626;
+  --sq-l: #d9c4f5; --sq-d: #8159bd; --sq-last: rgba(255, 158, 56, .9); --sq-sel: rgba(240, 33, 143, .6); --sq-text: #1a0626;
   --f-body: On; --f-head: Wide; 
   --ar: #00a878; --tab-on: #2a1945; --tab-ink: #ffc53a; --line2: #ffa04d; --soft: #ddcdf0; --hero: radial-gradient(90% 75% at 88% 4%, #ffd45c, #ff7a2ef0 28%, #f0218fc0 55%, #0000 82%), radial-gradient(90% 100% at 0 100%, #6a22e8, #0000 75%), #3a0f6b; --hero-text: #fff4e4; --hero-btn: #fff4e4; --focus: var(--panel); --strip: #0d0618; --ar-b: #1c3fb0; --ar-r: #b3123a; --ar-y: #ffb300;
   color-scheme: dark;

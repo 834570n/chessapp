@@ -2,6 +2,7 @@
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { h, clear, toast } from './ui.js';
+import { pieceButton } from './themes/index.js';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 
@@ -54,7 +55,6 @@ export function buildFen(placement, turn, castling) {
 
 const ROLES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
 const HAND = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
-const ICON = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
 // Opens the editor in `container`. onDone(fen) when the player confirms; onCancel() otherwise.
 export function openPositionEditor(container, { fen = `${START} w KQkq - 0 1`, onDone, onCancel }) {
@@ -65,13 +65,18 @@ export function openPositionEditor(container, { fen = `${START} w KQkq - 0 1`, o
   const host = h('div', { class: 'cg-board-host' });
   const fenOut = h('input', { class: 'input small-input', readonly: true });
   const toolBtns = new Map();
-  const toolBtn = (id, label, title, cls = '') => {
-    const b = h('button', { class: `tool-btn ${cls}`, title, onclick: () => { tool = id; for (const [k, x] of toolBtns) x.classList.toggle('on', k === id); } }, label);
+  const addTool = (id, make) => {
+    const b = make(() => { tool = id; for (const [k, x] of toolBtns) x.classList.toggle('on', k === id); });
     toolBtns.set(id, b);
     return b;
   };
+  const toolBtn = (id, label, title, cls = '') => addTool(id, (onclick) => h('button', { class: `tool-btn ${cls}`, title, 'aria-label': title, onclick }, label));
   const palette = (color) => h('div', { class: 'tool-row' }, ...'kqrbnp'.split('').map((p) =>
-    toolBtn(`${color}${p}`, ICON[p], `${color === 'w' ? 'White' : 'Black'} ${ROLES[p]}`, color === 'w' ? 'white' : 'black')));
+{
+    const side = color === 'w' ? 'white' : 'black';
+    const title = `${color === 'w' ? 'White' : 'Black'} ${ROLES[p]}`;
+    return addTool(`${color}${p}`, (onclick) => pieceButton(ROLES[p], side, { class: 'tool-btn', title, 'aria-label': title, onclick }));
+  }));
   const turnSel = h('select', { class: 'select' }, h('option', { value: 'w' }, 'White to move'), h('option', { value: 'b' }, 'Black to move'));
   turnSel.value = turn;
   turnSel.addEventListener('change', () => { turn = turnSel.value; refresh(); });
