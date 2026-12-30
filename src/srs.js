@@ -215,7 +215,7 @@ export function chapterProgress(cards, chapters, now = Date.now()) {
   });
 }
 
-const RECOVERED = 3; // right answers in a row, each when it was due
+export const RECOVERED = 3; // right answers in a row, each when it was due
 
 // Positions missed and not yet recovered, most missed first, then most recently missed.
 export function troubleSpots(cards, limit = 20) {

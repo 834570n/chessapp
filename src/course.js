@@ -8,7 +8,7 @@ import { Chess } from 'chess.js';
 import { allChapters, allSrs, getChapter, getSetting, putChapter } from './db.js';
 import { START_FEN, mergeLine, parseGame, toPgn, treeFromMoves } from './pgn.js';
 import { chapterKind } from './repertoire.js';
-import { cardMoves, dayKey, syncSrsFromChapters } from './srs.js';
+import { RECOVERED, cardMoves, dayKey, syncSrsFromChapters } from './srs.js';
 import { positionId, unpackShapes } from './lineFormat.js';
 import { PATH, loadPath, pathReviews } from './path.js';
 import { GUIDES } from './guides.js';
@@ -147,6 +147,17 @@ export function reviewLines(due, lines, limit = Infinity) {
     count += best.hits.length;
   }
   return out;
+}
+
+// Pure. The lines you have learned, in the order they need practice: [{line, last, solid}]. A line is `solid` once
+// you were right on each of its moves three times in a row, when it was due; `last` is when you last played the
+// move of it that has waited longest. Those not played today come first, and among them the ones you know least.
+export function learnedLines(lines, now = Date.now()) {
+  const today = dayKey(now);
+  return [...lines.values()].flat().filter(isLearned).map((line) => {
+    const least = Math.min(...line.own.map((o) => o.card.reps || 0));
+    return { line, last: Math.min(...line.own.map((o) => o.card.lastReview || 0)), least: Math.min(least, RECOVERED), solid: least >= RECOVERED };
+  }).sort((a, b) => (dayKey(a.last) === today) - (dayKey(b.last) === today) || a.least - b.least || a.last - b.last);
 }
 
 // The steps of a line, ready for the board: [{san, number, uci, fen, mark, mine, text, shapes, cp}], where

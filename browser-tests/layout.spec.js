@@ -211,6 +211,60 @@ for (const look of ['blocks', 'poster', 'neon', 'cafe']) test(`a session of revi
   await app.check('session-done');
 });
 
+test('more is due than one session holds, and lines are practised before they are due', async ({ app }) => {
+  test.setTimeout(240000);
+  const { page, button } = app;
+  await app.open();
+  await app.knowOpening('scandinavian');
+  await app.cards('due');
+  const playThrough = async (end) => {
+    for (;;) {
+      await expect(page.locator('.line-ask').getByText('What do you play?').or(end).or(button('Next line')).first()).toBeVisible();
+      if (await end.isVisible()) return;
+      if (await button('Next line').isVisible()) { await button('Next line').click(); await expect(button('Next line')).toHaveCount(0); continue; } // a second tap must not skip a line
+      await expect(button('Hint')).toBeEnabled();
+      await app.move(await app.knownMove('scandinavian'));
+      // Where two moves are right, the line may go on with the other one.
+      await expect(page.locator('.line-ask .ok').or(page.locator('.line-ask', { hasText: 'is good too' })).first()).toBeVisible();
+      if (await page.locator('.line-ask .ok').count() === 0) throw new Error(await page.locator('.line-ask').textContent());
+      await expect(page.locator('.line-ask .ok')).toHaveCount(0);
+    }
+  };
+  const dueNow = async () => Number(/\d+/.exec(await page.locator('.btn.big').textContent())[0]);
+  await app.tab('drill');
+  const before = await dueNow();
+  expect(before).toBeGreaterThan(18);
+  await app.check('drill-much-due');
+  await button(/^Review \d+ moves/, false).click();
+  await playThrough(button('Finish'));
+  await button('Finish').click();
+  await expect(page.locator('.finish-rest')).toContainText(/^\d+ moves still due, in \d+ more lines?\.$/);
+  await app.check('still-due');
+  const left = Number(/\d+/.exec(await page.locator('.finish-rest').textContent())[0]);
+  expect(before - left).toBeGreaterThanOrEqual(18); // every line of the session was asked
+  await button('Keep reviewing').click();
+  await app.asked(/What do you play\?$/);
+  await app.tab('drill');
+  expect(await dueNow()).toBe(left);
+  await app.row('Practise your lines').click();
+  await expect(app.row('Against the Scandinavian')).toBeVisible();
+  await app.check('practise-lines');
+  await app.row('Against the Scandinavian').click();
+  await app.asked(/What do you play\?$/);
+  await expect(page.locator('.play-title')).toHaveText('Review 1 of 5');
+  await app.check('practise-question');
+  // With nothing due, Review itself goes on with the lines that are not solid yet.
+  await app.knowOpening('scandinavian');
+  await app.tab('drill');
+  await expect(button('Learn a new line')).toBeVisible();
+  await app.check('drill-nothing-due');
+  await button(/^Review \d+ lines/, false).click();
+  await expect(page.locator('.play-title')).toHaveText('Review 1 of 5');
+  await app.tab('today');
+  await page.locator('[data-step=reviews]').click();
+  await expect(page.locator('.play-title')).toHaveText('Review 1 of 5');
+});
+
 test('the exam of an opening, its badge and the milestones', async ({ app }) => {
   test.setTimeout(150000);
   const { page, button } = app;

@@ -73,11 +73,11 @@ export function todayView(root, params, navigate) {
     const days = activeDays(reviewLog, log);
     const streak = streakDays(days);
     const solved = did.puzzles || 0;
-    const today = () => navigate('drill', { today: true, back: 'today', onward: true });
+    const today = (more = {}) => navigate('drill', { today: true, back: 'today', onward: true, ...more });
     // short: the label in the row of steps; name and text: the headline when it is the next step.
     const parts = {
       reviews: {
-        short: 'Reviews', name: 'Review your openings', go: today,
+        short: 'Reviews', name: 'Review your openings', go: () => today({ reviews: true }),
         text: `${count(due, 'move')} to play from memory${held ? '. New lines wait until fewer are due' : ''}.`,
         done: reviewed ? `${count(reviewed, 'move')} played from memory` : 'nothing is due today',
       },
