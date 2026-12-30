@@ -151,7 +151,7 @@ export function settingsView(root) {
         field(`Club level: player ratings (now ${levelText(ex.ratings)})`, toggles('explorerRatings', RATING_BANDS, ex.ratings, bandLabel)),
         field('Club level: time controls', toggles('explorerSpeeds', ['bullet', 'blitz', 'rapid', 'classical', 'correspondence'], ex.speeds))),
       h('div', { class: 'card' }, h('h2', {}, 'Drill'),
-        field('Daily goal (reviews)', num('dailyGoal', s.goal, 1, 500), 'Shown on the Drill tab with your streak: days in a row with at least one review.')),
+        field('Daily goal (reviews)', num('dailyGoal', s.goal, 1, 500), 'Shown on the Drill tab with your streak: the days you trained, where one day off a week does no harm.')),
       h('div', { class: 'card' }, h('h2', {}, 'Your games'),
         field('Chess.com username', user),
         field('Lichess username', liUser, 'Optional. My Games syncs both; games appear together everywhere.'),

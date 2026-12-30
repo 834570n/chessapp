@@ -139,6 +139,22 @@ for (const id of THEME_IDS) {
     await expect(page.locator('.big-score')).toBeVisible();
     await look('challenge-over');
 
+    await app.knowOpening('italian');
+    await app.put('settings', [['bests', { run: 27 }], ['exams', { kid: { passes: [1, 2] }, french: { passes: [1, 2, 3] } }]]);
+    await app.tab('today');
+    await app.row('Progress').click();
+    await expect(page.locator('.milestone .run').first()).toBeVisible();
+    await look('progress');
+    await button('Take the exam').click();
+    await look('exam-intro');
+    await button('Start exam').click();
+    await expect(page.locator('.line-ask')).toHaveText('Your move');
+    await app.move('h2h3');
+    await expect(page.locator('.line-ask .bad')).toBeVisible();
+    await look('exam-miss');
+    await button('Stop').click();
+    await look('exam-over');
+
     await app.tab('study');
     await expect(page.locator('.map-row').first()).toBeVisible();
     await look('map');

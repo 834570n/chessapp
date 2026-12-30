@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { putChapter, allSrs } from '../src/db.js';
 import {
   drillPositions, syncSrsFromChapters, nextInLine, chapterProgress, troubleSpots,
-  logReview, streakDays, noteMistake,
+  logReview, streakDays, dayKey, noteMistake,
 } from '../src/srs.js';
 
 const chapter = (id, pgn, orientation = 'white') => ({ id, set: orientation, name: id, kind: 'repertoire', orientation, pgn, order: 0 });
@@ -101,6 +101,15 @@ describe('review log and streak', () => {
   it('keeps yesterday’s streak alive until today is over', () => {
     const log = { '2026-11-29': 3, '2026-11-30': 1 };
     expect(streakDays(log, day(1))).toBe(2);
+  });
+
+  it('forgives one day off in seven, without counting it', () => {
+    const days = (list) => Object.fromEntries(list.map((d) => [dayKey(day(d)), 1]));
+    expect(streakDays(days([10, 11, 13, 14]), day(14))).toBe(4);
+    expect(streakDays(days([10, 11, 13]), day(14))).toBe(3); // today is not over
+    expect(streakDays(days([8, 9, 11, 13, 14]), day(14))).toBe(3); // two days off within a week
+    expect(streakDays(days([3, 4, 6, 7, 8, 9, 10, 11, 13, 14]), day(14))).toBe(10);
+    expect(streakDays(days([10, 11, 14]), day(14))).toBe(1); // two days in a row
   });
 
   it('is zero after a missed day', () => {
