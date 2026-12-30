@@ -21,6 +21,8 @@ import { firstTimeToday, nextStep } from '../nextStep.js';
 import { celebrate, sound, weekStrip } from '../feel.js';
 import { STEP_SIGNS } from '../art/index.js';
 import { alsoRow } from './alsoRow.js';
+import { examStatus, loadExams } from '../exams.js';
+import { progressLine } from './progress.js';
 import '../puzzles.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -92,7 +94,7 @@ export function todayView(root, params, navigate) {
     const another = !held && planLine(lines, state);
     const next = left[0];
     const minutes = parseInt(size.name, 10) + (data.vision ? 4 : 0);
-    const kicker = [streak > 1 ? `${streak} days in a row` : '', !left.length ? '' : started ? `${steps.length - left.length} of ${steps.length} done` : `Today, about ${minutes} minutes`];
+    const kicker = [streak > 1 ? `${streak}-day streak` : '', !left.length ? '' : started ? `${steps.length - left.length} of ${steps.length} done` : `Today, about ${minutes} minutes`];
     return h('div', { class: `card today-card ${left.length ? '' : 'complete'}` },
       h('div', { class: 'today-top' }, h('div', { class: 'today-say' },
         h('p', { class: 'streak' }, kicker.filter(Boolean).join(' · ') || 'Today'),
@@ -295,6 +297,7 @@ export function todayView(root, params, navigate) {
     const [reviewLog, lessonsDone, unfinished, puzzleState, games] = [await getSetting('reviewLog', {}), await getSetting('lessonsDone', {}), await getSetting('practiceGame', null), await loadPuzzleState(), await allGames()];
     const mistakes = readyMistakes(await loadMistakes()).length;
     const ongoing = await loadOngoing();
+    const progress = await progressLine();
     const waiting = waitingCheckpoints({ reviewLog, log: data.log, games, puzzleState }, await getSetting('checkpointsSeen', {}));
     if (destroyed) return;
     const day = dayCard(data, { reviewLog, lessonsDone, puzzleState, vision: await loadVision() });
@@ -304,6 +307,7 @@ export function todayView(root, params, navigate) {
       ...checkpointRows(waiting),
       gamesRow(gameStep({ games, mistakes, size: data.size, log: data.log }), mistakes, unfinished),
       ongoingRow(ongoing),
+      alsoRow('award', 'Progress', progress.text, { value: progress.value, go: () => navigate('progress'), cls: 'also-progress' }),
       planRow(data.lines))));
     home = true;
   }
@@ -313,6 +317,7 @@ export function todayView(root, params, navigate) {
     home = false;
     await syncSrsFromChapters();
     const { units, state, lines } = await loadLines();
+    const exam = examStatus(lines.get(id), (await loadExams())[id]);
     if (destroyed) return;
     const u = unitById(id);
     const entry = units.get(id);
@@ -339,6 +344,7 @@ export function todayView(root, params, navigate) {
       h('div', { class: 'section-head' }, h('h2', {}, sideDot(u), ` ${u.name}`), h('div', { class: 'muted' }, `${u.when}.`),
         h('div', { class: 'btnrow' },
           next || due ? h('button', { class: 'btn accent', onclick: go }, s?.paused ? 'Resume and practise' : !s ? 'Start learning' : due ? 'Practise now' : 'Learn the next line') : '',
+          exam.kind === 'ready' ? h('button', { class: 'btn', onclick: () => navigate('exam', { unit: id, back: 'today', backTo: { opening: id } }) }, 'Take the exam') : '',
           u.guide ? h('button', { class: 'btn', onclick: () => navigate('study', { guide: u.guide, back: 'today' }) }, 'Read the guide') : '',
           entry.chapterIds.length ? h('button', { class: 'btn', onclick: () => navigate('play', { opening: id }) }, 'Play it') : '',
           h('button', { class: 'btn', onclick: () => navigate('puzzles', { unit: id, back: 'today', backTo: { opening: id } }) }, 'Puzzles'),

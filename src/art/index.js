@@ -6,6 +6,8 @@ export const STEP_SIGNS = {
   report: sign('<path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/>'),
   month: sign('<rect x="3.500" y="5" width="17" height="15.500" rx="2.200"/><path d="M8 2.800V6.500M16 2.800V6.500M3.500 9.800h17M9.200 9.800v10.700M14.800 9.800v10.700M3.500 15.200h17"/>'),
   trouble: sign('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2.500v3.500M12 18v3.500M2.500 12H6M18 12h3.500"/>'),
+  award: sign('<circle cx="12" cy="9.200" r="5.700"/><path d="M8.300 13.800L7 21l5-2.800L17 21l-1.300-7.200"/>'),
+  race: sign('<circle cx="12" cy="13.500" r="7"/><path d="M12 13.500V9.800M9.800 3h4.400M12 3v3.500"/>'),
   mail: sign('<rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>'),
   plan: sign('<path d="M5 20V4M5 5h12l-2.500 4L17 13H5"/>'),
   reviews: sign('<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>'),

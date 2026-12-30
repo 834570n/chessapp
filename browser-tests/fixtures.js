@@ -49,6 +49,19 @@ const linePositions = (name) => {
   const game = new Chess();
   return COURSE.lines.find((l) => l.name === name).moves.split(' ').flatMap((san) => { const mine = game.turn() === 'w'; const key = fenKey(game.fen()); game.move(san.replace(/\?+$/, '')); return mine ? key : []; });
 };
+// Every position of yours in an opening's lines, by where the pieces stand: the moves that are right there.
+const placement = (fen) => { const at = []; fen.split(' ')[0].split('/').forEach((row, r) => { let x = 0; for (const c of row) { if (/\d/.test(c)) x += Number(c); else at.push(`${'abcdefgh'[x++]}${8 - r}${c}`); } }); return at.sort().join(' '); };
+const openingMoves = (unit) => {
+  const keys = new Set(); const answers = new Map();
+  for (const l of COURSE.lines.filter((x) => x.unit === unit)) {
+    const game = new Chess();
+    for (const san of l.moves.split(' ')) {
+      const mine = game.turn() === 'w'; const fen = game.fen(); const m = game.move(san.replace(/\?+$/, ''));
+      if (mine) { keys.add(fenKey(fen)); answers.set(placement(fen), m.from + m.to); }
+    }
+  }
+  return { keys: [...keys], answers };
+};
 // The line a new player learns first, by the order of the plan.
 export const FIRST_LINE = stageLines(new Map([['italian', COURSE.lines.filter((l) => l.unit === 'italian').map((l) => ({ ...l, own: [{}] }))]]))[0].lines[0].name;
 
@@ -92,7 +105,7 @@ export const test = base.extend({
       // Checks the screen as it is, and scrolled to its end. On a desktop only the spacing.
       check: async (name, { end = true } = {}) => {
         await page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
-        const shot = async (part) => { if (process.env.LAYOUT_SHOTS) await page.screenshot({ path: `${process.env.LAYOUT_SHOTS}/${info.project.metadata.phone}-${info.title.replace(/\W+/g, '-').slice(0, 24)}-${String(++n).padStart(2, '0')}-${name.replace(/\W+/g, '-')}${part}.png` }); };
+        const shot = async (part) => { if (process.env.LAYOUT_SHOTS) await page.screenshot({ fullPage: !!process.env.LAYOUT_FULL, path: `${process.env.LAYOUT_SHOTS}/${info.project.metadata.phone}-${info.title.replace(/\W+/g, '-').slice(0, 24)}-${String(++n).padStart(2, '0')}-${name.replace(/\W+/g, '-')}${part}.png` }); };
         await page.evaluate(() => window.scrollTo(0, 0));
         const even = await page.evaluate(spacing);
         if (phone.mobile === false) { await shot(''); expect.soft(even, name).toEqual([]); return; }
@@ -142,6 +155,9 @@ export const test = base.extend({
       }), [change, n, keys]),
       // `name` is a line you play as White.
       learned: (name) => app.cards('learned', 0, linePositions(name)),
+      // All of an opening you play as White, and a move of it for the position on the board.
+      knowOpening: (unit) => app.cards('learned', 0, openingMoves(unit).keys),
+      knownMove: async (unit) => openingMoves(unit).answers.get((await page.evaluate(() => [...document.querySelectorAll('cg-board piece:not(.ghost):not(.fading)')].map((p) => { const [c, r] = p.cgPiece.split(' '); const l = r === 'knight' ? 'n' : r[0]; return p.cgKey + (c === 'white' ? l.toUpperCase() : l); }))).sort().join(' ')),
       missed: (count) => app.cards('missed', count),
       // Waits until the lesson asks for the next move of yours.
       asked: async (text = /^(Play|Take|Castle|What|You know|Your repertoire)/) => {
