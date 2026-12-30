@@ -81,15 +81,38 @@ export async function deleteChapter(id) {
   await d.put('settings', { ...t, [id]: Date.now() }, 'tombstones');
 }
 
-export async function allSrs() { return (await db()).getAll('srs'); }
+// Every drill card. Opening a page asks for them many times over, and reading a few thousand from the
+// database takes a tenth of a second each time, so one answer serves for a moment, until a card is
+// written, here or in another tab (tabs tell each other).
+const CARDS_KEPT = 2000; // ms
+let cards = null; // { at, list }
+const tabs = typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('off-book-cards') : null;
+if (tabs) tabs.onmessage = () => { cards = null; };
+export async function allSrs() {
+  if (!cards || Date.now() - cards.at > CARDS_KEPT || Date.now() < cards.at) cards = { at: Date.now(), list: db().then((d) => d.getAll('srs')) };
+  const mine = cards;
+  try {
+    return (await mine.list).map((c) => ({ ...c }));
+  } catch (e) {
+    if (cards === mine) cards = null;
+    throw e;
+  }
+}
+// Runs a write to the cards; what was read before or during it is not used again.
+async function writingCards(write) {
+  cards = null;
+  try { return await write(); } finally { cards = null; tabs?.postMessage('written'); }
+}
 export async function getSrs(key) { return (await db()).get('srs', key); }
-export async function putSrs(rec) { writes++; return (await db()).put('srs', rec); }
+export async function putSrs(rec) { writes++; return writingCards(async () => (await db()).put('srs', rec)); }
 // Many cards in one transaction: one each makes the first start several times slower.
 export async function writeSrs(records, deletedKeys = []) {
   if (!records.length && !deletedKeys.length) return;
   writes++;
-  const tx = (await db()).transaction('srs', 'readwrite');
-  await Promise.all([...records.map((r) => tx.store.put(r)), ...deletedKeys.map((k) => tx.store.delete(k)), tx.done]);
+  await writingCards(async () => {
+    const tx = (await db()).transaction('srs', 'readwrite');
+    await Promise.all([...records.map((r) => tx.store.put(r)), ...deletedKeys.map((k) => tx.store.delete(k)), tx.done]);
+  });
 }
 
 export async function allGames() {
@@ -118,19 +141,21 @@ export async function exportBackup() {
 export async function applySynced(data, settingKeys, { ifWrites = null } = {}) {
   const d = await db();
   if (ifWrites !== null && ifWrites !== writes) return false;
-  const tx = d.transaction(['chapters', 'srs', 'games', 'settings'], 'readwrite');
-  for (const s of ['chapters', 'srs', 'games']) {
-    await tx.objectStore(s).clear();
-    for (const rec of data[s] || []) await tx.objectStore(s).put(rec);
-  }
-  for (const k of settingKeys) if (data.settings && k in data.settings) await tx.objectStore('settings').put(data.settings[k], k);
-  await tx.objectStore('settings').delete('cardsFor'); // these cards may come from another version
-  await tx.done;
+  await writingCards(async () => {
+    const tx = d.transaction(['chapters', 'srs', 'games', 'settings'], 'readwrite');
+    for (const s of ['chapters', 'srs', 'games']) {
+      await tx.objectStore(s).clear();
+      for (const rec of data[s] || []) await tx.objectStore(s).put(rec);
+    }
+    for (const k of settingKeys) if (data.settings && k in data.settings) await tx.objectStore('settings').put(data.settings[k], k);
+    await tx.objectStore('settings').delete('cardsFor'); // these cards may come from another version
+    await tx.done;
+  });
   return true;
 }
 
 export async function wipeAll() {
   writes++;
   const d = await db();
-  for (const s of ['chapters', 'srs', 'games', 'settings', 'explorer']) await d.clear(s);
+  await writingCards(async () => { for (const s of ['chapters', 'srs', 'games', 'settings', 'explorer']) await d.clear(s); });
 }

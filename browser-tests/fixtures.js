@@ -137,7 +137,7 @@ export const test = base.extend({
         await (phone.mobile === false ? page.mouse.click(...at) : page.touchscreen.tap(...at));
       },
       // Changes the drill cards: all that were learned are due now, the first `n` were missed often,
-      // or those of the positions `keys` are learned.
+      // or those of the positions `keys` are learned. Tells the app, as another tab would.
       cards: (change, n = 0, keys = []) => page.evaluate(([kind, count, known]) => new Promise((resolve, reject) => {
         const req = indexedDB.open('chess-study');
         req.onsuccess = () => {
@@ -149,7 +149,7 @@ export const test = base.extend({
             else if (kind === 'learned') for (const c of cards.filter((x) => x.color === 'white' && known.includes(x.key))) store.put({ ...c, seen: true, reps: 1, interval: 3, due: Date.now() + 2e8 });
             else for (const c of cards.sort((a, b) => a.ply - b.ply).filter((x) => x.color === 'white').slice(0, count)) store.put({ ...c, seen: true, lapses: 4, reps: 1, interval: 1, due: Date.now() + 864e5, mistakes: [{ san: 'h3', at: Date.now() }] });
           };
-          tx.oncomplete = () => { req.result.close(); resolve(); };
+          tx.oncomplete = () => { req.result.close(); const tabs = new BroadcastChannel('off-book-cards'); tabs.postMessage('written'); tabs.close(); setTimeout(resolve); };
           tx.onerror = () => reject(tx.error);
         };
       }), [change, n, keys]),
