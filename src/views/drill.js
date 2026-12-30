@@ -66,7 +66,7 @@ export function drillView(root, params, navigate) {
     const left = started.filter((l) => !isLearned(l)).length;
     root.append(
       h('div', { class: 'card drill-top' },
-        h('p', { class: 'streak' }, [streak > 1 ? `${streak} days in a row` : '', `${today} of ${goal} reviews today`].filter(Boolean).join(' · ')),
+        h('p', { class: 'streak' }, [streak > 1 ? `${streak}-day streak` : '', `${today} of ${goal} reviews today`].filter(Boolean).join(' · ')),
         h('h2', {}, due.length ? 'Time to review' : 'Nothing is due'),
         h('div', { class: 'progress' }, h('div', { style: { width: `${Math.min(100, (100 * today) / goal)}%` } })),
         h('div', { class: 'btnrow' },
@@ -78,6 +78,7 @@ export function drillView(root, params, navigate) {
           h('b', {}, m.name), h('small', {}, m.about), bests[m.id] ? h('span', { class: 'best' }, h('b', {}, String(bests[m.id])), 'best') : '')))),
       h('div', { class: 'card also-card' },
         trouble.length ? alsoRow('trouble', 'Trouble spots', 'The positions you miss most', { value: String(trouble.length), go: () => runSession(trouble, 'Trouble spots') }) : '',
+        alsoRow('award', 'Opening exams', 'Prove a whole opening from memory', { go: () => navigate('progress', { back: 'drill' }) }),
         alsoRow('puzzles', 'Puzzles', 'Winning moves at your level', { go: () => navigate('puzzles') }),
         alsoRow('vision', 'Visualization', 'See the board without looking', { go: () => navigate('vision') }),
         alsoRow('games', 'Practice game', 'Your opening against the app', { go: () => navigate('play', { back: 'drill' }) }),

@@ -192,6 +192,16 @@ Boards where the app moves too (lessons, drills, puzzles, challenges, practice g
 
 Each finished step of the day offers the next one (`src/nextStep.js`), so a session runs from reviews to puzzles without going back to Today. The Drill page has two challenges on lines you know (`src/challenge.js`): **Perfect run** ends at the first mistake, **Beat the clock** gives a minute that grows with every finished line. Mistakes there come back sooner in reviews; the best scores are synced.
 
+## Exams, badges and milestones
+
+Rewards here are for what you can do from memory, never for time spent: there are no points. The Progress page (from Today or Drill; `src/views/progress.js`) shows them.
+
+- **Opening exams** (`src/exams.js`, `src/views/exam.js`). Each opening has a badge with three levels: *Passed* (3 lines), *Held* (5 lines, a week later) and *Mastered* (8 lines, a month after that), or all the lines of an opening with fewer. An exam asks each position once, without hints, arrows or line names. One miss in ten moves is allowed, and there is one try a day. Missed moves come back in your reviews. A level is never taken away.
+- **Milestones** (`src/milestones.js`): moves that stick, Perfect run, Beat the clock, theory in real games, clean games, puzzle rating, and the way to blindfold. They are worked out from what the app already saves, so earlier work counts.
+- **Streak**: one day off in seven does not end it.
+
+Why: rewards promised for taking part lower people's own interest, while informative feedback raises it ([Deci, Koestner and Ryan 2001](https://www.selfdeterminationtheory.org/SDT/documents/2001_DeciKoestnerRyan.pdf)); badges for skill did better than badges for participation in a small study ([Abramovich, Schunn and Higashi 2013](https://www.lrdc.pitt.edu/Schunn/papers/Abramovich-Schunn-Higashi.pdf)); recall in three spaced sessions gave 68% retention after a week, against 26% for three recalls in one ([Rawson and Dunlosky 2022](https://journals.sagepub.com/doi/full/10.1177/09637214221100484)); and broken streaks put people off, less so when they can be repaired ([study](https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions)). The numbers of lines, days and misses are our own choice.
+
 ## Themes
 
 Settings (top right) > **Theme** has eleven looks: Block party (the default), Corner café, Light trail, Handheld, Punk poster, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.

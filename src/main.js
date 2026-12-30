@@ -13,6 +13,8 @@ import { todayView } from './views/today.js';
 import { studyView } from './views/study.js';
 import { practiceView } from './views/practice.js';
 import { challengeView } from './views/challenge.js';
+import { examView } from './views/exam.js';
+import { progressView } from './views/progress.js';
 import { mistakesView } from './views/mistakes.js';
 import { puzzlesView } from './views/puzzles.js';
 import { visionView } from './views/vision.js';
@@ -41,6 +43,8 @@ const TABS = [
   { id: 'puzzles', view: puzzlesView, hidden: true, under: 'drill' },
   { id: 'challenge', view: challengeView, hidden: true, under: 'drill' },
   { id: 'vision', view: visionView, hidden: true, under: 'drill' },
+  { id: 'progress', view: progressView, hidden: true, under: 'today' },
+  { id: 'exam', view: examView, hidden: true, under: 'today' },
   { id: 'mistakes', view: mistakesView, hidden: true, under: 'games' },
 ];
 

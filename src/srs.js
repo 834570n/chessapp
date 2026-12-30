@@ -241,11 +241,20 @@ export function logReview(log, now = Date.now()) {
 
 export function reviewsToday(log, now = Date.now()) { return log[dayKey(now)] || 0; }
 
-// Days in a row with at least one review, ending today (or yesterday, until today is over).
+// How many days your streak has, ending today (or yesterday, until today is over). One day off in seven
+// does not end it, and is not counted: a streak that breaks at the first missed day puts people off.
 export function streakDays(log, now = Date.now()) {
   const d = new Date(now);
-  if (!log[dayKey(d.getTime())]) d.setDate(d.getDate() - 1);
+  const on = () => !!log[dayKey(d.getTime())];
+  const back = () => d.setDate(d.getDate() - 1);
+  if (!on()) back();
   let n = 0;
-  while (log[dayKey(d.getTime())]) { n++; d.setDate(d.getDate() - 1); }
-  return n;
+  let sinceRest = 7; // days between this one and the last day off
+  for (;;) {
+    if (on()) { n++; sinceRest++; back(); continue; }
+    if (sinceRest < 6) return n;
+    back();
+    if (!on()) return n;
+    sinceRest = 0;
+  }
 }

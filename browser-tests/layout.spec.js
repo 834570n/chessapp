@@ -211,6 +211,66 @@ for (const look of ['blocks', 'poster', 'neon', 'cafe']) test(`a session of revi
   await app.check('session-done');
 });
 
+test('the exam of an opening, its badge and the milestones', async ({ app }) => {
+  test.setTimeout(150000);
+  const { page, button } = app;
+  const answer = async (move) => {
+    await expect(page.locator('.line-ask')).toHaveText('Your move');
+    await app.move(move || await app.knownMove('italian'));
+    await expect(page.locator('.line-ask')).toHaveText(/^[✓✗]/);
+  };
+  await app.open();
+  await app.row('Progress').click();
+  await expect(page.getByRole('heading', { name: 'Your first exam' })).toBeVisible();
+  await expect(page.locator('.opening-badge')).toHaveCount(14);
+  await app.check('progress-empty');
+  await app.knowOpening('italian');
+  await app.put('settings', [['bests', { run: 27, race: 31 }]]);
+  await button('‹ Today').click();
+  await expect(app.row('Progress')).toContainText('4 new milestones'); // two marks of each
+  await app.check('today-milestones');
+  await app.row('Progress').click();
+  await expect(page.locator('.milestone .run')).toHaveCount(2);
+  await app.check('progress-new');
+  await page.locator('[data-unit=italian]').click();
+  await expect(button('Start exam')).toBeVisible();
+  await app.check('exam-intro');
+  await button('Start exam').click();
+  await answer('h2h3');
+  await app.check('exam-miss');
+  const total = Number(/of (\d+)/.exec(await page.locator('.exam-tally').textContent())[1]);
+  for (let i = 1; i < total; i++) { await answer(); if (i === 4) await app.check('exam-going'); }
+  await expect(page.getByRole('heading', { name: 'Italian Game: Passed' })).toBeVisible();
+  await app.check('exam-passed');
+  await button('See the miss').click();
+  await app.check('exam-look');
+  await button('Done').click();
+  await expect(page.getByRole('heading', { name: 'Next exam in 7 days' })).toBeVisible();
+  await expect(page.locator('[data-unit=italian] .pips .on')).toHaveCount(1);
+  await expect(page.locator('.milestone .run')).toHaveCount(0);
+  await app.check('progress-passed');
+  // A week later, given up after two moves; an opening mastered and one close to its next exam.
+  const ago = (days) => Date.now() - days * 864e5;
+  await app.put('settings', [['exams', { italian: { passes: [ago(8)] }, kid: { passes: [ago(80), ago(60), ago(20)] }, ruy: { passes: [ago(60), ago(20)] } }]]);
+  await app.tab('today');
+  await expect(app.row('Progress')).toContainText('Exam ready: Italian Game');
+  await app.row('Progress').click();
+  await expect(button('Take the exam')).toBeVisible();
+  await app.check('progress-ready');
+  await button('Take the exam').click();
+  await button('Start exam').click();
+  await answer('h2h3');
+  await answer('a2a3');
+  await button('Stop').click();
+  await expect(page.getByRole('heading', { name: 'Stopped early' })).toBeVisible();
+  await app.check('exam-stopped');
+  await button('See the 2 misses').click();
+  await button('Next').click();
+  await app.check('exam-look-2');
+  await button('Done').click();
+  await expect(page.locator('[data-unit=italian]')).toContainText('Exam tomorrow');
+});
+
 test('a perfect run and a race against the clock', async ({ app }) => {
   const { page, button } = app;
   await app.open();
