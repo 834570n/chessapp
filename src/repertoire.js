@@ -1,6 +1,7 @@
 // Seeding bundled PGNs, chapter management, and the FEN index used by the deviation finder.
 import { Chess } from 'chess.js';
 import { parsePgnFile, splitGames, parseHeaders, parseGame, fenKey, walkTree, toPgn, mergeLine, START_FEN } from './pgn.js';
+import { RETIRED } from './retired.js';
 import { allChapters, putChapter, chaptersBySet, getChapter, getSetting, setSetting, deleteChapter } from './db.js';
 
 // Sets: 'white' and 'black' (your repertoire, drilled), 'plans' (ideas, plans and annotated
@@ -25,7 +26,8 @@ export const BUNDLES = [
 // 9: more replies to the Italian: after 4.d3, and early mistakes on moves 3 and 4.
 // 10: more replies to the King's Indian: e3 instead of e4, early d5, and early bishop moves.
 // 11: more replies in every other opening, for both colours, so that common club moves have an answer.
-export const BUNDLE_VERSION = 11;
+// 12: every move of yours checked again with Stockfish and master games; about 30 weak ones replaced.
+export const BUNDLE_VERSION = 12;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';
@@ -96,8 +98,27 @@ export async function seedIfNeeded(force = false, { fetchText = fetchBundleText 
     keep = await retireOldChapters(old, new Map(entries.map((e) => [e.id, e.pgn])), { restore: force });
   }
   for (let i = 0; i < BUNDLES.length; i++) await importPgnText(texts[i], BUNDLES[i].set, { prefix: 'b', skip: keep, updated: seeded ? Date.now() : FIRST_INSTALL });
+  if (seeded && seeded < 12) await dropRetiredMoves();
   await setSetting('bundleVersion', BUNDLE_VERSION);
   return true;
+}
+
+// Learning a line saves the moves your chapters lack in a chapter of its own ("Guide: …", "Lines:
+// …"). Takes the moves the lessons no longer teach out of those, or both answers would stay.
+async function dropRetiredMoves() {
+  const retired = { white: new Set(RETIRED.white), black: new Set(RETIRED.black) };
+  for (const ch of await allChapters()) {
+    if (!/^u-(white|black)-(guide|lines)-/.test(ch.id)) continue;
+    const { headers, root } = parseGame(ch.pgn);
+    let changed = false;
+    walkTree(root, (n) => {
+      if (!n.children.length || n.fen.split(' ')[1] !== ch.orientation[0]) return;
+      const at = textHash(fenKey(n.fen));
+      const left = n.children.filter((c) => !retired[ch.orientation].has(at + c.uci));
+      if (left.length !== n.children.length) { n.children = left; changed = true; }
+    });
+    if (changed) await saveChapterTree(ch, headers, root);
+  }
 }
 
 // Returns the ids of edited chapters to leave as they are. `restore` (Settings > Reload

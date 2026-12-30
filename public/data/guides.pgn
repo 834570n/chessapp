@@ -890,12 +890,14 @@
 [Line "Dubov's gambit: 7...Ng8 and the shy knight"]
 [Group "The trap"]
 [Section "dubov"]
-[Summary "The knight goes home. If Black then grabs on c3, Qb3 hits f7."]
+[Summary "The knight goes home, so hit f7 at once with Qb3."]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 Bb6 7. e5 Ng8 { Black has moved this knight twice and has nothing to show for it. }
-8. O-O { You are far ahead in development, so castle. }
-8... dxc3 $2 { One pawn too many. }
-9. Qb3 { [%key Two on f7] [%cal Gb3f7,Gc4f7] Queen and bishop both attack f7, and the king alone can't hold it. } *
+8. Qb3 { [%key The hit on f7] [%csl Rf7] [%cal Gb3f7,Gc4f7] Queen and bishop both attack f7. Don't castle first: this is the moment. }
+8... Qe7 { Protects f7 and looks at e5. }
+9. O-O { [%cal Gf1e1] Now castle. The rook is ready for the e-file. }
+9... dxc3 $2
+10. Nxc3 { [%key Every piece joins] [%csl Yd5] [%cal Gc3d5,Gd5e7] Take back with a piece. The knight wants d5, where it hits the queen. } *
 
 [Event "Dubov's gambit: 8...Nxf2"]
 [Guide "dubov"]
@@ -1496,33 +1498,16 @@
 
 [Event "King's Indian: set-up and plan"]
 [Guide "kid"]
-[Line "The set-up, and the plan that goes with it"]
+[Line "The set-up, and a home for your knight"]
 [Group "Start here"]
 [Section "kid-classical"]
-[Summary "Six moves to a safe king, then ...e5, then ...f5. Learn this line first."]
+[Summary "Six moves to a safe king, then ...e5, then a knight on c5. Learn this line first."]
 
-1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn. }
-1... Nf6 { [%csl Ye4] [%cal Gf6e4] Develop, and stop White from playing e4 at once. }
-2. c4 { [%csl Yd5] [%cal Bc4d5] White takes more space and gets ready for Nc3 and e4. }
-2... g6 { [%csl Gg7] [%cal Gf8g7] You don't fight for the centre with a pawn yet. First you make a home for the bishop. }
-3. Nc3 { [%cal Bc3e4] Now e4 is coming. That is fine: you let White build. }
-3... Bg7 { [%key The King's Indian bishop] [%cal Gg7d4] The most important piece of this opening. It looks through the centre and guards your king. Think twice before you trade it. }
-4. e4 { [%csl Yc4,Yd4,Ye4] White has a big centre. A big centre also needs a lot of protection, and that is your chance. }
-4... d6 { [%csl Ge5] [%cal Gd6e5] A small move with two jobs: it stops e5, which would chase your knight, and it prepares your own ...e5. }
-5. Nf3 { [%cal Bf3d4,Bf3e5] White develops and guards d4 and e5. }
-5... O-O { [%key The set-up is ready] [%csl Gg8,Gg7,Gf6,Gd6,Gg6] Knight, bishop, castle, with pawns on g6 and d6. You can play these moves against almost anything. Now it is time to hit back. }
-6. Be2 { White prepares to castle too. This is the main line. }
-6... e5 { [%key Hit the centre] [%csl Yd4] [%cal Ge5d4,Bg7d4] The pawn break the whole set-up was made for. White has to decide: trade, push past, or keep the tension. }
-7. O-O { White castles and leaves the choice for later. }
-7... Nc6 { [%key Ask the question again] [%csl Yd4] [%cal Gc6d4,Ge5d4] A third piece looks at d4. Most players now push the pawn, and that gives you a clear plan. }
-8. d5 { [%csl Yd5,Ye5] [%cal Rd5c6] White attacks the knight and closes the centre. From now on both sides play on the wings. }
-8... Ne7 { [%key Which side is yours?] [%csl Yd6,Ye5] [%cal Be5f4,Gf7f5] Look at your pawns on d6 and e5: they point at White's king. That is your side. The knight goes to e7 to help there. }
-9. Ne1 { [%cal Be1d3,Rc4c5] White plans Nd3 and c5, on the other side. }
-9... Nd7 { [%cal Gf7f5,Bd7c5] Step out of the way of the f-pawn, and slow down c5 at the same time. }
-10. Be3 f5 { [%key The attack begins: ...f5] [%cal Gf5e4,Bf5f4] The second break. It hits e4 and starts your attack. In this opening, ...e5 comes first and ...f5 second. }
-11. f3 { [%cal Bf3e4] White holds e4. }
-11... f4 { [%key Close it and storm] [%csl Gf4] [%cal Gf4e3] You gain space and chase the bishop. With the f-pawn past, the g-pawn can follow. }
-12. Bf2 g5 { [%cal Gg5g4,Bh7h5,Be7g6] Next: ...Ng6, ...h5 and ...g4. White races with c5 on the other side. Don't count pawns now. Your target is the king. } *
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 { [%csl Yc5] White closes the centre before you have moved the b8 knight. That leaves a good square for it. } 7... a5 { [%key A home on c5] [%csl Gc5] [%cal Gb8a6,Ga6c5] The a-pawn stops b4, so your knight can sit on c5 without being chased. } 8. O-O Na6 { [%cal Ga6c5,Bc5e4] On its way. From c5 it attacks e4, and later you still play for ...f5. }
+9. Nd2 { [%cal Bd2e4] White protects e4 again, because your knight is about to attack it. }
+9... Nc5 { [%key The knight's home] [%csl Gc5] [%cal Gc5e4] The knight attacks e4, and no pawn can chase it for now. }
+10. b3 { [%cal Ra2a3,Rb3b4] White prepares a3 and b4 to push your knight away. That takes time. }
+10... Bd7 { [%key Ready for the second break] [%cal Bf6e8,Gf7f5] Every piece has a job, and your king still has all its pawns. Next, move the f6 knight and play ...f5. } *
 
 [Event "King's Indian: White trades queens"]
 [Guide "kid"]
@@ -1551,17 +1536,6 @@
 10... Nxd5 { Trade the knight that attacks c7 and f6. }
 11. cxd5 c6 { [%key Break up d5] [%cal Gc6d5] Hit the pawn before White gets settled. The endgame is equal. Develop with ...Nd7 and ...Nb6, and don't be afraid of a game without queens. } *
 
-[Event "King's Indian: 7.d5"]
-[Guide "kid"]
-[Line "White closes the centre early: 7.d5"]
-[Group "Start here"]
-[Section "kid-classical"]
-[Summary "First take c5 for your knight, then play for ...f5 as usual."]
-
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. d5 { [%csl Yc5] White closes the centre before you have moved the b8 knight. That leaves a good square for it. }
-7... a5 { [%key A home on c5] [%csl Gc5] [%cal Gb8a6,Ga6c5] The a-pawn stops b4, so your knight can sit on c5 without being chased. }
-8. O-O Na6 { [%cal Ga6c5,Bc5e4] On its way. From c5 it attacks e4, and later you still play for ...f5. } *
-
 [Event "King's Indian: 6.Bd3"]
 [Guide "kid"]
 [Line "White puts the bishop on d3"]
@@ -1573,6 +1547,36 @@
 6... e5 { [%cal Ge5d4] The same break, and it is even better here: d4 has one defender less. }
 7. d5 a5 { [%csl Gc5] [%cal Gb8a6,Ga6c5] The same idea as always when the centre closes: take c5. }
 8. O-O Na6 { [%key Gain time on d3] [%csl Rd3] [%cal Ga6c5,Gc5d3] When this knight reaches c5, it attacks the bishop and the e4 pawn. White will have to move the bishop again. } *
+
+[Event "King's Indian: set-up and plan"]
+[Guide "kid"]
+[Line "The main line: close the centre, then storm"]
+[Group "Start here"]
+[Section "kid-classical"]
+[Summary "The classic battle. White locks the centre with d5, and only then do your king's pawns run forward."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn. }
+1... Nf6 { [%csl Ye4] [%cal Gf6e4] Develop, and stop White from playing e4 at once. }
+2. c4 { [%csl Yd5] [%cal Bc4d5] White takes more space and gets ready for Nc3 and e4. }
+2... g6 { [%csl Gg7] [%cal Gf8g7] You don't fight for the centre with a pawn yet. First you make a home for the bishop. }
+3. Nc3 { [%cal Bc3e4] Now e4 is coming. That is fine: you let White build. }
+3... Bg7 { [%key The King's Indian bishop] [%cal Gg7d4] The most important piece of this opening. It looks through the centre and guards your king. Think twice before you trade it. }
+4. e4 { [%csl Yc4,Yd4,Ye4] White has a big centre. A big centre also needs a lot of protection, and that is your chance. }
+4... d6 { [%csl Ge5] [%cal Gd6e5] A small move with two jobs: it stops e5, which would chase your knight, and it prepares your own ...e5. }
+5. Nf3 { [%cal Bf3d4,Bf3e5] White develops and guards d4 and e5. }
+5... O-O { [%key The set-up is ready] [%csl Gg8,Gg7,Gf6,Gd6,Gg6] Knight, bishop, castle, with pawns on g6 and d6. You can play these moves against almost anything. Now it is time to hit back. }
+6. Be2 { White prepares to castle too. This is the main line. }
+6... e5 { [%key Hit the centre] [%csl Yd4] [%cal Ge5d4,Bg7d4] The pawn break the whole set-up was made for. White has to decide: trade, push past, or keep the tension. }
+7. O-O { White castles and leaves the choice for later. }
+7... Nc6 { [%key Ask the question again] [%csl Yd4] [%cal Gc6d4,Ge5d4] A third piece looks at d4. Most players now push the pawn, and that gives you a clear plan. }
+8. d5 { [%csl Yd5,Ye5] [%cal Rd5c6] The pawns on d5 and e4 are stuck against yours on d6 and e5. The centre is locked, so White can't reach your king through the middle. }
+8... Ne7 { [%key Which side is yours?] [%csl Yd6,Ye5] [%cal Be5f4,Gf7f5] Look at your pawns on d6 and e5: they point at White's king. That is your side. The knight goes to e7 to help there. }
+9. Ne1 { [%cal Be1d3,Rc4c5] White plans Nd3 and c5, on the other side. }
+9... Nd7 { [%cal Gf7f5,Bd7c5] Step out of the way of the f-pawn, and slow down c5 at the same time. }
+10. Be3 f5 { [%key The attack begins: ...f5] [%cal Gf5e4,Bf5f4] The second break. It hits e4 and starts your attack. Normally you keep the pawns in front of your king at home. Here the centre is locked, so White has no quick way in. }
+11. f3 { [%cal Bf3e4] White holds e4. }
+11... f4 { [%key Close it and storm] [%csl Gf4] [%cal Gf4e3] You gain space and chase the bishop. It also locks the pawns on e4 and f3, so White's pieces still can't reach your king. }
+12. Bf2 g5 { [%cal Gg5g4,Bh7h5,Be7g6] Next: ...Ng6, ...h5 and ...g4, while White races with c5. These pawns are your attack now. In an open centre they would stay at home to guard your king. } *
 
 [Event "King's Indian: 5.h3"]
 [Guide "kid"]
@@ -1594,13 +1598,16 @@
 [Line "White supports e4 with f3"]
 [Group "When White does something else"]
 [Section "kid-samisch"]
-[Summary "White may castle queenside and attack. Hit back in the centre first."]
+[Summary "White builds a wall on e4. Hit d4 from the side with ...c5, not ...e5."]
 
-1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 { [%cal Bf3e4,Bg2g4] The Sämisch. A solid pawn holds e4, but the g1 knight has lost its best square. }
-5... O-O 6. Be3 e5 { [%key The same break again] [%csl Yd4] [%cal Ge5d4] You don't need a new plan. White's development is slow, so open or close the centre now. }
-7. d5 Nh5 { [%cal Gf7f5,Bh5f4] The knight clears the way for the f-pawn and looks at f4. }
-8. Qd2 f5 { [%key ...f5 against f3] [%cal Gf5e4] Your second break. It attacks the pawn that White has just protected. }
-9. O-O-O Nd7 { [%csl Yc1] [%cal Gd7c5] Develop. White's king went to the queenside, so later ...a6 and ...b5 can open lines there. } *
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 { [%cal Bf3e4,Bg2g4] The Sämisch. A solid pawn holds e4, but the g1 knight has lost its best square. } 5... O-O 6. Be3
+6... c5 { [%key The other break: ...c5] [%csl Yd4] [%cal Gc5d4,Bg7d4] Against f3, hit d4 from the side. It is the move masters choose most here, and the engine likes it better than ...e5. }
+7. d5 { White closes the centre and gains space. }
+7... e6 { [%cal Ge6d5] Chip at the d5 pawn, because it is the front of the chain. }
+8. Qd2
+8... exd5 { [%cal Gf8e8] Trade, so that your rook gets the e-file. }
+9. cxd5
+9... a6 { [%key Play on the queen's side] [%cal Ga6b5,Gb7b5] Next comes ...b5. You have three pawns against two on that side, and the g7 bishop helps from far away. } *
 
 [Event "King's Indian: Four Pawns"]
 [Guide "kid"]
@@ -1943,14 +1950,14 @@
 [Line "Black gives an early check: 3...Bb4+"]
 [Group "Next steps"]
 [Section "frenchadvance"]
-[Summary "The check only helps you."]
+[Summary "The check only helps you: the bishop ends up on b6, and your queen takes the pawns it should guard."]
 
-1. e4 e6 2. d4 d5 3. e5 Bb4+ { [%cal Rb4e1] A common beginner check. }
-4. c3 { [%key Block with gain of time] [%csl Gd4] [%cal Gc3b4,Bc3d4] You wanted to play c3 anyway, and now the bishop must move again. }
-4... Ba5 5. b4 { [%cal Gb4a5] Chase it again. Every move the bishop makes is a move Black doesn't use to develop. }
-5... Bb6 6. Nf3 { [%cal Bf1d3] Now develop, with more space and a lead. }
-6... Ne7 7. Bd3 { [%cal Gd3h7] The bishop looks at h7, where Black's king wants to live. }
-7... Nbc6 8. O-O { King to safety. You have the centre and more space on both sides. } *
+1. e4 e6 2. d4 d5 3. e5 Bb4+ { [%cal Rb4e1] A common beginner check. } 4. c3 { [%key Block with gain of time] [%csl Gd4] [%cal Gc3b4,Bc3d4] You wanted to play c3 anyway, and now the bishop must move again. } 4... Ba5 5. b4 { [%cal Gb4a5] Chase it again. Every move the bishop makes is a move Black doesn't use to develop. } 5... Bb6
+6. Qg4 { [%key The bishop has left g7] [%csl Rg7] [%cal Gg4g7] The bishop that should guard g7 is far away on b6. Attack the pawn. }
+6... Ne7 { Black develops and leaves the pawn. }
+7. Qxg7 { [%cal Gg7h8] Take it, and attack the rook. }
+7... Rg8
+8. Qxh7 { [%csl Rg8] [%cal Gh7g8] A second pawn, and the rook is attacked again. } *
 
 [Event "French: the check on b5"]
 [Guide "french"]
@@ -2157,11 +2164,10 @@
 [Section "ruy"]
 [Summary "Protect e5 with ...f6 and use your two bishops."]
 
-1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 { [%key Protect e5] [%csl Ge5] [%cal Gf6e5] After White castles, ...Qd4 no longer wins the pawn back, so protect it. }
-6. d4 exd4 { Take. Open lines are good for your two bishops. }
-7. Nxd4 c5 { [%cal Gc5d4] Chase the knight. }
-8. Nb3 Qxd1 { Trade queens. Your king is safe and your bishops have a long future. }
-9. Rxd1 Bd6 { [%csl Gd6,Gc8] [%cal Bc8d7] White has the better pawns, you have the two bishops. Next: ...Bd7 and castle long. } *
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 { [%key Protect e5] [%csl Ge5] [%cal Gf6e5] After White castles, ...Qd4 no longer wins the pawn back, so protect it. } 6. d4 exd4 { Take. Open lines are good for your two bishops. } 7. Nxd4 c5 { [%cal Gc5d4] Chase the knight. } 8. Nb3 Qxd1 { Trade queens. Your king is safe and your bishops have a long future. } 9. Rxd1
+9... Bg4 { [%key Develop with gain of time] [%csl Rd1] [%cal Gg4d1] Attack the rook, so that White has to spend a move. }
+10. f3
+10... Be6 { [%cal Ge8c8] Step back. White has the better pawns, you have the two bishops. Next: castle long. } *
 
 [Event "Ruy Lopez: slow d3"]
 [Guide "ruy"]

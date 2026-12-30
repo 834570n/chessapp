@@ -36,6 +36,16 @@ describe('syncSrsFromChapters', () => {
     expect(after.due).toBeGreaterThan(Date.now());
   });
 
+  it('teaches a position again when its move was replaced, and only then', async () => {
+    await putChapter(chapter('a', '1. e4 e5 2. Nf3 Nc6 3. Bb5 *'));
+    await syncSrsFromChapters();
+    for (const c of await allSrs()) await grade(c, 'good');
+    await putChapter(chapter('a', '1. e4 e5 2. Nf3 (2. Nc3) 2... Nc6 3. Bc4 *'));
+    await syncSrsFromChapters();
+    const seen = Object.fromEntries((await allSrs()).map((c) => [c.san, c.seen]));
+    expect(seen).toEqual({ e4: true, Nf3: true, Bc4: false });
+  });
+
   it('accepts every repertoire move when chapters disagree, and stays stable across syncs', async () => {
     await putChapter(chapter('a', '1. e4 e5 2. Nf3 *'));
     await putChapter(chapter('b', '1. e4 e5 2. Bc4 *'));

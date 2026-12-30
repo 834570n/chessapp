@@ -74,6 +74,18 @@ describe('upgrading the bundle from version 1 to 2', () => {
     expect(after.reps).toBe(1);
   });
 
+  it('takes moves the lessons no longer teach out of the chapters that lessons made (version 12)', async () => {
+    await seedIfNeeded(false, { fetchText: fromDisk });
+    const pgn = (name) => `[Event "${name}"]\n[Orientation "black"]\n\n1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. d5 Nh5 *\n`;
+    const chapter = (id, name) => ({ id, set: 'black', name, orientation: 'black', kind: 'repertoire', order: 99, headers: {}, pgn: pgn(name) });
+    await putChapter(chapter('u-black-guide-kid', "Guide: King's Indian"));
+    await putChapter(chapter('u-black-my-own', 'My own'));
+    await setSetting('bundleVersion', 11);
+    await seedIfNeeded(false, { fetchText: fromDisk });
+    expect((await getChapter('u-black-guide-kid')).pgn).toMatch(/6\. Be3 \*/);
+    expect((await getChapter('u-black-my-own')).pgn).toContain('Nh5');
+  });
+
   it('installs version 2 directly on a new device', async () => {
     await seedIfNeeded(false, { fetchText: fromDisk });
     const chapters = await allChapters();

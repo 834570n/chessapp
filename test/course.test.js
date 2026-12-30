@@ -36,10 +36,11 @@ describe('the lines', () => {
 
   it('start each opening with the line its guide says to learn first', () => {
     const first = (unit) => source.find((l) => l.unit === unit);
-    expect(first('kid')).toMatchObject({ guide: 'kid', name: 'The set-up, and the plan that goes with it' });
+    expect(first('kid')).toMatchObject({ guide: 'kid', name: 'The set-up, and a home for your knight' });
     expect(first('italian')).toMatchObject({ guide: 'friedliver', name: 'Fried Liver: the king steps back, 7...Ke8' });
     // Its longer version from lines.pgn, not the shorter one of the guide.
-    expect(first('kid').steps.at(-1).san).toBe('Nxc5');
+    const storm = source.find((l) => l.name === 'The main line: close the centre, then storm');
+    expect(storm.steps.at(-1).san).toBe('Nxc5');
   });
 
   it('cover every line of the guides you can learn', () => {

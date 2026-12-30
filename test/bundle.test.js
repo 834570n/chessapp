@@ -20,6 +20,20 @@ const REPLACED = [
   // vs King's Gambit: 6...Be7 became 6...Be6 (masters' first choice, engine -0.5 against 0.0; version 7).
   '1. e4 e5 2. f4 exf4 3. Nf3 d5 4. exd5 Nf6 5. Bc4 Nxd5 6. O-O Be7',
 ];
+// Moves dropped in version 12, after every move of yours was checked again: [moves kept, what followed].
+const DROPPED = [
+  // French: the Milner-Barry Gambit gives White a worse game (engine -0.7); 6.a3 stays.
+  ['1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6', '6. Bd3 cxd4 7. cxd4 Bd7 8. O-O Nxd4 9. Nxd4 Qxd4 10. Nc3 a6 11. Qe2 Ne7 12. Kh1 Ng6 13. f4'],
+  ['1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6', '6. Bd3 cxd4 7. cxd4 Bd7 8. O-O Nxd4 9. Nxd4 Qxd4 10. Nc3 Qxe5 11. Re1 Qb8 12. Nxd5 Bd6 13. Qg4'],
+  ['1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6', '6. Bd3 cxd4 7. cxd4 Nxd4 8. Nxd4 Qxd4 9. Bb5+'],
+  ['1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6', '6. Bd3 Bd7 7. dxc5 Bxc5 8. O-O'],
+  // Scandinavian: masters castle and play h3 here; Ruy Lopez: 10...Bg4 (engine 0.0 against -0.6);
+  // Colle: 6...Nbd7 (0.0 against -0.6).
+  ['1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd6 4. d4 Nf6 5. Nf3 a6 6. g3 Bg4 7. Bg2 Nc6', '8. h3 Bh5 9. O-O'],
+  ['1. e4 d5 2. exd5 Nf6 3. d4 Nxd5 4. Nf3 g6 5. c4 Nb6 6. Nc3 Bg7 7. Be3 O-O', '8. Be2'],
+  ['1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1', '9... Bd6'],
+  ['1. d4 Nf6 2. Nf3 g6 3. e3 Bg7 4. b3 O-O 5. Bb2 d6 6. Be2', '6... e5'],
+];
 const REPLACED_NOTES = [/^PLAN: The slow Italian\. Keep the light-squared bishop, fight on the queenside/, /^Hit Black's queenside pawns/, /^Next: Nf1-g3 and a d4 break/,
   // Notes that named chapters by their old codes, or sent you to a reference book (version 4).
   /\b[WBP]\d+b?\b|\bMCO\b/,
@@ -28,6 +42,8 @@ const REPLACED_NOTES = [/^PLAN: The slow Italian\. Keep the light-squared bishop
   // Wrong: ...d6 opens the c8 bishop's diagonal (version 6).
   /^Black's \.\.\.d6 shut his own c8 bishop/,
   // Wrong or overstated (version 7).
+  // About moves dropped or replaced in version 12.
+  /^TRAP: 7\.\.\.Nxd4\?\?/, /^Offer d4\. If Black declines/, /^A pawn down for a big development lead/, /^Kh1 avoids queen checks/, /^Too greedy\.$/, /^A huge attack: Qxg7/, /^Discovered attack on the queen\. White wins it/, /^Taking on c5 gains time on the queen/, /^A Grunfeld-style center/, /^The bishop pair makes up for the damaged pawns/, /^If dxe5, then \.\.\.Ng4/,
   /^Prepares to castle at once/, /^Covers f8: Black can never castle kingside/, /The g5 pawn looks loose but is safe while White has no queen/];
 const replacedMoves = new Set();
 const replacedPositions = new Set();
@@ -36,6 +52,10 @@ for (const line of REPLACED) {
   // Only the moves after the point where the line was changed.
   const from = line.includes('Nfd7') ? 13 : line.includes('10. d5 Ne7') ? 19 : line.includes('2. f4') ? 11 : 22;
   for (const n of nodes.slice(from + 1)) { replacedMoves.add(`${fenKey(n.parent.fen)}|${n.uci}`); replacedPositions.add(fenKey(n.fen)); }
+}
+for (const [kept, dropped] of DROPPED) {
+  const nodes = mainline(parseGame(`${kept} ${dropped} *`).root);
+  for (const n of nodes.slice(mainline(parseGame(`${kept} *`).root).length)) { replacedMoves.add(`${fenKey(n.parent.fen)}|${n.uci}`); replacedPositions.add(fenKey(n.parent.fen)); replacedPositions.add(fenKey(n.fen)); }
 }
 
 function facts(list) {
