@@ -10,7 +10,7 @@
 //  - games: union; an analysed copy wins over an unanalysed one;
 //  - review log: per day, the larger count; learning path: opening by opening, the last change;
 //    finished lessons: union; mistakes from your games: each one's last review;
-//    plan log: per day and kind, the larger count; puzzles: everything solved on either; visualization: the levels used last, the best of both; best scores: the higher; opening exams: the higher level; milestones: every mark reached on either; answers on the map: the later; other synced settings: the newer change.
+//    plan log: per day and kind, the larger count; puzzles: everything solved on either; visualization: the levels used last, the best of both; best scores: the higher; opening exams: the higher level; milestones: every mark reached on either; the ladder: for each rating the larger counts; answers on the map: the later; other synced settings: the newer change.
 import { mergeRecall } from './lineTree.js';
 import { exportBackup, applySynced, writeCount, getSetting, setSetting, SYNCED_SETTINGS, DEVICE_ONLY } from './db.js';
 import { loadBundleHashes, textHash } from './repertoire.js';
@@ -20,6 +20,7 @@ import { mergeVision } from './vision.js';
 import { mergeBests } from './challenge.js';
 import { mergeExams } from './exams.js';
 import { mergeMilestones } from './milestones.js';
+import { mergeLadder } from './ladder.js';
 
 export const GIST_FILE = 'chess-study-sync.json';
 export const GIST_DESCRIPTION = 'Chess Study sync (written by the app; do not edit)';
@@ -105,6 +106,7 @@ export function mergeData(local, remote, { bundles = [] } = {}) {
   if (ls.visionState || rs.visionState) settings.visionState = mergeVision(ls.visionState, rs.visionState);
   if (ls.exams || rs.exams) settings.exams = mergeExams(ls.exams, rs.exams);
   if (ls.milestones || rs.milestones) settings.milestones = mergeMilestones(ls.milestones, rs.milestones);
+  if (ls.ladder || rs.ladder) settings.ladder = mergeLadder(ls.ladder, rs.ladder);
   if (ls.bests || rs.bests) settings.bests = mergeBests(ls.bests, rs.bests);
   return { app: 'chess-study', version: local.version, exportedAt: new Date().toISOString(), chapters, srs, games, settings };
 }

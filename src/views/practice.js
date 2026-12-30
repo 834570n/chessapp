@@ -15,10 +15,13 @@ import { isPromotion, pickPromotion } from '../promotion.js';
 import { loadGuides } from '../guides.js';
 import { guideNotes } from '../guideDrills.js';
 import { richText } from '../glossary.js';
-import { moveSound } from '../feel.js';
+import { celebrate, moveSound, sound } from '../feel.js';
 import { PATH, unit as unitById, loadPath } from '../path.js';
 import { saveBlindGame } from '../vision.js';
 import '../vision.css';
+import { STEP, TOP, ladderMove, loadLadder, nextRung, nextSide, saveLadderResult } from '../ladder.js';
+import { logPlan } from '../plan.js';
+import { rewardNote } from './rewardNote.js';
 import { LEVELS, level as levelById, opponentBook, opponentMove, gameEnd, practiceRecord } from '../practice.js';
 
 const BIG_DROP = 15; // lost winning chances, in percent, that make the coach speak up
@@ -26,11 +29,13 @@ const COACH_DEPTH = 11;
 const OWNER = 'practice';
 const squares = (uci) => [uci.slice(0, 2), uci.slice(2, 4)];
 
-// params: {opening} preselects one; {blind: true} preselects a blindfold game; {resume: true} carries on the saved game.
+// A game on the ladder ({ladder: rating, side}) is played here too, without the coach, hints or taking back.
+// params: {ladder: {elo, side, blind}} starts one; {opening} preselects one; {blind: true} preselects a blindfold game; {resume: true} carries on the saved game.
 export function practiceView(root, params, navigate) {
   let board = null;
   let destroyed = false;
   let turnId = 0; // changes whenever the position does, so late engine answers are ignored
+  let ladderGame = false;
   let starting = null; // one engine start at a time
   const timers = new Set();
   const wait = (ms) => new Promise((r) => { const t = setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
@@ -68,7 +73,7 @@ export function practiceView(root, params, navigate) {
     };
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => navigate(params.back || 'today') }, params.back ? '‹ Back' : '‹ Today')),
-      saved?.sans?.length && unitById(saved.opening) ? h('div', { class: 'card' }, h('h2', {}, 'Unfinished game'),
+      saved?.sans?.length && !saved.ladder && unitById(saved.opening) ? h('div', { class: 'card' }, h('h2', {}, 'Unfinished game'),
         h('p', { class: 'muted' }, `${unitById(saved.opening).name}, move ${Math.floor(saved.sans.length / 2) + 1}.`),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => play(saved) }, 'Continue'))) : '',
       h('div', { class: 'card' }, h('h2', {}, 'Play a practice game'),
@@ -82,17 +87,20 @@ export function practiceView(root, params, navigate) {
   }
 
   async function play(game) {
-    const u = unitById(game.opening);
-    const lv = levelById(game.level);
-    const me = u.side;
+    ladderGame = !!game.ladder;
+    const rung = game.ladder || null;
+    const u = rung ? null : unitById(game.opening);
+    const lv = rung ? null : levelById(game.level);
+    const me = rung ? game.side : u.side;
+    const title = rung ? `Ladder · ${rung}` : `${u.name} · ${lv.name}`;
     const sans = [...game.sans];
-    const warn = await getSetting('practiceWarn', true);
+    const warn = !rung && await getSetting('practiceWarn', true);
     const { units } = await loadPath();
-    const ids = new Set(units.get(u.id).chapterIds);
+    const ids = new Set((rung ? PATH.filter((x) => x.side === me) : [u]).flatMap((x) => units.get(x.id).chapterIds));
     const chapters = (await allChapters()).filter((c) => ids.has(c.id));
     const book = opponentBook(chapters, me);
     const mine = await repertoireIndex(me);
-    const notes = await loadGuides().then((g) => guideNotes(g, { side: me, first: u.guide || null })).catch(() => new Map());
+    const notes = rung ? new Map() : await loadGuides().then((g) => guideNotes(g, { side: me, first: u.guide || null })).catch(() => new Map());
     if (destroyed) return;
 
     const chess = new Chess();
@@ -108,7 +116,7 @@ export function practiceView(root, params, navigate) {
     const movesBox = h('div', { class: 'tree practice-moves' }, moves);
     const controls = h('div', { class: 'btnrow play-controls' });
     clear(root).append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stopThinking(); setup(); } }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `${u.name} · ${lv.name}`)),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stopThinking(); out(); } }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, title)),
       h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: `cg-wrap-outer ${game.blind ? 'blind' : ''}` }, host)), h('div', { class: 'side-col' }, coach, controls, movesBox)));
     const fitMoves = wholeLines(movesBox, moves, [coach, coach.parentElement]);
     window.scrollTo(0, 0);
@@ -117,14 +125,14 @@ export function practiceView(root, params, navigate) {
 
     const say = (...body) => clear(coach).append(h('div', { class: 'comment' }, ...body));
     const myTurn = () => (chess.turn() === 'w' ? 'white' : 'black') === me;
-    const save = () => setSetting('practiceGame', sans.length && !over ? { opening: u.id, level: lv.id, sans: [...sans], blind: !!game.blind, peeks } : null);
+    const save = () => setSetting('practiceGame', sans.length && !over ? { ...(rung ? { ladder: rung, side: me, next: game.next } : { opening: u.id, level: lv.id }), sans: [...sans], blind: !!game.blind, peeks } : null);
     const analyse = async (fen, opts) => {
       starting ||= (async () => engine.start(await getSetting('engineKind', 'lite'), await getSetting('bridgeUrl', 'ws://localhost:8765')))();
       try { await starting; } finally { starting = null; }
       return engine.analyse(fen, { ...opts, owner: OWNER });
     };
     // Your book moves here, or null once the position is not in your repertoire.
-    const bookMoves = () => { const e = mine.get(fenKey(chess.fen())); return e && !e.leaf && e.moves.size ? e.moves : null; };
+    const bookMoves = () => { if (rung) return null; const e = mine.get(fenKey(chess.fen())); return e && !e.leaf && e.moves.size ? e.moves : null; };
 
     // On the opponent's turn you can pre-move (`wait`), unless the coach is asking about your last move.
     // Tells what became of a pre-move, as board.show does.
@@ -148,9 +156,9 @@ export function practiceView(root, params, navigate) {
       clear(controls);
       if (over) return;
       controls.append(
-        game.blind ? h('button', { class: 'btn', onclick: peek }, 'Peek') : h('button', { class: 'btn', onclick: hint }, 'Hint'),
-        h('button', { class: 'btn', disabled: sans.length < (me === 'white' ? 2 : 3), onclick: takeBack }, 'Take back'),
-        h('button', { class: 'btn', onclick: () => { if (sans.length < 2) { setSetting('practiceGame', null); stopThinking(); setup(); } else finish({ result: me === 'white' ? '0-1' : '1-0', reason: 'you resigned' }); } }, sans.length < 2 ? 'Cancel' : 'Resign'));
+        game.blind ? h('button', { class: 'btn', onclick: peek }, 'Peek') : rung ? '' : h('button', { class: 'btn', onclick: hint }, 'Hint'),
+        rung ? '' : h('button', { class: 'btn', disabled: sans.length < (me === 'white' ? 2 : 3), onclick: takeBack }, 'Take back'),
+        h('button', { class: 'btn', onclick: () => { if (sans.length < 2) { setSetting('practiceGame', null); stopThinking(); out(); } else finish({ result: me === 'white' ? '0-1' : '1-0', reason: 'you resigned' }); } }, sans.length < 2 ? 'Cancel' : 'Resign'));
     }
 
     // Two seconds with the pieces in view.
@@ -195,7 +203,7 @@ export function practiceView(root, params, navigate) {
     }
 
     function announceExit(lastSan) {
-      if (left || bookMoves()) return '';
+      if (rung || left || bookMoves()) return '';
       left = true;
       // Either the opponent played something new, or your line simply ended.
       return lastSan
@@ -209,7 +217,7 @@ export function practiceView(root, params, navigate) {
       draw([], { wait: true });
       buttons();
       try {
-        const [m] = await Promise.all([opponentMove({ fen: chess.fen(), ply, book, lv, analyse }), new Promise((r) => { board.pause(r, 450); })]);
+        const [m] = await Promise.all([rung ? ladderMove({ chess, elo: rung, book, analyse }).then((uci) => ({ uci })) : opponentMove({ fen: chess.fen(), ply, book, lv, analyse }), new Promise((r) => { board.pause(r, 450); })]);
         if (destroyed || id !== turnId || over) return;
         const mv = push(m.uci);
         await save();
@@ -315,29 +323,49 @@ export function practiceView(root, params, navigate) {
     }
 
     async function finish({ result, reason }) {
+      if (over) return;
       over = true;
       turnId++;
       engine.stop(OWNER);
-      const record = practiceRecord({ sans, myColor: me, result, opening: u.name, levelName: lv.name });
+      const record = practiceRecord({ sans, myColor: me, result, opening: rung ? 'Ladder' : u.name, levelName: lv?.name, ladder: rung });
       const nodes = mainline(treeFromMoves(sans));
       const dev = findDeviation(nodes, me, mine) || { type: 'none' };
-      await putGame({ ...record, deviation: dev, plies: nodes.length - 1 });
+      await putGame({ ...record, deviation: dev, plies: nodes.length - 1, ...(rung && game.blind ? { blind: true, peeks } : {}) });
+      if (rung) {
+        await saveLadderResult(rung, record.score);
+        if (sans.length >= 20) await logPlan('ladder'); // a game given up at once is not one played
+        if (record.score === 1) await logPlan('won');
+      }
       await setSetting('practiceGame', null);
       if (game.blind && reason !== 'you resigned') await saveBlindGame({ moves: Math.floor(sans.length / 2), peeks });
       if (destroyed) return;
       host.parentElement.classList.remove('blind');
       draw();
-      const title = record.score === 1 ? 'You won' : record.score ? 'Draw' : 'You lost';
+      const how = record.score === 1 ? 'You won' : record.score ? 'Draw' : 'You lost';
       // How the opening went: how far you followed your lines, and who left them.
       const at = dev.ply === undefined ? 0 : Math.floor(dev.ply / 2) + 1;
       const opening = dev.type === 'me' ? `You left your lines on move ${at} with ${dev.played}. Your opening plays ${dev.expected.join(' or ')}.`
         : dev.type === 'opponent' ? `You knew every move until your opponent left your lines on move ${at} with ${dev.played}.`
           : dev.type === 'complete' ? `You followed your line to its end, on move ${at}.` : '';
-      say(h('h3', {}, `${title}: ${reason}`), h('p', {}, game.blind ? `Blindfold, with ${peeks} ${peeks === 1 ? 'peek' : 'peeks'}. ` : '', opening));
+      say(h('h3', {}, `${how}: ${reason}`), rung ? ladderText(record.score) : '', h('p', {}, game.blind ? `Blindfold, with ${peeks} ${peeks === 1 ? 'peek' : 'peeks'}. ` : '', opening), rung || sans.length >= 20 ? rewardNote() : '');
+      if (rung && record.score === 1) { celebrate(); sound('perfect'); }
+      if (rung) { ladderButtons(record); return; }
       clear(controls).append(
         h('button', { class: 'btn accent', onclick: () => navigate('games', { game: record.id }) }, 'Review game'),
         h('button', { class: 'btn', onclick: () => play({ opening: u.id, level: lv.id, sans: [], blind: game.blind, peeks: 0 }) }, 'Play again'),
         h('button', { class: 'btn', onclick: () => navigate('today') }, 'Today'));
+    }
+
+    const ladderText = (score) => h('p', {}, score !== 1 ? `${rung} stays your opponent until you win.` : rung >= TOP ? 'That was the top of the ladder.' : beatenNow() ? `You beat ${rung}. The next opponent is ${rung + STEP}.` : `You beat ${rung} again.`);
+    const beatenNow = () => rung === game.next;
+    async function ladderButtons(record) {
+      const ladder = await loadLadder();
+      if (destroyed) return;
+      const elo = record.score === 1 ? nextRung(ladder) : rung;
+      clear(controls).append(
+        h('button', { class: 'btn accent', onclick: () => play({ ladder: elo, next: nextRung(ladder), side: nextSide(ladder), sans: [], blind: game.blind, peeks: 0 }) }, `Play ${elo}`),
+        h('button', { class: 'btn', onclick: () => navigate('games', { game: record.id }) }, 'Review'),
+        h('button', { class: 'btn', onclick: () => navigate('ladder') }, 'Ladder'));
     }
 
     // A resumed game: whether it had already left your lines.
@@ -345,8 +373,11 @@ export function practiceView(root, params, navigate) {
     draw();
     buttons();
     if (gameEnd(chess)) { finish(gameEnd(chess)); return; }
-    if (myTurn()) { think(); say(sans.length ? 'Your move.' : `You are White. ${u.when}. Start with your first move.`); } else { if (!sans.length) say(`You are Black. ${u.when}.`); opponent(); }
+    if (myTurn()) { think(); say(sans.length ? 'Your move.' : rung ? `You are White against ${rung}. No hints and no taking back here.` : `You are White. ${u.when}. Start with your first move.`); } else { if (!sans.length) say(rung ? `You are Black against ${rung}. No hints and no taking back here.` : `You are Black. ${u.when}.`); opponent(); }
   }
+
+  // Back from a game: to the page it was started from.
+  const out = () => (ladderGame ? navigate('ladder') : setup());
 
   function stopThinking() {
     turnId++;
@@ -355,6 +386,7 @@ export function practiceView(root, params, navigate) {
     board = null;
   }
 
-  if (params.resume) getSetting('practiceGame', null).then((g) => (g && unitById(g.opening) ? play(g) : setup())); else setup();
+  if (params.ladder) play({ sans: [], peeks: 0, side: params.ladder.side, blind: params.ladder.blind, ladder: params.ladder.elo, next: params.ladder.next });
+  else if (params.resume) getSetting('practiceGame', null).then((g) => (g && (g.ladder || unitById(g.opening)) ? play(g) : setup())); else setup();
   return { busy: () => !!board, destroy() { destroyed = true; stopThinking(); for (const t of timers) clearTimeout(t); } };
 }
