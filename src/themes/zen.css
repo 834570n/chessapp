@@ -6,7 +6,7 @@
   --accent: #2f5a41; --on-accent: #f6f8f1; --accent2: #a5330e; --ok: #2b6b45; --bad: #b3261e; --warn: #8a4b00; --blue: #2b5a8a;
   --tint: #cfddc3; --note: #edf1e5; --note-line: #cbd5bf; --radius: 14px; --graph-w: #c9d6bb; --graph-b: #2b4234;
   --rake: repeating-radial-gradient(circle at 92% 112%, #0000 0 9px, #f6f8f11f 9px 11px); --hero: var(--rake), #2f5a41; --hero-text: #f6f8f1; --hero-btn: #e9683a; --focus: var(--panel); --strip: linear-gradient(#2f5a41 var(--inset-t), #e3e8dc 0);
-  --sq-l: #eceedd; --sq-d: #8fac85; --sq-last: rgba(233, 104, 58, .5); --sq-sel: rgba(47, 90, 65, .55); --sq-text: #1f2d24;
+  --sq-l: #eceedd; --sq-d: #8fac85; --sq-last: rgba(244, 164, 112, .84); --sq-sel: rgba(47, 90, 65, .55); --sq-text: #1f2d24;
   --ar: #b23a12; --ar-b: #235a97; --ar-r: #7d1128; --ar-y: #c07a00;
   --tab-on: #2f5a41; --tab-ink: #f6f8f1; --f-body: On; --f-head: Brush;
   --check: #c6e2b0; --check-ink: #1d3a2b; color-scheme: light;

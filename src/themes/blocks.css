@@ -6,7 +6,7 @@
   --accent: #c8f435; --on-accent: #14120f; --accent2: #6a35e0; --ok: #0d6b45; --bad: #c4133f; --warn: #8a4b00; --blue: #1f4fc4;
   --tint: #e8dcff; --note: #fff6c9; --note-line: #14120f; --radius: 14px; --graph-w: #ffffff; --graph-b: #14120f;
   --hero: #ffd21f; --hero-text: #14120f; --hero-btn: #14120f; --focus: var(--panel); --strip: #fdf7e9;
-  --sq-l: #fffaf0; --sq-d: #9a86e8; --sq-last: rgba(200, 244, 53, .78); --sq-sel: rgba(255, 92, 149, .6); --sq-text: #14120f;
+  --sq-l: #fffaf0; --sq-d: #9a86e8; --sq-last: rgba(200, 244, 53, .86); --sq-sel: rgba(255, 92, 149, .6); --sq-text: #14120f;
   --ar: #ff2f74; --ar-b: #1247b8; --ar-r: #c1121f; --ar-y: #e07a00; --tab-on: #c8f435; --tab-ink: #14120f; --f-body: Party; --f-head: Party;
   --edge: 2.5px solid var(--ink); --pop: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink); --pop-s: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink);
   --tab-rise: 10.5px; --shade: 6px;
