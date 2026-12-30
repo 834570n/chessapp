@@ -66,26 +66,26 @@ test('turning the phone and back leaves the page where it was', async ({ app, ph
     Object.defineProperty(navigator, 'standalone', { value: true });
     window.addEventListener('resize', () => { if (innerHeight > innerWidth) for (const ms of [0, 250]) setTimeout(() => { window.pushed = (window.pushed || 0) + 1; window.scrollBy(0, 59); }, ms); });
   });
-  await app.open();
   const [short, long] = [phone.width, phone.height].sort((a, b) => a - b);
   await page.setViewportSize({ width: short, height: long });
+  await app.open();
   await app.tab('study');
+  // By hand: from the first touch on, the page is yours, also while a turn is still settling.
+  const drag = (y) => page.evaluate((to) => { document.body.dispatchEvent(new Event('touchmove', { bubbles: true })); window.scrollTo(0, to); }, y);
   for (const y of [0, 300]) {
-    await page.waitForTimeout(1200); // the last turn has settled
-    await page.evaluate((to) => window.scrollTo(0, to), y);
+    await drag(y);
     await page.waitForTimeout(300);
     const before = await page.evaluate(() => { window.pushed = 0; return document.querySelector('main > *').getBoundingClientRect().top; });
     await page.setViewportSize({ width: long, height: short });
     await page.waitForTimeout(400);
     await page.setViewportSize({ width: short, height: long });
-    await page.waitForTimeout(1200);
-    expect(await page.evaluate(() => window.pushed)).toBe(2);
-    expect(await page.evaluate(() => window.scrollY)).toBe(y);
+    await expect.poll(() => page.evaluate(() => window.pushed)).toBe(2);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
     expect(await page.evaluate(() => document.querySelector('main > *').getBoundingClientRect().top)).toBeCloseTo(before, 0);
   }
   // Scrolling by hand afterwards is left alone.
-  await page.evaluate(() => window.scrollTo(0, 500));
-  await page.waitForTimeout(400);
+  await drag(500);
+  await page.waitForTimeout(1200);
   expect(await page.evaluate(() => window.scrollY)).toBe(500);
 });
 
