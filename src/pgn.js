@@ -134,6 +134,23 @@ function tokenize(movetext) {
 const SUFFIX_NAG = { '!': 1, '?': 2, '!!': 3, '??': 4, '!?': 5, '?!': 6 };
 
 // Parse one game PGN into { headers, root }. Bad moves stop that branch, not the import.
+// The moves worked out so far, by position. Chapters share their first moves and are read more than
+// once while the app starts, and working out a move is the slow part of reading one.
+const played = new Map();
+const MAX_PLAYED = 40000;
+function playMove(fen, san) {
+  const key = `${fen}|${san}`;
+  let m = played.get(key);
+  if (!m) {
+    const ch = new Chess(fen);
+    const mv = ch.move(san, { strict: false }); // throws on an illegal move
+    m = { san: mv.san, uci: mv.from + mv.to + (mv.promotion || ''), fen: ch.fen() };
+    if (played.size >= MAX_PLAYED) played.clear();
+    played.set(key, m);
+  }
+  return m;
+}
+
 export function parseGame(text) {
   const headers = parseHeaders(text);
   const movetext = text.replace(/^\s*\[.*\]\s*$/gm, '');
@@ -172,12 +189,10 @@ export function parseGame(text) {
     } else if (tok.t === 'move') {
       if (broken || !cur) continue;
       try {
-        const ch = new Chess(cur.fen);
-        const mv = ch.move(tok.v, { strict: false });
-        const uci = mv.from + mv.to + (mv.promotion || '');
+        const { san, uci, fen } = playMove(cur.fen, tok.v);
         let child = cur.children.find((c) => c.uci === uci);
         if (!child) {
-          child = makeNode(cur, mv.san, uci, ch.fen());
+          child = makeNode(cur, san, uci, fen);
           cur.children.push(child);
         }
         if (tok.suffix && SUFFIX_NAG[tok.suffix]) child.nags.push(SUFFIX_NAG[tok.suffix]);

@@ -545,10 +545,10 @@ test('your lines as text, and the test of your memory', async ({ app }) => {
   const row = (text) => page.locator('.ln-row', { hasText: text }).first();
   const opening = async (name) => { await app.tab('study'); await page.locator('.map-row', { hasText: name }).first().click(); await expect(page.locator('.ln-row').first()).toBeVisible(); };
   await app.open();
-  // Nothing learned yet: asked about all lines. The first question has eleven answers.
+  // Nothing learned yet: asked about all lines. The first question has fifteen answers.
   await app.tab('study');
   await button('Test my memory').click();
-  await expect(page.getByText('Black has 11 moves here')).toBeVisible();
+  await expect(page.getByText('Black has 15 moves here')).toBeVisible();
   await app.check('recall');
   await button('Show board').click();
   await app.check('recall-board');

@@ -4,6 +4,7 @@
 // follows each line.
 //
 //   node scripts/build-course.mjs            everything (engine and database answers are cached)
+//   node scripts/build-course.mjs --fresh    also looks up the master games of unchanged lines again
 //   node scripts/build-course.mjs --check    only lists moves of yours that have no explanation
 //
 // Run it after every change to either file; a test checks that course.json is up to date.
@@ -23,6 +24,10 @@ if (process.argv.includes('--check')) process.exit();
 const { evaluateAll } = await import('./book/engine.mjs');
 const { gamesAt, pgnOf, save } = await import('./book/masters.mjs');
 const evals = await evaluateAll(lines.flatMap((l) => l.steps.map((s) => s.fen)));
+
+// A line whose moves have not changed keeps the master game it had: the database answers slowly.
+const before = process.argv.includes('--fresh') ? { lines: [], games: {} } : JSON.parse(readFileSync('public/data/course.json', 'utf8'));
+const kept = new Map(before.lines.map((l) => [`${l.unit} ${l.moves}`, l.game]));
 
 // The game that follows the line furthest, at least past its first moves; then one with a winner,
 // then the best-rated players. A game is used for one line only, if there is another.
@@ -47,6 +52,16 @@ async function gameFor(line) {
   return null;
 }
 
+const movesOf = (l) => l.steps.map((s) => s.san + s.mark).join(' ');
+const found = new Map();
+for (const l of lines) {
+  const game = kept.get(`${l.unit} ${movesOf(l)}`);
+  if (game === undefined) continue;
+  found.set(l, game);
+  if (game) games[game[0]] = before.games[game[0]];
+}
+for (const l of lines) if (!found.has(l)) found.set(l, await gameFor(l));
+
 const notes = [];
 const noteAt = new Map();
 const noteOf = (s) => {
@@ -60,9 +75,9 @@ const out = [];
 for (const l of lines) {
   out.push({
     id: l.id, unit: l.unit, guide: l.guide, section: l.section, name: l.name, group: l.group, summary: l.summary,
-    moves: l.steps.map((s) => s.san + s.mark).join(' '),
+    moves: movesOf(l),
     keys: l.steps.filter((s) => s.mine).map((s) => s.before + s.uci),
-    notes: l.steps.map(noteOf), cp: l.steps.map((s) => evals[fenKey(s.fen)].cp), game: await gameFor(l),
+    notes: l.steps.map(noteOf), cp: l.steps.map((s) => evals[fenKey(s.fen)].cp), game: found.get(l),
   });
 }
 save();
