@@ -347,7 +347,7 @@ export function practiceView(root, params, navigate) {
       const opening = dev.type === 'me' ? `You left your lines on move ${at} with ${dev.played}. Your opening plays ${dev.expected.join(' or ')}.`
         : dev.type === 'opponent' ? `You knew every move until your opponent left your lines on move ${at} with ${dev.played}.`
           : dev.type === 'complete' ? `You followed your line to its end, on move ${at}.` : '';
-      say(h('h3', {}, `${how}: ${reason}`), rung ? ladderText(record.score) : '', h('p', {}, game.blind ? `Blindfold, with ${peeks} ${peeks === 1 ? 'peek' : 'peeks'}. ` : '', opening), rung || sans.length >= 20 ? rewardNote() : '');
+      say(h('h3', {}, `${how}: ${reason}`, rewardNote({ short: true })), rung ? ladderText(record.score) : '', h('p', {}, game.blind ? `Blindfold, with ${peeks} ${peeks === 1 ? 'peek' : 'peeks'}. ` : '', opening));
       if (rung && record.score === 1) { celebrate(); sound('perfect'); }
       if (rung) { ladderButtons(record); return; }
       clear(controls).append(
