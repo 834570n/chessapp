@@ -2,12 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { GROUPS } from '../src/lineFormat.js';
 import { PATH, loadPath } from '../src/path.js';
-import { STAGES, activeDays, currentStage, daySteps, gameStep, logPlan, mergeLogs, planLine, progressOf, sizeOf, stageLines, weekStart } from '../src/plan.js';
+import { activeDays, currentStage, daySteps, gameStep, logPlan, mergeLogs, planLine, progressOf, sizeOf, stageLines, weekStart } from '../src/plan.js';
+import { PLANS } from '../src/plans.js';
 import { buildLines, loadToday, todayPlan } from '../src/course.js';
 import { importPgnText } from '../src/repertoire.js';
 import { dayKey, syncSrsFromChapters } from '../src/srs.js';
 import { allSrs, putSrs, setSetting, getSetting } from '../src/db.js';
 
+const { stages: STAGES } = PLANS['italian-kid'];
 const DAY = 864e5;
 const NOW = new Date(2026, 11, 30, 12).getTime(); // a Wednesday
 const course = JSON.parse(readFileSync('public/data/course.json', 'utf8'));
@@ -29,22 +31,22 @@ describe('the stages', () => {
       for (const g of step.groups || []) expect(GROUPS, g).toContain(g);
     }
     const all = [...lines.values()].flat();
-    const placed = stageLines(lines).flatMap((s) => s.lines);
+    const placed = stageLines(lines, STAGES).flatMap((s) => s.lines);
     expect(placed.length).toBe(all.length);
     expect(new Set(placed).size).toBe(all.length);
-    for (const s of stageLines(lines)) expect(s.lines.length, s.stage.name).toBeGreaterThan(5);
+    for (const s of stageLines(lines, STAGES)) expect(s.lines.length, s.stage.name).toBeGreaterThan(5);
   });
 
   it('teach the first answers of every opening before the depths of one', async () => {
     const { lines } = await setup();
-    const order = stageLines(lines).slice(0, 5).flatMap((s) => s.lines);
+    const order = stageLines(lines, STAGES).slice(0, 5).flatMap((s) => s.lines);
     for (const [id, list] of lines) for (const l of list.filter((x) => x.group === 'Start here')) expect(order, `${id}: ${l.name}`).toContain(l);
     expect(order.some((l) => l.group === 'Next steps' && !['italian', 'italianblack'].includes(l.unit))).toBe(false);
   });
 
   it('come in the order Easton asked for: fundamentals, common Italian lines, trap lines', async () => {
     const { lines } = await setup();
-    const [basics, common, traps] = stageLines(lines);
+    const [basics, common, traps] = stageLines(lines, STAGES);
     const trap = (l) => ['friedliver', 'evans', 'dubov'].some((g) => l.guide === g || l.section === g);
     expect([basics, common, traps].map((s) => s.stage.id)).toEqual(['basics', 'italian', 'traps']);
     expect([...basics.lines, ...common.lines].filter((l) => l.unit === 'italian' && trap(l))).toEqual([]);
@@ -59,11 +61,11 @@ describe('the stages', () => {
 
   it('go on with the next opening, passing over a paused one', async () => {
     const { lines } = await setup();
-    const first = stageLines(lines)[0];
-    expect(planLine(lines)).toBe(first.lines[0]);
-    expect(planLine(lines, { italian: { paused: true } }).unit).toBe('italianblack');
+    const first = stageLines(lines, STAGES)[0];
+    expect(planLine(lines, {}, STAGES)).toBe(first.lines[0]);
+    expect(planLine(lines, { italian: { paused: true } }, STAGES).unit).toBe('italianblack');
     first.lines.forEach(learn);
-    expect(currentStage(stageLines(lines)).stage.id).toBe('italian');
+    expect(currentStage(stageLines(lines, STAGES)).stage.id).toBe('italian');
   });
 });
 
@@ -76,10 +78,10 @@ describe('today', () => {
     await due(size.reviews);
     let path = await loadPath();
     path = { ...path, lines: buildLines({ course, units: path.units, cards: await allSrs() }) };
-    expect(todayPlan(path, { now: NOW, limit: size.reviews })).toMatchObject({ held: false, due: size.reviews });
-    expect(todayPlan(path, { now: NOW, limit: size.reviews }).line).toBeTruthy();
-    expect(todayPlan(path, { now: NOW, limit: size.reviews - 1 })).toMatchObject({ held: true, line: null });
-    expect(todayPlan(path, { now: NOW, limit: size.reviews, learned: 1 }).line).toBe(null);
+    expect(todayPlan({ ...path, training: { stages: STAGES } }, { now: NOW, limit: size.reviews })).toMatchObject({ held: false, due: size.reviews });
+    expect(todayPlan({ ...path, training: { stages: STAGES } }, { now: NOW, limit: size.reviews }).line).toBeTruthy();
+    expect(todayPlan({ ...path, training: { stages: STAGES } }, { now: NOW, limit: size.reviews - 1 })).toMatchObject({ held: true, line: null });
+    expect(todayPlan({ ...path, training: { stages: STAGES } }, { now: NOW, limit: size.reviews, learned: 1 }).line).toBe(null);
   });
 
   it('is done after the reviews and one line, also if a move missed today is due again', () => {

@@ -120,6 +120,13 @@ export function unitOf(side, sectionId) {
   return PATH.findLast((u) => u.side === side);
 }
 
+// Whether a map section belongs to one of these openings, whichever side they are played from.
+export function covers(openings, sectionId) {
+  if (!sectionId || !section(sectionId)) return false;
+  const chain = [sectionId, ...ancestors(sectionId).map((a) => a.id)];
+  return openings.some((id) => unit(id)?.sections.some((s) => chain.includes(s)));
+}
+
 // Pure. `sectionOf` maps chapter ids to map sections. Returns, for every opening on the path,
 // {unit, cards, chapterIds}: a position belongs to each opening that reaches it.
 export function buildUnits({ chapters, cards, sectionOf }) {
@@ -140,16 +147,16 @@ export function buildUnits({ chapters, cards, sectionOf }) {
 
 // Which openings are started: {[id]: {stage, paused, at}}. `stage` is no longer used; older copies
 // of the app that sync with this one still read it. Without a saved path, it is the openings
-// already begun in the drills, or else the first one. A position that several openings share
+// already begun in the drills, or else the first one (`first`). A position that several openings share
 // counts for the first of them only.
-export function defaultPath(units) {
+export function defaultPath(units, first = PATH[0].id) {
   const state = {};
   const counted = new Set();
   for (const [id, e] of units) {
     if (e.cards.some((c) => c.seen && !counted.has(c.key))) state[id] = { stage: 1, paused: false };
     for (const c of e.cards) counted.add(c.key);
   }
-  return Object.keys(state).length ? state : { [PATH[0].id]: { stage: 1, paused: false } };
+  return Object.keys(state).length ? state : { [first]: { stage: 1, paused: false } };
 }
 
 // The positions due for review, most overdue first. A paused opening's reviews wait, unless a
@@ -176,7 +183,9 @@ export async function loadPath() {
   const { chapterSectionOf: sectionOf } = await loadSectionIndex();
   const units = buildUnits({ chapters, cards: await allSrs(), sectionOf });
   let state = await getSetting('openingPath', null);
-  if (!state) { state = defaultPath(units); await setSetting('openingPath', state, { stamp: false }); }
+  const chosen = (await getSetting('training', null))?.openings; // src/training.js
+  if (!state && chosen && !chosen.length) return { units, state: {} }; // nothing chosen yet
+  if (!state) { state = defaultPath(units, chosen?.[0]); await setSetting('openingPath', state, { stamp: false }); }
   return { units, state };
 }
 

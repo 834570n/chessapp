@@ -4,11 +4,13 @@ import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { audit } from './audit.js';
+import { openApp } from './start.js';
 import { spacing } from './spacing.js';
 import { gameNodes } from '../src/chesscom.js';
 import { fenKey } from '../src/pgn.js';
 import { reviewGame } from '../src/review.js';
 import { stageLines } from '../src/plan.js';
+import { PLANS } from '../src/plans.js';
 
 export { expect };
 const PHONES = {
@@ -63,7 +65,7 @@ const openingMoves = (unit) => {
   return { keys: [...keys], answers };
 };
 // The line a new player learns first, by the order of the plan.
-export const FIRST_LINE = stageLines(new Map([['italian', COURSE.lines.filter((l) => l.unit === 'italian').map((l) => ({ ...l, own: [{}] }))]]))[0].lines[0].name;
+export const FIRST_LINE = stageLines(new Map([['italian', COURSE.lines.filter((l) => l.unit === 'italian').map((l) => ({ ...l, own: [{}] }))]]), PLANS['italian-kid'].stages)[0].lines[0].name;
 
 export const test = base.extend({
   phone: [async ({}, use, info) => { await use(PHONES[info.project.metadata.phone]); }, { scope: 'test' }],
@@ -90,8 +92,7 @@ export const test = base.extend({
       button,
       // One of the short lines on Today, by its title.
       row: (title) => page.locator('.also-row', { hasText: title }),
-      // The first start fills the database, which takes a busy test machine a few seconds.
-      open: async () => { await page.goto('./'); await expect(page.locator('.today-card')).toBeVisible({ timeout: 20000 }); },
+      open: () => openApp(page),
       tab: (id) => page.locator(`#tabs [data-tab=${id}]`).click(),
       put: (store, entries) => page.evaluate(([name, items]) => new Promise((resolve, reject) => {
         const req = indexedDB.open('chess-study');
