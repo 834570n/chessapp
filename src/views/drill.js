@@ -2,10 +2,10 @@
 // lines (line.js). Trouble spots are drilled one position at a time, and "Play through a chapter"
 // goes through every line of one chapter.
 import { withoutPlans } from '../spoilers.js';
-import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, toast, remeasureOnTouch } from '../ui.js';
-import { grade, legalDests, syncSrsFromChapters, cardMoves, troubleSpots, noteMistake, logReview, reviewsToday, streakDays } from '../srs.js';
+import { playBoard } from '../playBoard.js';
+import { h, clear, toast } from '../ui.js';
+import { grade, syncSrsFromChapters, cardMoves, troubleSpots, noteMistake, logReview, reviewsToday, streakDays } from '../srs.js';
 import { getChapter, allChapters, allSrs, putSrs, getSetting, setSetting } from '../db.js';
 import { parseGame, fenKey } from '../pgn.js';
 import { DrillSession } from '../session.js';
@@ -38,18 +38,16 @@ const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const CONTEXT_PLIES = 6; // how many moves before the position are played out on the board
 
 export function drillView(root, params, navigate) {
-  let cg = null;
+  let board = null;
   let destroyed = false;
   let playing = null; // the lines on screen
-  const timers = new Set();
-  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
 
   // Where a session returns to: the page that started it, or the drill page.
   const leave = () => (params.back ? navigate(params.back, params.backTo || {}) : home());
 
   async function home() {
     if (playing) { playing.destroy(); playing = null; }
-    if (cg) { cg.destroy(); cg = null; }
+    if (board) { board.destroy(); board = null; }
     clear(root);
     await syncSrsFromChapters();
     const cards = await allSrs();
@@ -130,9 +128,9 @@ export function drillView(root, params, navigate) {
     return pickPromotion(fen.split(' ')[1] === 'w' ? 'white' : 'black');
   }
 
-  function resetBoard(fen, lastUci, color) {
-    if (destroyed || !cg) return;
-    cg.set({ fen, turnColor: color, lastMove: lastUci ? [lastUci.slice(0, 2), lastUci.slice(2, 4)] : undefined, movable: { color, dests: legalDests(fen) } });
+  function askOn(fen, lastUci, color, onMove, more = {}) {
+    if (destroyed || !board) return;
+    board.show({ fen, orientation: color, lastMove: lastUci ? [lastUci.slice(0, 2), lastUci.slice(2, 4)] : undefined, ...more }, { side: color, onMove });
   }
 
   function lessonPick() {
@@ -147,19 +145,18 @@ export function drillView(root, params, navigate) {
     const info = h('div', { class: 'drill-info play-text' });
     const controls = h('div', { class: 'btnrow play-controls' });
     root.append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { engine.stop('drill'); for (const t of timers) clearTimeout(t); timers.clear(); cg && cg.destroy(); cg = null; leave(); } }, params.back ? '‹ Back' : '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted play-title' }, title)),
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { engine.stop('drill'); board?.destroy(); board = null; leave(); } }, params.back ? '‹ Back' : '‹ Drill'), h('div', { class: 'spacer' }), h('span', { class: 'muted play-title' }, title)),
       h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)),
     );
-    if (cg) cg.destroy();
-    cg = Chessground(host, { coordinates: true, animation: { duration: 200 }, movable: { free: false, showDests: true }, premovable: { enabled: false } });
-    remeasureOnTouch(host, cg);
+    board?.destroy();
+    board = playBoard(host, { drawable: { enabled: true } });
     return { info, controls };
   }
 
   // ---- Whole lines -------------------------------------------------------------------------
 
   function openLines(items, finished = '') {
-    if (cg) { cg.destroy(); cg = null; }
+    if (board) { board.destroy(); board = null; }
     playing = playLines(root, items, {
       back: params.back ? '‹ Back' : '‹ Drill', leave, navigate, finished,
       onward: async () => { const step = params.onward ? await nextStep() : null; return step && { name: step.name, go: () => navigate('today', { go: step.id }) }; },
@@ -291,12 +288,7 @@ export function drillView(root, params, navigate) {
         if (destroyed) return;
         info.append(feedback, why);
         controls.append(h('button', { class: 'btn', onclick: () => reveal() }, 'Show answer'));
-        cg.set({
-          fen: card.fen, orientation: color, turnColor: color,
-          lastMove: card.prevUci ? [card.prevUci.slice(0, 2), card.prevUci.slice(2, 4)] : undefined,
-          drawable: { autoShapes: [] },
-          movable: { color, dests: legalDests(card.fen), events: { after: onMove } },
-        });
+        askOn(card.fen, card.prevUci, color, onMove, { drawable: { autoShapes: [] } });
       };
 
       let revealed = false;
@@ -305,11 +297,11 @@ export function drillView(root, params, navigate) {
         if (revealed) return;
         revealed = true;
         missed = true;
-        resetBoard(card.fen, card.prevUci, color); // a wrong move may still be on the board
+        askOn(card.fen, card.prevUci, color, onMove); // a wrong move may still be on the board
         engine.stop('drill');
         clear(why);
         heading.remove();
-        cg.set({ drawable: { autoShapes: arrows() } });
+        board.set({ drawable: { autoShapes: arrows() } });
         clear(feedback).append(h('div', { class: 'answer' }, `Answer: ${moves.map((m) => m.san).join(' / ')} (play it on the board)`), reasonBox(moves[0].uci));
         const b = controls.querySelector('button');
         if (b) { b.disabled = true; b.textContent = 'Answer shown'; }
@@ -319,7 +311,7 @@ export function drillView(root, params, navigate) {
         streak.miss();
         sound('wrong');
         pulse(host, mv.to, color, false);
-        later(() => { if (!answered) resetBoard(card.fen, card.prevUci, color); }, 500);
+        board.pause(() => { if (!answered) askOn(card.fen, card.prevUci, color, onMove); }, 500);
         const first = !missed;
         missed = true;
         Object.assign(card, noteMistake(card, mv.san));
@@ -338,7 +330,7 @@ export function drillView(root, params, navigate) {
 
       const onMove = async (from, to) => {
         const promotion = await promotionFor(card.fen, from, to);
-        if (promotion === null) { resetBoard(card.fen, card.prevUci, color); return; }
+        if (promotion === null) { askOn(card.fen, card.prevUci, color, onMove); return; }
         const mv = new Chess(card.fen).move({ from, to, promotion });
         const uci = mv.from + mv.to + (mv.promotion || '');
         if (!moves.some((m) => m.uci === uci)) { wrong(mv); return; }
@@ -350,7 +342,8 @@ export function drillView(root, params, navigate) {
         const others = moves.filter((m) => m.uci !== uci).map((m) => m.san);
         // The next question may carry on from here, so the reason keeps quiet about its answer.
         const reason = withoutPlans(reasonFor(card, uci, notes), { fen: mv.after, side: color, played: [...line.map((m) => m.san), mv.san] });
-        cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
+        board.clearPause();
+        board.lock({ shapes: [] });
         clear(controls);
         heading.remove(); // the result takes its place
         info.scrollTop = 0;
@@ -376,16 +369,16 @@ export function drillView(root, params, navigate) {
       // opponent's reply when carrying on from the previous position.
       const fens = lineFens(card);
       const from = Math.max(0, fens.length - (continued ? 2 : 1 + CONTEXT_PLIES));
-      cg.set({ orientation: color, fen: fens[from], lastMove: undefined, movable: { color: undefined }, drawable: { autoShapes: [] } });
+      board.cancelMove(); // another position
+      board.show({ orientation: color, fen: fens[from], lastMove: undefined, drawable: { autoShapes: [] } }, { side: color, wait: true });
       const play = (i) => {
         if (i >= fens.length - 1) { ask(); return; }
         const m = line[i];
-        cg.move(m.uci.slice(0, 2), m.uci.slice(2, 4));
         moveSound(m.san);
-        cg.set({ fen: fens[i + 1], lastMove: [m.uci.slice(0, 2), m.uci.slice(2, 4)] });
-        later(() => play(i + 1), 420);
+        board.show({ fen: fens[i + 1], lastMove: [m.uci.slice(0, 2), m.uci.slice(2, 4)] }, { side: color, wait: true });
+        board.pause(() => play(i + 1), 420);
       };
-      later(() => play(from), continued ? 250 : 350);
+      board.pause(() => play(from), continued ? 250 : 350);
     };
 
     present(session.next());
@@ -413,57 +406,51 @@ export function drillView(root, params, navigate) {
       // find where the user's job starts (first point where this line differs from previous)
       const step = () => {
         if (destroyed) return;
-        if (k >= line.length) { info.append(h('div', { class: 'ok' }, 'Line complete')); li++; setTimeout(playLine, 900); return; }
+        if (k >= line.length) { info.append(h('div', { class: 'ok' }, 'Line complete')); li++; board.lock(); board.pause(playLine, 900); return; }
         const node = line[k];
         const parentFen = k === 0 ? tree.fen : line[k - 1].fen;
         const stm = parentFen.split(' ')[1];
         const prev = k === 0 ? null : line[k - 1];
         if (stm !== myColor) {
           // opponent move: auto-play
-          cg.set({ fen: node.fen, lastMove: [node.uci.slice(0, 2), node.uci.slice(2, 4)], turnColor: stm === 'w' ? 'black' : 'white', movable: { color: undefined } });
+          board.show({ fen: node.fen, lastMove: [node.uci.slice(0, 2), node.uci.slice(2, 4)] }, { side: ch.orientation, wait: k + 1 < line.length });
           said = noteOn(k) ? h('div', { class: 'comment' }, noteOn(k)) : null;
           k++;
           if (k >= line.length && said) info.append(said);
-          setTimeout(step, 450);
+          board.pause(step, 450);
           return;
         }
         const color = stm === 'w' ? 'white' : 'black';
-        cg.set({
-          fen: parentFen, orientation: ch.orientation, turnColor: color,
-          lastMove: prev ? [prev.uci.slice(0, 2), prev.uci.slice(2, 4)] : undefined,
-          drawable: { autoShapes: [] },
-          movable: {
-            color, dests: legalDests(parentFen),
-            events: {
-              after: async (from, to) => {
-                const promotion = await promotionFor(parentFen, from, to);
-                if (promotion === null) { resetBoard(parentFen, prev && prev.uci, color); return; }
-                const c = new Chess(parentFen);
-                const mv = c.move({ from, to, promotion });
-                if (mv.from + mv.to + (mv.promotion || '') === node.uci) {
-                  clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), said || '', h('div', { class: 'ok' }, `✓ ${node.san}`), noteOn(k) ? h('div', { class: 'comment' }, noteOn(k)) : '');
-                  said = null;
-                  k++;
-                  setTimeout(step, 350);
-                } else {
-                  mistakes++;
-                  info.append(h('div', { class: 'bad' }, `✗ ${mv.san}. Try again.`));
-                  info.scrollTop = info.scrollHeight;
-                  clear(controls).append(h('button', { class: 'btn', onclick: () => cg.set({ drawable: { autoShapes: [{ orig: node.uci.slice(0, 2), dest: node.uci.slice(2, 4), brush: 'green' }] } }) }, 'Hint'));
-                  later(() => cg.set({ fen: parentFen, turnColor: color, lastMove: prev ? [prev.uci.slice(0, 2), prev.uci.slice(2, 4)] : undefined, movable: { color, dests: legalDests(parentFen) } }), 500);
-                }
-              },
-            },
-          },
-        });
+        const ask = () => askOn(parentFen, prev && prev.uci, color, onMove, { drawable: { autoShapes: [] } });
+        const onMove = async (from, to) => {
+          const promotion = await promotionFor(parentFen, from, to);
+          if (destroyed || !board) return;
+          if (promotion === null) { ask(); return; }
+          const mv = new Chess(parentFen).move({ from, to, promotion });
+          if (mv.from + mv.to + (mv.promotion || '') === node.uci) {
+            clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), said || '', h('div', { class: 'ok' }, `✓ ${node.san}`), noteOn(k) ? h('div', { class: 'comment' }, noteOn(k)) : '');
+            said = null;
+            clear(controls);
+            board.show({ fen: node.fen, lastMove: [from, to], drawable: { autoShapes: [] } }, { side: color, wait: k + 1 < line.length });
+            k++;
+            board.pause(step, 350);
+          } else {
+            mistakes++;
+            info.append(h('div', { class: 'bad' }, `✗ ${mv.san}. Try again.`));
+            info.scrollTop = info.scrollHeight;
+            clear(controls).append(h('button', { class: 'btn', onclick: () => { board.clearPause(); ask(); board.set({ drawable: { autoShapes: [{ orig: node.uci.slice(0, 2), dest: node.uci.slice(2, 4), brush: 'green' }] } }); } }, 'Hint'));
+            board.pause(ask, 500);
+          }
+        };
+        ask();
       };
       // fast-forward the shared prefix with the previous line
       if (li > 0) {
         const prevLine = lines[li - 1];
         while (k < line.length && k < prevLine.length - 1 && prevLine[k] === line[k]) k++;
         const at = k === 0 ? tree : line[k - 1];
-        cg.set({ fen: at.fen, orientation: ch.orientation });
-      } else cg.set({ fen: tree.fen, orientation: ch.orientation });
+        board.show({ fen: at.fen, orientation: ch.orientation, lastMove: undefined }, { side: ch.orientation, wait: true });
+      } else board.show({ fen: tree.fen, orientation: ch.orientation, lastMove: undefined }, { side: ch.orientation, wait: true });
       clear(controls);
       step();
     };
@@ -478,5 +465,5 @@ export function drillView(root, params, navigate) {
   else if (params.lessonChapter) lesson(params.lessonChapter);
   else home();
 
-  return { busy: () => !!cg || !!playing, destroy() { destroyed = true; engine.stop('drill'); for (const t of timers) clearTimeout(t); playing?.destroy(); if (cg) cg.destroy(); } };
+  return { busy: () => !!board || !!playing, destroy() { destroyed = true; engine.stop('drill'); playing?.destroy(); board?.destroy(); } };
 }

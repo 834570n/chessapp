@@ -1,9 +1,9 @@
 // Puzzles: today's set, or as many as you like from one opening or one idea. The opponent's last
 // move is played, then you find the winning moves.
-import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, remeasureOnTouch } from '../ui.js';
-import { dayKey, legalDests } from '../srs.js';
+import { playBoard } from '../playBoard.js';
+import { h, clear } from '../ui.js';
+import { dayKey } from '../srs.js';
 import { getSetting } from '../db.js';
 import { PATH, loadPath, unit as unitById } from '../path.js';
 import { STAGES, loadSize, logPlan } from '../plan.js';
@@ -27,11 +27,9 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
 // return to.
 export function puzzlesView(root, params, navigate) {
   let destroyed = false;
-  let cg = null;
+  let board = null;
   let working = false;
-  const timers = new Set();
-  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
-  const stop = () => { working = false; for (const t of timers) clearTimeout(t); timers.clear(); engine.stop(OWNER); if (cg) cg.destroy(); cg = null; };
+  const stop = () => { working = false; engine.stop(OWNER); board?.destroy(); board = null; };
   const leave = () => navigate(params.back || 'drill', params.backTo || {});
 
   const load = async () => {
@@ -89,8 +87,7 @@ export function puzzlesView(root, params, navigate) {
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stop(); quit(); } }, '‹ Back'), h('div', { class: 'spacer' }), place),
       h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)));
     window.scrollTo(0, 0);
-    cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false, showDests: true } });
-    remeasureOnTouch(host, cg);
+    board = playBoard(host);
 
     const finish = async () => {
       const after = (await loadState()).rating;
@@ -127,11 +124,11 @@ export function puzzlesView(root, params, navigate) {
 
       const show = (shapes = []) => {
         const turn = game.turn() === 'w' ? 'white' : 'black';
-        const mine = turn === me && ply % 2 === 1 && ply < p.moves.length;
-        cg.set({
+        const mine = turn === me && ply % 2 === 1;
+        const going = ply < p.moves.length && !game.isCheckmate();
+        board.show({
           fen: game.fen(), orientation: me, turnColor: turn, check: game.inCheck() ? turn : false, lastMove: last ? squares(last) : undefined, drawable: { autoShapes: shapes },
-          movable: mine ? { color: me, dests: legalDests(game.fen()), events: { after: onMove } } : { color: undefined, dests: new Map(), events: { after: undefined } },
-        });
+        }, { side: me, onMove: going && mine ? onMove : null, wait: going && !mine });
       };
       const play = (uci) => { const m = game.move(parts(uci)); last = uci; ply++; moveSound(m.san); return m; };
 
@@ -180,7 +177,7 @@ export function puzzlesView(root, params, navigate) {
         streak.miss();
         sound('wrong');
         pulse(host, m.to, me, false);
-        later(() => { if (game.fen() === fen && hintBtn.isConnected) show(); }, 500);
+        board.pause(() => { if (game.fen() === fen && hintBtn.isConnected) show(); }, 500);
         const reason = h('p', { class: 'muted' }, first ? `Checking ${m.san}…` : '');
         clear(feedback).append(h('p', { class: 'bad' }, `✗ ${m.san} is not it. Try again.`), reason);
         const why = await whyWrong(fen, m, OWNER);
@@ -205,14 +202,15 @@ export function puzzlesView(root, params, navigate) {
         show();
         pulse(host, uci.slice(2, 4), me, true);
         clear(feedback).append(h('p', { class: 'ok' }, `✓ ${m.san}`));
-        if (game.isCheckmate() || ply >= p.moves.length) { later(solved, 350); return; }
-        later(() => { play(p.moves[ply]); ask(); clear(feedback).append(h('p', { class: 'ok' }, `✓ ${m.san}. Go on.`)); }, 600);
+        if (game.isCheckmate() || ply >= p.moves.length) { board.pause(solved, 350); return; }
+        board.pause(() => { play(p.moves[ply]); ask(); clear(feedback).append(h('p', { class: 'ok' }, `✓ ${m.san}. Go on.`)); }, 600);
       }
 
       // The opponent's last move first: it is often the mistake.
       heading.textContent = again ? 'You missed this one before' : `Find the best move for ${sideName(me)}`;
+      board.cancelMove(); // another position
       show();
-      later(() => {
+      board.pause(() => {
         const m = play(p.moves[0]);
         clear(feedback).append(h('p', {}, h('b', {}, `${sideName(me === 'white' ? 'black' : 'white')} played ${m.san}. `), `You are ${sideName(me)}. Look at checks, captures and threats.`));
         ask();

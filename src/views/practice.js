@@ -1,9 +1,9 @@
 // Practice games against the app: pick an opening and a level, then play. While the opening
 // lasts, the coach says when you leave your lines; after that it warns about big mistakes.
 import { withoutPlans } from '../spoilers.js';
-import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, remeasureOnTouch, wholeLines } from '../ui.js';
+import { playBoard } from '../playBoard.js';
+import { h, clear, wholeLines } from '../ui.js';
 import { getSetting, setSetting, allChapters, putGame } from '../db.js';
 import { legalDests, syncSrsFromChapters } from '../srs.js';
 import { fenKey, treeFromMoves, mainline } from '../pgn.js';
@@ -28,7 +28,7 @@ const squares = (uci) => [uci.slice(0, 2), uci.slice(2, 4)];
 
 // params: {opening} preselects one; {blind: true} preselects a blindfold game; {resume: true} carries on the saved game.
 export function practiceView(root, params, navigate) {
-  let cg = null;
+  let board = null;
   let destroyed = false;
   let turnId = 0; // changes whenever the position does, so late engine answers are ignored
   let starting = null; // one engine start at a time
@@ -112,9 +112,8 @@ export function practiceView(root, params, navigate) {
       h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: `cg-wrap-outer ${game.blind ? 'blind' : ''}` }, host)), h('div', { class: 'side-col' }, coach, controls, movesBox)));
     const fitMoves = wholeLines(movesBox, moves, [coach, coach.parentElement]);
     window.scrollTo(0, 0);
-    if (cg) cg.destroy();
-    cg = Chessground(host, { orientation: me, animation: { duration: 200 }, premovable: { enabled: false }, movable: { free: false, showDests: !game.blind, events: { after: (from, to) => onMove(from, to) } }, drawable: { enabled: false }, highlight: { check: !game.blind }, events: { select: onSelect } });
-    remeasureOnTouch(host, cg);
+    board?.destroy();
+    board = playBoard(host, { orientation: me, showDests: !game.blind, highlight: { check: !game.blind }, events: { select: onSelect } });
 
     const say = (...body) => clear(coach).append(h('div', { class: 'comment' }, ...body));
     const myTurn = () => (chess.turn() === 'w' ? 'white' : 'black') === me;
@@ -127,18 +126,22 @@ export function practiceView(root, params, navigate) {
     // Your book moves here, or null once the position is not in your repertoire.
     const bookMoves = () => { const e = mine.get(fenKey(chess.fen())); return e && !e.leaf && e.moves.size ? e.moves : null; };
 
-    function draw(shapes = []) {
-      if (!cg) return; // you went back meanwhile
+    // On the opponent's turn you can pre-move (`wait`), unless the coach is asking about your last move.
+    // Tells what became of a pre-move, as board.show does.
+    function draw(shapes = [], { wait = false } = {}) {
+      if (!board) return null; // you went back meanwhile
       const turn = chess.turn() === 'w' ? 'white' : 'black';
       const last = chess.history({ verbose: true }).at(-1);
-      cg.set({
+      const mine = turn === me && !over;
+      const planned = board.show({
         fen: chess.fen(), turnColor: turn, check: chess.inCheck() ? turn : false, lastMove: last && !hidden() ? [last.from, last.to] : undefined,
-        drawable: { autoShapes: shapes }, movable: { color: !over && turn === me ? me : undefined, dests: !over && turn === me ? legalDests(chess.fen()) : new Map() },
-      });
+        drawable: { autoShapes: shapes },
+      }, { side: me, onMove: mine ? onMove : null, wait: wait && !mine && !over });
       clear(moves);
       for (let i = 0; i < sans.length; i += 2) moves.append(h('span', { class: 'pair' }, h('span', { class: 'num muted' }, `${i / 2 + 1}. `), sans.slice(i, i + 2).join(' ')), ' ');
       if (!sans.length) moves.append(h('span', { class: 'muted' }, 'No moves yet.'));
       fitMoves();
+      return planned;
     }
 
     function buttons() {
@@ -164,11 +167,11 @@ export function practiceView(root, params, navigate) {
     // In a blindfold game nothing on the board says why a tap does nothing, so the coach does.
     let picked = null;
     function onSelect(sq) {
-      if (!hidden() || !myTurn()) return;
+      if (!hidden()) return;
       const own = chess.get(sq)?.color === me[0];
       const from = picked;
       picked = own ? sq : null;
-      if (own) return;
+      if (own || !myTurn()) return;
       if (!from) say(`None of your pieces is on ${sq}.`);
       else if (!legalDests(chess.fen()).get(from)?.includes(sq)) say(`${from} to ${sq} is not a legal move.`);
     }
@@ -203,21 +206,21 @@ export function practiceView(root, params, navigate) {
     async function opponent(intro = null) {
       const id = turnId;
       const ply = sans.length;
-      draw();
+      draw([], { wait: true });
       buttons();
       try {
-        const [m] = await Promise.all([opponentMove({ fen: chess.fen(), ply, book, lv, analyse }), wait(450)]);
+        const [m] = await Promise.all([opponentMove({ fen: chess.fen(), ply, book, lv, analyse }), new Promise((r) => { board.pause(r, 450); })]);
         if (destroyed || id !== turnId || over) return;
         const mv = push(m.uci);
         await save();
         if (destroyed || id + 1 !== turnId) return;
         const end = gameEnd(chess);
         if (end) { finish(end); return; }
-        draw();
+        const planned = draw();
         buttons();
         think();
         const exit = announceExit(m.strayed ? mv.san : '');
-        say(h('p', {}, `${me === 'white' ? 'Black' : 'White'} played ${mv.san}. Your move.`), exit || (left ? '' : intro) || '');
+        say(h('p', {}, `${me === 'white' ? 'Black' : 'White'} played ${mv.san}. ${planned === 'dropped' ? 'That rules out the move you had ready. ' : ''}Your move.`), exit || (left ? '' : intro) || '');
       } catch (e) {
         if (destroyed || id !== turnId) return;
         say(`The engine could not answer (${e.message}).`);
@@ -255,7 +258,7 @@ export function practiceView(root, params, navigate) {
         return;
       }
       if (!warn || !looked || looked.fen !== fen) { opponent(); return; }
-      draw();
+      draw([], { wait: true }); // if the coach stops you, that also drops a pre-move
       clear(controls);
       say(h('span', { class: 'muted' }, 'Thinking…'));
       const [b, after] = await Promise.all([looked.job, analyse(chess.fen(), { depth: COACH_DEPTH }).then((l) => l[0] || null, () => null)]);
@@ -348,10 +351,10 @@ export function practiceView(root, params, navigate) {
   function stopThinking() {
     turnId++;
     engine.stop(OWNER);
-    if (cg) cg.destroy();
-    cg = null;
+    board?.destroy();
+    board = null;
   }
 
   if (params.resume) getSetting('practiceGame', null).then((g) => (g && unitById(g.opening) ? play(g) : setup())); else setup();
-  return { busy: () => !!cg, destroy() { destroyed = true; stopThinking(); for (const t of timers) clearTimeout(t); } };
+  return { busy: () => !!board, destroy() { destroyed = true; stopThinking(); for (const t of timers) clearTimeout(t); } };
 }

@@ -184,6 +184,10 @@ The published page carries a Content-Security-Policy, set in `vite.config.js`: t
 
 `src/feel.js` answers what you do: sounds (made in the browser, no files; Settings > **Sound** turns them off), a pulse on the square you played to, a count of right answers in a row, the score ring and week strip at the end of a session, and pages that slide in. Nothing moves when the device asks for reduced motion.
 
+## Moving while the other side moves
+
+Boards where the app moves too (lessons, drills, puzzles, challenges, practice games, your mistakes) are made by `playBoard` in `src/playBoard.js`. Your pieces are never frozen there: a move made early is a pre-move, played as soon as it is your turn if the position allows it and dropped if not. It also cuts short the pause it was made in. A pre-move that is played counts as your answer. A new screen of this kind should use `board.show` (with `onMove` on your turn, `wait` on theirs) and `board.pause` for what comes next, not its own timers.
+
 ## One flow, and challenges
 
 Each finished step of the day offers the next one (`src/nextStep.js`), so a session runs from reviews to puzzles without going back to Today. The Drill page has two challenges on lines you know (`src/challenge.js`): **Perfect run** ends at the first mistake, **Beat the clock** gives a minute that grows with every finished line. Mistakes there come back sooner in reviews; the best scores are synced.

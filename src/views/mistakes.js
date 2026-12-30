@@ -1,9 +1,9 @@
 // Practise the mistakes from your own games: find a better move than the one you played.
-import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, remeasureOnTouch } from '../ui.js';
+import { playBoard } from '../playBoard.js';
+import { h, clear } from '../ui.js';
 import { logPlan } from '../plan.js';
-import { legalDests, logReview } from '../srs.js';
+import { logReview } from '../srs.js';
 import { getSetting, setSetting } from '../db.js';
 import { DrillSession } from '../session.js';
 import { engine } from '../engine.js';
@@ -19,10 +19,8 @@ const squares = (uci) => [uci.slice(0, 2), uci.slice(2, 4)];
 // params: {game} practises one game's mistakes; {back} is the tab to return to.
 export function mistakesView(root, params, navigate) {
   let destroyed = false;
-  let cg = null;
+  let board = null;
   let working = false;
-  const timers = new Set();
-  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
   const leave = () => (params.game ? navigate('games', { game: params.game }) : navigate(params.back || 'games'));
 
   async function start() {
@@ -39,8 +37,7 @@ export function mistakesView(root, params, navigate) {
     }
     clear(root).append(bar, h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: 'cg-wrap-outer' }, host)), h('div', { class: 'side-col' }, info, controls)));
     window.scrollTo(0, 0);
-    cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false, showDests: true } });
-    remeasureOnTouch(host, cg);
+    board = playBoard(host);
     working = true;
     const streak = new Run();
     const session = new DrillSession(list.map((m) => ({ key: m.id, seen: true, mistake: m })), { flow: false });
@@ -70,20 +67,17 @@ export function mistakesView(root, params, navigate) {
       clear(controls).append(h('button', { class: 'btn', onclick: () => {
         missed = true;
         const [orig, dest] = squares(pos.best.uci);
-        cg.set({ drawable: { autoShapes: [{ orig, dest, brush: 'green' }] } });
+        board.set({ drawable: { autoShapes: [{ orig, dest, brush: 'green' }] } });
         clear(feedback).append(h('div', { class: 'answer' }, `Answer: ${pos.best.san} (play it on the board)`), pos.better ? h('div', { class: 'comment' }, ...richText(pos.better)) : '');
       } }, 'Show answer'));
       const check = new Chess(pos.fen).inCheck() ? color : false;
-      const reset = () => cg.set({
-        fen: pos.fen, orientation: color, turnColor: color, check, lastMove: pos.prev ? squares(pos.prev.uci) : undefined,
-        movable: { color, dests: legalDests(pos.fen), events: { after: onMove } },
-      });
+      const reset = () => board.show({ fen: pos.fen, orientation: color, check, lastMove: pos.prev ? squares(pos.prev.uci) : undefined }, { side: color, onMove });
 
       const right = (text, mv) => {
         moveSound(mv.san);
         pulse(host, mv.to, color, true);
         if (!missed) sound('right', streak.right());
-        cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
+        board.lock({ shapes: [] });
         heading.remove(); // the result takes its place
         clear(feedback).append(h('div', { class: 'ok' }, text, missed ? '' : streak.badge()), pos.better ? h('div', { class: 'comment' }, ...richText(pos.better)) : '',
           h('div', { class: 'comment' }, h('b', {}, `Your ${pos.played.san}: `), ...richText(pos.text)));
@@ -107,9 +101,9 @@ export function mistakesView(root, params, navigate) {
         const mv = after.move({ from, to, promotion });
         const uci = mv.from + mv.to + (mv.promotion || '');
         if (uci === pos.best.uci || after.isCheckmate()) { right(`✓ ${mv.san}`, mv); return; }
-        if (uci === pos.played.uci) { later(() => wrong(`That is the move from the game. ${pos.text}`), 400); return; }
+        if (uci === pos.played.uci) { board.pause(() => wrong(`That is the move from the game. ${pos.text}`), 400); return; }
         // Another move can be just as good: ask the engine.
-        cg.set({ movable: { color: undefined } });
+        board.lock();
         clear(feedback).append(h('div', { class: 'muted' }, `Checking ${mv.san}…`));
         let before; let reply;
         try {
@@ -123,14 +117,15 @@ export function mistakesView(root, params, navigate) {
       };
 
       // Show the opponent's last move first.
+      board.cancelMove();
       if (pos.before) {
-        cg.set({ fen: pos.before, orientation: color, lastMove: undefined, check: false, movable: { color: undefined }, drawable: { autoShapes: [] } });
-        later(() => { cg.set({ drawable: { autoShapes: [] } }); reset(); }, 450);
-      } else { cg.set({ drawable: { autoShapes: [] } }); reset(); }
+        board.show({ fen: pos.before, orientation: color, lastMove: undefined, check: false, drawable: { autoShapes: [] } }, { side: color, wait: true });
+        board.pause(reset, 450);
+      } else { board.set({ drawable: { autoShapes: [] } }); reset(); }
     };
     present(session.next());
   }
 
   start();
-  return { busy: () => working, destroy() { destroyed = true; engine.stop(OWNER); for (const t of timers) clearTimeout(t); if (cg) cg.destroy(); } };
+  return { busy: () => working, destroy() { destroyed = true; engine.stop(OWNER); board?.destroy(); } };
 }

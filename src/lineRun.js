@@ -68,6 +68,13 @@ export class LineRun {
     return this.stage < this.stages.length ? { stage: this.stages[this.stage] } : null;
   }
 
+  // Whether the next move, yours or theirs, is played on from the position after `ply`.
+  goesOn(ply) {
+    const s = this.stages[this.stage];
+    if (s && this.at < s.moves.length) return s.moves[this.at].ply === ply + 1;
+    return this.stages[this.stage + 1]?.start === ply;
+  }
+
   // A move of yours was played. `clean`: at the first try, without a hint.
   answered({ ply, how }, clean) {
     this.done++;

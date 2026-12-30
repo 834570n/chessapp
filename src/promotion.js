@@ -11,10 +11,14 @@ export function isPromotion(fen, from, to) {
 
 const PIECES = [['q', 'Queen'], ['r', 'Rook'], ['b', 'Bishop'], ['n', 'Knight']];
 
+// Closes an open choice, when its board goes away.
+let close = null;
+export function closePromotion() { close?.(); }
+
 // Resolves to 'q' | 'r' | 'b' | 'n', or null when the player cancels.
 export function pickPromotion(color) {
   return new Promise((resolve) => {
-    const done = (v) => { overlay.remove(); window.removeEventListener('keydown', onKey); resolve(v); };
+    const done = (v) => { close = null; overlay.remove(); window.removeEventListener('keydown', onKey); resolve(v); };
     const onKey = (e) => { if (e.key === 'Escape') done(null); };
     const overlay = h('div', { class: 'promo-overlay', onclick: (e) => { if (e.target === overlay) done(null); } },
       h('div', { class: 'promo-box' },
@@ -22,6 +26,8 @@ export function pickPromotion(color) {
         h('div', { class: 'promo-row' }, ...PIECES.map(([p, label]) =>
           pieceButton(label.toLowerCase(), color, { class: 'promo-btn', title: label, 'aria-label': label, onclick: () => done(p) })))));
     window.addEventListener('keydown', onKey);
+    close?.();
+    close = () => done(null);
     document.body.append(overlay);
     overlay.querySelector('.promo-btn').focus();
   });
