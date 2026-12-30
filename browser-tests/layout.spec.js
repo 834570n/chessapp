@@ -177,8 +177,14 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
   await expect(page.locator('.today-card')).toBeVisible();
   await app.check('today-reviews');
   await button('Start').click();
+  // No arrow or circle may show, not even for a moment.
+  await page.evaluate(() => {
+    window.drawn = [];
+    new MutationObserver(() => { for (const el of document.querySelectorAll('.cg-shapes line, .cg-shapes circle')) window.drawn.push(el.outerHTML); }).observe(document.querySelector('main'), { childList: true, subtree: true });
+  });
   // Nothing names the line, whose name has moves in it, until it is over.
-  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await expect(page.locator('.play-title')).toHaveText('Review'); await expect(page.locator('main')).not.toContainText(FIRST_LINE); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); expect(await page.locator('.cg-shapes line').count(), 'arrows after an answer').toBe(0); }
+  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await expect(page.locator('.play-title')).toHaveText('Review'); await expect(page.locator('main')).not.toContainText(FIRST_LINE); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
+  expect(await page.evaluate(() => window.drawn)).toEqual([]);
   await expect(page.getByRole('heading', { name: 'Remembered' })).toBeVisible();
   await expect(page.locator('.play-title')).toHaveText(FIRST_LINE);
   await app.check('remembered');
