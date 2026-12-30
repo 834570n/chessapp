@@ -26,6 +26,7 @@ import { hasUnsavedWork, boardOpen } from './board.js';
 import { reviewsRunning } from './chesscom.js';
 import { runningBatch } from './mistakes.js';
 import { backButton } from './back.js';
+import { steadyRotation } from './rotation.js';
 import { AutoSync } from './autoSync.js';
 import { invalidateLocalExplorer } from './explorer.js';
 
@@ -56,6 +57,7 @@ const gear = h('button', { id: 'gear', 'data-tab': 'settings', title: 'Settings'
 app.append(h('header', { id: 'top' }, h('span', { class: 'brand', html: `${APP_ICONS.brand}<span>Off Book</span>` }), h('div', { class: 'spacer' }), status, gear), main, nav);
 
 smoothPages(main);
+steadyRotation();
 
 let current = null;
 let currentTab = null;
