@@ -1,7 +1,7 @@
 // Drill tab: review what is due and learn new lines, for any opening. Both are played as whole
 // lines (line.js). Trouble spots are drilled one position at a time, and "Play through a chapter"
 // goes through every line of one chapter.
-import { withoutArrows, withoutMoves } from '../spoilers.js';
+import { withoutPlans } from '../spoilers.js';
 import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import { h, clear, toast, remeasureOnTouch } from '../ui.js';
@@ -231,8 +231,7 @@ export function drillView(root, params, navigate) {
     const ch = new Chess(card.fen);
     ch.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
     const note = notes[card.color].get(fenKey(ch.fen()));
-    if (note) return note;
-    return { text: uci === card.uci ? card.comment : '', shapes: [] };
+    return note?.text || (uci === card.uci ? card.comment : '') || '';
   }
 
   async function runSession(cards, title) {
@@ -286,7 +285,7 @@ export function drillView(root, params, navigate) {
       const feedback = h('div', { class: 'drill-feedback', 'aria-live': 'polite' });
       const why = h('div', { class: 'drill-why', 'aria-live': 'polite' });
       const arrows = () => moves.map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: 'green' }));
-      const reasonBox = (uci) => { const r = reasonFor(card, uci, notes); return r.text ? h('div', { class: 'comment' }, ...richText(r.text)) : ''; };
+      const reasonBox = (uci) => { const after = new Chess(card.fen); const mv = after.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); const r = withoutPlans(reasonFor(card, uci, notes), { fen: mv.after, side: color, played: [...line.map((m) => m.san), mv.san] }); return r ? h('div', { class: 'comment' }, ...richText(r)) : ''; };
 
       const ask = () => {
         if (destroyed) return;
@@ -350,14 +349,12 @@ export function drillView(root, params, navigate) {
         if (!missed) sound('right', streak.right());
         const others = moves.filter((m) => m.uci !== uci).map((m) => m.san);
         // The next question may carry on from here, so the reason keeps quiet about its answer.
-        const ahead = cards.filter((c) => c.parentKey === card.key).flatMap(cardMoves);
-        const note = reasonFor(card, uci, notes);
-        const reason = { text: withoutMoves(note.text, ahead.map((m) => m.san)), shapes: withoutArrows(note.shapes, ahead.map((m) => m.uci)) };
-        cg.set({ movable: { color: undefined }, drawable: { autoShapes: reason.shapes } });
+        const reason = withoutPlans(reasonFor(card, uci, notes), { fen: mv.after, side: color, played: [...line.map((m) => m.san), mv.san] });
+        cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
         clear(controls);
         heading.remove(); // the result takes its place
         info.scrollTop = 0;
-        clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`, missed ? '' : streak.badge()), reason.text ? h('div', { class: 'comment' }, ...richText(reason.text)) : '');
+        clear(feedback).append(h('div', { class: 'ok' }, `✓ ${mv.san}${others.length ? ` (also in your repertoire: ${others.join(', ')})` : ''}`, missed ? '' : streak.badge()), reason ? h('div', { class: 'comment' }, ...richText(reason)) : '');
         // A miss is saved at once, so leaving now doesn't lose it, and comes back this session.
         const done = async (g) => {
           for (const b of controls.querySelectorAll('button')) b.disabled = true;
@@ -412,7 +409,7 @@ export function drillView(root, params, navigate) {
       const line = lines[li];
       let k = 0;
       said = null;
-      const own = (i) => withoutMoves(line[i].comment, line.slice(i + 1).filter((n, j) => j % 2).map((n) => n.san));
+      const noteOn = (i) => withoutPlans(line[i].comment, { fen: line[i].fen, side: ch.orientation === 'black' ? 'black' : 'white', played: line.slice(0, i + 1).map((n) => n.san) });
       // find where the user's job starts (first point where this line differs from previous)
       const step = () => {
         if (destroyed) return;
@@ -424,7 +421,7 @@ export function drillView(root, params, navigate) {
         if (stm !== myColor) {
           // opponent move: auto-play
           cg.set({ fen: node.fen, lastMove: [node.uci.slice(0, 2), node.uci.slice(2, 4)], turnColor: stm === 'w' ? 'black' : 'white', movable: { color: undefined } });
-          said = node.comment ? h('div', { class: 'comment' }, node.comment) : null;
+          said = noteOn(k) ? h('div', { class: 'comment' }, noteOn(k)) : null;
           k++;
           if (k >= line.length && said) info.append(said);
           setTimeout(step, 450);
@@ -444,7 +441,7 @@ export function drillView(root, params, navigate) {
                 const c = new Chess(parentFen);
                 const mv = c.move({ from, to, promotion });
                 if (mv.from + mv.to + (mv.promotion || '') === node.uci) {
-                  clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), said || '', h('div', { class: 'ok' }, `✓ ${node.san}`), own(k) ? h('div', { class: 'comment' }, own(k)) : '');
+                  clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), said || '', h('div', { class: 'ok' }, `✓ ${node.san}`), noteOn(k) ? h('div', { class: 'comment' }, noteOn(k)) : '');
                   said = null;
                   k++;
                   setTimeout(step, 350);

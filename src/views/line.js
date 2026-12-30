@@ -18,7 +18,7 @@ import { mainline, treeFromMoves } from '../pgn.js';
 import { updatePath } from '../path.js';
 import { activeDays, logPlan } from '../plan.js';
 import { Run, celebrate, moveSound, pulse, scoreRing, sound, weekStrip } from '../feel.js';
-import { withoutArrows, withoutMoves } from '../spoilers.js';
+import { withoutPlans } from '../spoilers.js';
 import '../line.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -148,10 +148,8 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     const which = reviews.length > 1 ? ` ${reviews.indexOf(item) + 1} of ${reviews.length}` : '';
     const untold = item.kind === 'review' ? `Review${which}` : 'From memory';
     title.textContent = untold;
-    // Nor may the reason of one move give away your next ones.
-    const ahead = (ply) => steps.slice(ply + 1).filter((s) => s.mine);
-    const reason = (ply) => withoutMoves(steps[ply].text, ahead(ply).map((s) => s.san));
-    const drawn = (ply) => withoutArrows(steps[ply].shapes, ahead(ply).map((s) => s.uci));
+    // Nor may the reason of one move give away the next ones, here or in a line that goes another way.
+    const reason = (ply) => withoutPlans(steps[ply].text, { fen: steps[ply].fen, side, played: steps.slice(1, ply + 1).map((s) => s.san) });
 
     const save = async (ply, g) => {
       const card = cards.get(ply) && await getSrs(cards.get(ply));
@@ -242,7 +240,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         at = ply;
         run.answered({ ply, how }, clean);
         showProgress(run.progress);
-        place(steps, side, ply, { shapes: teaching ? step.shapes : drawn(ply), badge: '✓' });
+        place(steps, side, ply, { shapes: teaching ? step.shapes : [], badge: '✓' });
         hintBtn.disabled = true;
         const fromMemory = how !== 'learn' && how !== 'warm';
         moveSound(step.san);
@@ -301,7 +299,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         hintBtn.disabled = look !== ply - 1 || hints > 1 || (teaching && hints > 0);
         if (look === ply - 1) { reset(); say(...saved[0]); clear(ask).append(...saved[1]); return; }
         const s = steps[look];
-        place(steps, side, look, { shapes: teaching ? s.shapes : drawn(look) });
+        place(steps, side, look, { shapes: teaching ? s.shapes : [] });
         say(look ? line2('', teaching ? s.text : reason(look)) : h('p', {}, 'The starting position.'));
         clear(ask).append(h('b', {}, look ? `${s.number}${s.san}${s.mark}` : 'Start'));
       };
@@ -329,7 +327,9 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     const finish = (name, note = '') => h('div', { class: 'finish' }, scoreRing(run.right, run.asked), h('div', {}, h('h2', {}, name), h('p', { class: 'muted' }, `${run.right} of ${run.asked} first try${note}`)));
     if (item.kind === 'review') {
       const next = items[n + 1];
-      say(finish(perfect ? 'Remembered' : 'Line done'), whole && final.text ? line2('', final.text) : '');
+      // The next review may be a line that goes on from here.
+      const text = next?.kind === 'review' ? withoutPlans(final.text, { fen: final.fen, side: line.side, played: steps.slice(1).map((s) => s.san) }) : final.text;
+      say(finish(perfect ? 'Remembered' : 'Line done'), whole && text ? line2('', text) : '');
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => start(n + 1) }, !next ? 'Finish' : next.kind === 'learn' ? 'Now a new line' : 'Next line'));
       return;
     }
