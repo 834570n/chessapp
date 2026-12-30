@@ -127,6 +127,7 @@ phoneTest('an exam takes pre-moves, and still shows the right move after a miss'
   await app.knowOpening('italian');
   await button('‹ Today').click();
   await app.row('Progress').click();
+  await page.locator('[data-page=openings]').click();
   await page.locator('[data-unit=italian]').click();
   await button('Start exam').click();
   await app.move('e2e4'); // before the line has begun

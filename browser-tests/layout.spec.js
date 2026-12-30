@@ -183,7 +183,7 @@ test('a new line from start to end', async ({ app }) => {
   await expect(page.locator('.confetti')).toHaveCount(0);
   await app.check('learned');
   // The same with one of the longest texts a line ends with.
-  await page.locator('.line-text p').nth(1).evaluate((el) => { el.textContent = 'White has regained the pawn with check. The engine calls it roughly level, but Black’s king is still in the centre, so White has the easier game to play.'; });
+  await page.locator('.line-text p:not(.reward-note)').nth(1).evaluate((el) => { el.textContent = 'White has regained the pawn with check. The engine calls it roughly level, but Black’s king is still in the centre, so White has the easier game to play.'; });
   await app.check('learned-long');
   await page.locator('.line-game').click();
   await app.check('master-game');
