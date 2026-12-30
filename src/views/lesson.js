@@ -1,10 +1,9 @@
 // Plays one lesson of the fundamentals course: look at a position, find a move on the board,
 // or answer a question. Finishing the last step marks the lesson as done.
-import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, remeasureOnTouch } from '../ui.js';
+import { playBoard } from '../playBoard.js';
+import { h, clear } from '../ui.js';
 import { getSetting, setSetting } from '../db.js';
-import { legalDests } from '../srs.js';
 import { richText } from '../glossary.js';
 import { LESSONS, nextLesson } from '../lessons.js';
 import { celebrate, moveSound, pulse, sound } from '../feel.js';
@@ -30,8 +29,6 @@ export function judge(step, san) {
 export function playLesson(root, lesson, { exit, open, onward = async () => null }) {
   let i = 0;
   let destroyed = false;
-  const timers = new Set();
-  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
   const host = h('div', { class: 'cg-board-host' });
   const dots = h('div', { class: 'lesson-dots', role: 'img' }, ...lesson.steps.map(() => h('i')));
   const panel = h('div', { class: 'lesson-panel play-text', 'aria-live': 'polite' });
@@ -41,8 +38,7 @@ export function playLesson(root, lesson, { exit, open, onward = async () => null
   clear(root).append(
     h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: exit }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, `Lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}`)),
     screen);
-  const cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false } });
-  remeasureOnTouch(host, cg);
+  const board = playBoard(host);
 
   const drawings = (step) => (step.shapes || []).map(([orig, dest, brush]) => ({ orig, dest: dest || undefined, brush }));
   const back = () => (i ? h('button', { class: 'btn', onclick: () => { i--; show(); } }, 'Previous') : '');
@@ -57,21 +53,18 @@ export function playLesson(root, lesson, { exit, open, onward = async () => null
     dots.setAttribute('aria-label', `Step ${i + 1} of ${lesson.steps.length}`);
     screen.classList.toggle('wordy', !!step.options); // answers need more room than the board does
     const feedback = h('div');
-    const reset = () => cg.set({
-      fen, lastMove, check: check ? turn : false, turnColor: turn, orientation: step.side || 'white', drawable: { autoShapes: drawings(step) },
-      movable: { color: step.answers ? turn : undefined, dests: step.answers ? legalDests(fen) : new Map(), events: { after: onMove } },
-    });
+    const reset = () => board.show({ fen, lastMove, check: check ? turn : false, turnColor: turn, orientation: step.side || 'white', drawable: { autoShapes: drawings(step) } }, { side: turn, onMove: step.answers ? onMove : null });
     const onMove = (from, to) => {
       const mv = new Chess(fen).move({ from, to, promotion: 'q' });
       const verdict = judge(step, mv.san);
       clear(feedback).append(say(verdict.ok, verdict.text));
       pulse(host, to, turn, verdict.ok);
-      if (!verdict.ok) { sound('wrong'); later(reset, 600); return; }
+      if (!verdict.ok) { sound('wrong'); board.pause(reset, 600); return; }
       moveSound(mv.san);
       sound('right', 1);
-      for (const t of timers) clearTimeout(t);
+      board.clearPause();
       panel.querySelector('.lesson-ask').remove(); // the result takes its place, so it fits
-      cg.set({ movable: { color: undefined }, drawable: { autoShapes: [] } });
+      board.lock({ shapes: [] });
       clear(controls).append(back(), next());
     };
     clear(controls).append(back());
@@ -96,7 +89,7 @@ export function playLesson(root, lesson, { exit, open, onward = async () => null
       clear(panel).append(h('p', { class: 'lesson-ask' }, ...richText(step.ask)), feedback);
       controls.append(h('button', { class: 'btn', onclick: () => {
         const mv = new Chess(fen).move(step.answers[0]);
-        cg.set({ drawable: { autoShapes: [{ orig: mv.from, dest: mv.to, brush: 'green' }] } });
+        board.set({ drawable: { autoShapes: [{ orig: mv.from, dest: mv.to, brush: 'green' }] } });
         clear(feedback).append(h('p', { class: 'muted' }, step.hint));
       } }, 'Hint'));
     } else {
@@ -122,5 +115,5 @@ export function playLesson(root, lesson, { exit, open, onward = async () => null
   }
 
   show();
-  return { destroy() { destroyed = true; for (const t of timers) clearTimeout(t); cg.destroy(); } };
+  return { destroy() { destroyed = true; board.destroy(); } };
 }

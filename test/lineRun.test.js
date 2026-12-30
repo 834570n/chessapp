@@ -68,3 +68,19 @@ describe('reviewing a line', () => {
     expect(run).toMatchObject({ right: 2, asked: 3 });
   });
 });
+
+describe('playing on', () => {
+  it('knows whether the next move follows from the position on the board', () => {
+    const run = new LineRun(learnStages(own(2)));
+    run.next(); // the lesson
+    expect(run.goesOn(0)).toBe(true);
+    for (const ply of [1, 2, 3]) { expect(run.next().ply).toBe(ply); expect(run.goesOn(ply)).toBe(ply < 3); } // then it starts again
+  });
+
+  it('does not follow on between the moves you missed', () => {
+    const run = new LineRun(reviewStages(own(3)));
+    for (let step = run.next(); step && step.stage?.kind !== 'repair'; step = run.next()) if (step.how === 'review') run.answered(step, false);
+    expect(run.next()).toEqual({ ply: 1, how: 'repair' });
+    expect(run.goesOn(1)).toBe(false);
+  });
+});

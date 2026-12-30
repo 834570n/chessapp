@@ -1,12 +1,12 @@
 // Plays whole lines of an opening on the board. A new line is taught from its first move to its
 // last (each move with its reason), then played back from memory; a line due for review is only
 // played from memory. Every answer from memory goes to the position's drill card.
-import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, toast, remeasureOnTouch } from '../ui.js';
+import { playBoard } from '../playBoard.js';
+import { h, clear, toast } from '../ui.js';
 import { ICONS } from '../icons.js';
 import { getSetting, getSrs, putSrs, setSetting } from '../db.js';
-import { cardMoves, grade, legalDests, logReview, noteMistake, streakDays } from '../srs.js';
+import { cardMoves, grade, logReview, noteMistake, streakDays } from '../srs.js';
 import { engine } from '../engine.js';
 import { verdict } from '../book.js';
 import { richText } from '../glossary.js';
@@ -32,9 +32,6 @@ const sideName = (white) => (white ? 'White' : 'Black');
 export function playLines(root, items, { back = '‹ Back', leave, nextAfter = async () => null, onward = async () => null, navigate, finished = '' }) {
   let destroyed = false;
   let engineBusy = false;
-  const timers = new Set();
-  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
-  const stopTimers = () => { for (const t of timers) clearTimeout(t); timers.clear(); };
 
   const host = h('div', { class: 'cg-board-host' });
   const bar = h('div', { class: 'progress line-progress', role: 'progressbar', 'aria-label': 'This line', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('div'));
@@ -47,8 +44,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     h('div', { class: 'board-col' }, bar, evalBar, h('div', { class: 'cg-wrap-outer' }, host)),
     h('div', { class: 'side-col' }, text, ask, controls));
   clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => leave() }, back), h('div', { class: 'spacer' }), title), screen);
-  const cg = Chessground(host, { animation: { duration: 200 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false } });
-  remeasureOnTouch(host, cg);
+  const board = playBoard(host);
   const onKey = (e) => {
     if (e.key === 'ArrowLeft') controls.querySelector('[data-step="-1"]')?.click();
     else if (e.key === 'ArrowRight') controls.querySelector('[data-step="1"]')?.click();
@@ -63,15 +59,14 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
 
   // ---- The board ---------------------------------------------------------------------------
 
-  const place = (steps, side, ply, { shapes = [], badge = '', movable = null } = {}) => {
+  const place = (steps, side, ply, { shapes = [], badge = '', onMove = null, wait = false } = {}) => {
     const s = steps[ply];
     const turn = s.fen.split(' ')[1] === 'w' ? 'white' : 'black';
     const marks = s.mark || badge ? [{ orig: s.to, label: { text: s.mark ? '?' : badge, fill: s.mark ? '#e68f00' : '#15781B' } }] : [];
-    cg.set({
+    board.show({
       fen: s.fen, orientation: side, turnColor: turn, lastMove: s.uci ? [s.from, s.to] : undefined, check: /[+#]/.test(s.san || '') ? turn : false,
       drawable: { autoShapes: [...shapes, ...marks] },
-      movable: movable ? { color: side, dests: legalDests(s.fen), events: { after: movable } } : { color: undefined, dests: new Map(), events: { after: undefined } },
-    });
+    }, { side, onMove, wait });
     showEval(s.cp ?? (ply === 0 ? 20 : null));
   };
   const showEval = (cp) => {
@@ -96,7 +91,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
 
   function start(index) {
     n = index;
-    stopTimers();
+    board.clearPause();
     const item = items[n];
     if (!item) { finishAll(); return; }
     const { line } = item;
@@ -168,25 +163,26 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     };
 
     const stage = (s) => {
-      if (s.start !== null && s.start !== at) { at = s.start; place(steps, side, at); }
+      // Back to an earlier position, or the first one: what you planned no longer fits.
+      if (s.start !== null && (s.start !== at || !run.stage)) { at = s.start; board.cancelMove(); place(steps, side, at, { wait: true }); }
       const head = { part: ['Now you', 'Play those moves again without the explanations.'], recall: run.stage ? ['From memory', 'The whole line from the first move. Hint is there if you need it.'] : null, repair: ['Once more', 'The moves you missed.'] }[s.kind];
-      if (!head) { later(advance, 350); return; }
+      if (!head) { board.pause(advance, 350); return; }
       say(h('h2', {}, head[0]), h('p', {}, head[1]));
       clear(ask); clear(controls);
-      later(advance, PAUSE.read);
+      board.pause(advance, PAUSE.read);
     };
 
     // A move that is played out: your opponent's, or one of yours you know well.
     const auto = (ply) => {
       at = ply;
-      place(steps, side, at, { shapes: [] });
+      place(steps, side, at, { wait: run.goesOn(ply) });
       moveSound(steps[ply].san);
       const upcoming = run.stages[run.stage].moves[run.at];
-      later(advance, upcoming && upcoming.how !== 'auto' ? PAUSE.reply : PAUSE.known);
+      board.pause(advance, upcoming && upcoming.how !== 'auto' ? PAUSE.reply : PAUSE.known);
     };
 
     const question = ({ ply, how }) => {
-      if (at !== ply - 1) at = ply - 1;
+      if (at !== ply - 1) { at = ply - 1; board.cancelMove(); } // another position: not the one you planned a move for
       const step = steps[ply];
       const prev = steps[ply - 1];
       const teaching = how === 'learn';
@@ -196,7 +192,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       let hints = 0;
       let over = false;
       open = ply;
-      const reset = () => place(steps, side, ply - 1, { shapes: shapes(), movable: onMove });
+      const reset = () => place(steps, side, ply - 1, { shapes: shapes(), onMove });
       const arrow = { orig: step.from, dest: step.to, brush: 'green' };
       const shapes = () => (hints > 1 || (teaching && hints) ? [arrow] : hints ? [{ orig: step.from, brush: 'green' }] : teaching ? prev.shapes : []);
 
@@ -240,7 +236,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         at = ply;
         run.answered({ ply, how }, clean);
         showProgress(run.progress);
-        place(steps, side, ply, { shapes: teaching ? step.shapes : [], badge: '✓' });
+        place(steps, side, ply, { shapes: teaching ? step.shapes : [], badge: '✓', wait: run.goesOn(ply) });
         hintBtn.disabled = true;
         const fromMemory = how !== 'learn' && how !== 'warm';
         moveSound(step.san);
@@ -256,14 +252,14 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
           clear(ask).append(h('b', { class: 'ok' }, `✓ ${step.number}${step.san}`), clean && fromMemory ? streak.badge() : '');
           say(reason(ply) ? line2('', reason(ply)) : '');
         }
-        // A missed move stays on the board until you have read why it is right.
-        if (!clean && !teaching) { clear(controls).append(h('button', { class: 'btn accent', onclick: advance }, 'Go on')); return; }
-        later(advance, PAUSE.right);
+        // A missed move stays on the board until you have read why it is right: you go on, or make your next move.
+        if (!clean && !teaching) { clear(controls).append(h('button', { class: 'btn accent', onclick: () => { board.clearPause(); advance(); } }, 'Go on')); board.pause(advance); return; }
+        board.pause(advance, PAUSE.right);
       };
 
       // Another move of your repertoire is right too, but it belongs to another line.
       const another = (mv) => {
-        later(() => { if (open === ply) reset(); }, 450);
+        board.pause(() => { if (open === ply) reset(); }, 450);
         clear(ask).append(`${mv.san} is good too, but this line goes another way. `, h('b', {}, `${sayMove(step)}.`));
       };
 
@@ -272,7 +268,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         sound('wrong');
         pulse(host, mv.to, side, false);
         if (!teaching) streak.miss();
-        later(() => { if (open === ply) reset(); }, 450);
+        board.pause(() => { if (open === ply) reset(); }, 450);
         if (teaching) { clear(ask).append(h('span', { class: 'bad' }, `That was ${mv.san}. `), h('b', {}, `${sayMove(step)}.`)); return; }
         const first = clean;
         clean = false;
@@ -399,7 +395,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
   }
 
   start(0);
-  return { destroy() { destroyed = true; stopTimers(); engine.stop('line'); window.removeEventListener('keydown', onKey); cg.destroy(); } };
+  return { destroy() { destroyed = true; engine.stop('line'); window.removeEventListener('keydown', onKey); board.destroy(); } };
 }
 
 const sayPiece = (step) => ({ p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }[step.piece]);

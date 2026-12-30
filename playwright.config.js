@@ -15,6 +15,7 @@ export default defineConfig({
   use: { actionTimeout: 30000, baseURL: 'http://localhost:4173/', serviceWorkers: 'block' },
   projects: [
     { name: 'app', testMatch: 'app.spec.js', use: { ...devices['Pixel 7'] } },
+    { name: 'moves', testMatch: 'moves.spec.js', metadata: { phone: 'iphone' }, use: { ...devices['Pixel 7'] } },
     layout('iphone'), layout('small'), layout('sideways'),
     { name: 'themes', testMatch: 'themes.spec.js', metadata: { phone: 'iphone' } },
     { name: 'themes desktop', testMatch: 'themes.spec.js', metadata: { phone: 'desktop' } },

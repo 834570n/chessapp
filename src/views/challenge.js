@@ -1,10 +1,10 @@
 // Perfect run and Beat the clock (challenge.js): lines you know, one after the other, quick and
 // without explanations until something goes wrong.
-import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
-import { h, clear, remeasureOnTouch } from '../ui.js';
+import { playBoard } from '../playBoard.js';
+import { h, clear } from '../ui.js';
 import { getSetting, getSrs, setSetting } from '../db.js';
-import { cardMoves, grade, legalDests, logReview, noteMistake } from '../srs.js';
+import { cardMoves, grade, logReview, noteMistake } from '../srs.js';
 import { lineSteps, loadLines, sayMove } from '../course.js';
 import { logPlan } from '../plan.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
@@ -19,7 +19,7 @@ export function challengeView(root, params, navigate) {
   const race = mode.id === 'race';
   let destroyed = false;
   let playing = false;
-  let cg = null;
+  let board = null;
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
   const stopTimers = () => { for (const t of timers) clearTimeout(t); timers.clear(); };
@@ -27,7 +27,8 @@ export function challengeView(root, params, navigate) {
 
   async function start() {
     stopTimers();
-    cg?.destroy();
+    board?.destroy();
+    board = null;
     const known = playable((await loadLines()).lines);
     const best = (await loadBests())[mode.id] || 0;
     if (destroyed) return;
@@ -45,8 +46,7 @@ export function challengeView(root, params, navigate) {
       h('div', { class: 'board-col' }, h('div', { class: 'challenge-head' }, count, h('span', { class: 'muted' }, best ? `Best: ${best}` : 'moves'), h('div', { class: 'spacer' }), clock), bar, h('div', { class: 'cg-wrap-outer' }, host)),
       h('div', { class: 'side-col' }, text, ask, controls)));
     window.scrollTo(0, 0);
-    cg = Chessground(host, { animation: { duration: 160 }, premovable: { enabled: false }, drawable: { enabled: false }, movable: { free: false } });
-    remeasureOnTouch(host, cg);
+    board = playBoard(host, { animation: 160 });
 
     const pack = deal(known);
     const streak = new Run();
@@ -56,11 +56,10 @@ export function challengeView(root, params, navigate) {
     let end = 0; // when the time is up; the clock starts with your first move
     playing = true;
 
-    const show = (steps, side, ply, { movable = null, shapes = [] } = {}) => {
+    const show = (steps, side, ply, { onMove = null, wait = false, shapes = [] } = {}) => {
       const s = steps[ply];
       const turn = s.fen.split(' ')[1] === 'w' ? 'white' : 'black';
-      cg.set({ fen: s.fen, orientation: side, turnColor: turn, lastMove: s.uci ? [s.from, s.to] : undefined, check: /[+#]/.test(s.san || '') ? turn : false, drawable: { autoShapes: shapes },
-        movable: movable ? { color: side, dests: legalDests(s.fen), events: { after: movable } } : { color: undefined, dests: new Map(), events: { after: undefined } } });
+      board.show({ fen: s.fen, orientation: side, turnColor: turn, lastMove: s.uci ? [s.from, s.to] : undefined, check: /[+#]/.test(s.san || '') ? turn : false, drawable: { autoShapes: shapes } }, { side, onMove, wait });
     };
 
     const left = () => Math.max(0, end - performance.now());
@@ -89,8 +88,9 @@ export function challengeView(root, params, navigate) {
       const at = skipTo(line, before);
       clear(text).append(h('p', { class: 'muted' }, `You play ${line.side === 'white' ? 'White' : 'Black'}.`)); // the opening's name would tell its first moves
       clear(ask);
-      show(steps, line.side, at);
-      later(() => go(line, steps, at + 1), at ? 450 : 250);
+      board.cancelMove(); // another position
+      show(steps, line.side, at, { wait: true });
+      board.pause(() => go(line, steps, at + 1), at ? 450 : 250);
     };
 
     const go = (line, steps, ply) => {
@@ -100,11 +100,11 @@ export function challengeView(root, params, navigate) {
         addTime(RACE.line);
         sound('done');
         clear(ask).append(h('b', { class: 'ok' }, race ? `Line finished: +${RACE.line} seconds` : 'Line finished'));
-        later(() => nextLine(line), 600);
+        board.pause(() => nextLine(line), 600);
         return;
       }
       const own = line.own.find((o) => o.at === ply - 1);
-      if (!own) { show(steps, line.side, ply); moveSound(steps[ply].san); later(() => go(line, steps, ply + 1), 260); return; }
+      if (!own) { show(steps, line.side, ply, { wait: ply + 1 < steps.length }); moveSound(steps[ply].san); board.pause(() => go(line, steps, ply + 1), 260); return; }
       question(line, steps, ply, own);
     };
 
@@ -115,7 +115,7 @@ export function challengeView(root, params, navigate) {
       let missed = false;
       let answered = false;
       const arrow = [{ orig: step.from, dest: step.to, brush: 'green' }];
-      const reset = () => show(steps, side, ply - 1, { movable: onMove, shapes: missed ? arrow : [] });
+      const reset = () => show(steps, side, ply - 1, { onMove, shapes: missed ? arrow : [] });
       clear(ask).append(h('b', {}, 'Your move'));
       const onMove = async (from, to) => {
         const promotion = isPromotion(fen, from, to) ? await pickPromotion(side) : undefined;
@@ -128,7 +128,7 @@ export function challengeView(root, params, navigate) {
           answered = true;
           moveSound(step.san);
           pulse(host, step.to, side, true);
-          show(steps, side, ply);
+          show(steps, side, ply, { wait: ply + 1 < steps.length });
           if (!missed) {
             score++;
             sound('right', streak.right());
@@ -137,10 +137,10 @@ export function challengeView(root, params, navigate) {
             save(own, true);
           }
           clear(ask).append(h('b', { class: 'ok' }, `✓ ${step.number}${step.san}`), streak.badge());
-          later(() => go(line, steps, ply + 1), 240);
+          board.pause(() => go(line, steps, ply + 1), 240);
           return;
         }
-        if (own.card && cardMoves(own.card).some((m) => m.uci === uci)) { clear(ask).append(h('b', {}, `${mv.san} is good too. Now ${sayMove(step)[0].toLowerCase()}${sayMove(step).slice(1)}.`)); later(() => { if (!answered && !over) reset(); }, 350); return; }
+        if (own.card && cardMoves(own.card).some((m) => m.uci === uci)) { clear(ask).append(h('b', {}, `${mv.san} is good too. Now ${sayMove(step)[0].toLowerCase()}${sayMove(step).slice(1)}.`)); board.pause(() => { if (!answered && !over) reset(); }, 350); return; }
         sound('wrong');
         pulse(host, mv.to, side, false);
         if (!missed) await save(own, false, mv.san);
@@ -150,7 +150,7 @@ export function challengeView(root, params, navigate) {
         if (!race) { finish({ line, steps, ply, mv }); return; }
         addTime(-RACE.miss);
         clear(ask).append(h('span', { class: 'bad' }, `−${RACE.miss} seconds. `), h('b', {}, `${sayMove(step)}.`));
-        later(() => { if (!answered && !over) reset(); }, 350);
+        board.pause(() => { if (!answered && !over) reset(); }, 350);
       };
       reset();
     };
@@ -160,6 +160,8 @@ export function challengeView(root, params, navigate) {
       over = true;
       playing = false;
       stopTimers();
+      board.clearPause();
+      board.lock();
       const { best: top2, isNew } = await saveScore(mode.id, score);
       if (score) await logPlan('challenges');
       if (destroyed) return;
@@ -169,7 +171,7 @@ export function challengeView(root, params, navigate) {
       if (miss) {
         const step = miss.steps[miss.ply];
         later(() => show(miss.steps, miss.line.side, miss.ply - 1, { shapes: [{ orig: step.from, dest: step.to, brush: 'green' }] }), 450);
-      } else cg.set({ movable: { color: undefined, dests: new Map() } });
+      }
       const step = miss?.steps[miss.ply];
       clear(text).append(h('div', { class: 'finish' }, h('b', { class: 'big-score' }, String(score)), h('div', {}, h('h2', {}, isNew ? 'New best!' : !score ? 'Not started' : race ? 'Time is up' : 'Good run'), h('p', { class: 'muted' }, `${mode.unit}${isNew ? '' : ` · best ${top2}`}`))),
         miss ? h('p', {}, h('b', { class: 'bad' }, `${miss.mv.san}? `), h('b', {}, `The move is ${step.san}. `), ...richText(step.text || '')) : h('p', {}, score ? `${lines} ${lines === 1 ? 'line' : 'lines'} finished, ${streak.best} right in a row.` : race ? 'The clock starts with your first move.' : 'Play the moves you know from memory.'));
@@ -184,5 +186,5 @@ export function challengeView(root, params, navigate) {
 
   const failed = (e) => { if (!destroyed) clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back')), h('div', { class: 'empty' }, e.message)); };
   start().catch(failed);
-  return { busy: () => playing, destroy() { destroyed = true; stopTimers(); cg?.destroy(); } };
+  return { busy: () => playing, destroy() { destroyed = true; stopTimers(); board?.destroy(); } };
 }

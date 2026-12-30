@@ -567,6 +567,11 @@ cg-board square.selected { background-color: var(--sq-sel); }
 cg-board square.check { background: color-mix(in srgb, var(--ar-r) 50%, var(--sq-l)); box-shadow: inset 0 0 0 3px var(--ar-r); }
 cg-board square.move-dest { --dot: color-mix(in srgb, var(--sq-text) 42%, transparent); background-image: radial-gradient(circle closest-side, var(--dot) 30%, transparent 33%); }
 cg-board square.oc.move-dest { background-image: radial-gradient(circle closest-side, transparent 80%, var(--dot) 83%, var(--dot) 96%, transparent 99%); }
+/* A move made early, waiting for its turn, and where one can go. */
+cg-board square.current-premove { background: color-mix(in srgb, var(--ar-b) 45%, transparent) !important; box-shadow: inset 0 0 0 3px var(--ar-b); }
+cg-board square.premove-dest { --dot: color-mix(in srgb, var(--sq-text) 26%, transparent); background: none; background-image: radial-gradient(circle closest-side, var(--dot) 30%, transparent 33%); }
+cg-board square.oc.premove-dest { background: none; background-image: radial-gradient(circle closest-side, transparent 80%, var(--dot) 83%, var(--dot) 96%, transparent 99%); }
+@media (hover: hover) { cg-board square.premove-dest:hover { background: var(--sq-sel); } }
 @media (hover: hover) { cg-board square.move-dest:hover { background: var(--sq-sel); } }
 .cg-wrap coords coord { color: var(--sq-text) !important; opacity: .85; }
 .cg-wrap svg.cg-shapes { opacity: .85; }
