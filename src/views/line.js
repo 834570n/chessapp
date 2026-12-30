@@ -1,6 +1,7 @@
 // Plays whole lines of an opening on the board. A new line is taught from its first move to its
 // last (each move with its reason), then played back from memory; a line due for review is only
 // played from memory. Every answer from memory goes to the position's drill card.
+import { rewardNote } from './rewardNote.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
 import { h, clear, toast } from '../ui.js';
@@ -324,7 +325,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     clear(ask);
     const perfect = run.right === run.asked;
     sound(perfect ? 'perfect' : 'done');
-    const finish = (name, note = '') => h('div', { class: 'finish' }, scoreRing(run.right, run.asked), h('div', {}, h('h2', {}, name), h('p', { class: 'muted' }, `${run.right} of ${run.asked} first try${note}`)));
+    const finish = (name, note = '', xp = '') => h('div', { class: 'finish' }, scoreRing(run.right, run.asked), h('div', {}, h('h2', {}, name), h('p', { class: 'muted' }, `${run.right} of ${run.asked} first try${note}`, xp)));
     if (item.kind === 'review') {
       const next = items[n + 1];
       // The next review may be a line that goes on from here.
@@ -337,16 +338,16 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     if (item.fresh) await logPlan('lines');
     await updatePath(line.unit, { paused: false });
     const [next, game, then] = await Promise.all([nextAfter(line), gameOf(line), onward()]);
-    if (!destroyed) learned(line, steps, finish, next, game, then);
+    if (!destroyed) learned(line, steps, finish, next, game, then, rewardNote({ short: true }));
   }
 
-  function learned(line, steps, finish, next, game, then) {
+  function learned(line, steps, finish, next, game, then, note) {
     const final = steps.at(-1);
     const v = final.cp === null ? null : verdict(final.cp);
     place(steps, line.side, steps.length - 1, { shapes: final.shapes });
     clear(ask);
-    say(finish('Line learned', v ? ` · ${v.text}` : ''), final.text ? line2('', final.text) : '',
-      game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, finish, next, game, then)) },
+    say(finish('Line learned', v ? ` · ${v.text}` : '', note), final.text ? line2('', final.text) : '',
+      game ? h('button', { class: 'line-game', onclick: () => replay(line, game, () => learned(line, steps, finish, next, game, then, note)) },
         h('span', {}, game.whole ? 'Played in ' : `First ${count(Math.ceil(game.shared / 2), 'move')} in `, h('b', {}, `${game.white} – ${game.black}, ${game.year}`)), h('span', { class: 'chev' }, '›')) : '');
     const another = (name, cls) => h('button', { class: `btn ${cls}`, onclick: () => { items.splice(n + 1, 0, { line: next.line, kind: 'learn' }); start(n + 1); } }, name);
     // Today's training goes on with its next step; elsewhere you stay with the lines.
@@ -392,7 +393,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     screen.classList.add('wordy'); // the numbers need more room than the board does
     title.textContent = '';
     showProgress(1);
-    say(h('div', { class: 'finish' }, scoreRing(tally.right, tally.asked), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, `${count(items.length, 'line')} played from memory`))),
+    say(h('div', { class: 'finish' }, scoreRing(tally.right, tally.asked), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, `${count(items.length, 'line')} played from memory`, rewardNote({ short: true })))),
       h('div', { class: 'finish-stats' }, stat(`${tally.right}/${tally.asked}`, 'first try'), stat(streak.best, 'in a row'), stat(streakDays(days), 'day streak')),
       rest ? h('p', { class: 'finish-rest' }, rest.text) : '',
       weekStrip(days));

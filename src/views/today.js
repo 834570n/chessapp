@@ -133,15 +133,15 @@ export function todayView(root, params, navigate) {
   function gamesRow(step, mistakes, unfinished) {
     const value = `${step.played} of ${step.target}`;
     const line = (title, text, go) => alsoRow('games', title, text, { value, go, cls: 'also-games' });
-    const resume = unfinished?.sans?.length && unitById(unfinished.opening);
-    if (resume) return line('Finish your game', `Against the app: ${resume.name}`, () => navigate('play', { resume: true }));
+    const resume = unfinished?.sans?.length && (unfinished.ladder ? `Against the computer, ${unfinished.ladder}` : unitById(unfinished.opening) && `Against the app: ${unitById(unfinished.opening).name}`);
+    if (resume) return line('Finish your game', resume, () => navigate('play', { resume: true }));
     if (step.kind === 'review') {
       const g = step.game;
-      return line('Review your last game', g.source === 'practice' ? 'Where did the opening end?' : `Against ${g.myColor === 'white' ? g.black : g.white}`, () => navigate('games', { game: g.id }));
+      return line('Review your last game', g.source === 'practice' ? (g.ladder ? `Against the computer, ${g.ladder}` : 'Where did the opening end?') : `Against ${g.myColor === 'white' ? g.black : g.white}`, () => navigate('games', { game: g.id }));
     }
     if (step.kind === 'mistakes') return line('Practise your mistakes', `${count(mistakes, 'position')} from your own games`, () => navigate('mistakes', { back: 'today' }));
     if (step.kind === 'done') return line('Games this week', 'All played and reviewed', () => navigate('games'));
-    return line('Play a slow game', 'On your usual site, or here', () => navigate('play'));
+    return line('Play a slow game', 'On your usual site, or the ladder here', () => navigate('ladder', { back: 'today' }));
   }
 
   // Correspondence games still being played. The app never looks into them: no help from an engine.
@@ -297,7 +297,7 @@ export function todayView(root, params, navigate) {
     const [reviewLog, lessonsDone, unfinished, puzzleState, games] = [await getSetting('reviewLog', {}), await getSetting('lessonsDone', {}), await getSetting('practiceGame', null), await loadPuzzleState(), await allGames()];
     const mistakes = readyMistakes(await loadMistakes()).length;
     const ongoing = await loadOngoing();
-    const progress = await progressLine();
+    const progress = await progressLine({ lines: data.lines, games });
     const waiting = waitingCheckpoints({ reviewLog, log: data.log, games, puzzleState }, await getSetting('checkpointsSeen', {}));
     if (destroyed) return;
     const day = dayCard(data, { reviewLog, lessonsDone, puzzleState, vision: await loadVision() });

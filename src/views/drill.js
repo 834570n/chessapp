@@ -1,6 +1,7 @@
 // Drill tab: review what is due and learn new lines, for any opening. Both are played as whole
 // lines (line.js). Trouble spots are drilled one position at a time, and "Play through a chapter"
 // goes through every line of one chapter.
+import { rewardNote } from './rewardNote.js';
 import { withoutPlans } from '../spoilers.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
@@ -21,6 +22,7 @@ import { isLearned, learnedLines, lineProgress, loadLines, loadToday, nextLine, 
 import { loadSize, logPlan, planLine } from '../plan.js';
 import { MODES, loadBests, playable } from '../challenge.js';
 import { nextStep } from '../nextStep.js';
+import { loadLadder, nextRung } from '../ladder.js';
 import { alsoRow } from './alsoRow.js';
 import { playLines } from './line.js';
 import { richText } from '../glossary.js';
@@ -62,6 +64,7 @@ export function drillView(root, params, navigate) {
     const started = [...path.lines].filter(([id]) => path.state[id]).flatMap(([, list]) => list);
     const bests = await loadBests();
     const known = playable(path.lines).length;
+    const rung = nextRung(await loadLadder());
     const { reviews: most } = await loadSize();
     const learned = learnedLines(path.lines);
     const weak = learned.filter((l) => !l.solid && !path.state[l.line.unit]?.paused).length;
@@ -86,7 +89,8 @@ export function drillView(root, params, navigate) {
       h('div', { class: 'card also-card' },
         learned.length ? alsoRow('reviews', 'Practise your lines', 'Any line you have learned, due or not', { value: String(learned.length), go: yourLines }) : '',
         trouble.length ? alsoRow('trouble', 'Trouble spots', 'The positions you miss most', { value: String(trouble.length), go: () => runSession(trouble, 'Trouble spots') }) : '',
-        alsoRow('award', 'Opening exams', 'Prove a whole opening from memory', { go: () => navigate('progress', { back: 'drill' }) }),
+        alsoRow('ladder', 'The ladder', 'Beat the computer and it goes up 100', { value: String(rung), go: () => navigate('ladder', { back: 'drill' }) }),
+        alsoRow('award', 'Opening exams', 'Prove a whole opening from memory', { go: () => navigate('progress', { back: 'drill', tab: 'openings' }) }),
         alsoRow('puzzles', 'Puzzles', 'Winning moves at your level', { go: () => navigate('puzzles') }),
         alsoRow('vision', 'Visualization', 'See the board without looking', { go: () => navigate('vision') }),
         alsoRow('games', 'Practice game', 'Your opening against the app', { go: () => navigate('play', { back: 'drill' }) }),
@@ -312,7 +316,7 @@ export function drillView(root, params, navigate) {
       const { right, passed, chained } = session;
       sound(right === passed ? 'perfect' : 'done');
       clear(info).append(h('div', { class: 'finish' }, scoreRing(right, passed), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, `${right} of ${passed} first try${chained ? `; ${chained} played on along their line` : ''}`))),
-        h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`));
+        h('p', { class: 'muted' }, `${reviewsToday(log)} reviews today · ${streakDays(log)}-day streak`), rewardNote());
       clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, 'Back'));
     };
 

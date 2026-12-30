@@ -76,6 +76,7 @@ test('a pre-move is tapped too, taken back by a tap elsewhere, and dropped when 
 test('a practice game takes a pre-move while the opponent thinks, and says when it was ruled out', async ({ page }) => {
   await page.goto('./');
   await page.locator('.also-row', { hasText: 'Play a slow game' }).click();
+  await page.locator('.also-row', { hasText: 'Practice game' }).click();
   await page.locator('select').first().selectOption('italian');
   await page.locator('.btn.big').click();
   await expect(page.locator('cg-board')).toBeVisible();
@@ -126,6 +127,7 @@ phoneTest('an exam takes pre-moves, and still shows the right move after a miss'
   await app.knowOpening('italian');
   await button('‹ Today').click();
   await app.row('Progress').click();
+  await page.locator('[data-page=openings]').click();
   await page.locator('[data-unit=italian]').click();
   await button('Start exam').click();
   await app.move('e2e4'); // before the line has begun

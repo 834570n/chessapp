@@ -1,4 +1,5 @@
 // Practise the mistakes from your own games: find a better move than the one you played.
+import { rewardNote } from './rewardNote.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
 import { h, clear } from '../ui.js';
@@ -49,7 +50,7 @@ export function mistakesView(root, params, navigate) {
         working = false;
         sound(session.right === session.passed ? 'perfect' : 'done');
         clear(info).append(h('div', { class: 'finish' }, scoreRing(session.right, session.passed), h('div', {}, h('h2', {}, 'Session done'), h('p', { class: 'muted' }, `${session.right} of ${session.passed} first try`))),
-          h('p', { class: 'muted' }, 'These positions come back later, so the better move sticks.'));
+          h('p', { class: 'muted' }, 'These positions come back later, so the better move sticks.'), rewardNote());
         clear(controls).append(h('button', { class: 'btn accent', onclick: leave }, 'Done'));
         return;
       }

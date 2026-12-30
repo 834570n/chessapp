@@ -1,5 +1,6 @@
 // The exam of one opening (exams.js has the rules): lines you know from memory, every position once.
 // Nothing helps: a wrong move is put right on the board and the line goes on. The reasons come at the end.
+import { rewardNote } from './rewardNote.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
 import { h, clear } from '../ui.js';
@@ -26,7 +27,7 @@ export function examView(root, params, navigate) {
   let board = null;
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); };
-  const leave = () => navigate(params.back || 'progress', params.backTo || {});
+  const leave = () => navigate(params.back || 'progress', params.backTo || { tab: 'openings' });
 
   const host = h('div', { class: 'cg-board-host' });
   const tally = h('span', { class: 'exam-tally' });
@@ -180,6 +181,7 @@ export function examView(root, params, navigate) {
     clear(ask); clear(controls);
     if (!asked) { leave(); return; }
     if (won && !end.seen) { celebrate(80); sound('perfect'); } else if (!end.seen) sound('done');
+    end.note ||= rewardNote();
     end.seen = true; // back from the mistakes there is no second party
     const reached = won ? level + 1 : level;
     const next = LEVELS[reached];
@@ -187,7 +189,7 @@ export function examView(root, params, navigate) {
       h('div', { class: 'finish' }, scoreRing(asked - misses.length, asked), h('div', {}, h('h2', {}, won ? `${opening.name}: ${LEVELS[level].name}` : stopped ? 'Stopped early' : 'Not yet'), h('p', { class: 'muted' }, `${asked - misses.length} of ${asked} right`))),
       pips(reached),
       h('p', {}, won ? (next ? `The exam for “${next.name}” opens ${inDays(new Date().setDate(new Date().getDate() + next.wait))}.` : 'You have shown it three times, over more than a month. This opening is yours.')
-        : `${stopped ? '' : `At most ${allowed(total) === 1 ? '1 miss' : `${allowed(total)} misses`} would have passed. `}The moves you missed are back in your reviews. You can try again tomorrow.`));
+        : `${stopped ? '' : `At most ${allowed(total) === 1 ? '1 miss' : `${allowed(total)} misses`} would have passed. `}The moves you missed are back in your reviews. You can try again tomorrow.`), end.note);
     if (misses.length) controls.append(h('button', { class: `btn ${won ? '' : 'accent'}`, onclick: () => look(end, 0) }, `See ${misses.length === 1 ? 'the miss' : `the ${misses.length} misses`}`));
     controls.append(h('button', { class: `btn ${won || !misses.length ? 'accent' : ''}`, onclick: leave }, 'Done'));
   }
