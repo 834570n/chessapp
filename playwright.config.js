@@ -11,7 +11,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // On GitHub: use the whole machine, and stop once it is clear that something is broken. One broken
   // button once kept a run going for 35 minutes. Run the tests here to see every failure.
-  ...(process.env.CI ? { workers: '100%', maxFailures: 8 } : {}),
+  // A test that fails there gets one more try, because every failed run sends an email. One that passes only
+  // the second time is listed as flaky and marked on the run: fix it too, it may be a real fault.
+  ...(process.env.CI ? { workers: '100%', maxFailures: 8, retries: 1, reporter: [['dot'], ['github']] } : {}),
   use: { actionTimeout: 30000, baseURL: 'http://localhost:4173/', serviceWorkers: 'block' },
   projects: [
     { name: 'app', testMatch: 'app.spec.js', use: { ...devices['Pixel 7'] } },

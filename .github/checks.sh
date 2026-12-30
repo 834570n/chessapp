@@ -2,5 +2,7 @@
 # pushing: bash -ex .github/checks.sh
 npm test
 npm run build
-if [ -n "$CI" ]; then export WEBKIT=1; fi # on GitHub, also check the layout in Safari's engine
+# Also check the layout in Safari's engine, which finds problems Chrome doesn't. GitHub has it already; here it is fetched
+# the first time (100 MB). Where that isn't possible the other tests still run.
+if [ -n "$CI" ] || npx playwright install --with-deps webkit; then export WEBKIT=1; fi
 npm run test:browser
