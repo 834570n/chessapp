@@ -1,5 +1,6 @@
 // Perfect run and Beat the clock (challenge.js): lines you know, one after the other, quick and
 // without explanations until something goes wrong.
+import { rewardNote } from './rewardNote.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
 import { h, clear } from '../ui.js';
@@ -174,7 +175,7 @@ export function challengeView(root, params, navigate) {
       }
       const step = miss?.steps[miss.ply];
       clear(text).append(h('div', { class: 'finish' }, h('b', { class: 'big-score' }, String(score)), h('div', {}, h('h2', {}, isNew ? 'New best!' : !score ? 'Not started' : race ? 'Time is up' : 'Good run'), h('p', { class: 'muted' }, `${mode.unit}${isNew ? '' : ` · best ${top2}`}`))),
-        miss ? h('p', {}, h('b', { class: 'bad' }, `${miss.mv.san}? `), h('b', {}, `The move is ${step.san}. `), ...richText(step.text || '')) : h('p', {}, score ? `${lines} ${lines === 1 ? 'line' : 'lines'} finished, ${streak.best} right in a row.` : race ? 'The clock starts with your first move.' : 'Play the moves you know from memory.'));
+        miss ? h('p', {}, h('b', { class: 'bad' }, `${miss.mv.san}? `), h('b', {}, `The move is ${step.san}. `), ...richText(step.text || '')) : h('p', {}, score ? `${lines} ${lines === 1 ? 'line' : 'lines'} finished, ${streak.best} right in a row.` : race ? 'The clock starts with your first move.' : 'Play the moves you know from memory.'), score ? rewardNote() : '');
       text.scrollTop = 0;
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => start().catch(failed) }, 'Again'), h('button', { class: 'btn', onclick: leave }, 'Done'));
     };

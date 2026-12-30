@@ -17,6 +17,7 @@ import { examView } from './views/exam.js';
 import { progressView } from './views/progress.js';
 import { mistakesView } from './views/mistakes.js';
 import { puzzlesView } from './views/puzzles.js';
+import { ladderView } from './views/ladder.js';
 import { visionView } from './views/vision.js';
 import { drillView } from './views/drill.js';
 import { gamesView } from './views/games.js';
@@ -41,6 +42,7 @@ const TABS = [
   { id: 'library', label: 'Library', view: libraryView },
   { id: 'settings', label: 'Settings', view: settingsView, hidden: true },
   { id: 'play', view: practiceView, hidden: true, under: 'today' },
+  { id: 'ladder', view: ladderView, hidden: true, under: 'drill' },
   { id: 'puzzles', view: puzzlesView, hidden: true, under: 'drill' },
   { id: 'challenge', view: challengeView, hidden: true, under: 'drill' },
   { id: 'vision', view: visionView, hidden: true, under: 'drill' },

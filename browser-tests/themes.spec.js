@@ -144,6 +144,14 @@ for (const id of THEME_IDS) {
     await app.tab('today');
     await app.row('Progress').click();
     await expect(page.locator('.milestone .run').first()).toBeVisible();
+    await look('achievements');
+    await page.locator('[data-page=now]').click();
+    await look('week');
+    await page.locator('[data-page=rewards]').click();
+    await page.locator('[data-unlock=parchment]').click();
+    await look('rewards');
+    await page.locator('[data-unlock=board-own]').click();
+    await page.locator('[data-page=openings]').click();
     await look('progress');
     await button('Take the exam').click();
     await look('exam-intro');
@@ -213,6 +221,10 @@ for (const id of THEME_IDS) {
     await app.tab('library');
     await expect(page.locator('.row').first()).toBeVisible();
     await look('library');
+    await app.tab('drill');
+    await app.row('The ladder').click();
+    await expect(page.locator('.rungs')).toBeVisible();
+    await look('ladder');
     await app.tab('drill');
     await app.row('Practice game').click();
     await expect(page.locator('.btn.big')).toBeVisible();

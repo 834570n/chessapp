@@ -1,0 +1,12 @@
+/* Board colours to unlock (src/unlocks.js). They replace a theme's own, whichever theme is on; `html` in front makes them count for more. */
+:is(html, .look-board)[data-board="walnut"] { --sq-l: #ead2ac; --sq-d: #9a6a43; --sq-last: rgba(222, 184, 64, .8); --sq-sel: rgba(70, 100, 40, .55); --sq-text: #2b1a0d; }
+:is(html, .look-board)[data-board="harbour"] { --sq-l: #e3eef3; --sq-d: #6f9fb8; --sq-last: rgba(250, 208, 92, .82); --sq-sel: rgba(20, 70, 100, .5); --sq-text: #0f2530; }
+:is(html, .look-board)[data-board="parchment"] { --sq-l: #f8efd8; --sq-d: #cdb68a; --sq-last: rgba(160, 200, 120, .85); --sq-sel: rgba(110, 70, 30, .45); --sq-text: #33260f; }
+:is(html, .look-board)[data-board="slate"] { --sq-l: #d9dde1; --sq-d: #8a96a3; --sq-last: rgba(120, 200, 190, .82); --sq-sel: rgba(40, 60, 90, .5); --sq-text: #161c23; }
+:is(html, .look-board)[data-board="tournament"] { --sq-l: #f0efdc; --sq-d: #739a5a; --sq-last: rgba(240, 224, 90, .82); --sq-sel: rgba(30, 80, 60, .55); --sq-text: #17230f; }
+:is(html, .look-board)[data-board="rose"] { --sq-l: #f3dcd3; --sq-d: #b8716b; --sq-last: rgba(244, 196, 96, .85); --sq-sel: rgba(90, 20, 40, .5); --sq-text: #2f0f10; }
+:is(html, .look-board)[data-board="ember"] { --sq-l: #ffe3c2; --sq-d: #e07f45; --sq-last: rgba(140, 205, 215, .88); --sq-sel: rgba(110, 30, 10, .5); --sq-text: #331404; }
+:is(html, .look-board)[data-board="marble"] { --sq-l: #f7f6f3; --sq-d: #aaa9b2; --sq-last: rgba(170, 214, 150, .88); --sq-sel: rgba(50, 60, 110, .45); --sq-text: #1c1c22; }
+:is(html, .look-board)[data-board="midnight"] { --sq-l: #a9b4d8; --sq-d: #56659c; --sq-last: rgba(240, 190, 90, .85); --sq-sel: rgba(230, 120, 160, .55); --sq-text: #0c1128; }
+:is(html, .look-board)[data-board="gold"] { --sq-l: #fff3c9; --sq-d: #d3a531; --sq-last: rgba(130, 200, 170, .88); --sq-sel: rgba(110, 60, 0, .45); --sq-text: #2e2102; }
+:is(html, .look-board)[data-board="crown"] { --sq-l: #efe2fb; --sq-d: #9573c0; --sq-last: rgba(244, 206, 90, .86); --sq-sel: rgba(50, 10, 90, .5); --sq-text: #1f0c36; }

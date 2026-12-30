@@ -1,5 +1,6 @@
 // Visualization: today's set, or one exercise at a time (vision.js has the rules). The board is
 // empty or covered while you work, and shows the position once you have answered.
+import { rewardNote } from './rewardNote.js';
 import { Chessground } from '../chessboard.js';
 import { h, clear } from '../ui.js';
 import { getSetting, setSetting } from '../db.js';
@@ -167,7 +168,7 @@ export function visionView(root, params, navigate) {
     ui.cover(h('div', { class: 'stats' }, box(pliesAt(levelOf(state, 'follow').level) / 2, 'moves each'), box(piecesAt(levelOf(state, 'memory').level), 'pieces')));
     ui.say(h('div', { class: 'finish' }, scoreRing(good, results.length), h('div', {}, h('h2', {}, all ? 'All clear!' : 'Set done'), h('p', { class: 'muted' }, `${good} of ${count(results.length, 'round')} without a mistake`))),
       ...up.map((id) => h('p', {}, h('b', {}, `${exercise(id).name}: `), `up to ${levelText(state, id).toLowerCase()}.`)),
-      !up.length ? h('p', { class: 'muted' }, 'A few minutes every day do more than one long session.') : '');
+      !up.length ? h('p', { class: 'muted' }, 'A few minutes every day do more than one long session.') : '', rewardNote());
     clear(controls).append(
       step ? h('button', { class: 'btn accent', onclick: () => navigate('today', { go: step.id }) }, `Next: ${step.name}`) : '',
       h('button', { class: `btn ${step ? '' : 'accent'}`, onclick: () => { stop(); quit(); } }, 'Done'),

@@ -85,14 +85,16 @@ export function gameEnd(chess) {
 }
 
 // A practice game as a record for My Games, where it can be reviewed like any other.
-export function practiceRecord({ sans, myColor, result, opening, levelName, now = Date.now() }) {
+// `ladder`: the opponent's rating, for a game on the ladder (ladder.js).
+export function practiceRecord({ sans, myColor, result, opening, levelName, ladder = null, now = Date.now() }) {
   const score = result === '1/2-1/2' ? 0.5 : (result === '1-0') === (myColor === 'white') ? 1 : 0;
-  const white = myColor === 'white' ? 'You' : `Practice opponent (${levelName})`;
-  const black = myColor === 'black' ? 'You' : `Practice opponent (${levelName})`;
+  const opponent = ladder ? `Computer (${ladder})` : `Practice opponent (${levelName})`;
+  const white = myColor === 'white' ? 'You' : opponent;
+  const black = myColor === 'black' ? 'You' : opponent;
   const headers = { Event: `Practice: ${opening}`, White: white, Black: black, Result: result };
   return {
     id: `practice-${now}`, source: 'practice', pgn: toPgn(headers, treeFromMoves(sans)),
     white, black, myColor, score, myResult: score === 1 ? 'won' : score ? 'drawn' : 'lost',
-    timeClass: 'practice', endTime: now, eco: opening, deviation: null, analysis: null,
+    timeClass: 'practice', endTime: now, eco: opening, deviation: null, analysis: null, ...(ladder ? { ladder } : {}),
   };
 }
