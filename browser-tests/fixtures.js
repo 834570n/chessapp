@@ -127,7 +127,9 @@ export const test = base.extend({
         await b.click();
       },
       // Plays a move ("e2e4") by tapping, whichever way the board is turned.
-      move: async (uci) => { await app.tapSquare(uci.slice(0, 2)); await app.tapSquare(uci.slice(2, 4)); },
+      // Then lets the app take it in, which it does a moment after the tap: a square tapped before
+      // that is forgotten again. No finger is that quick, but a test is.
+      move: async (uci) => { await app.tapSquare(uci.slice(0, 2)); await app.tapSquare(uci.slice(2, 4)); await page.evaluate(() => new Promise((r) => { setTimeout(r, 20); })); },
       tapSquare: async (sq) => {
         const box = await page.locator('cg-board').boundingBox();
         const black = await page.locator('.cg-wrap.orientation-black').count() > 0;
