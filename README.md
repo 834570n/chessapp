@@ -192,6 +192,8 @@ Each finished step of the day offers the next one (`src/nextStep.js`), so a sess
 
 Settings (top right) > **Theme** has eleven looks: Block party (the default), Corner café, Light trail, Handheld, Punk poster, Sunset glow, Pixel arcade, Candy blocks, Transit map, Zen garden and Classic. The choice stays on the device and is not synced.
 
+Pieces: `src/themes/pieceSets.js` holds two sets drawn for this app, one with bold outlines on a flat base (Block party, Light trail, Punk poster, Candy blocks, Transit map) and one rounded with a shaded side (Corner café, Sunset glow, Zen garden). Handheld and Pixel arcade have pixel pieces (`pixelPieces.js`), and Classic keeps the usual ones of chessground.
+
 No characters: the app is for all ages, so pieces have no faces, arms or legs, and the picture on Today is a real board with the position you train next. The scene behind Light trail comes from `scripts/draw-grid.py`; `node scripts/draw-scenes.mjs` paints it again, tall for a phone and wide for a computer. The signs of the steps are in `src/art/index.js`.
 
 On the board, `--sq-last`, `--sq-sel` and `--ar-r` colour the last move, the chosen square and a check; the dots of possible moves come from `--sq-text`. Keep `--sq-last` nearly solid, or it turns muddy on dark squares. Anything else that shows a piece uses `pieceButton` or `pieceImage` from `src/themes/index.js`, never a chess letter of the font.
