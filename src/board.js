@@ -1,5 +1,5 @@
 // Reusable study board: chessground + move tree + notes + engine panel.
-import { Chessground } from 'chessground';
+import { Chessground } from './chessboard.js';
 import { Chess } from 'chess.js';
 import {
   makeNode, pathTo, nagText, mainline, parseGame, toPgn, treeFromMoves, START_FEN,

@@ -141,3 +141,34 @@ phoneTest('an exam takes pre-moves, and still shows the right move after a miss'
   await expect(page.locator('.exam-tally')).toContainText('3 of', { timeout: 10000 });
   expect(Date.now() - missed).toBeGreaterThan(1000);
 });
+
+phoneTest('a review of the other side starts on a clean board', async ({ app }) => {
+  const { page, button } = app;
+  await app.open();
+  // Two reviews of one move each: 1.e4 e5 as Black, then 1.e4 as White.
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open('chess-study');
+    req.onsuccess = () => {
+      const tx = req.result.transaction('srs', 'readwrite');
+      const store = tx.objectStore('srs');
+      store.getAll().onsuccess = (e) => {
+        const first = (color, uci) => e.target.result.filter((c) => c.color === color && c.uci === uci).sort((a, b) => a.ply - b.ply)[0];
+        store.put({ ...first('black', 'e7e5'), seen: true, reps: 1, interval: 3, due: Date.now() - 2000 });
+        store.put({ ...first('white', 'e2e4'), seen: true, reps: 1, interval: 3, due: Date.now() - 1000 });
+      };
+      tx.oncomplete = () => { req.result.close(); const tabs = new BroadcastChannel('off-book-cards'); tabs.postMessage('written'); tabs.close(); setTimeout(resolve); };
+      tx.onerror = () => reject(tx.error);
+    };
+  }));
+  await app.tab('drill');
+  await page.locator('.btn.big, .drill-top .btn.accent').first().click();
+  await expect(page.locator('.play-title')).toHaveText('Review 1 of 2');
+  await app.asked();
+  await app.move('e7e5');
+  await expect(page.locator('.cg-custom-svgs text')).toHaveText('✓');
+  await button('Next line').click();
+  await expect(page.locator('.play-title')).toHaveText('Review 2 of 2');
+  await app.asked();
+  await page.waitForTimeout(500); // the pieces have settled
+  await expect(page.locator('.cg-custom-svgs text')).toHaveCount(0);
+});

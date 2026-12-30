@@ -1,6 +1,6 @@
 // The opening book ("All openings" in the Openings tab): a contents page, and for each opening
 // a table of its lines in chess notation beside a small board that follows the move you tap.
-import { Chessground } from 'chessground';
+import { Chessground } from '../chessboard.js';
 import { Chess } from 'chess.js';
 import { h, clear } from '../ui.js';
 import { ICONS } from '../icons.js';

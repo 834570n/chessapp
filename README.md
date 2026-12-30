@@ -196,6 +196,8 @@ The published page carries a Content-Security-Policy, set in `vite.config.js`: t
 
 Boards where the app moves too (lessons, drills, puzzles, challenges, exams, practice games, your mistakes) are made by `playBoard` in `src/playBoard.js`. Your pieces are never frozen there: a move made early is a pre-move, played as soon as it is your turn if the position allows it and dropped if not. It also cuts short the pause it was made in. A pre-move that is played counts as your answer. A new screen of this kind should use `board.show` (with `onMove` on your turn, `wait` on theirs) and `board.pause` for what comes next, not its own timers.
 
+Every board, moving or not, is made with `Chessground` from `src/chessboard.js`, never from the library directly: that file repairs a fault of the library that left the last position's marks on a board that was turned round.
+
 ## One flow, and challenges
 
 Each finished step of the day offers the next one (`src/nextStep.js`), so a session runs from reviews to puzzles without going back to Today. The Drill page has two challenges on lines you know (`src/challenge.js`): **Perfect run** ends at the first mistake, **Beat the clock** gives a minute that grows with every finished line. Mistakes there come back sooner in reviews; the best scores are synced.

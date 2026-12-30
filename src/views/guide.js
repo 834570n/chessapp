@@ -1,6 +1,6 @@
 // The Guides part of the Study tab: a list of opening guides, a page for each one, and the
 // player that walks through its lines with explanations and arrows.
-import { Chessground } from 'chessground';
+import { Chessground } from '../chessboard.js';
 import { h, clear, toast } from '../ui.js';
 import { ICONS } from '../icons.js';
 import { legalDests } from '../srs.js';
