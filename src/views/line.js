@@ -208,10 +208,10 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       } else {
         say(theirs ? h('p', { class: 'theirs' }, theirs) : '');
         clear(ask).append(h('b', {}, how === 'warm' ? 'You know this one. Your move?' : 'What do you play?'));
-        // Your repertoire has several answers here (Evans or Dubov's gambit): each one counts, and another() tells
-        // which one this line goes on with.
+        // Your repertoire has several answers here (Evans or Dubov's gambit): the line goes on with one of them, and
+        // another() asks for that one when you play one of the rest.
         const card = line.own.find((o) => o.at === ply - 1).card;
-        if (card && cardMoves(card).length > 1) clear(ask).append(h('span', { class: 'line-fork' }, `Your repertoire has ${cardMoves(card).length} moves here. Play any of them. `), h('b', {}, 'What do you play?'));
+        if (card && cardMoves(card).length > 1) clear(ask).append(h('span', { class: 'line-fork' }, `Your repertoire has ${cardMoves(card).length} moves here. This line uses one. `), h('b', {}, 'What do you play?'));
       }
 
       const hint = () => {
@@ -262,10 +262,13 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         board.pause(advance, PAUSE.right);
       };
 
-      // Another move of your repertoire is right too, but it belongs to another line.
+      // Another move of your repertoire is no mistake, but it belongs to another line. From memory you look for this
+      // line's move yourself: it is named only if a lesson or a hint has shown it already.
       const another = (mv) => {
         board.pause(() => { if (open === ply) reset(); }, 450);
-        clear(ask).append(`${mv.san} is good too, but this line goes another way. `, h('b', {}, `${sayMove(step)}.`));
+        if (!teaching) say(theirs ? h('p', { class: 'theirs' }, theirs) : ''); // no longer about the wrong move before
+        clear(ask).append(`${mv.san} is in your repertoire too, but this line goes another way. `,
+          h('b', {}, teaching || hints > 1 ? `${sayMove(step)}.` : hints ? `Move the ${sayPiece(step)} on ${step.from}.` : 'What else do you play here?'));
       };
 
       const wrong = async (mv, fen) => {

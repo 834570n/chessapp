@@ -241,6 +241,49 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
   await expect(page.locator('.line-kicker')).toContainText('New line');
 });
 
+test('another move of your repertoire is no mistake in a review, and does not get you the answer', async ({ app }) => {
+  const { page, button } = app;
+  await app.open();
+  const line = 'Quiet 4.d3: Black opens the game: 4...d5'; // 4.Ng5 is yours too
+  const mine = lineMoves(line).filter((_, i) => i % 2 === 0);
+  await app.row('My plan').click();
+  await page.locator('.path-row').first().click();
+  await page.locator('.opening-lines .path-row', { hasText: line }).click();
+  await button('Start').click(); // makes the drill cards of all its moves
+  await app.asked();
+  await app.learned(line);
+  await app.cards('due');
+  const ask = page.locator('.line-ask');
+  const toTheFork = async () => { for (const m of mine.slice(0, 3)) { await app.asked(/What do you play\?$/); await app.move(m); await expect(ask.locator('.ok')).toBeVisible(); } };
+  const other = async (state) => {
+    await app.move('f3g5');
+    await expect(ask).toHaveText('Ng5 is in your repertoire too, but this line goes another way. What else do you play here?');
+    await expect(page.locator('.cg-shapes line')).toHaveCount(0);
+    await app.check(state);
+    await page.waitForTimeout(500); // the knight goes back
+  };
+  await app.tab('drill');
+  await button(/^Review \d+ moves/, false).click();
+  await toTheFork();
+  await app.asked(/This line uses one\. What do you play\?$/);
+  await app.check('fork');
+  await other('fork-other');
+  await other('fork-other-again');
+  await app.move(mine[3]);
+  await expect(ask.locator('.ok')).toBeVisible();
+  for (const m of mine.slice(4)) { await app.asked(/What do you play\?$/); await app.move(m); await expect(ask.locator('.ok')).toBeVisible(); }
+  await button('Finish').click();
+  await expect(page.locator('.finish-stats')).toContainText('9/9'); // Ng5 was no mistake
+  // The same in a perfect run, which goes on.
+  await app.tab('drill');
+  await page.locator('.mode', { hasText: 'Perfect run' }).click();
+  for (const m of mine.slice(0, 3)) { await expect(ask).toHaveText('Your move'); await app.move(m); await expect(ask.locator('.ok')).toBeVisible(); }
+  await expect(ask).toHaveText('Your move');
+  await other('run-other');
+  await app.move(mine[3]);
+  await expect(ask.locator('.ok')).toBeVisible();
+});
+
 // In the looks with artwork a character stands at the end of a session, where the screen is fullest.
 for (const look of ['blocks', 'poster', 'neon', 'cafe']) test(`a session of reviews ends with how it went, in ${look}`, async ({ app }) => {
   const { page, button } = app;
@@ -274,7 +317,7 @@ test('more is due than one session holds, and lines are practised before they ar
       await expect(button('Hint')).toBeEnabled();
       await app.move(await app.knownMove('scandinavian'));
       // Where two moves are right, the line may go on with the other one.
-      await expect(page.locator('.line-ask .ok').or(page.locator('.line-ask', { hasText: 'is good too' })).first()).toBeVisible();
+      await expect(page.locator('.line-ask .ok').or(page.locator('.line-ask', { hasText: 'is in your repertoire too' })).first()).toBeVisible();
       if (await page.locator('.line-ask .ok').count() === 0) throw new Error(await page.locator('.line-ask').textContent());
       await expect(page.locator('.line-ask .ok')).toHaveCount(0);
     }

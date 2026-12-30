@@ -141,7 +141,12 @@ export function challengeView(root, params, navigate) {
           board.pause(() => go(line, steps, ply + 1), 240);
           return;
         }
-        if (own.card && cardMoves(own.card).some((m) => m.uci === uci)) { clear(ask).append(h('b', {}, `${mv.san} is good too. Now ${sayMove(step)[0].toLowerCase()}${sayMove(step).slice(1)}.`)); board.pause(() => { if (!answered && !over) reset(); }, 350); return; }
+        // Another move of your repertoire costs nothing, but this line's move is for you to find.
+        if (own.card && cardMoves(own.card).some((m) => m.uci === uci)) {
+          clear(ask).append(`${mv.san} is in your repertoire too, but this line goes another way. `, h('b', {}, missed ? `${sayMove(step)}.` : 'What else do you play here?'));
+          board.pause(() => { if (!answered && !over) reset(); }, 350);
+          return;
+        }
         sound('wrong');
         pulse(host, mv.to, side, false);
         if (!missed) await save(own, false, mv.san);

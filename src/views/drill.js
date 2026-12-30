@@ -507,8 +507,10 @@ export function drillView(root, params, navigate) {
             k++;
             board.pause(step, 350);
           } else {
-            mistakes++;
-            info.append(h('div', { class: 'bad' }, `✗ ${mv.san}. Try again.`));
+            // A move of another line in this chapter is no mistake.
+            const other = (k === 0 ? tree : prev).children.some((n) => n.uci === mv.from + mv.to + (mv.promotion || ''));
+            if (!other) mistakes++;
+            info.append(other ? h('div', {}, `${mv.san} is in this chapter too, but this line goes another way. What else do you play here?`) : h('div', { class: 'bad' }, `✗ ${mv.san}. Try again.`));
             info.scrollTop = info.scrollHeight;
             clear(controls).append(h('button', { class: 'btn', onclick: () => { board.clearPause(); ask(); board.set({ drawable: { autoShapes: [{ orig: node.uci.slice(0, 2), dest: node.uci.slice(2, 4), brush: 'green' }] } }); } }, 'Hint'));
             board.pause(ask, 500);

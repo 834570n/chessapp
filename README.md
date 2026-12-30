@@ -85,7 +85,7 @@ A lesson teaches one line of an opening from the first move to a position you ca
 
 1. **Where it leads**: the final position and the plan.
 2. **Each move with its reason**, played by you on the board. After every handful of new moves (six at most) you play them again without the explanations. Moves you know from another line are played out quickly.
-3. **The whole line from memory**, with a hint if you need one. Where your repertoire has two answers, the lesson says which line it is asking for. Stockfish explains why a wrong move is wrong, and moves you missed come back at the end.
+3. **The whole line from memory**, with a hint if you need one. Where your repertoire has two answers, playing the one from another line is no mistake: you are told so, and look for this line's move yourself. Stockfish explains why a wrong move is wrong, and moves you missed come back at the end.
 4. **Line learned**: who stands better, what to do next, and a real master game that followed the line, to step through.
 
 Every position is still a drill card with its own review date (`src/srs.js`), but reviews are played as whole lines from memory (`src/course.js`). A line counts as learned once each of its positions is, so progress made in single positions counts too.
