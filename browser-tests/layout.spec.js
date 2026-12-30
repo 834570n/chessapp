@@ -178,7 +178,7 @@ test('a line is reviewed as a whole, and a new one follows', async ({ app }) => 
   await app.check('today-reviews');
   await button('Start').click();
   // Nothing names the line, whose name has moves in it, until it is over.
-  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await expect(page.locator('.play-title')).toHaveText('Review'); await expect(page.locator('main')).not.toContainText(FIRST_LINE); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
+  for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await expect(page.locator('.play-title')).toHaveText('Review'); await expect(page.locator('main')).not.toContainText(FIRST_LINE); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); expect(await page.locator('.cg-shapes line').count(), 'arrows after an answer').toBe(0); }
   await expect(page.getByRole('heading', { name: 'Remembered' })).toBeVisible();
   await expect(page.locator('.play-title')).toHaveText(FIRST_LINE);
   await app.check('remembered');
