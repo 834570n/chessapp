@@ -2,6 +2,7 @@
 // runs of right answers, the score ring at the end, and pages that slide in.
 import { h } from './ui.js';
 import { dayKey } from './srs.js';
+import { look } from './look.js';
 import './feel.css';
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +49,11 @@ function tone(freq, { at = 0, length = 0.3, gain = 0.2, type = 'sine', to = freq
 
 // A piece put down on wood: a click of noise over a short, falling thump.
 let noise = null;
-function knock(pitch, gain, at = 0) {
+// How the board sounds: wood, or one of the sounds to unlock (unlocks.js).
+const TOUCH = { stone: { pitch: 1.75, gain: 0.85, length: 0.05 }, felt: { pitch: 0.62, gain: 0.75, length: 0.12 }, glass: { pitch: 3.1, gain: 0.5, length: 0.22 } };
+function knock(basePitch, baseGain, at = 0) {
+  const touch = TOUCH[look().sound] || { pitch: 1, gain: 1, length: 0.09 };
+  const [pitch, gain] = [basePitch * touch.pitch, baseGain * touch.gain];
   if (!noise) {
     noise = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.05), ctx.sampleRate);
     const d = noise.getChannelData(0);
@@ -65,7 +70,7 @@ function knock(pitch, gain, at = 0) {
   vol.gain.value = gain;
   src.connect(band).connect(vol).connect(out);
   src.start(t);
-  tone(pitch, { at, length: 0.09, gain: gain * 0.7, type: 'triangle', to: pitch * 0.6 });
+  tone(pitch, { at, length: touch.length, gain: gain * 0.7, type: 'triangle', to: pitch * 0.6 });
 }
 
 // Notes that sound well in any order. Each right answer in a row is one step higher.

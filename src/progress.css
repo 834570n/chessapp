@@ -12,3 +12,26 @@
 .opening-badge.ready small { padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .milestone { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; } .milestone:last-child { padding-bottom: 0; }
 .milestone-head { display: flex; align-items: center; } .milestone-count { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
+/* This week: rank, goals and your weeks (rewards.js) */
+.progress-page { display: grid; gap: 14px; } :root .progress-page > .card { margin-block: 0; }
+.rank-card { display: flex; align-items: center; gap: 16px; } .rank-card :is(h2, p) { margin: 0 0 6px; } .rank-card p.muted { margin: 8px 0 0; }
+.rank-piece { flex: none; width: 76px; height: 76px; border-radius: min(var(--radius), 16px); background: var(--sq-d) center / 84% no-repeat; }
+.goal { align-items: center; } .goal .milestone-head { margin-bottom: 6px; gap: 10px; } .goal .milestone-count { white-space: nowrap; }
+.week-table { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.week-table li { display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 10px; font-variant-numeric: tabular-nums; } .week-table li.now { background: var(--tint); color: var(--text); }
+.week-table .place { width: 1.4em; text-align: center; } .week-table .row-main { display: grid; gap: 5px; } .week-table .progress { margin: 0; }
+.reward-note { margin: 8px 0 0; font-size: 14.5px; } .reward-note .xp { margin-right: 6px; }
+/* Rewards to unlock (unlocks.js) */
+.unlocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 12px; margin-top: 12px; }
+.unlock { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 10px 6px; background: var(--panel2); border: 2px solid transparent; border-radius: min(var(--radius), 14px); color: var(--text); font: inherit; text-align: center; cursor: pointer; }
+.unlock[aria-pressed="true"] { border-color: var(--text); } .unlock b { font-size: 13.5px; line-height: 1.2; } .unlock small { font-size: 12.5px; line-height: 1.25; text-wrap: balance; } .unlock.locked { cursor: default; }
+.unlock.locked :is(.look-board, .look-sound) { opacity: .45; }
+.look-board { display: grid; width: 72px; aspect-ratio: 2; border-radius: 7px; overflow: hidden; background: repeating-conic-gradient(var(--sq-d) 0 25%, var(--sq-l) 0 50%) 0 0 / 50% 100%; }
+.look-pieces { grid-template-columns: 1fr 1fr; background: repeating-conic-gradient(var(--sq-l) 0 25%, var(--sq-d) 0 50%) 0 0 / 200% 200%; } .look-pieces i { background: center / 90% no-repeat; }
+.look-sound { display: grid; place-items: center; height: 36px; } .look-sound svg { width: 30px; height: 30px; }
+/* The ladder (views/ladder.js) */
+.ladder-next h2 { font-size: 26px; margin: 0 0 6px; } .ladder-next p { margin: 0 0 12px; } .ladder-next .btn.big { flex: 1; justify-content: center; } .ladder-next .btnrow { margin-top: 12px; }
+.rungs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px 0 14px; }
+.rung { min-height: 44px; padding: 0; font: inherit; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--muted); background: var(--panel2); border: 2px solid transparent; border-radius: 10px; }
+.rung:not(:disabled) { cursor: pointer; color: var(--text); } .rung.won { background: var(--accent); color: var(--on-accent); } .rung[aria-checked="true"] { border-color: var(--text); } .ladder-stats { margin-bottom: 0; }
+@media (max-width: 599px) { .progress-tabs { flex-wrap: wrap; gap: 5px; } .progress-tabs .chip { padding-inline: 5px; } }

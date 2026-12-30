@@ -1,5 +1,6 @@
 // Puzzles: today's set, or as many as you like from one opening or one idea. The opponent's last
 // move is played, then you find the winning moves.
+import { rewardNote } from './rewardNote.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
 import { h, clear } from '../ui.js';
@@ -100,7 +101,7 @@ export function puzzlesView(root, params, navigate) {
       if (right === total) celebrate();
       clear(info).append(h('div', { class: 'finish' }, scoreRing(right, total), h('div', {}, h('h2', {}, right === total ? 'All of them!' : 'Set done'), h('p', { class: 'muted' }, `${right} of ${total} solved at the first try`))),
         h('p', {}, `Your puzzle rating is ${after}${change ? ` (${change > 0 ? '+' : '−'}${Math.abs(change)})` : ''}.`),
-        right < total ? h('p', { class: 'muted' }, 'The ones you missed come back in the next days.') : '');
+        right < total ? h('p', { class: 'muted' }, 'The ones you missed come back in the next days.') : '', rewardNote());
       clear(controls).append(then ? h('button', { class: 'btn accent', onclick: () => navigate('today', { go: then.id }) }, `Next: ${then.name}`) : h('button', { class: 'btn accent', onclick: () => { stop(); quit(); } }, 'Done'), h('button', { class: 'btn', onclick: () => session(only) }, 'More'));
     };
 

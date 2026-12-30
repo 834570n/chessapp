@@ -70,6 +70,7 @@ test('turning the phone and back leaves the page where it was', async ({ app, ph
   await page.setViewportSize({ width: short, height: long });
   await app.open();
   await app.tab('study');
+  await expect(page.locator('.map-row').first()).toBeVisible(); // a slow machine takes a moment
   // By hand: from the first touch on, the page is yours, also while a turn is still settling.
   const drag = (y) => page.evaluate((to) => { document.body.dispatchEvent(new Event('touchmove', { bubbles: true })); window.scrollTo(0, to); }, y);
   for (const y of [0, 300]) {
@@ -183,7 +184,7 @@ test('a new line from start to end', async ({ app }) => {
   await expect(page.locator('.confetti')).toHaveCount(0);
   await app.check('learned');
   // The same with one of the longest texts a line ends with.
-  await page.locator('.line-text p').nth(1).evaluate((el) => { el.textContent = 'White has regained the pawn with check. The engine calls it roughly level, but Black’s king is still in the centre, so White has the easier game to play.'; });
+  await page.locator('.line-text p:not(.reward-note)').nth(1).evaluate((el) => { el.textContent = 'White has regained the pawn with check. The engine calls it roughly level, but Black’s king is still in the centre, so White has the easier game to play.'; });
   await app.check('learned-long');
   await page.locator('.line-game').click();
   await app.check('master-game');
@@ -312,17 +313,23 @@ test('the exam of an opening, its badge and the milestones', async ({ app }) => 
   };
   await app.open();
   await app.row('Progress').click();
+  await expect(page.getByRole('heading', { name: 'Pawn 1' })).toBeVisible();
+  await app.check('progress-week-empty');
+  await page.locator('[data-page=achievements]').click();
+  await app.check('achievements-empty');
+  await page.locator('[data-page=openings]').click();
   await expect(page.getByRole('heading', { name: 'Your first exam' })).toBeVisible();
   await expect(page.locator('.opening-badge')).toHaveCount(14);
   await app.check('progress-empty');
   await app.knowOpening('italian');
   await app.put('settings', [['bests', { run: 27, race: 31 }]]);
   await button('‹ Today').click();
-  await expect(app.row('Progress')).toContainText('4 new milestones'); // two marks of each
+  await expect(app.row('Progress')).toContainText(/\d+ new achievements/);
   await app.check('today-milestones');
   await app.row('Progress').click();
-  await expect(page.locator('.milestone .run')).toHaveCount(2);
+  await expect(page.locator('[data-milestone=run] .run')).toBeVisible();
   await app.check('progress-new');
+  await page.locator('[data-page=openings]').click();
   await page.locator('[data-unit=italian]').click();
   await expect(button('Start exam')).toBeVisible();
   await app.check('exam-intro');
@@ -338,14 +345,19 @@ test('the exam of an opening, its badge and the milestones', async ({ app }) => 
   await button('Done').click();
   await expect(page.getByRole('heading', { name: 'Next exam in 7 days' })).toBeVisible();
   await expect(page.locator('[data-unit=italian] .pips .on')).toHaveCount(1);
-  await expect(page.locator('.milestone .run')).toHaveCount(0);
   await app.check('progress-passed');
+  await page.locator('[data-page=achievements]').click();
+  await expect(page.locator('[data-milestone=run] .run')).toHaveCount(0);
   // A week later, given up after two moves; an opening mastered and one close to its next exam.
   const ago = (days) => Date.now() - days * 864e5;
   await app.put('settings', [['exams', { italian: { passes: [ago(8)] }, kid: { passes: [ago(80), ago(60), ago(20)] }, ruy: { passes: [ago(60), ago(20)] } }]]);
-  await app.tab('today');
+  await button('‹ Today').click();
+  await app.row('Progress').click(); // the exams passed made new achievements
+  await expect(page.locator('[data-milestone=exams] .run')).toBeVisible();
+  await button('‹ Today').click();
   await expect(app.row('Progress')).toContainText('Exam ready: Italian Game');
   await app.row('Progress').click();
+  await page.locator('[data-page=openings]').click();
   await expect(button('Take the exam')).toBeVisible();
   await app.check('progress-ready');
   await button('Take the exam').click();
@@ -480,7 +492,8 @@ test('trouble spots, the drill page and playing through a chapter', async ({ app
 
 test('practice games, short and long', async ({ app }) => {
   await app.open();
-  await app.row('Play a slow game').click();
+  await app.tab('drill');
+  await app.row('Practice game').click();
   await expect(app.page.locator('.btn.big')).toBeVisible();
   await app.check('setup');
   await app.page.locator('select').first().selectOption('italian');
@@ -506,6 +519,80 @@ test('practice games, short and long', async ({ app }) => {
   await app.button('Resign').click();
   await expect(app.button('Review game')).toBeVisible();
   await app.check('finished');
+});
+
+// Some months of work: a rank, goals, a table of weeks and most kinds of rewards.
+const HISTORY = [
+  ['reviewLog', Object.fromEntries(Array.from({ length: 60 }, (_, i) => [day(Date.now() - i * 864e5), 20 + (i % 9) * 4]))],
+  ['planLog', Object.fromEntries(Array.from({ length: 60 }, (_, i) => [day(Date.now() - i * 864e5), { puzzles: 9 + (i % 5), lines: 1, vision: 1, ladder: 1, won: i % 2 }]))],
+  ['ladder', Object.fromEntries(Array.from({ length: 11 }, (_, i) => [500 + 100 * i, { won: 1, drawn: 0, lost: i % 3, first: Date.now() - (20 - i) * 864e5 }]))],
+  ['exams', { kid: { passes: [1, 2, 3] } }],
+];
+
+test('ranks, goals, your weeks and things to unlock', async ({ app }) => {
+  const { page } = app;
+  await app.open();
+  await app.put('settings', HISTORY);
+  await app.tab('drill');
+  await app.tab('today');
+  await expect(app.row('Progress')).toContainText(/\d+ new achievements/);
+  await app.row('Progress').click();
+  await expect(page.locator('[data-milestone=solved]')).toContainText('1,000 puzzles');
+  await app.check('achievements');
+  await page.locator('[data-page=now]').click();
+  await expect(page.locator('.week-table li.now')).toBeVisible();
+  await app.check('week');
+  await page.locator('[data-page=rewards]').click();
+  await expect(page.locator('[data-unlock=marble]')).toBeEnabled();
+  await expect(page.locator('[data-unlock=gold]')).toBeDisabled();
+  await page.locator('[data-unlock=marble]').click();
+  await page.locator('[data-unlock=rounded]').click();
+  await app.check('rewards');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-board', 'marble');
+  await app.tab('today'); // the app opens where it was
+  await expect(page.locator('.today-card')).toBeVisible();
+  await app.check('today-own-board');
+});
+
+test('the ladder: a win makes the next opponent stronger', async ({ app }) => {
+  const { page, button } = app;
+  await app.open();
+  await app.row('Play a slow game').click();
+  await expect(page.getByRole('heading', { name: 'Next opponent: 500' })).toBeVisible();
+  await expect(page.locator('.rung:not(:disabled)')).toHaveCount(1);
+  await app.check('ladder-new');
+  await button('Play as White').click();
+  await expect(page.locator('.practice-coach')).toContainText('against 500');
+  await app.check('ladder-first-move');
+  await app.move('e2e4');
+  await expect(page.locator('.practice-moves')).toContainText(/1\. e4 \S+/, { timeout: 30000 });
+  await expect(button('Hint')).toHaveCount(0);
+  await app.check('ladder-game');
+  // Carried on one move before the end, against an opponent who has walked into mate.
+  await app.put('settings', [['practiceGame', { ladder: 500, next: 500, side: 'white', sans: ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6'], blind: false, peeks: 0 }]]);
+  await app.tab('today');
+  await expect(app.row('Finish your game')).toContainText('Against the computer, 500');
+  await app.row('Finish your game').click();
+  await expect(page.locator('.practice-coach')).toContainText('Your move');
+  await app.move('h5f7');
+  await expect(page.locator('.practice-coach')).toContainText('You beat 500. The next opponent is 600.');
+  await expect(button('Play 600')).toBeVisible();
+  await expect(page.locator('.confetti')).toHaveCount(0); // none with reduced motion
+  await app.check('ladder-won');
+  await button('Ladder').click();
+  await expect(page.locator('.rung.won')).toHaveCount(1);
+  await app.check('ladder');
+  await button('Play as Black').click();
+  await expect(page.locator('.practice-moves')).toContainText(/1\. \S+/, { timeout: 30000 });
+  await app.move((await page.locator('.practice-moves').textContent()).includes('e4') ? 'e7e5' : 'd7d5');
+  await button('Resign').click();
+  await expect(page.locator('.practice-coach')).toContainText('600 stays your opponent');
+  await app.check('ladder-lost');
+  await app.tab('today');
+  await app.row('Progress').click();
+  await expect(page.locator('[data-milestone=beaten] .run')).toBeVisible();
+  await expect(page.locator('[data-milestone=quick]')).toContainText('1 of 1');
 });
 
 test('mistakes from my games', async ({ app }) => {

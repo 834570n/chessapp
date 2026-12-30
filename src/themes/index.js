@@ -15,6 +15,8 @@ import './candy.css';
 import './glow.css';
 import './pixel.css';
 import './zen.css';
+import './boards.css';
+import { look, saveLook } from '../look.js';
 
 // pieces: the set (pieceSets.js), or pixel, and the colours of the white and black men; leave it out for the usual ones.
 // bar: colour of the browser's own bar on Android and desktop.
@@ -59,6 +61,12 @@ function drawPiece(pieces, role, side) {
   return drawSet(pieces.set, role, c, pieces.width);
 }
 
+// The pieces to unlock (unlocks.js) are those of a theme, in any other.
+const STYLES = { bold: 'blocks', rounded: 'cafe', pixel: 'pixel', classic: 'classic' };
+export const styleImage = (style, role, side) => pieceImage(STYLES[style], role, side);
+// A piece as you see it on your boards.
+export const ownPiece = (role, side) => pieceImage(STYLES[look().pieces] || currentTheme(), role, side);
+
 // A CSS url() with one piece as this theme draws it.
 export function pieceImage(id, role, side) {
   const { pieces } = byId(id);
@@ -66,20 +74,23 @@ export function pieceImage(id, role, side) {
 }
 
 // A button that shows a piece as the current theme draws it, on a light square of its board.
-export const pieceButton = (role, side, props) => h('button', { ...props, class: `piece-btn ${props.class || ''}`, style: { backgroundImage: pieceImage(currentTheme(), role, side) } });
+export const pieceButton = (role, side, props) => h('button', { ...props, class: `piece-btn ${props.class || ''}`, style: { backgroundImage: ownPiece(role, side) } });
 
 export function applyTheme(id = currentTheme()) {
   const theme = byId(id);
   document.documentElement.dataset.theme = theme.id;
+  const { board, pieces } = look();
+  if (board) document.documentElement.dataset.board = board; else delete document.documentElement.dataset.board;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.bar);
   let style = document.getElementById('theme-pieces');
   if (!style) { style = document.createElement('style'); style.id = 'theme-pieces'; document.head.append(style); }
-  style.textContent = !theme.pieces ? '' : [...drawings.keys()].map((k) => {
+  style.textContent = !theme.pieces && !STYLES[pieces] ? '' : [...drawings.keys()].map((k) => {
     const [role, side] = k.split(' ');
-    return `html .cg-wrap piece.${role}.${side}{background-image:${pieceImage(theme.id, role, side)}}`;
+    return `html .cg-wrap piece.${role}.${side}{background-image:${pieceImage(STYLES[pieces] || theme.id, role, side)}}`;
   }).join('\n');
 }
 
+export function chooseLook(kind, id) { saveLook(kind, id); applyTheme(); }
 export function chooseTheme(id) {
   try { localStorage.setItem(KEY, byId(id).id); } catch (e) { /* it lasts until the app closes */ }
   applyTheme(id);
