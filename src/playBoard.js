@@ -1,7 +1,7 @@
 // The board for every screen where the app moves too (lessons, drills, puzzles, practice games).
 // Your pieces are never frozen while the other side moves: a move you make early is a pre-move. It
 // is played as soon as it is your turn, if the position allows it, and dropped if not.
-import { Chessground } from 'chessground';
+import { Chessground } from './chessboard.js';
 import { legalDests } from './srs.js';
 import { remeasureOnTouch } from './ui.js';
 import { closePromotion } from './promotion.js';

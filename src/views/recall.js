@@ -1,7 +1,7 @@
 // Test my memory: where your lines split and how they go on, asked without showing them. The
 // questions come from src/lineTree.js. You say the answer to yourself, look, and mark it.
 import { Chess } from 'chess.js';
-import { Chessground } from 'chessground';
+import { Chessground } from '../chessboard.js';
 import '../lineTree.css';
 import { h, clear } from '../ui.js';
 import { setSetting } from '../db.js';

@@ -1,5 +1,5 @@
 // Chess words that explain themselves when tapped, with a small board where it helps.
-import { Chessground } from 'chessground';
+import { Chessground } from './chessboard.js';
 import { h } from './ui.js';
 import { mainline, treeFromMoves } from './pgn.js';
 
