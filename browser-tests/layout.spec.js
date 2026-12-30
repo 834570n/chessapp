@@ -70,6 +70,7 @@ test('turning the phone and back leaves the page where it was', async ({ app, ph
   await page.setViewportSize({ width: short, height: long });
   await app.open();
   await app.tab('study');
+  await expect(page.locator('.map-row').first()).toBeVisible(); // a slow machine takes a moment
   // By hand: from the first touch on, the page is yours, also while a turn is still settling.
   const drag = (y) => page.evaluate((to) => { document.body.dispatchEvent(new Event('touchmove', { bubbles: true })); window.scrollTo(0, to); }, y);
   for (const y of [0, 300]) {

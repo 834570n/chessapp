@@ -22,16 +22,16 @@ import '../today.css';
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // Where every opening with lines stands: [{unit, status}].
-export async function examOverview() {
-  const [{ lines }, exams] = [await loadLines(), await loadExams()];
+export async function examOverview(known = null) {
+  const [lines, exams] = [known || (await loadLines()).lines, await loadExams()];
   return PATH.filter((u) => lines.get(u.id)?.length).map((u) => ({ unit: u, status: examStatus(lines.get(u.id), exams[u.id]), lines: lines.get(u.id) }));
 }
 
 const big = (n) => n.toLocaleString('en-US');
 
-// The line that leads here from Today: {text, value}.
-export async function progressLine() {
-  const [exams, { milestones, rank, goals }] = [await examOverview(), await loadRewards()];
+// The line that leads here from Today, from what Today has loaded ({lines, games}): {text, value}.
+export async function progressLine(have) {
+  const [exams, { milestones, rank, goals }] = [await examOverview(have.lines), await loadRewards(have)];
   const fresh = freshCount(milestones);
   const ready = exams.find((e) => e.status.kind === 'ready');
   const open = goals.filter((g) => !g.done);
@@ -130,7 +130,8 @@ export function progressView(root, params, navigate) {
   let tab = params.tab || 'now';
   async function show() {
     await syncSrsFromChapters();
-    const [exams, r] = [await examOverview(), await loadRewards()];
+    const { lines } = await loadLines();
+    const [exams, r] = [await examOverview(lines), await loadRewards({ lines })];
     if (destroyed) return;
     const { milestones, data } = r;
     const fresh = freshCount(milestones);

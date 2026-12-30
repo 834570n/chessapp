@@ -297,7 +297,7 @@ export function todayView(root, params, navigate) {
     const [reviewLog, lessonsDone, unfinished, puzzleState, games] = [await getSetting('reviewLog', {}), await getSetting('lessonsDone', {}), await getSetting('practiceGame', null), await loadPuzzleState(), await allGames()];
     const mistakes = readyMistakes(await loadMistakes()).length;
     const ongoing = await loadOngoing();
-    const progress = await progressLine();
+    const progress = await progressLine({ lines: data.lines, games });
     const waiting = waitingCheckpoints({ reviewLog, log: data.log, games, puzzleState }, await getSetting('checkpointsSeen', {}));
     if (destroyed) return;
     const day = dayCard(data, { reviewLog, lessonsDone, puzzleState, vision: await loadVision() });

@@ -118,8 +118,9 @@ export function mergeMilestones(a = {}, b = {}) {
 // ---- With the database ------------------------------------------------------------------
 
 // Everything rewards are worked out from. lines: how many you have learned. log: the plan's (plan.js, logPlan).
-export async function loadData() {
-  const [cards, games, bests, puzzles, vision, { lines }, log, reviewLog, exams, ladder, lessons] = await Promise.all([allSrs(), allGames(), loadBests(), loadPuzzleState(), loadVision(), loadLines(),
+// `have`: what the caller has loaded already, {lines: the lines of each opening, games}, as these take the longest.
+export async function loadData(have = {}) {
+  const [cards, games, bests, puzzles, vision, lines, log, reviewLog, exams, ladder, lessons] = await Promise.all([allSrs(), have.games || allGames(), loadBests(), loadPuzzleState(), loadVision(), have.lines || loadLines().then((l) => l.lines),
     getSetting('planLog', {}), getSetting('reviewLog', {}), loadExams(), loadLadder(), getSetting('lessonsDone', {})]);
   return { cards, games, bests, puzzles, vision, log, reviewLog, exams, ladder, lessons, lines: [...lines.values()].flat().filter(isLearned).length };
 }

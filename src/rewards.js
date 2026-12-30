@@ -69,8 +69,8 @@ export function weekTable(list, now = Date.now()) {
 
 // ---- With the database -------------------------------------------------------------------
 
-export async function loadRewards(now = Date.now()) {
-  const data = await loadData();
+export async function loadRewards(have = {}, now = Date.now()) {
+  const data = await loadData(have);
   const milestones = await loadMilestones(data);
   const list = records(data, await getSetting('milestones', {}));
   const start = weekStart(now);
