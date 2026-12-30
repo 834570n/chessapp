@@ -156,8 +156,9 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 /* Board coordinates: keep file letters inside the board (library default hangs them 24px off the right edge) */
 .cg-wrap coords { font-size: 9.5px; font-weight: 700; z-index: 3; opacity: 1; }
 .cg-wrap coords.ranks { left: 3px; top: 2px; } .cg-wrap coords.ranks coord { transform: none; line-height: 1.1; }
-/* Pieces leave the corner of their square to its letter. */
-.cg-wrap piece { background-size: 91% !important; background-position: 50% 38% !important; }
+/* Pieces leave the corner of their square to its letter. A smaller picture would repeat: no-repeat keeps the edge of
+   a second queen out of the square. */
+.cg-wrap piece { background-repeat: no-repeat; background-size: 91% !important; background-position: 50% 38% !important; }
 .cg-wrap coords.files { left: 0; bottom: 1.5px; height: auto; line-height: 1.1; text-transform: lowercase; }
 .cg-wrap coords.files coord { text-align: right; padding-right: 2.5px; }
 /* Phones with enough height: pin the board + controls at the top so the notation scrolls beneath it */

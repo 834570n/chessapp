@@ -47,10 +47,11 @@ export function recallView(root, { lines, openings, record, of, title, back }) {
     const text = q.kind === 'road' ? `How does it go on? Say the next ${q.size} moves.`
       : s.asks ? `You know ${q.size} moves here. Which?`
         : `${them} has ${q.size} moves here. What are they, and what do you answer?`;
-    const name = s.parent && s.kids.length ? s.opening : s.parent ? s.name : '';
+    // The name of a line has its moves in it, so it comes with the answer.
+    const name = !test.shown ? '' : (s.parent && (s.kids.length ? s.opening : s.name)) || title;
     const button = (label, accent, onclick) => h('button', { class: `btn ${accent ? 'accent' : ''}`, onclick }, label);
     clear(card).append(
-      h('div', { class: 'muted small' }, `${test.i < test.first ? `Question ${test.i + 1} of ${test.first}` : 'Once more'}${name || title ? ` · ${name || title}` : ''}`),
+      h('div', { class: 'muted small' }, `${test.i < test.first ? `Question ${test.i + 1} of ${test.first}` : 'Once more'}${name ? ` · ${name}` : ''}`),
       h('div', { class: 'rc-given' }, q.shown ? written(s, 0, q.shown) : 'From the start'),
       test.shown ? answer(q) : h('p', {}, text),
       test.board ? board(s.sans.slice(0, test.shown ? s.sans.length : q.shown)) : '',
