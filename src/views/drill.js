@@ -17,7 +17,7 @@ import { isPromotion, pickPromotion } from '../promotion.js';
 import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
 import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 import { pathReviews, unit as unitById } from '../path.js';
-import { isLearned, lineProgress, loadLines, loadToday, nextLine, reviewLines } from '../course.js';
+import { isLearned, learnedLines, lineProgress, loadLines, loadToday, nextLine, reviewLines } from '../course.js';
 import { loadSize, logPlan, planLine } from '../plan.js';
 import { MODES, loadBests, playable } from '../challenge.js';
 import { nextStep } from '../nextStep.js';
@@ -35,6 +35,7 @@ function mapRows() {
 }
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const AT_ONCE = 5; // lines in one go when nothing has to be reviewed
 const CONTEXT_PLIES = 6; // how many moves before the position are played out on the board
 
 export function drillView(root, params, navigate) {
@@ -61,22 +62,29 @@ export function drillView(root, params, navigate) {
     const started = [...path.lines].filter(([id]) => path.state[id]).flatMap(([, list]) => list);
     const bests = await loadBests();
     const known = playable(path.lines).length;
+    const { reviews: most } = await loadSize();
+    const learned = learnedLines(path.lines);
+    const weak = learned.filter((l) => !l.solid && !path.state[l.line.unit]?.paused).length;
     if (destroyed) return;
 
     const left = started.filter((l) => !isLearned(l)).length;
+    const inAll = [...path.lines.values()].flat().length;
+    const openings = Object.keys(path.state).length;
     root.append(
       h('div', { class: 'card drill-top' },
         h('p', { class: 'streak' }, [streak > 1 ? `${streak}-day streak` : '', `${today} of ${goal} reviews today`].filter(Boolean).join(' · ')),
-        h('h2', {}, due.length ? 'Time to review' : 'Nothing is due'),
+        h('h2', {}, due.length ? 'Time to review' : weak ? 'Nothing is due, so practise' : 'Nothing is due'),
         h('div', { class: 'progress' }, h('div', { style: { width: `${Math.min(100, (100 * today) / goal)}%` } })),
         h('div', { class: 'btnrow' },
-          h('button', { class: 'btn accent big', onclick: () => startSession('') }, due.length ? `Review ${count(due.length, 'move')}` : 'Learn a new line')),
-        h('p', { class: 'muted small' }, `${count(started.length - left, 'line')} learned, ${left} to go in your openings.`)),
+          h('button', { class: 'btn accent big', onclick: () => startSession('') }, due.length ? `Review ${count(due.length, 'move')}` : weak ? `Review ${count(weak, 'line')}` : 'Learn a new line'),
+          !due.length && weak && learned.length < inAll ? h('button', { class: 'btn big', onclick: () => startSession('', { learn: true }) }, 'Learn a new line') : ''),
+        h('p', { class: 'muted small' }, `${learned.length} of ${inAll} lines learned. ${left} to go in the ${openings === 1 ? 'opening' : `${openings} openings`} you have started.${due.length > most ? ` Reviews come about ${most} moves at a time.` : !due.length && weak ? ` ${count(weak, 'line')} not solid yet.` : ''}`)),
       h('div', { class: 'card' }, h('h2', {}, 'Challenges'),
         known ? '' : h('p', { class: 'muted small' }, 'They open once you have learned your first line.'),
         h('div', { class: 'modes' }, ...Object.values(MODES).map((m) => h('button', { class: 'mode', disabled: !known, onclick: () => navigate('challenge', { mode: m.id }) },
           h('b', {}, m.name), h('small', {}, m.about), bests[m.id] ? h('span', { class: 'best' }, h('b', {}, String(bests[m.id])), 'best') : '')))),
       h('div', { class: 'card also-card' },
+        learned.length ? alsoRow('reviews', 'Practise your lines', 'Any line you have learned, due or not', { value: String(learned.length), go: yourLines }) : '',
         trouble.length ? alsoRow('trouble', 'Trouble spots', 'The positions you miss most', { value: String(trouble.length), go: () => runSession(trouble, 'Trouble spots') }) : '',
         alsoRow('award', 'Opening exams', 'Prove a whole opening from memory', { go: () => navigate('progress', { back: 'drill' }) }),
         alsoRow('puzzles', 'Puzzles', 'Winning moves at your level', { go: () => navigate('puzzles') }),
@@ -84,6 +92,41 @@ export function drillView(root, params, navigate) {
         alsoRow('games', 'Practice game', 'Your opening against the app', { go: () => navigate('play', { back: 'drill' }) }),
         alsoRow('line', 'One opening', 'Choose what to work on', { go: choose })));
     window.scrollTo(0, 0);
+  }
+
+  // The lines you have learned, whether or not they are due: all of them, or those of one opening.
+  async function yourLines() {
+    const { lines } = await loadLines();
+    if (destroyed) return;
+    const all = learnedLines(lines);
+    const row = (name, list, id) => {
+      const weak = list.filter((l) => !l.solid).length;
+      return alsoRow('line', name, `${count(list.length, 'line')} learned, ${weak ? `${weak} not solid yet` : 'all solid'}`, { go: () => practise({ id }).catch((e) => toast(e.message, 5000)) });
+    };
+    clear(root).append(
+      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: home }, '‹ Drill')),
+      h('div', { class: 'section-head' }, h('h2', {}, 'Practise your lines'), h('p', { class: 'section-idea' }, `Up to ${AT_ONCE} lines at a time, the ones you know least first. A line is solid once you got each of its moves right in three reviews in a row.`)),
+      h('div', { class: 'card also-card' }, row('All your lines', all, null),
+        ...[...lines.keys()].map((id) => [id, all.filter((l) => l.line.unit === id)]).filter(([, list]) => list.length).map(([id, list]) => row(unitById(id).name, list, id))));
+    window.scrollTo(0, 0);
+  }
+
+  // Plays lines you have learned before they are due: of one opening (`id`), or with `weak` those that are not
+  // solid yet in the openings you have not paused. `since`: when you began, so that going on brings the lines you
+  // have not played yet. Returns whether there were any.
+  async function practise({ id = null, weak = false, since = Date.now() }) {
+    const items = (await toPractise({ id, weak, since })).slice(0, AT_ONCE).map(({ line }) => ({ line, kind: 'review', until: line.own.at(-1).at }));
+    if (destroyed || !items.length) return false;
+    openLines(items, () => morePractice({ id, weak, since }));
+    return true;
+  }
+  async function toPractise({ id, weak, since }) {
+    const { lines, state } = await loadLines();
+    return learnedLines(lines).filter((l) => l.last < since && (!id || l.line.unit === id) && (!weak || (!l.solid && !state[l.line.unit]?.paused)));
+  }
+  async function morePractice(which) {
+    const left = (await toPractise(which)).length;
+    return left ? { text: which.weak ? `${count(left, 'more line')} not solid yet.` : `${count(left, 'more line')} to practise.`, name: 'Keep reviewing', go: () => practise(which) } : null;
   }
 
   // Work on one opening, one colour or one chapter instead of what the plan offers.
@@ -156,15 +199,17 @@ export function drillView(root, params, navigate) {
 
   // ---- Whole lines -------------------------------------------------------------------------
 
-  function openLines(items, finished = '') {
+  // more: what the session leaves over, as playLines wants it.
+  function openLines(items, more) {
+    playing?.destroy();
     if (board) { board.destroy(); board = null; }
     playing = playLines(root, items, {
-      back: params.back ? '‹ Back' : '‹ Drill', leave, navigate, finished,
+      back: params.back ? '‹ Back' : '‹ Drill', leave, navigate, more,
       onward: async () => { const step = params.onward ? await nextStep() : null; return step && { name: step.name, go: () => navigate('today', { go: step.id }) }; },
       nextAfter: async (line) => {
         const { lines, state } = await loadLines();
         // In today's session the plan says what comes next; elsewhere you stay with the opening you chose.
-        const next = params.today ? planLine(lines, state) : nextLine(lines, state, { after: line.unit });
+        const next = params.today ? planLine(lines, state) : nextLine(lines, state, { after: line.unit }) || planLine(lines, state);
         if (!next) return null;
         const { done, total } = lineProgress(lines.get(next.unit));
         return { line: next, place: next.unit === line.unit ? `${done + 1} of ${total}` : unitById(next.unit).name };
@@ -172,48 +217,69 @@ export function drillView(root, params, navigate) {
     });
   }
 
+  // What is left once a session is over: what is still due (`due` finds it, `go` plays it), then, with `weak`, the
+  // lines that are not solid yet and were not played in it.
+  const stillDue = (due, go, weak = false) => {
+    const since = Date.now();
+    return async () => {
+      const list = await due();
+      if (!list.length) return weak ? morePractice({ weak, since }) : null;
+      const { lines } = await loadLines();
+      return { text: `${count(list.length, 'move')} still due, in ${count(reviewLines(list, lines).length, 'more line')}.`, name: 'Keep reviewing', go: () => go().catch((e) => toast(e.message, 5000)) };
+    };
+  };
+  const allDue = async (side = null) => { const { units, state } = await loadLines(); return pathReviews(units, state, { side }); };
+  const dueCards = (cards) => cards.filter((c) => c.seen && c.due <= Date.now()).sort((a, b) => a.due - b.due);
+
   // Lines due among some positions, or else the first line that teaches one of them.
-  async function startSession(filter) {
-    const { units, state, lines } = await loadLines();
+  async function startSession(filter, { learn = false } = {}) {
+    const { state, lines } = await loadLines();
     if (destroyed) return;
     const all = [...lines.values()].flat();
-    let due; let line; let label = 'the openings you have started';
+    let line; let findDue; let label = 'the openings you have started';
     if (!filter || filter.startsWith('color:')) {
       const side = filter.slice(6) || null;
-      due = pathReviews(units, state, { side });
-      line = nextLine(new Map([...lines].filter(([id]) => !side || unitById(id).side === side)), state);
+      findDue = () => allDue(side);
+      const mine = new Map([...lines].filter(([id]) => !side || unitById(id).side === side));
+      line = nextLine(mine, state) || planLine(mine, state); // once your openings are done, the plan's next one
     } else {
       const chapters = filter.startsWith('section:') ? sectionChapterIds(await loadSectionIndex(), filter.slice(8)) : [filter];
       if (filter.startsWith('section:')) label = section(filter.slice(8))?.name || 'this opening';
       else label = 'this chapter';
-      const cards = (await allSrs()).filter((c) => (c.chapterIds || [c.chapterId]).some((id) => chapters.includes(id)));
-      const keys = new Set(cards.filter((c) => !c.seen).map((c) => c.key));
-      due = cards.filter((c) => c.seen && c.due <= Date.now()).sort((a, b) => a.due - b.due);
+      const cards = async () => (await allSrs()).filter((c) => (c.chapterIds || [c.chapterId]).some((id) => chapters.includes(id)));
+      findDue = async () => dueCards(await cards());
+      const keys = new Set((await cards()).filter((c) => !c.seen).map((c) => c.key));
       line = all.find((l) => l.own.some((o) => o.card && keys.has(o.card.key)));
     }
-    if (destroyed) return;
+    const due = learn ? [] : await findDue();
     const reviews = reviewLines(due, lines, (await loadSize()).reviews).map((r) => ({ ...r, kind: 'review' }));
-    if (reviews.length) openLines(reviews);
+    if (destroyed) return;
+    if (reviews.length) openLines(reviews, stillDue(findDue, () => startSession(filter), !filter));
+    else if (!filter && !learn && await practise({ weak: true })) return;
     else if (line) openLines([{ line, kind: 'learn' }]);
     else toast(`Nothing is due in ${label}, and you have learned every line.`, 5000);
   }
 
   async function startToday() {
-    const { reviews, line, held } = await loadToday();
+    const { reviews, line, held, due } = await loadToday();
+    // Reviews chosen again once nothing is due: the lines you do not know well yet.
+    if (params.reviews && !due && await practise({ weak: true })) return;
     if (held) await logPlan('held');
     if (destroyed) return;
     const items = [...reviews.map((r) => ({ ...r, kind: 'review' })), ...(line ? [{ line, kind: 'learn' }] : [])];
-    if (items.length) openLines(items); else leave();
+    if (items.length) openLines(items, stillDue(allDue, startToday, true)); else leave();
   }
 
-  // One opening: what is due in it, then its next line.
+  // One opening: what is due in it, then its next line, unless more is due than one session holds.
   async function startUnit(id) {
     const { units, lines } = await loadLines();
     if (destroyed) return;
-    const due = units.get(id).cards.filter((c) => c.seen && c.due <= Date.now()).sort((a, b) => a.due - b.due);
-    const line = lines.get(id).find((l) => !isLearned(l));
-    const items = [...reviewLines(due, lines, (await loadSize()).reviews).map((r) => ({ ...r, kind: 'review' })), ...(line ? [{ line, kind: 'learn' }] : [])];
-    if (items.length) openLines(items); else { toast('Nothing is due, and you have learned every line of this opening.', 5000); leave(); }
+    const due = dueCards(units.get(id).cards);
+    const { reviews: most } = await loadSize();
+    if (destroyed) return;
+    const line = due.length > most ? null : lines.get(id).find((l) => !isLearned(l));
+    const items = [...reviewLines(due, lines, most).map((r) => ({ ...r, kind: 'review' })), ...(line ? [{ line, kind: 'learn' }] : [])];
+    if (items.length) openLines(items, stillDue(async () => dueCards((await loadLines()).units.get(id).cards), () => startUnit(id))); else { toast('Nothing is due, and you have learned every line of this opening.', 5000); leave(); }
   }
 
   async function startLine(id) {

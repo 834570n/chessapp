@@ -2,13 +2,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { readCourse, sourceOf } from '../scripts/course-lines.mjs';
 import { GROUPS, packShapes, unpackShapes } from '../src/lineFormat.js';
-import { buildLines, isLearned, lineProgress, lineSteps, newMoves, nextLine, OWN_GROUP, prepareLine, reviewLines, sayMove, withMarks } from '../src/course.js';
+import { buildLines, isLearned, learnedLines, lineProgress, lineSteps, newMoves, nextLine, OWN_GROUP, prepareLine, reviewLines, sayMove, withMarks } from '../src/course.js';
 import { buildGuides } from '../src/guides.js';
 import { canDrill } from '../src/guideDrills.js';
 import { PATH, loadPath, updatePath } from '../src/path.js';
 import { importPgnText } from '../src/repertoire.js';
 import { cardMoves, grade, syncSrsFromChapters } from '../src/srs.js';
-import { allSrs, putChapter } from '../src/db.js';
+import { allSrs, putChapter, writeSrs } from '../src/db.js';
 import { fenKey, mainline, treeFromMoves } from '../src/pgn.js';
 
 const read = (name) => readFileSync(`public/data/${name}.pgn`, 'utf8');
@@ -140,6 +140,25 @@ describe('with the bundled repertoire', () => {
     expect(isLearned(reviews[0].line)).toBe(true);
     const some = reviewLines(cards.sort((a, b) => a.ply - b.ply).slice(0, 3), (await load()).lines);
     expect(some[0].until).toBe(some[0].due.at(-1).ply);
+  });
+
+  it('you have learned come with the ones you know least first', async () => {
+    const { lines, state } = await load();
+    expect(learnedLines(lines)).toEqual([]);
+    const first = await prepareLine(nextLine(lines, state));
+    for (const o of first.own) await grade(o.card, 'good');
+    const second = await prepareLine(nextLine((await load()).lines, state));
+    for (const o of second.own) await grade(o.card, 'good');
+    const only = first.own.at(-1).card.key; // only the first line has this one
+    const change = async (all, one) => { await writeSrs((await allSrs()).filter((c) => c.seen).map((c) => ({ ...c, ...all, ...(c.key === only ? one : {}) }))); return learnedLines((await load()).lines); };
+    // Known least, though played last.
+    expect((await change({ reps: 3, lastReview: 1000 }, { reps: 2, lastReview: 2000 }))[0]).toMatchObject({ line: { id: first.id }, solid: false });
+    expect((await change({ reps: 3 }, { reps: 3 })).every((k) => k.solid)).toBe(true);
+    // Played today: after the others, however well you know them.
+    expect((await change({ reps: 5, lastReview: Date.now() }, { reps: 5, lastReview: 1000 }))[0].line.id).toBe(first.id);
+    const known = learnedLines((await load()).lines);
+    expect(known.some((k) => k.line.id === second.id)).toBe(true);
+    expect(known.every((k) => isLearned(k.line))).toBe(true);
   });
 
   it('turn your own moves into lines, also from a position you set up', async () => {
