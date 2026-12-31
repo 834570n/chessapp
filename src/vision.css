@@ -6,7 +6,24 @@
 .vision-cover { container-type: size; }
 .vision-cover[hidden] { display: none; }
 .vision-big { font-family: var(--f-head); font-size: clamp(30px, 17cqw, 64px); font-weight: 750; line-height: 1.1; }
-.vision-sub { font-size: 16px; }
+.vision-sub { font-size: 16px; min-height: 28px; line-height: 28px; }
+/* Whose side you see the board from: right under it, on a phone. */
+.vision-seat { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0; font-size: 15px; font-weight: 650; line-height: 20px; }
+.vision-seat[hidden] { display: none; }
+/* How you did, in the middle under the board. */
+.vision .line-text:not(:has(.finish)) { text-align: center; }
+.vision-verdict { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.vision-said { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700; }
+.swatch { width: 28px; height: 28px; border-radius: min(var(--radius), 6px); border: 1.5px solid var(--text); }
+.swatch.light { background: var(--sq-l); } .swatch.dark { background: var(--sq-d); }
+.vision-dots { display: flex; justify-content: center; gap: 8px; padding: 6px 0; }
+.vision-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted); }
+.vision-dots .now { border-color: var(--text); background: var(--text); transform: scale(.6); }
+.vision-dots .right { border-color: var(--ok); background: var(--ok); }
+/* Not by its colour alone. */
+.vision-dots .wrong { border: 0; background: linear-gradient(45deg, #0000 41%, var(--bad) 41% 59%, #0000 59%), linear-gradient(-45deg, #0000 41%, var(--bad) 41% 59%, #0000 59%); }
+.vision .btn.is-right { outline: 3px solid var(--ok); outline-offset: -3px; }
+.vision .btn.is-wrong { outline: 3px solid var(--bad); outline-offset: -3px; opacity: .75; }
 .vision-cover .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 0; }
 .vision-cover .stat { min-width: 0; padding: 8px 4px; }
 .vision .waiting { cursor: pointer; touch-action: none; }
@@ -20,4 +37,9 @@
   .vision .challenge-head { min-height: 34px; }
   .vision-ask { font-size: 17px; }
   .vision-cover .stats { grid-template-columns: 1fr; gap: 4px; } .vision-cover .stat { padding: 2px 8px; }
+}
+/* Beside the board, not under it: in line with the buttons. */
+@media (min-width: 900px), (max-height: 500px) and (orientation: landscape) {
+  .vision-seat, .vision-dots { justify-content: flex-start; }
+  .vision .line-text:not(:has(.finish)) { text-align: left; }
 }

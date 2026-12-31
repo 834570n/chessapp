@@ -11,7 +11,7 @@ import { unit as unitById } from '../path.js';
 import { nextStep } from '../nextStep.js';
 import {
   EXERCISES, afterRound, askOrder, boardOf, changeVision, colourQuestions, dailySet, exercise, followQuestions, levelOf, levelText, loadVision,
-  lookSeconds, memoryTask, milestones, pickLine, pieceName, piecesAt, pliesAt, reach, routeTask, solveRoute, spoken, visionDaily,
+  lookSeconds, memoryTask, milestones, pickLine, pieceName, piecesAt, pliesAt, reach, routeTask, solveRoute, spoken, turned, visionDaily,
 } from '../vision.js';
 import { Run, celebrate, moveSound, pulse, scoreRing, sound } from '../feel.js';
 import '../line.css';
@@ -87,12 +87,13 @@ export function visionView(root, params, navigate) {
     const host = h('div', { class: 'cg-board-host' });
     const cover = h('div', { class: 'vision-cover' });
     const outer = h('div', { class: 'cg-wrap-outer' }, host, cover);
+    const seat = h('p', { class: 'vision-seat', hidden: true }); // whose side you see the board from
     const text = h('div', { class: 'line-text play-text', 'aria-live': 'polite' });
     const controls = h('div', { class: 'btnrow play-controls' });
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stop(); quit(); } }, '‹ Back'), h('div', { class: 'spacer' }), place),
       h('div', { class: 'study-grid play-screen line-screen challenge vision' },
-        h('div', { class: 'board-col' }, h('div', { class: 'challenge-head' }, prompt, clock), outer), h('div', { class: 'side-col' }, text, controls)));
+        h('div', { class: 'board-col' }, h('div', { class: 'challenge-head' }, prompt, clock), outer), h('div', { class: 'side-col' }, seat, text, controls)));
     window.scrollTo(0, 0);
     cg = Chessground(host, { fen: EMPTY, viewOnly: true, coordinates: false, animation: { enabled: false }, drawable: { enabled: false } });
 
@@ -115,7 +116,9 @@ export function visionView(root, params, navigate) {
     const streak = new Run();
     const ui = {
       pool, more: [...lines.values()].flat(), voice, clock, alive, used: new Set(),
-      board: (fen, from = side, shapes = []) => { side = from; cg.set({ fen, orientation: from, lastMove: undefined, drawable: { autoShapes: shapes } }); cover.hidden = true; outer.classList.toggle('waiting', false); },
+      // Always said, from the first word of a round on: an empty board looks the same from both sides.
+      from: (s) => { side = s; seat.hidden = !s; if (s) clear(seat).append(h('span', { class: `side-dot ${s}` }), ` ${capital(s)} at the bottom`); },
+      board: (fen, from = side, shapes = []) => { ui.from(from); cg.set({ fen, orientation: from, lastMove: undefined, drawable: { autoShapes: shapes } }); cover.hidden = true; outer.classList.toggle('waiting', false); },
       cover: (...body) => { clear(cover).append(...body); cover.hidden = false; },
       // What to look for, above the board. Nothing may cover the board while you use it.
       ask: (s) => { prompt.textContent = s || title; },
@@ -127,6 +130,8 @@ export function visionView(root, params, navigate) {
         controls.classList.toggle('many', options.length > 3);
         controls.append(...options.map((o) => h('button', { class: `btn ${o === accent ? 'accent' : ''}`, onclick: () => resolve(o) }, capital(o))));
       }),
+      // The buttons say which answer was right, where you are looking.
+      mark: (chosen, answer) => { for (const b of controls.children) { if (b.textContent === capital(answer)) b.classList.add('is-right'); else if (b.textContent === capital(chosen)) b.classList.add('is-wrong'); } },
       buttons: () => { clear(controls); controls.classList.remove('many'); },
       right: (sq = null) => { sound('right', streak.right()); if (sq) pulse(host, sq, side, true); },
       wrong: (sq = null) => { streak.miss(); sound('wrong'); if (sq) pulse(host, sq, side, false); },
@@ -142,6 +147,7 @@ export function visionView(root, params, navigate) {
       place.textContent = items.length > 1 ? `${i + 1} of ${items.length}` : '';
       clock.textContent = '';
       ui.buttons();
+      ui.from(null);
       const level = levelOf(state, e.id).level;
       const clean = await ROUNDS[e.id](ui, { level, state, first: i === 0 || items[i - 1].id !== e.id });
       if (!alive()) return;
@@ -162,6 +168,7 @@ export function visionView(root, params, navigate) {
     sound(all ? 'perfect' : 'done');
     if (all) celebrate();
     place.textContent = '';
+    ui.from(null);
     ui.ask(daily ? 'Visualization' : '');
     const up = [...new Set(results.map((r) => r.id))].filter((id) => levelOf(state, id).level > levelOf(before, id).level);
     const box = (n, label) => h('div', { class: 'stat' }, h('b', {}, String(n)), h('span', {}, label));
@@ -184,6 +191,7 @@ export function visionView(root, params, navigate) {
 // Each plays one round and gives whether it was clean. `first`: the exercise has just begun.
 
 const big = (s, sub = '') => [h('b', { class: 'vision-big' }, s), sub ? h('span', { class: 'vision-sub' }, sub) : ''];
+const verdict = (good, ...body) => h('p', { class: `vision-verdict ${good ? 'ok' : 'bad'}` }, ...body);
 const ring = (orig, brush = 'green') => ({ orig, brush });
 
 async function coloursRound(ui, { level, state }) {
@@ -193,16 +201,22 @@ async function coloursRound(ui, { level, state }) {
   await ui.choose(['Start'], { accent: 'Start' });
   let right = 0; let ms = 0;
   const questions = colourQuestions(level);
-  for (const q of questions) {
+  const pips = questions.map(() => h('i'));
+  ui.say(h('div', { class: 'vision-dots', role: 'img', 'aria-label': 'Your answers' }, ...pips));
+  for (const [i, q] of questions.entries()) {
     ui.cover(...big(q.ask, q.text));
+    pips[i].className = 'now';
     const from = performance.now();
     const answer = await ui.choose(q.options);
     ms += performance.now() - from;
-    if (answer === q.answer) { right++; ui.right(); ui.say(h('p', { class: 'ok' }, '✓', ui.badge())); await ui.wait(120); } else {
-      ui.wrong();
-      ui.say(h('p', { class: 'bad' }, q.answer === 'Yes' || q.answer === 'No' ? `${q.ask}: ${q.answer.toLowerCase()}.` : `${q.ask} is ${q.answer.toLowerCase()}.`));
-      await ui.wait(1100);
-    }
+    const good = answer === q.answer;
+    if (good) { right++; ui.right(); } else ui.wrong();
+    pips[i].className = good ? 'right' : 'wrong';
+    ui.mark(answer, q.answer);
+    // The answer stands where the question was: the colour itself, seen for a moment.
+    const said = q.answer === 'Yes' ? 'On one diagonal' : q.answer === 'No' ? 'Not on one diagonal' : q.answer;
+    ui.cover(...big(q.ask), h('span', { class: `vision-sub vision-said ${good ? 'ok' : 'bad'}`, role: 'status' }, q.ask.length > 2 ? '' : h('i', { class: `swatch ${q.answer.toLowerCase()}` }), said));
+    await ui.wait(good ? 450 : 1300);
   }
   const average = ms / questions.length;
   if (right >= 9 && level === 1) await changeVision((s) => ({ ...s, colourMs: s.colourMs ? Math.min(s.colourMs, average) : average }));
@@ -219,7 +233,8 @@ async function followRound(ui, { level, first }) {
   const { fen } = steps.at(-1);
   const start = async () => {
     ui.ask('');
-    ui.cover(...big('Start', 'See the starting position in your head'));
+    ui.from(line.side);
+    ui.cover(...big('Start', `See the starting position in your head, from ${capital(line.side)}’s side`));
     ui.say(h('p', {}, first ? `You will read ${count(sans.length, 'move')}. Move the pieces in your head, then answer questions about the position.` : `${count(sans.length, 'move')} this time.`), first ? h('p', { class: 'muted' }, 'Say what each move does: what it attacks, and which square it leaves.') : '');
     await ui.choose(['First move'], { accent: 'First move' });
     for (let i = 1; i < steps.length; i++) {
@@ -245,20 +260,27 @@ async function followRound(ui, { level, first }) {
     ui.buttons();
     if (q.kind === 'where') {
       ui.say(h('p', { class: 'muted' }, 'Tap its square on the empty board.'));
-      const sq = await ui.tap();
+      let sq = await ui.tap();
+      // The right square on a board turned around: you know it, so it is no mistake.
+      if (sq === turned(q.square)) {
+        ui.say(h('p', {}, h('b', {}, `That is ${sq}. `), `Here ${capital(line.side)} is at the bottom. Tap once more.`));
+        sq = await ui.tap();
+      }
       good = sq === q.square;
       if (good) ui.right(sq); else { clean = false; ui.wrong(sq); }
       ui.board(EMPTY, line.side, [ring(q.square)]);
-      ui.say(good ? h('p', { class: 'ok' }, `✓ ${q.square}`, ui.badge()) : h('p', { class: 'bad' }, `It is on ${q.square}, not ${sq}.`));
+      ui.say(good ? verdict(true, `Right, on ${q.square}`, ui.badge()) : verdict(false, `It is on ${q.square}, not ${sq}`));
     } else {
       ui.say(h('p', { class: 'muted' }, 'Answer from the picture in your head.'));
-      good = await ui.choose(q.options) === q.answer;
+      const answer = await ui.choose(q.options);
+      good = answer === q.answer;
+      ui.mark(answer, q.answer);
       if (good) ui.right(); else { clean = false; ui.wrong(); }
       const truth = q.kind === 'what' ? `${capital(q.answer)} on ${q.square}` : q.answer === 'Yes' ? `Yes, ${q.square} can be taken` : `No, nothing can take on ${q.square}`;
       ui.board(EMPTY, line.side, [ring(q.square)]);
-      ui.say(h('p', { class: good ? 'ok' : 'bad' }, `${good ? '✓ ' : ''}${truth}.`, good ? ui.badge() : ''));
+      ui.say(verdict(good, truth, good ? ui.badge() : ''));
     }
-    ui.buttons();
+    if (q.kind === 'where') ui.buttons();
     await onward(good);
   }
   // A line you have learned: your next move, played without seeing the board.
@@ -275,7 +297,7 @@ async function followRound(ui, { level, first }) {
     if (good) ui.right(to); else { clean = false; ui.wrong(to); }
     const m = good || answers[0];
     ui.board(fen, line.side, [{ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: 'green' }]);
-    ui.say(h('p', { class: good ? 'ok' : 'bad' }, good ? `✓ ${m.san}` : `You tapped ${from} to ${to}. Your move is ${m.san}.`));
+    ui.say(verdict(good, good ? `Right, ${m.san}` : `Your move is ${m.san}, not ${from} to ${to}`));
   } else { ui.board(fen, line.side); ui.say(); }
   ui.ask(clean ? 'You saw it all' : 'This is the position');
   ui.add(h('p', {}, h('b', {}, `${unitById(line.unit).name}: `), line.name), h('p', { class: 'muted' }, sans.map((s, i) => (i % 2 ? s : `${i / 2 + 1}.${s}`)).join(' ')));
@@ -309,7 +331,7 @@ async function memoryRound(ui, { level, first }) {
     const sq = await ui.tap();
     const hit = same.find((x) => x.square === sq);
     const it = hit || same[0];
-    if (hit) { ui.right(sq); ui.say(h('p', { class: 'ok' }, `✓ ${sq}`, ui.badge())); } else { ui.wrong(sq); missed.push(it.square); ui.say(h('p', { class: 'bad' }, `Not ${sq}. It stood on ${it.square}.`)); }
+    if (hit) { ui.right(sq); ui.say(verdict(true, `Right, on ${sq}`, ui.badge())); } else { ui.wrong(sq); missed.push(it.square); ui.say(verdict(false, `It stood on ${it.square}, not ${sq}`)); }
     left.splice(left.indexOf(it), 1);
     placed.push(it);
   }
@@ -326,7 +348,7 @@ async function routesRound(ui, { level, first }) {
   ui.board(EMPTY, 'white');
   ui.ask(`${capital(name)} ${from} to ${to}`);
   const rule = h('p', {}, `${count(moves, 'move')}. Tap every square it lands on, the last one too.`, guard ? h('b', {}, ` Black has a ${PIECES[guard.type]} on ${guard.square}: never land where it can take you.`) : '');
-  const note = h('p', { class: 'muted' }, first ? `The ${name} starts on ${from}. You see the board from White’s side.` : '');
+  const note = h('p', { class: 'muted' }, first ? `The ${name} starts on ${from}.` : '');
   ui.say(rule, note);
   ui.buttons();
   let clean = true;
@@ -340,13 +362,13 @@ async function routesRound(ui, { level, first }) {
     way.push(sq);
     if (sq !== to && way.length >= moves) { clean = false; ui.wrong(sq); way = []; tell(`That is ${count(moves, 'move')} and not yet ${to}. Again from ${from}.`, 'bad'); continue; }
     ui.right(sq);
-    tell([from, ...way].join(' → '), 'ok');
+    tell([from, ...way].join(' → '), 'vision-verdict ok');
   }
   const path = clean ? way : solveRoute(task);
   const stops = [from, ...path];
   ui.board(boardOf([{ type: piece, color: 'w', square: to }, ...(guard ? [{ ...guard, color: 'b' }] : [])]), 'white', path.map((sq, i) => ({ orig: stops[i], dest: sq, brush: 'green' })));
   ui.ask(clean ? 'That is the way' : 'One way to go');
-  ui.say(h('p', { class: clean ? 'ok' : '' }, stops.join(' → ')));
+  ui.say(h('p', { class: `vision-verdict ${clean ? 'ok' : ''}` }, stops.join(' → ')));
   return clean;
 }
 

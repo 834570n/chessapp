@@ -128,7 +128,7 @@ Training for playing without seeing the board, three or four minutes a day (`src
 - **Piece routes**: a knight or bishop across an empty board, later past an enemy piece.
 - **Blindfold game**: a practice game with the pieces hidden. **Peek** shows them for two seconds and is counted.
 
-The question always stands above the board: nothing pops up over it. Finding named squares fast is left to Chess.com's Vision game.
+The question always stands above the board: nothing pops up over it. Under the board it says who is at the bottom (an empty board looks the same from both sides), and tapping the right square of a turned board is no mistake: you get another try. There is no running clock, because it invites guessing. **Light or dark?** gives your time per answer at the end. Finding named squares fast is left to Chess.com's Vision game.
 
 A daily set is one warm-up (square colours and piece routes take turns), two openings to follow and one position to remember. Three clean rounds in a row go up a level, two misses in a row go back one, which settles where about three rounds in four succeed.
 

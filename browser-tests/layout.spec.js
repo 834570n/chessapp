@@ -5,7 +5,7 @@ import { test, expect, SANS, FIRST_LINE, lineMoves, reviewedGame } from './fixtu
 import { THEME_IDS } from '../src/themes/ids.js';
 import { LESSONS } from '../src/lessons.js';
 import { learnStages } from '../src/lineRun.js';
-import { isLight, onDiagonal, trackPieces } from '../src/vision.js';
+import { isLight, onDiagonal, trackPieces, turned } from '../src/vision.js';
 
 const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -930,14 +930,18 @@ test('visualization: every exercise, and a daily set to its end', async ({ app }
     await app.check('colours-start');
     await button('Start').click();
     for (let i = 0; i < 10; i++) {
-      await expect(page.locator('.play-controls .btn').first()).toHaveText('Dark');
+      await expect(page.locator('.vision-dots i').nth(i)).toHaveClass('now'); // the next question is there
       const light = isLight(await big.textContent());
       if (i === 2) {
         await button(light ? 'Dark' : 'Light').click();
-        await expect(page.locator('.line-text .bad')).toBeVisible();
+        await expect(page.locator('.vision-said.bad')).toHaveText(light ? 'Light' : 'Dark');
+        await expect(page.locator('.btn.is-right')).toHaveText(light ? 'Light' : 'Dark');
         await app.check('colours-wrong');
-        await page.waitForTimeout(1200);
-      } else { await button(light ? 'Light' : 'Dark').click(); await page.waitForTimeout(200); }
+      } else {
+        await button(light ? 'Light' : 'Dark').click();
+        await expect(page.locator('.vision-dots .right')).toHaveCount(i < 2 ? i + 1 : i);
+        if (i === 6) await app.check('colours-right');
+      }
     }
     await expect(big).toHaveText('9 of 10');
     await app.check('colours-over');
@@ -960,7 +964,14 @@ test('visualization: every exercise, and a daily set to its end', async ({ app }
       const text = await ask.textContent();
       if (!n) await app.check(`follow-question-${q}`);
       const sq = /([a-h][1-8])\?$/.exec(text)?.[1];
-      if (text.startsWith('Where')) await tap(pieces.find((p) => (/ from /.test(text) ? p.from === sq : text.includes(name(p).toLowerCase()))).square);
+      await expect(page.locator('.vision-seat')).toHaveText(/ (White|Black) at the bottom/);
+      if (text.startsWith('Where')) {
+        const { square } = pieces.find((p) => (/ from /.test(text) ? p.from === sq : text.includes(name(p).toLowerCase())));
+        await tap(turned(square)); // the board seen from the other side: no mistake
+        await expect(page.locator('.line-text')).toContainText('Tap once more');
+        await app.check(`follow-turned-${q}`);
+        await tap(square);
+      }
       else if (text.startsWith('What')) await button(name(chess.get(sq))).click();
       else await button(chess.moves({ verbose: true }).some((m) => m.captured && m.to === sq) ? 'Yes' : 'No').click();
       await expect(page.locator('.line-text .ok')).toBeVisible();
@@ -1051,7 +1062,8 @@ test('visualization at the higher levels, and a blindfold game', async ({ app })
   await app.check('diagonal');
   const [a, b] = (await page.locator('.vision-big').textContent()).split(' – ');
   await button(onDiagonal(a, b) ? 'Yes' : 'No').click();
-  await expect(page.locator('.line-text .ok')).toBeVisible();
+  await expect(page.locator('.vision-dots .right')).toHaveCount(2);
+  await app.check('diagonal-right');
   await back();
   await open('Follow the moves');
   await button('First move').click();
@@ -1062,7 +1074,7 @@ test('visualization at the higher levels, and a blindfold game', async ({ app })
   await button('I have it').click();
   for (let q = 0; q < 2; q++) {
     await app.check(`far-question-${q}`);
-    if (/^Where/.test(await ask.textContent())) await app.tapSquare('a5'); else await page.locator('.play-controls .btn').first().click();
+    if (/^Where/.test(await ask.textContent())) { await app.tapSquare('a5'); if (/Tap once more/.test(await page.locator('.line-text').textContent())) await app.tapSquare('a5'); } else await page.locator('.play-controls .btn').first().click();
     await app.check(`far-answer-${q}`);
     // A lucky guess goes on by itself.
     if (await page.locator('.line-text .bad').count()) await button('Go on').click();

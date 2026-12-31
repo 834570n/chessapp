@@ -3,7 +3,7 @@
 import { test, expect, FIRST_LINE, lineMoves, reviewedGame } from './fixtures.js';
 import { contrast } from './contrast.js';
 import { THEME_IDS } from '../src/themes/ids.js';
-import { SQUARES, trackPieces } from '../src/vision.js';
+import { SQUARES, trackPieces, turned } from '../src/vision.js';
 
 for (const id of THEME_IDS) {
   test(`theme ${id}`, async ({ app, phone }) => {
@@ -114,7 +114,7 @@ for (const id of THEME_IDS) {
     while (!await button('I have it').count()) { await button('Next move').click(); sans.push(await page.locator('.vision-big').textContent()); }
     await button('I have it').click();
     const { pieces } = trackPieces(sans);
-    await app.tapSquare(SQUARES.find((sq) => !pieces.some((p) => p.square === sq))); // no piece there: a wrong answer
+    await app.tapSquare(SQUARES.find((sq) => !pieces.some((p) => p.square === sq || p.square === turned(sq)))); // no piece there: a wrong answer
     await expect(button('Go on')).toBeVisible();
     await look('vision-answer');
     await app.tab('drill');
@@ -127,7 +127,7 @@ for (const id of THEME_IDS) {
     await page.locator('.path-row', { hasText: 'Light or dark?' }).click();
     await expect(page.locator('.vision-ask')).toBeVisible();
     await button('Start').click();
-    for (let i = 0; i < 10; i++) { const at = await page.locator('.vision-big').textContent(); await button('Dark').click(); if (i < 9) await expect(page.locator('.vision-big')).not.toHaveText(at); }
+    for (let i = 0; i < 10; i++) { const at = await page.locator('.vision-big').textContent(); await button('Dark').click(); if (i === 4) await look('vision-colour'); if (i < 9) await expect(page.locator('.vision-big')).not.toHaveText(at); }
     await button('Finish').click();
     await expect(page.getByRole('heading', { name: /Set done|All clear/ })).toBeVisible();
     await look('vision-done');
@@ -183,6 +183,9 @@ for (const id of THEME_IDS) {
     await page.locator('.card.compact .row').first().click();
     await expect(page.locator('cg-board')).toBeVisible();
     for (let i = 0; i < 4; i++) await button('Forward').click();
+    // The explorer starts a moment after the last move and is dimmed until it has its answer.
+    const lit = () => page.locator('.ex-body').evaluateAll((l) => l.every((e) => getComputedStyle(e).opacity === '1'));
+    await expect.poll(async () => { const before = await lit(); await page.waitForTimeout(400); return before && await lit(); }).toBe(true);
     await look('chapter');
     if (await page.getByRole('tab', { name: 'Edit' }).isVisible()) { await page.getByRole('tab', { name: 'Edit' }).click(); await look('chapter-edit'); }
     await app.tab('study');
