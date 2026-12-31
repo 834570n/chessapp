@@ -119,7 +119,7 @@ async function installV2() {
 }
 const JOBAVA = 'b-black-vs-jobava-london-nc3-and-bf4';
 const EVANS = 'b-white-evans-gambit';
-const TROMPOWSKY = 'b-black-vs-trompowsky-2-bg5'; // the same in every version so far
+const KASPAROV = 'b-lib-kasparov-garry-anand-viswanathan-1995-tal-memorial-3'; // the same in every version so far
 
 describe('upgrading the bundle from version 2', () => {
   it('updates untouched chapters, renames the Italian plan and adds the King\'s Indian games', async () => {
@@ -137,11 +137,11 @@ describe('upgrading the bundle from version 2', () => {
 
   it('leaves an edited chapter alone when the new bundle did not change it', async () => {
     await installV2();
-    const ch = await getChapter(TROMPOWSKY);
-    await putChapter({ ...ch, pgn: ch.pgn.replace(/\*\s*$/, '{ my own note } *') });
+    const ch = await getChapter(KASPAROV);
+    await putChapter({ ...ch, pgn: ch.pgn.replace(/1-0\s*$/, '{ my own note } 1-0') });
     await seedIfNeeded(false, { fetchText: fromDisk });
-    expect((await getChapter(TROMPOWSKY)).pgn).toContain('my own note');
-    expect((await allChapters()).some((c) => /vs Trompowsky \(2\.Bg5\) \(my edits\)/.test(c.name))).toBe(false);
+    expect((await getChapter(KASPAROV)).pgn).toContain('my own note');
+    expect((await allChapters()).some((c) => /Kasparov.*\(my edits\)/.test(c.name))).toBe(false);
   });
 
   it('keeps an edited chapter as a copy when the new bundle changed it', async () => {

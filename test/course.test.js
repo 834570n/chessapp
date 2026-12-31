@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { readCourse, sourceOf } from '../scripts/course-lines.mjs';
 import { GROUPS, packShapes, unpackShapes } from '../src/lineFormat.js';
-import { buildLines, isLearned, learnedLines, lineProgress, lineSteps, newMoves, nextLine, OWN_GROUP, prepareLine, reviewLines, sayMove, withMarks } from '../src/course.js';
+import { buildLines, isLearned, learnedLines, lineProgress, lineSteps, moveNotes, newMoves, nextLine, noteFor, OWN_GROUP, prepareLine, reviewLines, sayMove, withMarks } from '../src/course.js';
 import { buildGuides } from '../src/guides.js';
 import { canDrill } from '../src/guideDrills.js';
 import { PATH, loadPath, updatePath } from '../src/path.js';
@@ -59,6 +59,14 @@ describe('the lines', () => {
         expect(s.text.length + (l.steps[i - 1]?.text.length || 0), label(l, s)).toBeLessThan(400);
       });
     }
+  });
+
+  it('give their reasons to the drills and practice games, for the move and the side that plays it', () => {
+    const notes = moveNotes(course);
+    const start = mainline(treeFromMoves([]))[0]?.fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    expect(noteFor(notes, 'white', start, 'e2e4')).toBeTruthy();
+    expect(noteFor(notes, 'black', start, 'e2e4')).toBe('');
+    for (const l of source) l.steps.forEach((s) => { if (s.mine) expect(notes.get(`${l.side} ${s.before}${s.uci}`), label(l, s)).toBeTruthy(); });
   });
 
   it('never end in a position that is bad for you', () => {

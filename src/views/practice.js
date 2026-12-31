@@ -14,6 +14,7 @@ import { explainWrongMove, winPercent } from '../review.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
 import { loadGuides } from '../guides.js';
 import { guideNotes } from '../guideDrills.js';
+import { loadMoveNotes, noteFor } from '../course.js';
 import { richText } from '../glossary.js';
 import { celebrate, moveSound, sound } from '../feel.js';
 import { PATH, unit as unitById, loadPath } from '../path.js';
@@ -100,7 +101,8 @@ export function practiceView(root, params, navigate) {
     const chapters = (await allChapters()).filter((c) => ids.has(c.id));
     const book = opponentBook(chapters, me);
     const mine = await repertoireIndex(me);
-    const notes = rung ? new Map() : await loadGuides().then((g) => guideNotes(g, { side: me, first: u.guide || null })).catch(() => new Map());
+    // Why your moves are played: the guides first, then the lines, which explain every move.
+    const [notes, inLines] = rung ? [new Map(), new Map()] : await Promise.all([loadGuides().then((g) => guideNotes(g, { side: me, first: u.guide || null })).catch(() => new Map()), loadMoveNotes()]);
     if (destroyed) return;
 
     const chess = new Chess();
@@ -252,7 +254,7 @@ export function practiceView(root, params, navigate) {
       if (end) { finish(end); return; }
       if (known) {
         if (known.has(uci)) {
-          const note = withoutPlans(notes.get(fenKey(chess.fen()))?.text, { fen: chess.fen(), side: me, played: sans });
+          const note = withoutPlans(notes.get(fenKey(chess.fen()))?.text || noteFor(inLines, me, fen, uci), { fen: chess.fen(), side: me, played: sans });
           say(h('p', {}, h('span', { class: 'ok' }, `✓ ${mv.san} `), ...richText(note || 'That is your line.')));
           opponent(note ? h('p', { class: 'muted' }, `Your ${mv.san}: `, ...richText(note)) : null);
           return;

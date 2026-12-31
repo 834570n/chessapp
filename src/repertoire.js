@@ -29,7 +29,8 @@ export const BUNDLES = [
 // 10: more replies to the King's Indian: e3 instead of e4, early d5, and early bishop moves.
 // 11: more replies in every other opening, for both colours, so that common club moves have an answer.
 // 12: every move of yours checked again with Stockfish and master games; about 30 weak ones replaced.
-export const BUNDLE_VERSION = 12;
+// 13: notes that only named a move now say why it is good.
+export const BUNDLE_VERSION = 13;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';

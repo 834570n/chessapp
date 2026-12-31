@@ -26,6 +26,23 @@ export function loadCourse() {
   return loaded;
 }
 
+// Pure. Why each of your moves in the lines is played: Map("white <position id><move>" -> text). A move that
+// several lines share has the same text in all of them.
+export function moveNotes(course) {
+  const out = new Map();
+  for (const l of course.lines) {
+    const side = sideOf(l.unit);
+    const first = side === 'white' ? 0 : 1;
+    l.keys.forEach((key, i) => {
+      const text = course.notes[l.notes[first + 2 * i]]?.[0];
+      if (text && !out.has(`${side} ${key}`)) out.set(`${side} ${key}`, text);
+    });
+  }
+  return out;
+}
+export const loadMoveNotes = () => loadCourse().then(moveNotes).catch(() => new Map());
+export const noteFor = (notes, side, fen, uci) => notes.get(`${side} ${positionId(fen)}${uci}`) || '';
+
 const sideOf = (unitId) => PATH.find((u) => u.id === unitId).side;
 
 // Pure. The lines of every opening, in teaching order: Map(opening -> [line]). A line is

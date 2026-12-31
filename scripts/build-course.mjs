@@ -23,11 +23,14 @@ if (process.argv.includes('--check')) process.exit();
 
 const { evaluateAll } = await import('./book/engine.mjs');
 const { gamesAt, pgnOf, save } = await import('./book/masters.mjs');
-const evals = await evaluateAll(lines.flatMap((l) => l.steps.map((s) => s.fen)));
 
-// A line whose moves have not changed keeps the master game it had: the database answers slowly.
+// A line whose moves have not changed keeps its verdicts and the master game it had: the engine and the database
+// answer slowly.
 const before = process.argv.includes('--fresh') ? { lines: [], games: {} } : JSON.parse(readFileSync('public/data/course.json', 'utf8'));
-const kept = new Map(before.lines.map((l) => [`${l.unit} ${l.moves}`, l.game]));
+const movesOf = (l) => l.steps.map((s) => s.san + s.mark).join(' ');
+const kept = new Map(before.lines.map((l) => [`${l.unit} ${l.moves}`, l]));
+const keptOf = (l) => kept.get(`${l.unit} ${movesOf(l)}`);
+const evals = await evaluateAll(lines.filter((l) => !keptOf(l)).flatMap((l) => l.steps.map((s) => s.fen)));
 
 // The game that follows the line furthest, at least past its first moves; then one with a winner,
 // then the best-rated players. A game is used for one line only, if there is another.
@@ -52,10 +55,9 @@ async function gameFor(line) {
   return null;
 }
 
-const movesOf = (l) => l.steps.map((s) => s.san + s.mark).join(' ');
 const found = new Map();
 for (const l of lines) {
-  const game = kept.get(`${l.unit} ${movesOf(l)}`);
+  const game = keptOf(l)?.game;
   if (game === undefined) continue;
   found.set(l, game);
   if (game) games[game[0]] = before.games[game[0]];
@@ -77,7 +79,7 @@ for (const l of lines) {
     id: l.id, unit: l.unit, guide: l.guide, section: l.section, name: l.name, group: l.group, summary: l.summary,
     moves: movesOf(l),
     keys: l.steps.filter((s) => s.mine).map((s) => s.before + s.uci),
-    notes: l.steps.map(noteOf), cp: l.steps.map((s) => evals[fenKey(s.fen)].cp), game: found.get(l),
+    notes: l.steps.map(noteOf), cp: keptOf(l)?.cp || l.steps.map((s) => evals[fenKey(s.fen)].cp), game: found.get(l),
   });
 }
 save();
