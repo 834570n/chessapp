@@ -39,6 +39,8 @@ export function levelText(state, id) {
 export const SQUARES = [...'abcdefgh'].flatMap((f) => [...'12345678'].map((r) => f + r));
 const xy = (sq) => [sq.charCodeAt(0) - 97, Number(sq[1]) - 1];
 const at = (x, y) => (x >= 0 && x < 8 && y >= 0 && y < 8 ? 'abcdefgh'[x] + (y + 1) : null);
+// Where a square lies for someone who sees the board from the other side.
+export const turned = (sq) => { const [x, y] = xy(sq); return at(7 - x, 7 - y); };
 export const isLight = (sq) => { const [x, y] = xy(sq); return (x + y) % 2 === 1; };
 export const onDiagonal = (a, b) => { const [p, q] = [xy(a), xy(b)]; return a !== b && Math.abs(p[0] - q[0]) === Math.abs(p[1] - q[1]); };
 const any = (list, random) => list[Math.floor(random() * list.length)];
