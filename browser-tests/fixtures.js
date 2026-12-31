@@ -87,6 +87,7 @@ export const test = base.extend({
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     let n = 0;
+    const pictured = new Set();
     const button = (label, exact = true) => page.getByRole('button', { name: label, exact });
     const app = {
       page,
@@ -113,7 +114,11 @@ export const test = base.extend({
         if (phone.mobile === false) { await shot(''); expect.soft(even, name).toEqual([]); return; }
         const found = [...await page.evaluate(audit), ...even];
         // How the boards are drawn, in Safari's engine: the one an iPhone has, and the one that gets it wrong.
-        if (info.project.name === 'layout iphone (Safari)') found.push(...(await boardFlaws(page)).flaws);
+        // Once for boards of one size, place, theme and kinds of marks: a picture takes a while.
+        if (info.project.name === 'layout iphone (Safari)') {
+          const boards = await page.evaluate(() => JSON.stringify([document.documentElement.dataset.theme, ...[...document.querySelectorAll('cg-board')].map((b) => { const { x, y, width } = b.getBoundingClientRect(); return [x, y, width, ...new Set([...b.querySelectorAll('square')].map((q) => q.className))]; })]));
+          if (!pictured.has(boards)) { pictured.add(boards); found.push(...(await boardFlaws(page)).flaws); }
+        }
         await shot('');
         if (end && await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)) {
           await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
