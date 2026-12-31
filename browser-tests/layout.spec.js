@@ -404,7 +404,7 @@ test('the exam of an opening, its badge and the milestones', async ({ app }) => 
   await app.check('exam-look');
   await button('Done').click();
   await expect(page.getByRole('heading', { name: 'Next exam in 7 days' })).toBeVisible();
-  await expect(page.locator('[data-unit=italian] .vision-dots .on')).toHaveCount(1);
+  await expect(page.locator('[data-unit=italian] .pips .on')).toHaveCount(1);
   await app.check('progress-passed');
   await page.locator('[data-page=achievements]').click();
   await expect(page.locator('[data-milestone=run] .run')).toHaveCount(0);

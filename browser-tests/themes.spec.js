@@ -183,6 +183,9 @@ for (const id of THEME_IDS) {
     await page.locator('.card.compact .row').first().click();
     await expect(page.locator('cg-board')).toBeVisible();
     for (let i = 0; i < 4; i++) await button('Forward').click();
+    // The explorer starts a moment after the last move and is dimmed until it has its answer.
+    const lit = () => page.locator('.ex-body').evaluateAll((l) => l.every((e) => getComputedStyle(e).opacity === '1'));
+    await expect.poll(async () => { const before = await lit(); await page.waitForTimeout(400); return before && await lit(); }).toBe(true);
     await look('chapter');
     if (await page.getByRole('tab', { name: 'Edit' }).isVisible()) { await page.getByRole('tab', { name: 'Edit' }).click(); await look('chapter-edit'); }
     await app.tab('study');
