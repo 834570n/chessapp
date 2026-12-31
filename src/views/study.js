@@ -573,6 +573,7 @@ export function studyView(root, params, navigate) {
   async function saveToChapterPanel(panel) {
     const chapters = (await allChapters()).filter((c) => c.kind !== 'game' && c.set !== 'library');
     const idx = await loadSectionIndex();
+    if (!board || !panel.isConnected) return; // you left the board meanwhile
     const sets = SETS.filter((x) => !['map', 'book', 'guides'].includes(x.id));
     const sel = h('select', { class: 'select' },
       h('option', { value: '' }, '+ New chapter…'),

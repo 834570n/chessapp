@@ -6,7 +6,7 @@ import { setSetting } from '../src/db.js';
 import { daySteps, sizeOf } from '../src/plan.js';
 import {
   SQUARES, afterRound, askOrder, boardOf, colourQuestions, dailySet, distances, followQuestions, isLight, levelOf, levelText, loadVision, memoryTask, mergeVision, milestones,
-  newVision, onDiagonal, pickLine, piecesAt, pliesAt, reach, routeTask, saveBlindGame, solveRoute, spoken, trackPieces,
+  newVision, onDiagonal, pickLine, piecesAt, pliesAt, reach, routeTask, saveBlindGame, solveRoute, spoken, trackPieces, turned,
 } from '../src/vision.js';
 
 const course = JSON.parse(readFileSync('public/data/course.json', 'utf8'));
@@ -18,6 +18,7 @@ describe('squares', () => {
     expect(['a1', 'h8', 'c5', 'd4'].some(isLight)).toBe(false);
     expect(['h1', 'a8', 'e4', 'd5'].every(isLight)).toBe(true);
     expect(SQUARES.filter(isLight)).toHaveLength(32);
+    expect(['f6', 'a1', 'e4'].map(turned)).toEqual(['c3', 'h8', 'd5']);
     expect(onDiagonal('c1', 'g5')).toBe(true);
     expect(onDiagonal('c1', 'g6')).toBe(false);
   });
