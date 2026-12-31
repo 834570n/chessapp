@@ -21,8 +21,9 @@ export default defineConfig({
     layout('iphone'), layout('small'), layout('sideways'),
     { name: 'themes', testMatch: 'themes.spec.js', metadata: { phone: 'iphone' } },
     { name: 'themes desktop', testMatch: 'themes.spec.js', metadata: { phone: 'desktop' } },
+    { name: 'boards', testMatch: 'boards.spec.js', metadata: { phone: 'iphone' } },
     // Safari's engine, as on an iPhone. Only where it is installed, as in the checks on GitHub.
-    ...(process.env.WEBKIT ? [layout('iphone', 'webkit')] : []),
+    ...(process.env.WEBKIT ? [layout('iphone', 'webkit'), { name: 'boards (Safari)', testMatch: 'boards.spec.js', metadata: { phone: 'iphone' }, use: { browserName: 'webkit' } }] : []),
   ],
   webServer: { command: 'npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
 });

@@ -94,10 +94,13 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .board-row { display: flex; gap: 6px; }
 .cg-wrap-outer { flex: 1; aspect-ratio: 1 / 1; position: relative; max-width: 560px; width: 100%; }
 .cg-board-host { width: 100%; height: 100%; }
-/* A board is a whole number of pixels for each square, so up to 3px smaller than its box. The frame goes on the
-   board itself, never on the box around it, or a gap shows between them. */
-.cg-wrap cg-container { inset: 0; margin: auto; border-radius: var(--board-r, 4px); box-shadow: var(--board-edge, none); }
-.cg-wrap cg-board { border-radius: var(--board-r, 4px); overflow: hidden; }
+/* A square is a whole number of CSS pixels, so a board is up to 7px smaller than its box. With any other size Safari cuts
+   the pattern of squares short: slivers along two edges, and marks beside their square. Chessground's own size (whole
+   screen pixels) is left for zoomed pages. browser-tests/boards.spec.js looks at the drawn pixels. The frame goes on the
+   board itself, never on the box around it, or a gap shows between them. Corners rounder than 8px cut off the letter in them. */
+.cg-wrap cg-container { inset: 0; margin: auto; border-radius: min(var(--board-r, 4px), 8px); box-shadow: var(--board-edge, none); }
+@media (resolution: 1x), (resolution: 2x), (resolution: 3x), (resolution: 4x) { .cg-wrap cg-container { width: round(down, 100%, 8px) !important; height: round(down, 100%, 8px) !important; } }
+.cg-wrap cg-board { border-radius: min(var(--board-r, 4px), 8px); overflow: hidden; }
 .cg-wrap { width: 100%; height: 100%; }
 .evalbar { width: 0; border-radius: 4px; background: #333; position: relative; overflow: hidden; transition: width .2s; }
 .evalbar:not(.on) { margin-right: -6px; } /* the gap of the row, so the board lines up with its buttons */
@@ -310,7 +313,6 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .fc-moves .moves-line { font-size: 13px; }
 .section-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
 .section-top .section-head { flex: 1; min-width: 0; margin-bottom: 0; }
-:is(.mini-board, .today-board, .guide-diagram, .bk-board) :is(cg-board, cg-container) { border-radius: min(var(--board-r, 4px), 8px); }
 .mini-board { width: 132px; height: 132px; flex: none; cursor: pointer; }
 @media (min-width: 700px) { .mini-board { width: 200px; height: 200px; } }
 .sub-title { width: 100%; }
@@ -612,8 +614,9 @@ main a[target] { color: var(--accent2); }
 .theme-shot { display: flex; flex-direction: column; gap: 7px; padding: 9px; border-radius: 12px; background: var(--bg); color: var(--text); font-family: var(--f-body); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
 .theme-shot .ts-hero { background: var(--hero); color: var(--hero-text, var(--text)); font: 800 15px/1.15 var(--f-head); padding: 9px; border-radius: min(var(--radius), 9px); display: flex; justify-content: space-between; align-items: center; }
 .theme-shot .ts-hero i { width: 26px; height: 15px; border-radius: min(var(--radius), 9px); background: var(--hero-btn, var(--accent)); }
-.theme-shot .ts-board { aspect-ratio: 2; display: grid; grid-template: repeat(2, 1fr) / repeat(4, 1fr); background: repeating-conic-gradient(var(--sq-d) 0 25%, var(--sq-l) 0 50%) 0 0 / 50% 100%; border-radius: min(var(--radius), 6px); overflow: hidden; }
-.theme-shot .ts-board i { background-size: cover; } .theme-shot .ts-board i.last { background-color: var(--sq-sel); }
+.theme-shot .ts-board { aspect-ratio: 2; display: grid; grid-template: repeat(2, 1fr) / repeat(4, 1fr); background: var(--sq-l); border-radius: min(var(--radius), 6px); overflow: hidden; }
+.theme-shot .ts-board i { background-size: cover; } .theme-shot .ts-board i:is(:nth-child(2), :nth-child(4), :nth-child(5), :nth-child(7)) { background-color: var(--sq-d); }
+.theme-shot .ts-board i.last { background-color: var(--sq-sel); }
 .theme-pick[aria-pressed="true"] .theme-shot { outline: 4px solid var(--accent2); outline-offset: 2px; }
 .theme-pick[aria-pressed="true"] b::after { content: ' ✓'; }
 

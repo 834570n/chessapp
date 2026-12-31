@@ -504,6 +504,8 @@ test('the reasons in every line fit', async ({ app, phone }) => {
     const cut = [];
     for (const id of themes) {
       document.documentElement.dataset.theme = id;
+      document.body.getBoundingClientRect(); // asks for the theme's fonts, which `ready` then waits for
+      await new Promise(requestAnimationFrame);
       await document.fonts.ready;
       window.dispatchEvent(new Event('resize'));
       await new Promise((done) => { setTimeout(done, 300); });

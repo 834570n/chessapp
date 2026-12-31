@@ -5,7 +5,7 @@
 .exam-card p { margin: 0; }
 .opening-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 18px 12px; margin-top: 12px; }
 .opening-badge { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; background: none; border: 0; color: var(--text); font: inherit; text-align: center; cursor: pointer; }
-.badge-board { display: block; width: 88px; height: 88px; pointer-events: none; } .badge-board :is(cg-board, cg-container) { border-radius: min(var(--board-r, 4px), 8px); }
+.badge-board { display: block; width: 88px; height: 88px; pointer-events: none; }
 .opening-badge.none .badge-board { opacity: .5; filter: grayscale(1); }
 .opening-badge b { flex: 1; font-size: 13px; line-height: 1.2; text-wrap: balance; }
 .opening-badge small { font-size: 12.5px; line-height: 1.2; }
