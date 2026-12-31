@@ -18,7 +18,7 @@ import { isPromotion, pickPromotion } from '../promotion.js';
 import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
 import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 import { pathReviews, unit as unitById } from '../path.js';
-import { isLearned, learnedLines, lineProgress, loadLines, loadToday, nextLine, reviewLines } from '../course.js';
+import { isLearned, learnedLines, lineProgress, loadLines, loadMoveNotes, loadToday, nextLine, noteFor, reviewLines } from '../course.js';
 import { loadSize, logPlan, planLine } from '../plan.js';
 import { loadTraining } from '../training.js';
 import { MODES, loadBests, playable } from '../challenge.js';
@@ -295,16 +295,19 @@ export function drillView(root, params, navigate) {
   }
 
   // Why the moves of a card are played: the guides' explanation of the position after `uci`,
-  // else the chapter's own note, else nothing.
-  function reasonFor(card, uci, notes) {
+  // else the one in the lines, else the chapter's own note, else nothing.
+  function reasonFor(card, uci, notes, inLines) {
     const ch = new Chess(card.fen);
     ch.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
     const note = notes[card.color].get(fenKey(ch.fen()));
-    return note?.text || (uci === card.uci ? card.comment : '') || '';
+    return note?.text || noteFor(inLines, card.color, card.fen, uci) || (uci === card.uci ? card.comment : '') || '';
   }
 
   async function runSession(cards, title) {
-    const notes = await loadGuides().catch(() => []).then((guides) => Object.fromEntries(['white', 'black'].map((side) => [side, guideNotes(guides, { side })])));
+    const [notes, inLines] = await Promise.all([
+      loadGuides().catch(() => []).then((guides) => Object.fromEntries(['white', 'black'].map((side) => [side, guideNotes(guides, { side })]))),
+      loadMoveNotes(),
+    ]);
     if (destroyed) return;
     const session = new DrillSession(cards);
     const streak = new Run();
@@ -354,7 +357,7 @@ export function drillView(root, params, navigate) {
       const feedback = h('div', { class: 'drill-feedback', 'aria-live': 'polite' });
       const why = h('div', { class: 'drill-why', 'aria-live': 'polite' });
       const arrows = () => moves.map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: 'green' }));
-      const reasonBox = (uci) => { const after = new Chess(card.fen); const mv = after.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); const r = withoutPlans(reasonFor(card, uci, notes), { fen: mv.after, side: color, played: [...line.map((m) => m.san), mv.san] }); return r ? h('div', { class: 'comment' }, ...richText(r)) : ''; };
+      const reasonBox = (uci) => { const after = new Chess(card.fen); const mv = after.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); const r = withoutPlans(reasonFor(card, uci, notes, inLines), { fen: mv.after, side: color, played: [...line.map((m) => m.san), mv.san] }); return r ? h('div', { class: 'comment' }, ...richText(r)) : ''; };
 
       const ask = () => {
         if (destroyed) return;
@@ -413,7 +416,7 @@ export function drillView(root, params, navigate) {
         if (!missed) sound('right', streak.right());
         const others = moves.filter((m) => m.uci !== uci).map((m) => m.san);
         // The next question may carry on from here, so the reason keeps quiet about its answer.
-        const reason = withoutPlans(reasonFor(card, uci, notes), { fen: mv.after, side: color, played: [...line.map((m) => m.san), mv.san] });
+        const reason = withoutPlans(reasonFor(card, uci, notes, inLines), { fen: mv.after, side: color, played: [...line.map((m) => m.san), mv.san] });
         board.clearPause();
         board.lock({ shapes: [] });
         clear(controls);
@@ -458,10 +461,11 @@ export function drillView(root, params, navigate) {
 
   // Lesson: walk every root-to-leaf line of a chapter; user plays their side.
   async function lesson(chapterId) {
-    const ch = await getChapter(chapterId);
-    if (!ch) return;
+    const [ch, inLines] = await Promise.all([getChapter(chapterId), loadMoveNotes()]);
+    if (!ch || destroyed) return;
     const { root: tree } = parseGame(ch.pgn);
-    const myColor = ch.orientation === 'black' ? 'b' : 'w';
+    const mySide = ch.orientation === 'black' ? 'black' : 'white';
+    const myColor = mySide[0];
     const lines = [];
     const walk = (n, path) => { if (!n.children.length) { lines.push(path); return; } for (const c of n.children) walk(c, [...path, c]); };
     walk(tree, []);
@@ -474,7 +478,8 @@ export function drillView(root, params, navigate) {
       const line = lines[li];
       let k = 0;
       said = null;
-      const noteOn = (i) => withoutPlans(line[i].comment, { fen: line[i].fen, side: ch.orientation === 'black' ? 'black' : 'white', played: line.slice(0, i + 1).map((n) => n.san) });
+      // Your move without a note of its own gets the explanation from the lines.
+      const noteOn = (i) => withoutPlans(line[i].comment || noteFor(inLines, mySide, (line[i - 1] || tree).fen, line[i].uci), { fen: line[i].fen, side: mySide, played: line.slice(0, i + 1).map((n) => n.san) });
       // find where the user's job starts (first point where this line differs from previous)
       const step = () => {
         if (destroyed) return;

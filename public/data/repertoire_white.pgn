@@ -2,103 +2,154 @@
 [Result "*"]
 [Orientation "white"]
 
-1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 { Evans Gambit. A pawn for time: c3 and d4
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 { The Evans Gambit. White offers the b-pawn
+to drag the bishop off its good square. The point is time: c3 will hit the
+bishop, and d4 will take the centre. Evans Gambit. A pawn for time: c3 and d4
 come with tempo on the bishop. Keep the initiative or the pawn wins Black the
-game. Quiet fallback: 4.c3 (slow Italian). } 4... Bxb4 (4... Bb6 { Evans
-Declined. 5.a4! gains queenside space with tempo. } 5. a4 a6 (5... a5 6. b5 Nd4
-7. Nxd4 Bxd4 8. c3 Bb6 9. d4 { Free center for White. }) 6. Nc3 Nf6 7. Nd5 {
-Pressure on b6 and f6. }) 5. c3 Ba5 (5... Be7 6. d4 Na5 7. Be2 { 7.Be2! keeps
-the bishop. 7.Nxe5?! Nxc4 8.Nxc4 d5 is equal and easy for Black. } 7... exd4 8.
-Qxd4 Nf6 9. e5 Nc6 10. Qh4 Nd5 11. Qg3 g6 12. O-O { Strong compensation.
-Kasparov-Anand, Riga 1995 continued 12...Nb6 13.c4 d6 14.Rd1. }) (5... Bc5 6. d4
-exd4 7. O-O d6 8. cxd4 Bb6 9. Nc3 { The Normal Position. Plans: e5 or d5 breaks,
-Bb2 or Ba3, and Na4 to trade the b6 bishop. }) 6. d4 d6 (6... exd4 7. O-O {
-Classical 7.O-O. Stockfish 18 slightly prefers 7.Qb3 (+0.26 against 0.00); both are good, and 7.O-O is the line the Evans plans and the Evergreen Game build on. } 7... Nge7 { Modern main line. Black returns the pawn to
-finish development. } (7... dxc3 { Compromised Defense: greedy and dangerous for
-Black. } 8. Qb3 Qf6 9. e5 Qg6 10. Nxc3 { Two pawns down with a huge development
-lead. Plans: Ba3, Rad1/Rfe1, Nd5. }) (7... d3 { Black gives back a pawn to slow
-White down. This is how the Evergreen Game started; the full game, annotated, is among the model games. } 8. Qb3 Qf6 9. e5 Qg6 10. Rd1 { Engine improvement on
+game. Quiet fallback: 4.c3 (slow Italian). } 4... Bxb4 (4... Bb6 { Black
+declines and keeps the strong diagonal. The b4 pawn is still useful to White: it
+gains space. } 5. a4 a6 (5... a5 6. b5 Nd4 7. Nxd4 Bxd4 8. c3 Bb6 9. d4 { White
+has the full centre with gain of time, and no pawn is missing. This is why
+5...a6 is the better choice for Black. }) 6. Nc3 Nf6 7. Nd5 { The knight hits
+the b6 bishop and the f6 knight. Black usually trades it, and White's pawn then
+gains time on the c6 knight. }) 5. c3 Ba5 (5... Be7 6. d4 Na5 7. Be2 { Keep the
+bishop, because trades would help Black. The a5 knight now stands at the edge
+with nothing to do, and that is worth more than winning the pawn back with
+7.Nxe5. } 7... exd4 8. Qxd4 Nf6 9. e5 Nc6 10. Qh4 Nd5 11. Qg3 g6 12. O-O { White
+is a pawn down, but Black's dark squares are weak and White is ahead in
+development. Kasparov won a famous game from here in 1995. }) (5... Bc5 6. d4
+exd4 7. O-O d6 8. cxd4 Bb6 9. Nc3 { The knight supports e4 and looks at d5, so
+White's centre holds and can push. Black still has to find a safe place for the
+king. }) 6. d4 d6 (6... exd4 7. O-O { Castling breaks the pin on c3, so White's
+centre can move. White can follow with cxd4, Qb3 or e5, depending on what Black
+does. Classical 7.O-O. Stockfish 18 slightly prefers 7.Qb3 (+0.26 against 0.00);
+both are good, and 7.O-O is the line the Evans plans and the Evergreen Game
+build on. } 7... Nge7 { The sensible defence. Black forgets about more pawns,
+plans ...d5 and wants to castle. } (7... dxc3 { Black takes a third pawn. White
+has a rook, bishops and queen ready to use; Black has nothing on the kingside
+yet. } 8. Qb3 Qf6 9. e5 Qg6 10. Nxc3 { White is two pawns down with nearly every
+piece in play. Plans: Ba3, rooks to d1 and e1, and Nd5. }) (7... d3 { Black
+gives back a pawn to slow White down. This is how the Evergreen Game started;
+the full game, annotated, is among the model games. } 8. Qb3 Qf6 9. e5 Qg6 10.
+Rd1 { The rook comes to the d-file and attacks the d3 pawn. Black's queen stands
+in line with it, so that pawn will fall with gain of time. Engine improvement on
 Anderssen's 10.Re1: the rook supports Bxd3 and eyes the d-file (+0.4 at depth
 22, against about -0.3 for 10.Re1). } 10... Nge7 11. Bxd3 Qh5 12. Ba3 { Pawn
 regained with tempo, and Ba3 covers f8 and keeps Black's king in the center: the
-Evans theme in its purest form. }) 8. cxd4 d5 9. exd5 Nxd5 10. Ba3 { Ba3 is the
-point of the Evans: it keeps Black's king in the center. }) 7. Qb3 { Qb3 hits f7
-and b7. Why not 7.O-O? Because of 7...Bb6! (Lasker's Defense): 8.dxe5 dxe5
-9.Qxd8+ Nxd8 10.Nxe5 Be6 is an equal endgame. } 7... Qd7 8. dxe5 Bb6 9. Nbd2 {
-Develop with Nbd2 and a4 and use your space. White is comfortable. } *
+Evans theme in its purest form. }) 8. cxd4 d5 9. exd5 Nxd5 10. Ba3 { The
+signature Evans move. From here the bishop stops Black from castling on the
+king's side, so the king is stuck in the middle. }) 7. Qb3 { Qb3 hits f7 and b7.
+Why not 7.O-O? Because of 7...Bb6! (Lasker's Defense): 8.dxe5 dxe5 9.Qxd8+ Nxd8
+10.Nxe5 Be6 is an equal endgame. } 7... Qd7 8. dxe5 Bb6 9. Nbd2 { Development
+first: the knight protects e4 and brings another piece towards the attack. If
+the c4 bishop is traded, it can take back there. } *
 
 [Event "Two Knights: 4.d3"]
 [Result "*"]
 [Orientation "white"]
 
-1. e4 e5 2. Nf3 Nc6 3. Bc4 { 3...Bc5 4.b4 is in the Evans Gambit chapter. This chapter covers
-everything else. } 3... Nf6 4. d3 { 4.d3: low theory, slow Italian structures.
-Plan: c3, O-O, Re1, Bb3, Nbd2-f1-g3, then d4 or a4. Sharp option: 4.Ng5, but
-then you must also prepare the Traxler (4...Bc5). } 4... Be7 (4... Bc5 5. c3 d6
-6. O-O O-O 7. Re1 a6 8. a4 { Giuoco Pianissimo. a4 stops ...b5 from kicking your
-bishop. }) (4... h6 5. O-O d6 6. c3) 5. O-O O-O 6. Re1 d6 7. c3 { Classic
-manoeuvring: h3, Nbd2, Nf1, Ng3. } *
+1. e4 e5 2. Nf3 Nc6 3. Bc4 { 3...Bc5 4.b4 is in the Evans Gambit chapter. This
+chapter covers everything else. The Italian Game. The bishop aims at f7, the one
+square only Black's king protects, so most of White's tricks end up there. }
+3... Nf6 4. d3 { Protects e4, which the f6 knight attacks, and keeps the game
+calm. This is your quiet choice; 4.Ng5, the Fried Liver, is the sharp one. 4.d3:
+low theory, slow Italian structures. Plan: c3, O-O, Re1, Bb3, Nbd2-f1-g3, then
+d4 or a4. Sharp option: 4.Ng5, but then you must also prepare the Traxler
+(4...Bc5). } 4... Be7 (4... Bc5 5. c3 d6 6. O-O O-O 7. Re1 a6 8. a4 { Black
+wants to chase your c4 bishop with the b-pawn. This stops it and gains space on
+the queen's side. }) (4... h6 5. O-O d6 6. c3) 5. O-O O-O 6. Re1 d6 7. c3 { It
+supports a push in the centre, and it gives your bishop a safe home if it is
+chased. The most useful pawn move in the Italian. d4 comes when you are ready. }
+*
 
 [Event "Italian: Black's rare 3rd moves"]
 [Result "*"]
 [Orientation "white"]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 { 3...Bc5 4.b4 is in the Evans Gambit chapter. This
-chapter covers everything else. } 3... Be7 { Hungarian Defense. Take the center
-with 4.d4. } (3... d6 4. c3 Nf6 5. Ng5 { Black used a move on ...d6, so
-blocking your bishop with ...d5 costs a second one. Hit f7 at once. }
-5... d5 6. exd5 Na5 7. Qa4+ { The check wins time against the a5 knight. Next:
-Bb5+ ideas, and keep the extra d5 pawn. }) (3... Nd4 { Blackburne Shilling.
-TRAP: never 4.Nxe5? Qg5! 5.Nxf7?? Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3#. } 4. Nxd4 exd4 5.
-O-O { White is simply better. }) (3... f5 4. d3 { Rousseau Gambit. Stay solid;
-the a2-g8 diagonal is now weak for Black. }) (3... h6 { Common in beginner
-games. Black fears Ng5, but no piece has come out. } 4. d4 { A free move means
-you take the centre. } 4... exd4 5. Nxd4 { Next: castle and Nc3. }) 4. d4 d6
-(4... exd4 5. c3) 5. d5 Nb8 { White has space and Black is cramped. } *
+chapter covers everything else. The Italian Game. The bishop aims at f7, the one
+square only Black's king protects, so most of White's tricks end up there. }
+3... Be7 { Black avoids all the sharp lines, but does nothing to fight for d4. }
+(3... d6 4. c3 Nf6 5. Ng5 { Attacking twice with the same piece usually breaks
+the rules. Here it works: knight and bishop both hit f7, only the king protects
+it, and Black cannot castle in time. You threaten to take there and fork queen
+and rook. } 5... d5 6. exd5 Na5 7. Qa4+ { The queen checks and attacks the loose
+a5 knight in one move. Black can't do everything, so White stays a pawn ahead.
+}) (3... Nd4 { Blackburne Shilling. TRAP: never 4.Nxe5? Qg5! 5.Nxf7?? Qxg2 6.Rf1
+Qxe4+ 7.Be2 Nf3#. } 4. Nxd4 exd4 5. O-O { Your king is safe, and Black has no
+pieces out. Next come c3 or d3, and the d4 pawn may become weak. }) (3... f5 4.
+d3 { Protects e4 and opens your c1 bishop. Black's f-pawn has left, so your c4
+bishop now stops Black from castling, and that problem won't go away. }) (3...
+h6 { Stops Ng5 before it is a threat. No black piece has come out, so you have a
+free move. } 4. d4 { When Black spends time on the edge, take the centre. Your
+pieces get open lines before Black is ready. } 4... exd4 5. Nxd4 { Your knight
+stands well in the middle, with two pieces out and more space. Next: castle and
+Nc3. }) 4. d4 d6 (4... exd4 5. c3) 5. d5 Nb8 { The knight has gone back home, so
+Black has lost two moves. White's pawn on d5 takes c6 and e6 from Black's
+pieces: more space for you, cramped pieces for Black. } *
 
 [Event "Petrov: 3.Nxe5"]
 [Result "*"]
 [Orientation "white"]
 
-1. e4 e5 2. Nf3 { 2...Nc6 has its own chapters (Evans Gambit, Two Knights). }
-2... Nf6 3. Nxe5 { Take the free pawn. Black will win it back, but you gain
-time. } 3... d6 (3... Nxe4 { A mistake. 4.Qe2! wins a pawn. } 4. Qe2 Qe7 5. Qxe4
-d6 6. d4 dxe5 7. dxe5) (3... Nc6 { Stafford Gambit: unsound but full of traps.
-Take, then keep f2 and e4 covered: d3, Be2, O-O. Don't get greedy. } 4. Nxc6
-dxc6 5. d3 Bc5 6. Be2) 4. Nf3 { Step back. The knight has done its job, and it
-is safe here. } 4... Nxe4 5. Nc3 { Petrov: 5.Nc3 heads for opposite-side
-castling, so you're playing for a win. } 5... Nxc3 6. dxc3 { Take with the
-d-pawn: it opens lines for the bishop and queen, so you can castle long quickly.
-} 6... Be7 7. Be3 O-O 8. Qd2 { Next: O-O-O, then h4 and g4. } *
+1. e4 e5 2. Nf3 { 2...Nc6 has its own chapters (Evans Gambit, Two Knights). The
+knight comes out and attacks e5 at once, so Black has to protect it. You lead
+the game from move two. } 2... Nf6 3. Nxe5 { Take the pawn, because nothing
+protects it. Black will win it back, but you gain time while that happens. }
+3... d6 (3... Nxe4 { Copying a move too early: Black's king and your queen can
+now meet on the e-file. } 4. Qe2 Qe7 5. Qxe4 d6 6. d4 dxe5 7. dxe5) (3... Nc6 {
+Stafford Gambit: unsound but full of traps. Take, then keep f2 and e4 covered:
+d3, Be2, O-O. Don't get greedy. } 4. Nxc6 dxc6 5. d3 Bc5 6. Be2) 4. Nf3 { Step
+back. The knight has done its job by winning a pawn for a moment, and it is safe
+here. Black needs a move to win the pawn back. } 4... Nxe4 5. Nc3 { The knight
+comes out and offers a trade in the middle. Black's knight has moved twice, so a
+trade leaves you ahead in development. } 5... Nxc3 6. dxc3 { Take with the
+d-pawn. It opens lines for the c1 bishop and the queen, so your pieces come out
+fast. You can castle long quickly. } 6... Be7 7. Be3 O-O 8. Qd2 { The queen
+steps off the back row and stands behind the e3 bishop. That makes way for
+castling long. } *
 
 [Event "Philidor: 3.d4"]
 [Result "*"]
 [Orientation "white"]
 
-1. e4 e5 2. Nf3 { 2...Nc6 has its own chapters (Evans Gambit, Two Knights). }
-2... d6 3. d4 { Attack e5 and take the centre. Black's d-pawn blocks their own
-bishop, so you get more space. } 3... Nf6 (3... exd4 4. Nxd4 Nf6 5. Nc3 Be7 {
-Next: Bf4 or Be2, Qd2, O-O-O. }) (3... Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 {
-The Opera Game structure (Morphy, Paris 1858). f7 is weak and Black is behind in
-development. }) 4. Nc3 { Protects e4, which Black just attacked. } 4... Nbd7 5.
-Bc4 { The bishop aims at f7, the weakest square near Black's king. } 5... Be7 6.
-O-O { King to safety. Next, bring the rook to e1. } 6... O-O 7. Re1 c6 8. a4 {
-Space edge. Watch for Bxf7+ tactics. } *
+1. e4 e5 2. Nf3 { 2...Nc6 has its own chapters (Evans Gambit, Two Knights). The
+knight comes out and attacks e5 at once, so Black has to protect it. You lead
+the game from move two. } 2... d6 3. d4 { Attack e5 and take the centre in one
+move. Black's d6 pawn protects e5, but it shuts in the f8 bishop. } 3... Nf6
+(3... exd4 4. Nxd4 Nf6 5. Nc3 Be7 { Black develops quietly but has little room,
+because the pawn on d6 shuts in the e7 bishop. You have more space and a
+half-open d-file for a rook. Next: Bf4 or Be2, Qd2 and castle long. }) (3... Bg4
+4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 { Queen and bishop both attack f7, and
+checkmate there is threatened. Black has to answer that at once. }) 4. Nc3 {
+Protects e4, which Black just attacked, and brings out a piece. Your centre
+stays. } 4... Nbd7 5. Bc4 { The bishop aims at f7. The d7 knight blocks Black's
+c8 bishop, so you are ahead in development. } 5... Be7 6. O-O { Your king is
+safe before the centre opens, and your rook gets closer to it. Next, bring the
+rook to e1. } 6... O-O 7. Re1 c6 8. a4 { Stops ...b5, so your bishop keeps its
+diagonal. You have more space everywhere, and Black has no easy way to get more.
+} *
 
 [Event "Latvian Gambit"]
 [Result "*"]
 [Orientation "white"]
 
-1. e4 e5 2. Nf3 { 2...Nc6 has its own chapters (Evans Gambit, Two Knights). } 2... f5 3. Nxe5 Qf6 4. d4
-d6 5. Nc4 fxe4 6. Nc3 { Latvian. Next: Ne3, Be2, d5. } *
+1. e4 e5 2. Nf3 { 2...Nc6 has its own chapters (Evans Gambit, Two Knights). The
+knight comes out and attacks e5 at once, so Black has to protect it. You lead
+the game from move two. } 2... f5 3. Nxe5 Qf6 4. d4 d6 5. Nc4 fxe4 6. Nc3 {
+Attack the e4 pawn and bring out a piece. If the knight jumps on, it hits the f6
+queen. } *
 
 [Event "Elephant Gambit"]
 [Result "*"]
 [Orientation "white"]
 
-1. e4 e5 2. Nf3 { 2...Nc6 has its own chapters (Evans Gambit, Two Knights). } 2... d5 3. exd5 e4 4. Qe2
-Nf6 5. d3 Be7 6. dxe4 O-O { Elephant. A clean extra pawn; next Nc3, Bd2, O-O-O.
-} *
+1. e4 e5 2. Nf3 { 2...Nc6 has its own chapters (Evans Gambit, Two Knights). The
+knight comes out and attacks e5 at once, so Black has to protect it. You lead
+the game from move two. } 2... d5 3. exd5 e4 4. Qe2 Nf6 5. d3 Be7 6. dxe4 O-O {
+You keep a clean extra pawn, and Black has no attack for it. The only thing to
+solve is your f1 bishop, stuck behind the queen, so castle long: Nc3, Bd2,
+O-O-O. } *
 
 [Event "Sicilian: Alapin 2.c3"]
 [Result "*"]
@@ -106,47 +157,68 @@ Nf6 5. d3 Be7 6. dxe4 O-O { Elephant. A clean extra pawn; next Nc3, Bd2, O-O-O.
 
 { Alapin. The Evans idea in Sicilian form: c3 prepares d4 for a full pawn
 center. Far less theory than the Open Sicilian, and you'll often reach
-isolated-queen's-pawn (IQP) positions. } 1. e4 c5 2. c3 { Prepares d4. If Black
-takes on d4, you take back with the c-pawn and own the centre. } 2... d5 {
-Black's most direct answer: hit e4 at once. } (2... Nf6 { The other main line:
-...Nf6 hits e4 and forces e5, Alekhine-style. } 3. e5 Nd5 4. d4 cxd4 (4... d6 5.
-Nf3 Nc6 6. Bc4) 5. Nf3 { Develop first. Recapture on d4 when it suits you. }
-5... Nc6 (5... e6 6. cxd4 d6 (6... b6 { Black aims the bishop at e4 from b7. }
-7. Nc3 { Ask the d5 knight at once. } 7... Nxc3 8. bxc3 { The c-pawn now
-supports d4. } 8... Qc7 9. Bd2 { Protects c3. Next: Bd3 and O-O with a strong
-centre. }) 7. Bc4 Nc6 8. O-O Be7 9. Qe2 O-O { Space and an e5 pawn that cramps
-Black. Next: Rd1 and Nc3, and keep e5 well supported. }) (5... d6 { Black
-attacks e5 at once. } 6. cxd4 Nc6 7. Bc4 Nb6 8. Bb5 { Pins the knight that
-attacks e5 and d4. } 8... dxe5 9. Nxe5 Bd7 { Both sides have finished the fight
-for e5. } 10. Nxd7 { Take the bishop pair. }) 6. Bc4 Nb6 (6... e6 { Quieter than
-...Nb6. } 7. cxd4 { Now recapture: you have the full centre. } 7... d6 8. O-O {
-The same position as after 5...e6. }) 7. Bb3 { Bb3 keeps the bishop on the a2-g8
-diagonal, aiming at f7. } 7... d5 (7... d6 { A different order with the same
-ideas. } 8. exd6 Qxd6 9. O-O) 8. exd6 Qxd6 9. O-O Be6 10. Bxe6 Qxe6 11. Nxd4
-Nxd4 12. cxd4 { Simplified, with a small edge in development. Next: Nc3, Re1,
-and play against e7. }) (2... e6 { Often transposes to a French Advance or to
-the IQP lines. } 3. d4 d5 4. exd5 exd5 (4... Qxd5 5. Nf3 Nf6 6. Be2 Be7 7. O-O
-O-O 8. Be3 cxd4 9. cxd4 Nc6 10. Nc3 Qd6) 5. Nf3 Nc6 6. Bb5 Bd6 7. O-O { Black
-has the isolated pawn here, so you play against it: dxc5, Nbd2-b3, and pressure
-on d5. }) (2... Nc6 3. d4 d5 (3... cxd4 4. cxd4 d5 5. exd5 Qxd5 6. Nf3 Bg4 7.
-Be2) 4. exd5 Qxd5 5. Nf3 Bg4 6. Be2 cxd4 7. cxd4 e6 8. h3 Bh5 9. Nc3 Qa5 10. O-O
-Nf6 11. Be3) (2... d6 { Black aims for ...g6 setups. Just take the full center.
-} 3. d4 Nf6 4. Bd3 g6 5. Nf3 Bg7 6. O-O O-O 7. h3) (2... g6 3. d4 cxd4 4. cxd4
-d5 5. exd5 Nf6 6. Nc3 Nxd5 7. Bc4 { Develop with tempo on the d5 knight. Black's
-king's bishop is fine, but you're ahead in development. }) (2... e5 { Rare. A
-slow Italian, and c3 is already in. } 3. Nf3 Nc6 4. Bc4 Nf6 5. d3 Be7 6. O-O O-O
-7. Re1) 3. exd5 { Take, and Black's queen has to come out early to take back. }
-3... Qxd5 4. d4 { The queen on d5 is exposed, but Nc3 isn't possible yet because
-the c3 pawn is in the way. Develop with Nf3 and Be2, then castle. } 4... Nf6
-(4... Nc6 5. Nf3 Bg4 6. Be2 cxd4 7. cxd4 e6 8. h3 Bh5 9. Nc3 Qa5 10. O-O Nf6 11.
-Be3 { Same IQP plans as above. }) (4... e6 5. Nf3 Nf6 { Back in the main line by
-a different order. }) 5. Nf3 { Develops, protects d4 and prepares to castle. }
-5... e6 (5... Bg4 6. Be2 e6 7. h3 { Ask the bishop at once. ...Bxf3 Bxf3 gives
-you the bishop pair. } 7... Bh5 8. O-O Nc6 9. Be3 cxd4 10. cxd4 Be7 11. Nc3 Qa5
-{ IQP again, with the queen on a5. Ideas: a3 and b4, or Qb3 hitting b7. }) 6.
-Be2 { A simple square for the bishop. Next you castle. } 6... Be7 (6... Nc6 {
-Black develops the knight before the bishop. } 7. O-O cxd4 8. cxd4 { The same
-isolated-pawn position as in the main line. }) 7. O-O O-O 8. Be3 cxd4 9. cxd4
+isolated-queen's-pawn (IQP) positions. } 1. e4 c5 2. c3 { You prepare a second
+centre pawn. If Black trades there, you take back with this pawn and still have
+your centre. It also avoids most of Black's prepared lines. } 2... d5 { Black
+strikes at once, so you have to decide what to do with your e4 pawn. } (2... Nf6
+{ The other main line: ...Nf6 hits e4 and forces e5, Alekhine-style. } 3. e5 Nd5
+4. d4 cxd4 (4... d6 5. Nf3 Nc6 6. Bc4) 5. Nf3 { Develop first, because Black's
+extra pawn won't run away. If Black takes on c3, your knight takes back and you
+are far ahead in development. } 5... Nc6 (5... e6 6. cxd4 d6 (6... b6 { Black
+wants the bishop on b7, where it looks at your centre from far away. } 7. Nc3 {
+Offer a trade of the d5 knight, the piece that holds Black's position together.
+} 7... Nxc3 8. bxc3 { Take back with the b-pawn. It moves towards the centre and
+now supports d4. } 8... Qc7 9. Bd2 { Black's queen attacks the c3 pawn. This
+protects it with a developing move. Next: Bd3 and castle, with a strong centre.
+}) 7. Bc4 Nc6 8. O-O Be7 9. Qe2 O-O { Your e5 pawn takes f6 from Black's pieces,
+so the king has few defenders and you have more room. Next: Rd1 and Nc3, and
+keep e5 well supported, because Black will aim at it. }) (5... d6 { Black
+attacks e5 at once. } 6. cxd4 Nc6 7. Bc4 Nb6 8. Bb5 { Black's c6 knight attacks
+both your centre pawns. Pin it to the king, and your centre holds. Castle next.
+} 8... dxe5 9. Nxe5 Bd7 { The fight for e5 is over, and your knight stands well
+there. Black's bishop on d7 breaks the pin, so the c6 knight can move again. }
+10. Nxd7 { Take the bishop. You keep two bishops, which are strong because the
+position is open. }) 6. Bc4 Nb6 (6... e6 { Quieter than ...Nb6. Black protects
+the knight. } 7. cxd4 { Now take back: you have the full centre, and your bishop
+already attacks the d5 knight. } 7... d6 8. O-O { The same position as after
+5...e6. Your king is safe before the centre opens. If Black takes on e5, you
+take back and keep the easier game. }) 7. Bb3 { The knight attacked your bishop.
+Step back but stay on the line to f7, where it is most dangerous. } 7... d5
+(7... d6 { A different order with the same ideas. } 8. exd6 Qxd6 9. O-O) 8. exd6
+Qxd6 9. O-O Be6 10. Bxe6 Qxe6 11. Nxd4 Nxd4 12. cxd4 { Take back, and material
+is level. Your lone d-pawn gives you space, and your moves are easy. Nc3 and Re1
+come next. }) (2... e6 { Black prepares ...d5, to get a second pawn into the
+centre. Take the centre with d4 all the same. It often transposes to a French
+Advance or to the isolated-pawn lines. } 3. d4 d5 4. exd5 exd5 (4... Qxd5 5. Nf3
+Nf6 6. Be2 Be7 7. O-O O-O 8. Be3 cxd4 9. cxd4 Nc6 10. Nc3 Qd6) 5. Nf3 Nc6 6. Bb5
+Bd6 7. O-O { Your king is safe first. When you take on c5, the d5 pawn has no
+neighbours left to protect it. Put a knight on d4 in front of it. }) (2... Nc6
+3. d4 d5 (3... cxd4 4. cxd4 d5 5. exd5 Qxd5 6. Nf3 Bg4 7. Be2) 4. exd5 Qxd5 5.
+Nf3 Bg4 6. Be2 cxd4 7. cxd4 e6 8. h3 Bh5 9. Nc3 Qa5 10. O-O Nf6 11. Be3) (2...
+d6 { Black doesn't fight for d4 at all and aims for a set-up with ...g6 and
+...Bg7. So you get what c3 was played for: pawns on e4 and d4 and more space for
+every piece. } 3. d4 Nf6 4. Bd3 g6 5. Nf3 Bg7 6. O-O O-O 7. h3) (2... g6 3. d4
+cxd4 4. cxd4 d5 5. exd5 Nf6 6. Nc3 Nxd5 7. Bc4 { The bishop comes out with an
+attack on the d5 knight. Black has to move it or protect it, so you win time. })
+(2... e5 { Rare. A slow Italian, and c3 is already in. } 3. Nf3 Nc6 4. Bc4 Nf6
+5. d3 Be7 6. O-O O-O 7. Re1) 3. exd5 { Take. If the queen takes back, it stands
+in the middle, where you can chase it and win time. } 3... Qxd5 4. d4 { The
+queen on d5 is exposed, but Nc3 isn't possible yet because the c3 pawn is in the
+way. Develop with Nf3 and Be2, then castle. } 4... Nf6 (4... Nc6 5. Nf3 Bg4 6.
+Be2 cxd4 7. cxd4 e6 8. h3 Bh5 9. Nc3 Qa5 10. O-O Nf6 11. Be3 { The bishop
+protects d4, your only weak point. You have reached the usual set-up: a rook to
+c1, and Qb3 when it hurts. }) (4... e6 5. Nf3 Nf6 { Back in the main line by a
+different order. The same plan works: Be2, castle, and keep a pawn on d4 to
+control the centre. }) 5. Nf3 { The knight comes out and protects d4, which
+Black attacks twice. Your king's side is almost clear, so castle next. } 5... e6
+(5... Bg4 6. Be2 e6 7. h3 { Ask the bishop at once. If it takes, you get two
+bishops for bishop and knight; if not, it gets chased to the edge. } 7... Bh5 8.
+O-O Nc6 9. Be3 cxd4 10. cxd4 Be7 11. Nc3 Qa5 { IQP again, with the queen on a5.
+Ideas: a3 and b4, or Qb3 hitting b7. }) 6. Be2 { Simple development: the bishop
+comes out and your king can soon leave the middle. Nothing of yours is weak. }
+6... Be7 (6... Nc6 { Black develops the knight before the bishop. } 7. O-O cxd4
+8. cxd4 { Take back with the pawn. It stands alone, but it takes good squares
+from Black's pieces, and your knight gets c3. }) 7. O-O O-O 8. Be3 cxd4 9. cxd4
 Nc6 10. Nc3 Qd6 { Classic IQP. White's plans: Qd2, Rad1 or Rfd1, Ne5, a d5
 break, or a kingside attack with Bd3 and Qc2. Black wants to blockade d5 and
 trade pieces. } *
@@ -157,21 +229,27 @@ trade pieces. } *
 
 { Advance French: space plus a cramping e5 pawn. Black attacks the d4 base with
 ...c5, ...Nc6, ...Qb6. Your job is to support d4 or gambit it for development. }
-1. e4 e6 2. d4 { Black let you have both centre squares, so take them. } 2... d5
-3. e5 { Gains space and keeps Black's knight off f6. Black will attack d4, so be
-ready to protect it. } 3... c5 4. c3 { Protects d4. If Black takes, you take
-back with the c-pawn and keep the pawn chain. } 4... Nc6 (4... Qb6 5. Nf3 Bd7 6.
-Be2 Bb5 { Black trades off his bad light-squared bishop. Allow it; you keep the
-space and the better minor pieces. } 7. O-O Bxe2 8. Qxe2) 5. Nf3 { Protects d4 a
-second time and develops. } 5... Qb6 { Main line. Black piles up on d4. } (5...
-Bd7 6. Be2 Nge7 7. Na3 { Na3-c2 reinforces d4 against ...Nf5. } 7... cxd4 8.
-cxd4 Nf5 9. Nc2) 6. a3 { The modern main line. It prepares b4, which gains space
-and takes the pressure off d4. } 6... Nh6 { Heading for f5 to hit d4 again. }
-(6... c4 { Black stops b4 and closes the queenside. } 7. Nbd2 { Aims at the c4
-pawn and keeps b3 in reserve. } 7... Na5 8. Be2 { Castle, then play on the
-kingside, where you have more space. }) 7. b4 cxd4 8. cxd4 Nf5 9. Bb2 { d4 is
-protected and you have space on both sides. Next: Bd3 or g4 to ask the f5
-knight. } *
+1. e4 e6 2. d4 { Take the centre with a second pawn, because Black lets you.
+Your bishops and queen get open lines. } 2... d5 3. e5 { You push past and gain
+space on the king's side. The pawn also keeps Black's knight off f6, its best
+square. } 3... c5 4. c3 { If d4 falls, e5 falls too. So protect d4, and if Black
+takes, take back with this pawn. } 4... Nc6 (4... Qb6 5. Nf3 Bd7 6. Be2 Bb5 {
+Black trades off the bad bishop, the one that was shut in behind the e6 and d5
+pawns. Allow it: Black spends several moves on that one piece, and you keep the
+space. } 7. O-O Bxe2 8. Qxe2) 5. Nf3 { Black's c6 knight attacks d4. The knight
+is a second defender, so the front of your chain holds. } 5... Qb6 { The queen
+adds pressure on d4 and looks at b2. } (5... Bd7 6. Be2 Nge7 7. Na3 { It looks
+odd, but c3 is taken by your own pawn. From c2 the knight protects d4 without
+blocking anything. } 7... cxd4 8. cxd4 Nf5 9. Nc2) 6. a3 { A quiet move with a
+point: Black's queen presses on your centre, and soon you can chase that
+pressure away. b4 is the idea. } 6... Nh6 { The knight heads for f5 to attack d4
+again. } (6... c4 { It stops b4, but d4 is no longer attacked. } 7. Nbd2 { The
+knight comes out and attacks the pawn that Black has pushed too far, so Black
+must guard it. b3 is next, to break up those pawns. } 7... Na5 8. Be2 { With the
+queen's side closed, the game moves to the king's side, and your pawns point
+there. Castle and play there. }) 7. b4 cxd4 8. cxd4 Nf5 9. Bb2 { The bishop
+protects d4, so everything holds. You have more space on both sides. Next: Bd3
+or Be2, and castle. } *
 
 [Event "Caro-Kann: Advance 3.e5"]
 [Result "*"]
@@ -180,27 +258,32 @@ knight. } *
 1. e4 c6 2. d4 d5 3. e5 { Advance Variation: you grab space and get a
 French-style structure in which Black's light-squared bishop gets out. Short
 System: Nf3, Be2, O-O, then c3 or c4 depending on Black's setup. Against 2...g6
-or 2...d6, just play Nc3, Nf3 and Be2 or Bd3 naturally. } 3... Bf5 { The main
-line. Black's bishop gets outside the pawn chain before ...e6. } (3... c5 {
-Botvinnik-Carls: Black strikes at d4 at once. 4.dxc5 takes the pawn. } 4. dxc5
-e6 (4... Nc6 5. Nf3 Bg4 6. Bb5 e6 7. b4 { b4! holds the extra c5 pawn for good
-(engine +0.7; 7.Be3 is only +0.2). } 7... a5 8. c3 Ne7 9. Nbd2 { c3 shores up
-b4. Next: Bb2, O-O, and Nb3 to keep the extra pawn. }) 5. Be3 { Hold the extra
-c5 pawn with Be3 and b4 ideas. Black will get it back only at the cost of time.
-}) (3... e6 { A French Advance in which Black has spent ...c6 and ...c5 in two
-moves, so you're a tempo up. } 4. Nf3 c5 5. c3) 4. Nf3 e6 5. Be2 { Short System.
-Quiet development, castle, then decide on c3, c4, or Nh4 to chase the bishop. }
-5... Nd7 (5... c5 6. Be3 { Be3 supports d4 and invites ...cxd4 so you can
-recapture with the knight. } 6... cxd4 (6... Nd7 7. O-O { Castle first; c3 or c4
-next, depending on where Black puts his pieces. }) 7. Nxd4 Ne7 8. c4 { c4
-attacks d5 and opens the center while Black's king is still uncastled. }) (5...
-Ne7 6. O-O Nd7 7. Nh4 Bg6 8. Nd2) 6. O-O { King to safety first. With the centre
-closed, there is time to plan afterwards. } 6... Ne7 7. Nh4 { Nh4 hunts the f5
-bishop. Winning the bishop pair is a long-term edge in this structure. } 7...
-Bg6 (7... c5 { The best reply: Black lets you take the bishop and hits d4. } 8.
-c3 { Hold d4 first. The bishop on f5 is not running away. }) 8. Nd2 c5 9. c3 {
-Hold d4 with c3. Plans: Nxg6 when it suits you, f4-f5 ideas, and kingside space.
-} *
+or 2...d6, just play Nc3, Nf3 and Be2 or Bd3 naturally. } 3... Bf5 { Black's
+bishop comes out before ...e6 shuts it in. It is Black's best minor piece. }
+(3... c5 { Black strikes at d4 at once, but this pawn has now moved twice (c6,
+then c5). That lost move is why 4.dxc5 is good: Black needs time to win the pawn
+back. } 4. dxc5 e6 (4... Nc6 5. Nf3 Bg4 6. Bb5 e6 7. b4 { The pawn protects c5,
+so you are simply a pawn up. Black's king is still in the middle. } 7... a5 8.
+c3 Ne7 9. Nbd2 { The knight comes out and protects f3, so the pin hurts less.
+You are a pawn up. Next: h3 and castle. }) 5. Be3 { The bishop protects c5 for
+now. Black will lose time winning it back, and you use that time to develop. })
+(3... e6 { A French Advance in which Black has spent ...c6 and ...c5 in two
+moves, so you're a tempo up. } 4. Nf3 c5 5. c3) 4. Nf3 e6 5. Be2 { A modest
+move, but it gets your king's side ready, and the bishop can't be chased here.
+Castle next. } 5... Nd7 (5... c5 6. Be3 { Black attacks d4. The bishop protects
+it, so that you can take back with the knight and hit the f5 bishop. } 6... cxd4
+(6... Nd7 7. O-O { King first, because the centre may open soon. Then play c4 or
+Nbd2, depending on what Black does. }) 7. Nxd4 Ne7 8. c4 { Attack d5 and open
+the centre. Black's king is still there, and yours can leave first. You will
+castle first. }) (5... Ne7 6. O-O Nd7 7. Nh4 Bg6 8. Nd2) 6. O-O { The centre is
+closed, so you have time to put the king in safety. Now you can choose a plan. }
+6... Ne7 7. Nh4 { Go after the f5 bishop, Black's only good one. Having two
+bishops against a bishop and knight will help you later. } 7... Bg6 (7... c5 {
+The best reply: Black lets you take the bishop and hits d4. } 8. c3 { Black
+attacks d4, which holds up your e5 pawn. A solid d4 matters more than taking the
+bishop now, and you can still do that next move. }) 8. Nd2 c5 9. c3 { Black
+attacks d4, the base of your pawn chain. Hold it with a pawn. Then take on g6
+when it suits you and support e5 with f4. } *
 
 [Event "Scandinavian: 2.exd5"]
 [Result "*"]
@@ -211,23 +294,29 @@ Black's queen or knight, then take the center. } 2... Qxd5 (2... Nf6 { Black
 gets the pawn back with the knight. Take the center with d4, Nf3 and c4, gaining
 time on the d5 knight. } 3. d4 Nxd5 (3... Bg4 { Portuguese Gambit. The solid
 route is to trade off Black's active bishop and then develop. } 4. Be2 Bxe2 5.
-Qxe2 Qxd5 6. Nf3 { Material is level and you're ahead in development. Next: O-O,
-c4, and Nc3 with tempo on the queen. }) 4. Nf3 g6 (4... Bg4 5. Be2 e6 6. O-O Nc6
-7. c4 Nb6 8. Nc3) 5. c4 Nb6 6. Nc3 Bg7 7. Be3 O-O 8. h3 { Black wants ...Bg4 to
-weaken d4. Take that square away. Then Be2 and castle, with a strong centre. })
-3. Nc3 { Develops and attacks the queen, so Black has to move it again. } 3...
-Qa5 { The main line. The queen on a5 is exposed to Bd2 and Nd5 tricks once
-Black's knight leaves f6. } (3... Qd6 { Modern ...Qd6. The queen eyes h2 and
-stays flexible. } 4. d4 Nf6 5. Nf3 a6 6. g3 { A kingside fianchetto keeps your
-king safe and sidesteps ...Bg4 pins on the d1-h5 diagonal. } 6... Bg4 7. Bg2 Nc6
-8. O-O { Your king is safe. Bf4 will come with an attack on
-the queen. }) (3... Qd8 { Passive but solid. Just take space and keep the bishop
-pair. } 4. d4 Nf6 5. Nf3 Bg4 6. h3 Bxf3 7. Qxf3 c6 8. Be3) 4. d4 { Takes the
-centre and opens the way for the c1 bishop. } 4... Nf6 5. Nf3 { Develops and
-prepares to castle. } 5... c6 (5... Bf5 6. Bc4 e6 7. Bd2 c6 8. Qe2 Bb4 9. O-O-O)
-6. Bc4 { The bishop's most active square, aiming at f7. } 6... Bf5 7. Bd2 e6 8.
-Qe2 Bb4 9. O-O-O { Opposite-side castling. Ideas: Ne5, d5 breaks, and a kingside
-pawn storm with g4. } *
+Qxe2 Qxd5 6. Nf3 { Protects d4, which the queen attacks, and blocks its way to
+your g-pawn. You are ahead in development. }) 4. Nf3 g6 (4... Bg4 5. Be2 e6 6.
+O-O Nc6 7. c4 Nb6 8. Nc3) 5. c4 Nb6 6. Nc3 Bg7 7. Be3 O-O 8. h3 { Black wants
+...Bg4 to weaken d4. Take that square away. Then Be2 and castle, with a strong
+centre. }) 3. Nc3 { The knight comes out and attacks the queen. Black has to use
+another move on it, so you are ahead. } 3... Qa5 { The most common square. The
+queen stays active and pins your c3 knight if the bishop comes to b4. } (3...
+Qd6 { The queen stays in the centre, eyes h2 and leaves c6 for a pawn. It is
+still a queen that came out early: Bf4 or Nb5 can attack it later and win you a
+move. } 4. d4 Nf6 5. Nf3 a6 6. g3 { This prepares a home for the bishop on the
+long diagonal, where it looks at b7 and protects your knight. Later, Bf4 will
+attack the queen. } 6... Bg4 7. Bg2 Nc6 8. O-O { Your king is safe and your rook
+is ready for the middle. Bf4 will come with an attack on the queen. }) (3... Qd8
+{ The queen is safe at home, but it used two moves to end up where it started.
+You have a knight out for free, so take the centre with d4 and develop. } 4. d4
+Nf6 5. Nf3 Bg4 6. h3 Bxf3 7. Qxf3 c6 8. Be3) 4. d4 { Take the centre and open
+the path for the c1 bishop. Black has only a queen out, so you get this for
+free. } 4... Nf6 5. Nf3 { The knight comes out and protects d4. You are ahead in
+development already, so there is no need for anything fancy. } 5... c6 (5... Bf5
+6. Bc4 e6 7. Bd2 c6 8. Qe2 Bb4 9. O-O-O) 6. Bc4 { The bishop's most active
+square: it aims at f7, and Black's c-pawn is not ready to chase it. } 6... Bf5
+7. Bd2 e6 8. Qe2 Bb4 9. O-O-O { Every piece is out, and your rook stands behind
+the d-pawn. Next: Ne5, and g4 to chase the bishop. } *
 
 [Event "Pirc: 150 Attack (Be3, Qd2)"]
 [Result "*"]
@@ -235,29 +324,39 @@ pawn storm with g4. } *
 
 { A simple, aggressive system: Be3, Qd2, f3 and often O-O-O with h4-h5, aiming
 to trade Black's g7 bishop with Bh6. The same setup works against the Modern. }
-1. e4 d6 2. d4 { Black gave you the centre, so take it. } 2... Nf6 3. Nc3 {
-Protects e4 and develops. } 3... g6 4. Be3 { The start of a simple plan: Be3,
-Qd2, then Bh6 to trade the bishop that guards Black's king. } 4... Bg7 (4... c6
-5. Qd2 b5 6. f3 Nbd7 7. g4 { White grabs kingside space before Black's queenside
-play gets going. }) 5. Qd2 { Lines the queen up behind the bishop. Bh6 comes
-next, and you can castle long. } 5... O-O (5... c6 6. Bh6 Bxh6 7. Qxh6 Qa5 {
-Black hits back at once; White continues with f3 and Nge2 or O-O-O. }) 6. O-O-O
-{ Kings on opposite sides. Now you can push your h-pawn at Black's king without
-weakening your own. } 6... c6 7. f3 b5 8. h4 { The race: h4-h5 and Bh6 against
-...b5-b4. White's attack usually arrives first if the g7 bishop is traded. } *
+1. e4 d6 2. d4 { Black leaves the centre to you, so take it with a second pawn.
+Your bishops and queen have open lines. } 2... Nf6 3. Nc3 { The knight attacks
+e4. Yours protects it and comes to its best square, so your centre stays whole.
+} 3... g6 4. Be3 { The bishop protects d4 and starts a simple plan: line up with
+the queen and trade the bishop that guards Black's king. So Be3, Qd2, then Bh6.
+} 4... Bg7 (4... c6 5. Qd2 b5 6. f3 Nbd7 7. g4 { Take space on the king's side.
+The next step chases the f6 knight, which holds Black's position together. }) 5.
+Qd2 { The queen lines up behind the bishop. Together they can offer to trade the
+g7 bishop, the best guard of Black's king. Then castle long. } 5... O-O (5... c6
+6. Bh6 Bxh6 7. Qxh6 Qa5 { Black hits back at once; White continues with f3 and
+Nge2 or O-O-O. }) 6. O-O-O { Kings on opposite sides. Now you can push your
+h-pawn at Black's king without weakening your own. } 6... c6 7. f3 b5 8. h4 {
+The race is on: your h5 and Bh6 against Black's ...b4. Your pawns are faster
+because Black's g6 pawn gives them something to hit, so don't stop to defend. }
+*
 
 [Event "Modern: 150 Attack setup"]
 [Result "*"]
 [Orientation "white"]
 
 { Against 1...g6 White uses the same Be3 and Qd2 setup. Black's ...a6 and ...b5
-queenside expansion is the main counterplay. } 1. e4 g6 2. d4 { Black gave you
-the centre, so take it. } 2... Bg7 3. Nc3 { Protects e4 and develops. } 3... d6
-4. Be3 { The same plan as against the Pirc: Be3, Qd2 and Bh6. } 4... a6 (4... c6
-5. Qd2 b5 6. f3 Nd7) 5. Qd2 { The queen backs up the bishop and clears the way
-to castle long. } 5... b5 6. f3 { Protects e4 firmly and keeps a black knight
-out of g4. } 6... Nd7 7. h4 { White plays h4-h5 and keeps the option of O-O-O;
-Black's king is the target. } *
+queenside expansion is the main counterplay. } 1. e4 g6 2. d4 { Take the centre
+you are given. Two pawns there give all your pieces good squares. } 2... Bg7 3.
+Nc3 { The knight comes out and protects e4. Your two centre pawns are covered
+before Black starts attacking them. } 3... d6 4. Be3 { The same plan as against
+the Pirc: protect d4, line up with the queen and trade the g7 bishop, the best
+guard of Black's king. So Be3, Qd2 and Bh6. } 4... a6 (4... c6 5. Qd2 b5 6. f3
+Nd7) 5. Qd2 { The queen backs up the e3 bishop, so together they can trade off
+the g7 bishop. It also clears the way to castle long. } 5... b5 6. f3 { Protects
+e4, so Black's b-pawn can't win it by chasing your c3 knight. It also keeps
+black pieces away from your e3 bishop. } 6... Nd7 7. h4 { Run at the king's
+side: your own king will live on the other side, so this costs you nothing. h5
+opens the rook's file, even if Black doesn't castle there. } *
 
 [Event "Alekhine: Modern Variation (4.Nf3)"]
 [Result "*"]
@@ -265,86 +364,149 @@ Black's king is the target. } *
 
 { Rather than overextend with f4 and c4 at once, White keeps a strong e5 pawn
 and develops quietly: Be2, O-O, c4 and Nc3. A space advantage with few risks. }
-1. e4 Nf6 2. e5 { Chase the knight and gain space. } 2... Nd5 3. d4 { Protects
-e5 and takes the centre. } 3... d6 4. Nf3 { Protects e5 again, because ...d6
-attacks it. } 4... Bg4 (4... g6 5. Bc4 Nb6 6. Bb3 Bg7 7. a4 { Gains queenside
-space and asks the b6 knight where it is going. }) (4... dxe5 5. Nxe5 c6 6. Be2
-Bf5 7. O-O Nd7 8. Nf3 { White has more space and the easier game. }) 5. Be2 {
-Breaks the pin, so your knight can move again. } 5... e6 6. O-O { King to
-safety. Next comes c4, chasing the knight once more. } 6... Be7 7. h3 Bh5 8. c4
-Nb6 9. Nc3 O-O 10. Be3 { A classic space advantage: White can play exd6 at the
-right moment or keep the e5 wedge. } *
+1. e4 Nf6 2. e5 { Black's knight attacked your pawn. Push it forward: you gain
+space, and the knight has to move again. } 2... Nd5 3. d4 { This protects your
+e-pawn and takes the centre. Black has moved one knight twice, and you already
+have two pawns in front. } 3... d6 4. Nf3 { Black's d-pawn attacks e5. Your
+knight protects it again and comes out, so your space advantage stays. } 4...
+Bg4 (4... g6 5. Bc4 Nb6 6. Bb3 Bg7 7. a4 { The a-pawn wants to go one step
+further and chase the b6 knight again, which would open the b3 bishop's view.
+Black must stop that. }) (4... dxe5 5. Nxe5 c6 6. Be2 Bf5 7. O-O Nd7 8. Nf3 {
+Black offers a trade of knights. Step back instead: Black is short of space, and
+trades would only help the cramped side. }) 5. Be2 { Black's bishop pinned your
+knight, the protector of e5 and d4. With this bishop in between, the knight can
+move again. } 5... e6 6. O-O { Your king is safe before you chase Black's
+pieces. Next comes c4, hitting the knight once more. } 6... Be7 7. h3 Bh5 8. c4
+Nb6 9. Nc3 O-O 10. Be3 { All your pieces are out, and this bishop supports d4.
+You have more space on the whole board, and Black has to find room. } *
 
 [Event "Weak second moves: 2...f6, 2...Qf6, 2...Bc5"]
 [Result "*"]
 [Orientation "white"]
 [Section "weaksecond"]
 
-1. e4 e5 2. Nf3 f6 { The Damiano Defence: it weakens the king and takes f6 from
-the knight. } (2... Qf6 { The queen comes out too early. } 3. Bc4 { Develop and
-look at f7. } 3... Qg6 4. O-O { Castling covers g2. The e4 pawn is bait. } 4...
-Qxe4 5. Bxf7+ { If 5...Kxf7, then 6.Ng5+ forks king and queen. }) (2... Bc5 {
-Black forgot about e5. } 3. Nxe5 { A free pawn. } 3... Nc6 (3... Qe7 4. d4 {
-Hits the bishop and protects the knight. }) 4. Nxc6 dxc6 5. d3 { Protect e4,
-then Be2 and castle. Watch f2 and you are simply a pawn up. }) 3. Nxe5 { Take it
-anyway. If Black recaptures, Qh5+ wins. } 3... fxe5 (3... Qe7 { The better try:
-Black wins the pawn back. } 4. Nf3 Qxe4+ 5. Be2 { Next: O-O, Nc3 and Re1, all
-gaining time on the queen. }) 4. Qh5+ Ke7 (4... g6 5. Qxe5+ { A fork: the h8
-rook falls next. }) 5. Qxe5+ { Wins a second pawn with check, and the king has
-to run. } 5... Kf7 6. Bc4+ { Keep checking. Black never gets time to develop. }
-6... d5 7. Bxd5+ Kg6 8. h4 { Threatens h5+. Three pawns and a winning attack for
-the knight. } *
+1. e4 e5 2. Nf3 f6 { Defends e5 with the worst pawn: it opens the diagonal to
+the king and takes f6 from the knight. } (2... Qf6 { The queen takes the
+knight's best square and will be chased. } 3. Bc4 { The bishop comes out and
+looks at f7, where only the queen and king defend. Black's queen also takes the
+best square from its own knight. Nc3 and Nd5 are coming too. } 3... Qg6 4. O-O {
+Your king covers g2, which the queen attacks. If Black grabs the e4 pawn
+instead, the queen loses time and the e-file opens. } 4... Qxe4 5. Bxf7+ { If
+the king takes, 6.Ng5+ forks the king and queen. If it doesn't, Black has lost a
+pawn and the right to castle. }) (2... Bc5 { An active move that leaves e5
+unprotected. } 3. Nxe5 { Black left e5 without protection. Check for tricks,
+find none, and take it. } 3... Nc6 (3... Qe7 4. d4 { Protects the knight and
+hits the c5 bishop. Black must save the bishop, so you stay a pawn up with the
+whole centre. }) 4. Nxc6 dxc6 5. d3 { Protects e4 and opens the way for your c1
+bishop. Then play Be2 and castle. Black has tricks around f2 but nothing real
+for the pawn. }) 3. Nxe5 { Take it anyway: the f-pawn can't really protect it.
+If Black takes your knight, the queen comes to h5 with check. } 3... fxe5 (3...
+Qe7 { The better try. The knight is attacked, and so is e4 behind it. } 4. Nf3
+Qxe4+ 5. Be2 { Castling, Nc3 and Re1 all come with gain of time against the
+queen. Material is level, but White is far ahead in development. }) 4. Qh5+ Ke7
+(4... g6 5. Qxe5+ { A fork: check to the king, and the queen looks at the h8
+rook. The king has to be saved, so the rook falls. }) 5. Qxe5+ { Take the pawn
+with check. The king has to run into the open, where all your pieces can reach
+it. } 5... Kf7 6. Bc4+ { Another check. Black never gets time to develop, while
+each of your moves brings a piece closer. } 6... d5 7. Bxd5+ Kg6 8. h4 { The
+pawn wants to give the next check, and Bxb7 is in the air. White has three pawns
+for the knight and a winning attack. } *
 
 [Event "Rare replies: 1...Nc6, 1...b6, 1...a6"]
 [Result "*"]
 [Orientation "white"]
 [Section "nimzowitsch"]
 
-1. e4 Nc6 { The Nimzowitsch Defence. } (1... b6 { Owen's Defence: the bishop
-will look at e4 from b7. } 2. d4 Bb7 3. Bd3 { Protects e4 without blocking the
-c-pawn. } 3... e6 (3... f5 { A trap for the careless, and a mistake against good
-play. } 4. exf5 Bxg2 5. Qh5+ g6 6. fxg6 { Let the rook go. The g-pawn and the
-queen decide the game around the king. }) 4. Nf3 c5 5. c3 { Keep the full
-centre. } 5... Nf6 6. Qe2 { Protects e4 again and prepares to castle. }) (1...
-a6 { The St George Defence. } 2. d4 b5 3. Nf3 Bb7 4. Bd3 { The same set-up as
-against 1...b6: pawns on e4 and d4, bishop on d3, castle. }) 2. Nf3 { Develop.
-If Black plays 2...e5 you are back in your Italian and Evans lines. } 2... d6
-(2... d5 3. exd5 Qxd5 4. Nc3 { Gains time on the queen. } 4... Qa5 5. d4 { A
-Scandinavian in which Black's knight blocks the c-pawn. }) (2... Nf6 3. e5 {
-Chase the knight and take space. } 3... Nd5 4. d4 { A better version of the
-Alekhine for you: the c6 knight is in the way of ...c5. }) 3. d4 Nf6 4. Nc3 Bg4
-5. Be3 { Supports d4, the pawn Black is aiming at. } *
+1. e4 Nc6 { The Nimzowitsch Defence. Black brings out a knight first, but it
+blocks the c-pawn. } (1... b6 { Owen's Defence: the bishop will look at e4 from
+b7. } 2. d4 Bb7 3. Bd3 { Black's bishop will attack e4. This protects it early,
+aims at h7 and leaves the c-pawn free to support the centre. } 3... e6 (3... f5
+{ A trap for the careless, and a mistake against good play. } 4. exf5 Bxg2 5.
+Qh5+ g6 6. fxg6 { Let the rook go, because this pawn runs at the king. It
+threatens mate on h7 with your queen's help. }) 4. Nf3 c5 5. c3 { Black attacks
+d4. Support it with a pawn, so that after a trade you still have two pawns in
+the centre. } 5... Nf6 6. Qe2 { Black attacks e4 twice. The queen protects it
+again, and the b1 knight is now free to come out by d2. }) (1... a6 { The St
+George Defence. Black plans ...b5 and leaves the centre to you. } 2. d4 b5 3.
+Nf3 Bb7 4. Bd3 { Black's b7 bishop attacks e4. Your bishop protects the pawn and
+gets ready to aim at h7. }) 2. Nf3 { The knight comes to its best square and
+gets ready to support a second centre pawn. If Black plays 2...e5, you are back
+in your Italian. } 2... d6 (2... d5 3. exd5 Qxd5 4. Nc3 { The knight comes out
+and attacks the queen. Black must move it again, so you are a move ahead. } 4...
+Qa5 5. d4 { Take the centre and open the way for your c1 bishop. Black's own
+knight blocks the c-pawn that usually supports Black here. }) (2... Nf6 3. e5 {
+Your pawn gains space and attacks the knight, so Black has to spend another move
+on it. } 3... Nd5 4. d4 { This protects your far-advanced e-pawn and takes the
+centre. Black's knights have few good squares left. }) 3. d4 Nf6 4. Nc3 Bg4 5.
+Be3 { Black's bishop pins your f3 knight, which guards d4. Your own bishop
+supports that pawn, so your centre holds. } *
 
 [Event "Other second moves: 2...h6, 2...Qe7, 2...Bd6"]
 [Result "*"]
 [Orientation "white"]
 [Section "weaksecond"]
 
-1. e4 e5 2. Nf3 h6 { Black worries about g5 and forgets about e5. } (2... Qe7 { This protects e5, but the queen blocks the f8 bishop. } 3. Nc3 { Eyes d5, where the knight would attack the queen. } 3... c6 (3... Nf6 4. Bc4 { Develop, then castle. }) 4. d4 { Take the centre while Black's pieces are stuck. } 4... d6 5. Be2 { Castle next. You are well ahead. }) (2... Bd6 { This protects e5, but the bishop stands in front of its own d-pawn. } 3. d4 { Attack e5 and open the centre before Black untangles. } 3... exd4 4. Nxd4 { Your knight is strong in the middle. Next: Nc3, Bc4 and castle. }) 3. Nxe5 { A free pawn. } 3... d6 (3... Qe7 { Attacks the knight and e4. } 4. d4 d6 5. Nf3 Qxe4+ 6. Be2 { Black has the pawn back, but the queen is out alone. Castle, then Nc3 and Re1. }) 4. Nf3 { Step back. You are a pawn up. } 4... Nf6 5. Nc3 { Protects e4. Next: d4, then develop and castle. } *
+1. e4 e5 2. Nf3 h6 { Nothing protects e5 now, and the move brings out no piece.
+} (2... Qe7 { This protects e5, but the queen blocks the f8 bishop. } 3. Nc3 {
+The knight comes out and controls the middle. Black's queen shuts in its own
+bishop, and your knight can soon attack it there. } 3... c6 (3... Nf6 4. Bc4 {
+The bishop comes out and looks at f7. Black's queen on e7 blocks the f8 bishop,
+so you develop faster. }) 4. d4 { Take the centre while Black's pieces are
+stuck: the queen on e7 shuts in the f8 bishop. Open lines will help you. } 4...
+d6 5. Be2 { A calm developing move. Black is cramped, so there is no need to
+rush. Castle next. }) (2... Bd6 { This protects e5, but the bishop stands in
+front of its own d-pawn. } 3. d4 { Open the centre at once. Black's bishop on d6
+blocks its own d-pawn, so Black can't bring out the c8 bishop in time. } 3...
+exd4 4. Nxd4 { Take back. Your knight is strong in the middle and can jump at
+the d6 bishop next. }) 3. Nxe5 { A free pawn: Black's last move did nothing to
+protect it. The knight also looks at f7. } 3... d6 (3... Qe7 { Attacks the
+knight, with an eye on e4. } 4. d4 d6 5. Nf3 Qxe4+ 6. Be2 { Block the check with
+a developing move. Black has the pawn back, but the queen is out alone and you
+will chase it. }) 4. Nf3 { Step back from the d6 pawn. You are a pawn up, and
+Black has nothing for it. } 4... Nf6 5. Nc3 { Protects e4, which the f6 knight
+attacks, so you keep the extra pawn. } *
 
 [Event "Italian: 3...a6, 3...Qf6, 3...g6"]
 [Result "*"]
 [Orientation "white"]
 [Section "italian"]
 
-1. e4 e5 2. Nf3 Nc6 3. Bc4 a6 { A free move for you. } (3... Qf6 { Protects f7, but the queen takes the knight's square. } 4. Nc3 { Heads for d5, where it attacks the queen and c7. } 4... Nge7 { Guards d5, but not c7. } 5. Nb5 { Attacks c7, with a fork of king and rook next. After 5...Kd8 Black can no longer castle. }) (3... g6 { Prepares ...Bg7, but it costs time and weakens f6. } 4. d4 { Open the centre before Black is ready. } 4... exd4 5. Nxd4 Bg7 6. Nxc6 { Trade first, because the bishop was looking at your knight. } 6... bxc6 7. O-O { Your king is safe and Black's pawns are broken. }) 4. d4 { Black used a move on the edge, so take the centre. } 4... exd4 5. Nxd4 { Next: castle and Nc3. } *
+1. e4 e5 2. Nf3 Nc6 3. Bc4 a6 { It covers b5, but no piece has come out. } (3...
+Qf6 { It protects f7, but the queen stands where a knight belongs. } 4. Nc3 {
+The knight comes out and looks at the middle, where it would attack the queen
+and c7. Black's early queen becomes a target. } 4... Nge7 { Guards d5, but not
+c7. } 5. Nb5 { Attacks c7. If the knight gets there, it forks king and rook, so
+Black has to give up castling or lose time. }) (3... g6 { Black wants a bishop
+on g7, but this takes two moves. } 4. d4 { Open the centre before Black is
+ready. The black king is still in the middle, and the king's side has holes. }
+4... exd4 5. Nxd4 Bg7 6. Nxc6 { Trade first, because the g7 bishop was looking
+at your knight. Black's pawns get broken as well. } 6... bxc6 7. O-O { Your king
+is safe and Black's pawns are broken. Those weak pawns will not go away. }) 4.
+d4 { Black used a move on the edge, so take the centre. Your bishops and queen
+get open lines. } 4... exd4 5. Nxd4 { Take back. Your knight stands well in the
+middle, and you have more pieces ready than Black. } *
 
 [Event "Two Knights: 4...d5 and 4...d6"]
 [Result "*"]
 [Orientation "white"]
 [Section "italian"]
 
-1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d5 { Active, but e5 loses its cover. }
-(4... d6 { Black used a move on ...d6, so blocking your bishop with ...d5 will
-cost a second one. } 5. Ng5 { Knight and bishop both attack f7. } 5... d5 6.
-exd5 Na5 (6... Nxd5 7. Nc3 { Attack d5 a second time. With your pawn on d3 this
-is stronger than taking on f7 at once, which is the right idea in the Fried
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d5 { Active, but now nothing but a knight
+protects e5. } (4... d6 { Black used a move on ...d6, so blocking your bishop
+with ...d5 will cost a second one. } 5. Ng5 { Knight and bishop both attack f7,
+and Black's king is still in the middle. Black has to react at once. } 5... d5
+6. exd5 Na5 (6... Nxd5 7. Nc3 { Attack d5 a second time. With your pawn on d3
+this is stronger than taking on f7 at once, which is the right idea in the Fried
 Liver. } 7... Be6 { Protects d5 and blocks the way to f7. } 8. Nxe6 { Take the
-bishop that holds everything together. } 8... fxe6 9. Qg4 { Attack the weak pawn
-on e6. Black's king is stuck in the middle. }) 7. Bb5+ { Save the bishop with
-check. You stay a pawn up. }) 5. exd5 { Take. Now Black's knight must recapture
-and e5 is weaker. } 5... Nxd5 6. O-O { Next Re1 attacks e5. } 6... Be7 7. Re1 {
-Two pieces attack e5 and only one protects it. } *
+bishop that holds everything together: it protects d5 and f7. Black's e-pawn
+becomes weak too. } 8... fxe6 9. Qg4 { Attack the weak pawn on e6. Black's king
+is stuck behind it in the middle, so this is hard to defend. }) 7. Bb5+ { Save
+the bishop with check, so Black has no time to do anything about the extra pawn.
+}) 5. exd5 { Take. Black has to take back with a piece, and then e5 is easier to
+attack. } 5... Nxd5 6. O-O { King first, because the centre is open and Black's
+king is still in the middle. The rook will come to e1 and attack e5. } 6... Be7
+7. Re1 { Rook and knight attack e5, and only the c6 knight protects it. Black
+has to spend a move or lose the pawn. } *
 
 [Event "Two Knights: 4.Ng5 and the Fried Liver"]
 [Result "*"]
@@ -376,15 +538,18 @@ Nxe4 7. Qd5) 6. b4 Bxb4 (6... dxc3 7. bxc5 Nxe4 8. Bxf7+ Kxf7 9. Qd5+ Ke8 10.
 Qxe4+ Qe7 11. Nxc3) (6... Nxe4 7. bxc5 O-O 8. O-O d5 9. cxd6) (6... Bb6 7. e5 d5
 (7... Ng4 8. O-O Ngxe5 9. Nxe5 Nxe5 10. Re1 d6 11. cxd4) (7... Qe7 8. O-O Ng4 9.
 Bg5 f6 10. exf6 gxf6 11. Re1) (7... Ng8 8. Qb3 { Queen and bishop both attack
-f7. Don't castle first: this is the moment. } 8... Qe7 { Protects f7 and looks
-at e5. } 9. O-O { Now castle. The rook is ready for the e-file. } 9... dxc3? 10.
-Nxc3 { Take back with a piece. The knight wants d5, where it hits the queen. })
-(7... Ne4 8. Bd5 Nxf2 (8... Nxc3 9. Nxc3 dxc3 10. O-O O-O 11. Bg5 Qe8 12. Re1)
-9. Kxf2 dxc3+ 10. Be3) 8. exf6 Qxf6 (8... dxc4 9. Qe2+ Be6 10. b5 Na5 11. fxg7
-Rg8 12. cxd4 Qf6 13. Bg5 Qxg7 14. Nbd2) 9. Bxd5 O-O 10. O-O) (6... Be7 7. e5 d5
-(7... Ne4 8. b5 Na5 9. Bd3 d5 10. cxd4 O-O 11. O-O) (7... Ng4 8. cxd4 Bxb4+ 9.
-Bd2 Bxd2+ 10. Qxd2) 8. exf6 dxc4 9. fxe7 Qxe7+ 10. Qe2) (6... Bd6 7. O-O O-O 8.
-b5 Na5 9. Bd3) 7. cxb4 Nxb4 8. Qb3 d5 9. Bb5+ c6 10. Qxb4 *
+f7, and Black's knight is back home, so nothing else guards it. Don't castle
+first: this is the moment. } 8... Qe7 { Protects f7 and looks at e5, but the
+queen shares the e-file with its own king. } 9. O-O { Your king is safe now, and
+the rook is ready for the e-file, where Black's king and queen stand in line. }
+9... dxc3? 10. Nxc3 { Take back with a piece. The knight comes out and can jump
+into the middle next, where it hits the queen. }) (7... Ne4 8. Bd5 Nxf2 (8...
+Nxc3 9. Nxc3 dxc3 10. O-O O-O 11. Bg5 Qe8 12. Re1) 9. Kxf2 dxc3+ 10. Be3) 8.
+exf6 Qxf6 (8... dxc4 9. Qe2+ Be6 10. b5 Na5 11. fxg7 Rg8 12. cxd4 Qf6 13. Bg5
+Qxg7 14. Nbd2) 9. Bxd5 O-O 10. O-O) (6... Be7 7. e5 d5 (7... Ne4 8. b5 Na5 9.
+Bd3 d5 10. cxd4 O-O 11. O-O) (7... Ng4 8. cxd4 Bxb4+ 9. Bd2 Bxd2+ 10. Qxd2) 8.
+exf6 dxc4 9. fxe7 Qxe7+ 10. Qe2) (6... Bd6 7. O-O O-O 8. b5 Na5 9. Bd3) 7. cxb4
+Nxb4 8. Qb3 d5 9. Bb5+ c6 10. Qxb4 *
 
 [Event "Two Knights: 4.d3, more replies"]
 [Result "*"]
@@ -404,17 +569,19 @@ h3 Bh5 9. Nbd2 a6 10. Nf1 Ba7 11. Ng3 *
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 h6 (3... Nd4 4. Nxd4 exd4 5. O-O Bc5 (5... Nf6 6. Re1
 d6 7. c3 dxc3 8. Qb3 { Don't hurry to take back. Queen and bishop both attack
-f7. } 8... Be6 { Blocks the way to f7. } 9. Bxe6 { Trade, so that Black gets a
-weak pawn on e6. } 9... fxe6 10. Nxc3 { Now take back. The queen attacks e6 and
-b7 at once. }) 6. Bxf7+ Kxf7 7. Qh5+ g6 8. Qxc5 d6 9. Qxd4) (3... f6 4. d4 exd4
-5. Nxd4 Nxd4 6. Qxd4 Ne7 7. Nc3 Nc6 8. Qe3 Bb4 9. O-O d6 10. Nd5) (3... Nh6 4.
-O-O Bc5 5. c3 d6 6. d4 exd4 7. cxd4 Bb6 8. Bg5 Ne7 9. Nc3 O-O 10. Nd5) (3... Na5
-4. Nxe5 Nxc4 5. Nxc4 d5 6. exd5 Qxd5 7. Ne3 Qd8 8. d4 Nf6 9. O-O Be7 10. Nc3)
-(3... d6 4. c3 Bg4 (4... Be6 5. Bxe6 fxe6 6. Qb3 Qd7 7. Qxb7 Rb8 8. Qa6 Nf6 9.
-d3) 5. Qb3 Qd7 6. Qxb7 Rb8 7. Qa6 Bxf3 8. gxf3 Nf6 9. d3) 4. d4 exd4 (4... Bd6
-5. dxe5 Nxe5 6. Nxe5 Bxe5 7. Bxf7+ Kxf7 8. Qd5+ Kf8 9. Qxe5 Nf6 10. Nc3) (4...
-d6 5. dxe5 Nxe5 6. Nxe5 dxe5 7. Bxf7+ Kxf7 8. Qxd8) (4... f6 5. Nh4 exd4 6. Qh5+
-g6 7. Qxg6+ Ke7 8. Nf5#) 5. Nxd4 Nxd4 6. Qxd4 Nf6 7. e5 Nh5 8. g4 *
+f7, and that is worth more than a pawn. } 8... Be6 { Blocks the way to f7 and
+offers a trade. } 9. Bxe6 { Trade, so that Black gets a weak pawn on e6 where
+your queen can attack it. } 9... fxe6 10. Nxc3 { Now take back. The knight comes
+out, and the queen attacks e6 and b7 at once. }) 6. Bxf7+ Kxf7 7. Qh5+ g6 8.
+Qxc5 d6 9. Qxd4) (3... f6 4. d4 exd4 5. Nxd4 Nxd4 6. Qxd4 Ne7 7. Nc3 Nc6 8. Qe3
+Bb4 9. O-O d6 10. Nd5) (3... Nh6 4. O-O Bc5 5. c3 d6 6. d4 exd4 7. cxd4 Bb6 8.
+Bg5 Ne7 9. Nc3 O-O 10. Nd5) (3... Na5 4. Nxe5 Nxc4 5. Nxc4 d5 6. exd5 Qxd5 7.
+Ne3 Qd8 8. d4 Nf6 9. O-O Be7 10. Nc3) (3... d6 4. c3 Bg4 (4... Be6 5. Bxe6 fxe6
+6. Qb3 Qd7 7. Qxb7 Rb8 8. Qa6 Nf6 9. d3) 5. Qb3 Qd7 6. Qxb7 Rb8 7. Qa6 Bxf3 8.
+gxf3 Nf6 9. d3) 4. d4 exd4 (4... Bd6 5. dxe5 Nxe5 6. Nxe5 Bxe5 7. Bxf7+ Kxf7 8.
+Qd5+ Kf8 9. Qxe5 Nf6 10. Nc3) (4... d6 5. dxe5 Nxe5 6. Nxe5 dxe5 7. Bxf7+ Kxf7
+8. Qxd8) (4... f6 5. Nh4 exd4 6. Qh5+ g6 7. Qxg6+ Ke7 8. Nf5#) 5. Nxd4 Nxd4 6.
+Qxd4 Nf6 7. e5 Nh5 8. g4 *
 
 [Event "Scandinavian: more replies"]
 [Result "*"]
@@ -449,7 +616,8 @@ Nd5 Qd7 8. d3) (5... Nxc3 6. dxc3 Nc6 7. Be3 Be7 8. Qd2 Be6 9. O-O-O Qd7 10.
 Kb1) 6. d4 Be7 7. Bd3 O-O 8. O-O Bg4 9. h3) (3... Nc6 4. Nxc6 dxc6 5. d3 Bc5 6.
 Be2 h5 7. c3 Ng4 8. d4) 4. d4 d6 5. Nf3 Qxe4+ (5... Nxe4 6. Be2 g6 7. O-O Bg7 8.
 Re1 O-O 9. Bc4 { Clear the e-file. Your rook attacks the knight, and the queen
-stands behind it. }) 6. Be2 Be7 7. O-O O-O 8. Re1 Bf5 9. Bd3 Qd5 10. Bxf5 *
+stands behind it, so the knight is in trouble. }) 6. Be2 Be7 7. O-O O-O 8. Re1
+Bf5 9. Bd3 Qd5 10. Bxf5 *
 
 [Event "Philidor: more replies"]
 [Result "*"]
@@ -472,9 +640,11 @@ Qf5+ Kc6 8. Qxe5) 4. Bc4 Nc6 5. O-O g6 6. Nc3 Bg7 7. Be3 *
 
 1. e4 e5 2. Nf3 d5 3. exd5 Qxd5 (3... Bd6 4. d4 e4 5. Ne5 Nf6 6. Bb5+ c6 7.
 dxc6) 4. Nc3 Qa5 5. Bc4 Nf6 6. Ng5 { Knight and bishop both attack f7, and only
-the king protects it. } 6... Be6 { Blocks the bishop. } 7. Nxe6 { Take the
-bishop that protects f7. } 7... fxe6 8. Bxe6 { Win the pawn. Black can't castle
-on the king's side while your bishop looks at g8. } *
+the king protects it. Black has no good way to cover it. } 6... Be6 { Blocks the
+bishop's way to f7, but your knight can take this piece. } 7. Nxe6 { Take the
+bishop that protects f7. Black's pawns get broken, and your c4 bishop has its
+open diagonal again. } 7... fxe6 8. Bxe6 { Win the pawn. Black can't castle on
+the king's side, because your bishop looks along the diagonal behind it. } *
 
 [Event "Latvian Gambit: 3...fxe4"]
 [Result "*"]
@@ -503,23 +673,27 @@ Kg1 d6 6. Nf3 Qxe4 7. Nc3 Qe7 8. d4) (2... c6 3. Nxe5 d6 4. Nf3 Nf6 5. Nc3 Be7
 Nc3 Nf6 8. Bb5) (4... d5 5. exd5 Qxd5 6. Nf3 e5 (6... e6 7. Nc3 Qd6 8. Bd3 Nf6
 9. O-O) 7. Nc3 Bb4 8. Bd2 Bxc3 9. Bxc3 e4 10. Ne5) 5. d5 Ne5 6. Nc3 Nf6 7. f4
 Ng6 8. Nf3) 4. d5 { Push past and chase the knight. Your pawn takes space in the
-middle of the board. } 4... exd5 5. exd5 { Take back. The knight still has to move. } 5... Ne5 6. Nf3 { Develop and offer to trade the only black piece that
-is out. } 6... Nxf3+ 7. Qxf3 { Take back with the queen. You have more space,
-and the d5 pawn holds Black's pieces back. }) (2... e6 3. d4 d5 4. exd5 exd5 5.
-Nf3 Nf6 6. Bb5+ Bd7 7. Bxd7+ Nbxd7 8. O-O Be7 9. dxc5) (2... b6 3. d4 Bb7 4. Bd3
-cxd4 5. cxd4 e6 6. Nf3 Bb4+ 7. Nc3 Nf6 8. Qe2) (2... a6 3. d4 cxd4 4. cxd4 d5 5.
-exd5 Qxd5 6. Nf3 Bg4 7. Nc3 Qa5 8. Qb3 { The bishop on g4 has left b7 without a
-guard. Attack it, and keep an eye on f7. } 8... Bxf3 9. gxf3 { Take back. Your
-pawns are doubled, but you have both bishops and b7 is still attacked. }) (2...
-g6 3. d4 cxd4 4. cxd4 Bg7 5. Nc3 d6 6. Nf3 Nf6 7. Be2 O-O 8. O-O) (2... Nf6 3.
-e5 Ng8 (3... Nd5 4. d4 cxd4 5. Nf3 dxc3 (5... Nc6 6. Bc4 Nb6 7. Bb3 d5 8. exd6
-Qxd6 9. O-O Bf5 10. Nxd4 Nxd4 11. cxd4) 6. Qxd5 cxb2 7. Bxb2 e6 8. Qd3 Nc6 9.
-Nc3) 4. d4 cxd4 5. cxd4 d6 6. Nf3 Nc6 7. Nc3 dxe5 8. d5) (2... d5 3. exd5 Nf6
-(3... Qxd5 4. d4 e5 (4... Nf6 5. Nf3 g6 6. Be3 cxd4 7. cxd4 Bg7 8. Nc3 Qd8 9.
-Bc4) 5. dxe5 Qxe5+ 6. Be2 Nf6 7. Nf3 Qc7 8. O-O) 4. Bb5+ Bd7 5. Bxd7+ Qxd7 6. c4
-e6 7. Qe2) 3. d4 cxd4 (3... Nf6 4. Bd3 Nc6 5. Nf3 Bg4 6. d5 Ne5 7. Nxe5 Bxd1 8.
-Bb5+ Nd7 9. Bxd7+ Qxd7 10. Nxd7) 4. cxd4 Nf6 (4... e5 5. dxe5 dxe5 6. Qxd8+ Kxd8
-7. Nf3 f6 8. Bc4) 5. Nc3 g6 6. Nf3 Bg7 7. Be2 O-O 8. O-O *
+middle and makes it hard for Black's bishops to get out. } 4... exd5 5. exd5 {
+Take back with the pawn. It attacks the c6 knight, which still has to move. }
+5... Ne5 6. Nf3 { The knight comes out and offers to trade the only black piece
+that is out. Then you are clearly ahead in development. } 6... Nxf3+ 7. Qxf3 {
+Take back with the queen. You have more space, and the d5 pawn holds Black's
+pieces back. }) (2... e6 3. d4 d5 4. exd5 exd5 5. Nf3 Nf6 6. Bb5+ Bd7 7. Bxd7+
+Nbxd7 8. O-O Be7 9. dxc5) (2... b6 3. d4 Bb7 4. Bd3 cxd4 5. cxd4 e6 6. Nf3 Bb4+
+7. Nc3 Nf6 8. Qe2) (2... a6 3. d4 cxd4 4. cxd4 d5 5. exd5 Qxd5 6. Nf3 Bg4 7. Nc3
+Qa5 8. Qb3 { The bishop on g4 has left b7 without a guard. Your queen attacks
+that pawn and looks at f7 as well, so Black can't cover everything. } 8... Bxf3
+9. gxf3 { Take back. Your pawns are doubled, but you have both bishops and b7 is
+still attacked. That is worth more than neat pawns. }) (2... g6 3. d4 cxd4 4.
+cxd4 Bg7 5. Nc3 d6 6. Nf3 Nf6 7. Be2 O-O 8. O-O) (2... Nf6 3. e5 Ng8 (3... Nd5
+4. d4 cxd4 5. Nf3 dxc3 (5... Nc6 6. Bc4 Nb6 7. Bb3 d5 8. exd6 Qxd6 9. O-O Bf5
+10. Nxd4 Nxd4 11. cxd4) 6. Qxd5 cxb2 7. Bxb2 e6 8. Qd3 Nc6 9. Nc3) 4. d4 cxd4 5.
+cxd4 d6 6. Nf3 Nc6 7. Nc3 dxe5 8. d5) (2... d5 3. exd5 Nf6 (3... Qxd5 4. d4 e5
+(4... Nf6 5. Nf3 g6 6. Be3 cxd4 7. cxd4 Bg7 8. Nc3 Qd8 9. Bc4) 5. dxe5 Qxe5+ 6.
+Be2 Nf6 7. Nf3 Qc7 8. O-O) 4. Bb5+ Bd7 5. Bxd7+ Qxd7 6. c4 e6 7. Qe2) 3. d4 cxd4
+(3... Nf6 4. Bd3 Nc6 5. Nf3 Bg4 6. d5 Ne5 7. Nxe5 Bxd1 8. Bb5+ Nd7 9. Bxd7+ Qxd7
+10. Nxd7) 4. cxd4 Nf6 (4... e5 5. dxe5 dxe5 6. Qxd8+ Kxd8 7. Nf3 f6 8. Bc4) 5.
+Nc3 g6 6. Nf3 Bg7 7. Be2 O-O 8. O-O *
 
 [Event "French Advance: more replies"]
 [Result "*"]
@@ -605,14 +779,16 @@ O-O O-O 10. Bg5) 8. O-O Bxc3 9. bxc3 Nf6 10. Re1 *
 
 1. e4 d6 2. d4 Nf6 (2... g6 3. Nc3 Bg7 4. Be3 Nf6 5. Qd2 Bg4 6. f3 Bd7 7. O-O-O
 O-O 8. g4) (2... e5 3. Nf3 exd4 4. Nxd4 Nf6 5. Nc3 Be7 6. Be2 O-O 7. O-O Re8 8.
-f4) 3. Nc3 g6 (3... c6 4. Nf3 Bg4 5. h3 Bh5 6. Qe2 { Protect e4 and the knight,
-and get ready to castle long. Masters play this most. } 6... e6 7. g4 { Chase
-the bishop and gain space. } 7... Bg6 8. h4 { Threatens h5, which would trap the
-bishop. }) (3... e6 4. Nf3 Be7 5. Bd3 O-O 6. e5 { Push at once, as soon as Black
-castles. It chases the knight, the best protector of Black's king, and opens
-your bishop's path to h7. }) 4. Be3 Bg7 5. Qd2 O-O (5... Ng4 6. Bg5 h6 7. Bh4 g5
-8. Bg3 c5 9. dxc5) 6. O-O-O Nc6 (6... c5 7. dxc5 Qa5 8. cxd6 Rd8 9. Nf3 Nc6 10.
-Bc4) 7. f3 e5 8. Nge2 exd4 9. Nxd4 *
+f4) 3. Nc3 g6 (3... c6 4. Nf3 Bg4 5. h3 Bh5 6. Qe2 { The queen protects e4 and
+the knight, so the pin loses its sting. Now you can castle long. Masters play
+this most. } 6... e6 7. g4 { Chase the bishop and gain space. Black's king has
+not castled yet, so your pawns can run without danger. } 7... Bg6 8. h4 { Your
+pawn wants to go one step further and trap the g6 bishop, which has no way out.
+Black has to react right away. }) (3... e6 4. Nf3 Be7 5. Bd3 O-O 6. e5 { Push at
+once, as soon as Black castles. It chases the knight, the best protector of
+Black's king, and opens your bishop's path to h7. }) 4. Be3 Bg7 5. Qd2 O-O (5...
+Ng4 6. Bg5 h6 7. Bh4 g5 8. Bg3 c5 9. dxc5) 6. O-O-O Nc6 (6... c5 7. dxc5 Qa5 8.
+cxd6 Rd8 9. Nf3 Nc6 10. Bc4) 7. f3 e5 8. Nge2 exd4 9. Nxd4 *
 
 [Event "Modern: more replies"]
 [Result "*"]
@@ -633,10 +809,12 @@ Bc4) 7. f3 e5 8. Nge2 exd4 9. Nxd4 *
 Qxd3) (2... Nd5 3. d4 d6 (3... e6 4. Nf3 d6 5. c4 Nb6 6. Nc3 Be7 7. Bd3 dxe5 8.
 dxe5 Nc6 9. Qe2) 4. Nf3 dxe5 (4... Nc6 5. c4 Nb6 6. e6 Bxe6 7. d5 Nxd5 8. cxd5
 Bxd5 9. Qxd5) 5. Nxe5 Nd7 (5... g6 6. Bc4 c6 7. O-O Bg7 8. Re1) 6. Nxf7 Kxf7 7.
-Qh5+ Ke6 8. c4 N5f6 9. d5+) 3. d4 d6 4. Nf3 dxe5 5. Nxe5 Nd7 6. Bf4 { Protect
-the knight and develop. It is too good on e5 to step back. } 6... Nxe5 7. Bxe5 {
-Your bishop takes over the strong square. } 7... Nf6 8. Nc3 { Develop. You have
-more space and easier moves. } *
+Qh5+ Ke6 8. c4 N5f6 9. d5+) 3. d4 d6 4. Nf3 dxe5 5. Nxe5 Nd7 6. Bf4 { Black
+attacks your strong e5 knight. Protect it with a developing move, because it
+stands too well to step back. } 6... Nxe5 7. Bxe5 { Take back, and your bishop
+takes over the strong square. It looks at c7 and g7. } 7... Nf6 8. Nc3 { The
+knight comes out and controls the middle. You have more space and easier moves.
+} *
 
 [Event "Rare first replies: more lines"]
 [Result "*"]
@@ -645,14 +823,16 @@ more space and easier moves. } *
 
 1. e4 Nc6 (1... b6 2. d4 Bb7 3. Bd3 Nf6 4. Qe2 e6 5. Nf3 c5 6. c3 cxd4 7. cxd4
 Nc6 8. a3 Be7 9. O-O) (1... a6 2. d4 b5 3. Nf3 Bb7 4. Bd3 Nf6 5. Qe2 e6 6. O-O
-c5 7. c3 Be7 8. dxc5 { Wait until the bishop has moved, then trade: it needs a
-second move to take back. } 8... Bxc5 9. e5 { Chase the knight and gain space.
-}) (1... g5 2. d4 h6 3. Nc3 d6 4. h4 gxh4 5. Rxh4 Bg7 6. Be3 Nf6 7. e5 { Chase
-the knight and open the centre while more of your pieces are out. } 7... dxe5 8.
-dxe5 { The knight is attacked again. } 8... Qxd1+ 9. Rxd1 { Take back with the
-rook, which lands on the open file. Black has to move the knight, and your
-pieces are far ahead. }) (1... b5 2. Bxb5 Bb7 3. Nc3 e6 4. Nf3 Nf6 5. Qe2 Bb4 6.
-e5) (1... f5 2. exf5 Nf6 3. d4 d5 4. Bd3 c5 5. c3 e6 6. fxe6 Bxe6 7. Nf3) (1...
-h6 2. d4 d5 3. exd5 Qxd5 4. Nf3 Nf6 5. Nc3 Qa5 6. Bd2 c6 7. Bc4) 2. Nf3 e6 (2...
-g6 3. d4 Bg7 4. d5 Ne5 5. Nxe5 Bxe5 6. Nc3 d6 7. Be3) 3. d4 d5 4. e5 Bd7 5. c3
-Nge7 6. Bd3 Nf5 7. O-O *
+c5 7. c3 Be7 8. dxc5 { Black's bishop has just moved to e7. Trade now, because
+it needs a second move to take back, and you win time. } 8... Bxc5 9. e5 { Chase
+the knight and gain space. With the f6 knight gone, Black's king has one guard
+less. }) (1... g5 2. d4 h6 3. Nc3 d6 4. h4 gxh4 5. Rxh4 Bg7 6. Be3 Nf6 7. e5 {
+Chase the f6 knight and open the centre while more of your pieces are out than
+Black's. } 7... dxe5 8. dxe5 { The f6 knight is attacked again, and the d-file
+is open. Black has no time to finish developing. } 8... Qxd1+ 9. Rxd1 { Take
+back with the rook, which lands on the open file. Black has to move the knight,
+and your pieces are far ahead. }) (1... b5 2. Bxb5 Bb7 3. Nc3 e6 4. Nf3 Nf6 5.
+Qe2 Bb4 6. e5) (1... f5 2. exf5 Nf6 3. d4 d5 4. Bd3 c5 5. c3 e6 6. fxe6 Bxe6 7.
+Nf3) (1... h6 2. d4 d5 3. exd5 Qxd5 4. Nf3 Nf6 5. Nc3 Qa5 6. Bd2 c6 7. Bc4) 2.
+Nf3 e6 (2... g6 3. d4 Bg7 4. d5 Ne5 5. Nxe5 Bxe5 6. Nc3 d6 7. Be3) 3. d4 d5 4.
+e5 Bd7 5. c3 Nge7 6. Bd3 Nf5 7. O-O *

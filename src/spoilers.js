@@ -26,8 +26,11 @@ export function withoutPlans(text, { fen, side, played = [] }) {
     }
     return false;
   };
+  const other = color === 'w' ? 'Black' : 'White';
+  // "Black cannot castle in time" is about the other king.
+  const theirCastling = new RegExp(`\\b${other}\\b(?:(?!\\byou|\\b${color === 'w' ? 'White' : 'Black'}\\b)[^.,;:])*?\\bcastl\\w*`, 'g');
   const tells = (s) => {
-    if (canCastle && /\bcastl|O-O/i.test(s)) return true;
+    if (canCastle && /\bcastl|O-O/i.test(s.replace(theirCastling, ''))) return true;
     for (const m of s.matchAll(/(\.\.\.|…)?(?<![A-Za-z0-9])([KQRBN][a-h1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])(?![A-Za-z0-9])/g)) {
       if (m[1] && color === 'w') continue; // "...Ba5" is Black's
       if (m[2].length === 2 ? pawnGoes(m[2]) : !done.has(m[2])) return true;
@@ -38,5 +41,5 @@ export function withoutPlans(text, { fen, side, played = [] }) {
     }
     return false;
   };
-  return text.split(/(?<=[.!?]['”’)]?)\s+(?=[\p{Lu}“"‘(])/u).filter((s) => !tells(s)).join(' ');
+  return text.split(/(?<=[.!?]['”’)]?)\s+(?=[\p{Lu}“"‘(]|\.\.\.|[a-h][1-8]\b)/u).filter((s) => !tells(s)).join(' ');
 }

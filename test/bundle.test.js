@@ -61,13 +61,17 @@ for (const [kept, dropped] of DROPPED) {
 function facts(list) {
   const moves = new Set();
   const notes = new Set();
+  const noteAt = new Map(); // note -> the positions it is written on
+  const longest = new Map(); // position -> length of the longest note on it
   for (const g of list) {
     walkTree(g.root, (n) => {
+      const text = (n.comment || '').replace(/\s+/g, ' ').trim();
+      if (text) { noteAt.set(text, [...(noteAt.get(text) || []), fenKey(n.fen)]); longest.set(fenKey(n.fen), Math.max(longest.get(fenKey(n.fen)) || 0, text.length)); }
       if (n.parent) moves.add(`${fenKey(n.parent.fen)}|${n.uci}`);
       if (n.comment && !/^(White|Black) repertoire:/.test(n.comment)) notes.add(n.comment.replace(/\s+/g, ' ').trim());
     });
   }
-  return { moves, notes };
+  return { moves, notes, noteAt, longest };
 }
 
 describe('version 2 bundle', () => {
@@ -79,7 +83,9 @@ describe('version 2 bundle', () => {
     const before = facts(V1);
     const after = facts(V2);
     // Chapter introductions moved from the first moves to the start of the chapter, joined together.
-    const kept = (c) => after.notes.has(c) || [...after.notes].some((n) => n.includes(c));
+    // Since version 13 a short note may have made way for a fuller one on the same position.
+    const fuller = (c) => (before.noteAt.get(c) || []).every((k) => (after.longest.get(k) || 0) > c.length);
+    const kept = (c) => after.notes.has(c) || [...after.notes].some((n) => n.includes(c)) || fuller(c);
     expect([...before.moves].filter((m) => !after.moves.has(m) && !replacedMoves.has(m))).toEqual([]);
     expect([...before.notes].filter((c) => !kept(c) && !REPLACED_NOTES.some((r) => r.test(c)))).toEqual([]);
   });

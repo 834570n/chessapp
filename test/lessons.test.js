@@ -36,6 +36,12 @@ describe('the fundamentals course', () => {
 });
 
 describe('tappable words', () => {
+  it('tells the chess term from the everyday verb', () => {
+    const terms = (text) => splitTerms(text).filter((x) => x.term).map((x) => x.word);
+    expect(terms('Attacking twice with the same piece usually breaks the rules.')).toEqual([]);
+    expect(terms('This breaks up Black’s centre. The break with d4 comes later.')).toEqual(['break']);
+  });
+
   it('marks each term once and leaves the text as it was', () => {
     const text = 'A pin: the pinned knight can’t move. That gains a tempo. Spinning is no pin.';
     const parts = splitTerms(text);

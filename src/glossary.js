@@ -21,7 +21,9 @@ export const TERMS = [
 ];
 
 const byWord = new Map(TERMS.flatMap((t) => t.words.map((w) => [w, t])));
-const PATTERN = new RegExp(`(?<![\\p{L}-])(${[...byWord.keys()].sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}-])`, 'giu');
+// "Breaks the pin" is the everyday verb, not the chess term.
+const VERB = '(?<!breaks?(?=\\s+(?:the|an?|up|out|open|down|through|into|this|that|your|its|every|any|both|White|Black)\\b))';
+const PATTERN = new RegExp(`(?<![\\p{L}-])(${[...byWord.keys()].sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}-])${VERB}`, 'giu');
 
 // Text split into plain strings and {word, term}. Each term is marked once.
 export function splitTerms(text) {
