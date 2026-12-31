@@ -4,6 +4,7 @@ import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { audit } from './audit.js';
+import { boardFlaws } from './boards.js';
 import { openApp } from './start.js';
 import { spacing } from './spacing.js';
 import { gameNodes } from '../src/chesscom.js';
@@ -111,6 +112,8 @@ export const test = base.extend({
         const even = await page.evaluate(spacing);
         if (phone.mobile === false) { await shot(''); expect.soft(even, name).toEqual([]); return; }
         const found = [...await page.evaluate(audit), ...even];
+        // How the boards are drawn, in Safari's engine: the one an iPhone has, and the one that gets it wrong.
+        if (info.project.name === 'layout iphone (Safari)') found.push(...(await boardFlaws(page)).flaws);
         await shot('');
         if (end && await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)) {
           await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

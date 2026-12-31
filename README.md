@@ -199,6 +199,8 @@ Boards where the app moves too (lessons, drills, puzzles, challenges, exams, pra
 
 Every board, moving or not, is made with `Chessground` from `src/chessboard.js`, never from the library directly: that file repairs a fault of the library that left the last position's marks on a board that was turned round.
 
+Safari draws a board with slivers along its edges, and marks beside their squares, unless each square is a whole number of CSS pixels and the board starts on one. `src/chessboard.js` (place) and `cg-container` in `src/style.css` (size, corners) see to both, so give a board its size through the box around it only. `browser-tests/boards.js` looks for these flaws in the drawn pixels: in every theme and at every size (`boards.spec.js`), and at each stop of the layout checks in Safari's engine. A new screen with a board is covered once it has a stop in `layout.spec.js`.
+
 ## One flow, and challenges
 
 Each finished step of the day offers the next one (`src/nextStep.js`), so a session runs from reviews to puzzles without going back to Today. The Drill page has two challenges on lines you know (`src/challenge.js`): **Perfect run** ends at the first mistake, **Beat the clock** gives a minute that grows with every finished line. Mistakes there come back sooner in reviews; the best scores are synced.
