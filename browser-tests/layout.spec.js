@@ -1,6 +1,7 @@
 // Every screen of the app on phones: nothing cut off, overlapping, covered or needlessly
 // scrolling. Each stop runs audit() (audit.js); a finding fails the test and names the screen.
 // LAYOUT_SHOTS=folder also saves a picture of every stop, and THEME=id uses another theme.
+import { readFileSync } from 'node:fs';
 import { test, expect, SANS, FIRST_LINE, lineMoves, reviewedGame } from './fixtures.js';
 import { THEME_IDS } from '../src/themes/ids.js';
 import { LESSONS } from '../src/lessons.js';
@@ -883,6 +884,28 @@ test('all openings', async ({ app }) => {
     await app.button('‹ All openings').click();
     await expect(app.page.locator('.bk-contents')).toBeVisible();
   }
+});
+
+test('a wrong try in a puzzle', async ({ app }) => {
+  const { page, button } = app;
+  // One puzzle, as if from the opening with the longest name: a good move that misses a mate in one.
+  const data = JSON.parse(readFileSync(new URL('../public/data/puzzles.json', import.meta.url), 'utf8'));
+  const row = data.puzzles.find((p) => p[0] === 'ndpON');
+  row[5] = data.units.indexOf('italianblack');
+  await page.route('**/data/puzzles.json', (r) => r.fulfill({ json: { ...data, puzzles: [row] } }));
+  await app.open();
+  await page.locator('.day-step', { hasText: 'Puzzles' }).click();
+  await expect(button('Hint')).toBeEnabled();
+  await app.move('e4f2');
+  const why = page.locator('.drill-feedback p').nth(1);
+  await expect(why).toContainText('there is a checkmate in one move here', { timeout: 30000 });
+  await app.check('wrong');
+  // The longest it gets.
+  await why.evaluate((el) => { el.textContent = 'After Qxc3+, White answers Qxf7+, which attacks the king, queen and rook at once, and you lose the queen, a knight and a bishop for a rook. There is a forced checkmate in 3 moves here. Look for moves that leave White almost no choice.'; });
+  await app.check('wrong-long');
+  await app.move('f6f2');
+  await expect(page.getByText('From a Lichess game that began with the Italian Game or an early queen attack. You play Black.')).toBeVisible();
+  await app.check('solved');
 });
 
 test('puzzles', async ({ app }) => {
