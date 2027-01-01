@@ -114,7 +114,7 @@ What the app teaches and what one person learns are kept apart:
 
 ## Puzzles
 
-`src/puzzles.js` picks them, `src/views/puzzles.js` shows them. Each set follows your puzzle rating, takes half its puzzles from games that began with your openings, seen from the side you play, and mixes the ideas. A missed puzzle comes back on the drills' schedule until you have solved it three times.
+`src/puzzles.js` picks them, `src/views/puzzles.js` shows them. Each set follows your puzzle rating, takes half its puzzles from games that began with your openings, seen from the side you play, and mixes the ideas. After a wrong try, `src/puzzleWhy.js` says what the move leads to and what the right one achieves (a checkmate, a rook), without naming it. A missed puzzle comes back on the drills' schedule until you have solved it three times.
 
 The puzzles are in `public/data/puzzles.json`, from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0). To renew them: `node scripts/build-puzzles.mjs --fetch`, then `node scripts/build-puzzles.mjs`.
 

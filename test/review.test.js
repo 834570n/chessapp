@@ -110,4 +110,9 @@ describe('explainWrongMove', () => {
     expect(text).toMatch(/Nxe5/);
     expect(text).not.toMatch(/playable/);
   });
+
+  it('never says the position goes from winning to winning', () => {
+    const text = explainWrongMove('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', { san: 'a3', uci: 'a2a3' }, { score: 9 }, { score: 5, mate: null, pv: ['a7a6'] });
+    expect(text).toContain('makes the position worse, though still winning');
+  });
 });

@@ -231,7 +231,7 @@ export function todayView(root, params, navigate) {
           h('li', {}, h('b', {}, 'Review. '), `Play what is due from memory, up to about ${size.reviews} moves.`),
           h('li', {}, h('b', {}, 'New line. '), 'Learn one, unless more reviews are due than fit in a day.'),
           n < LESSONS.length ? h('li', {}, h('b', {}, 'Fundamentals. '), 'One short lesson, until you have done all eight.') : '',
-          h('li', {}, h('b', {}, 'Puzzles. '), `${size.puzzles} at your level, half of them from your openings.`),
+          h('li', {}, h('b', {}, 'Puzzles. '), `${size.puzzles} at your level, half of them from games that began with your openings.`),
           daily ? h('li', {}, h('b', {}, 'Visualization. '), 'A few minutes without the board, towards playing blindfold.') : ''),
         h('p', {}, h('b', {}, `${count(size.games, 'game')} a week. `), 'Ten minutes or more for each side. Review each one before you play the next.'),
         h('p', {}, h('b', {}, 'Correspondence games. '), 'Make your moves outside this time, without an engine. Review each game when it is over.')),
