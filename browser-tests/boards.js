@@ -5,12 +5,17 @@
 // Every square has to be one even colour up to its edges, and the squares without a mark the board's two colours.
 // For the picture, pieces, arrows and letters are hidden and round corners made square. The middle of an edge is left out:
 // the ring of a possible capture comes close to it.
-const BARE = 'cg-container > :not(cg-board), cg-board piece, .vision-cover, #toast { visibility: hidden !important; } .board-col { box-shadow: none !important; } cg-board, cg-container { border-radius: 0 !important; pointer-events: auto !important; }';
+const BARE = 'cg-container > :not(cg-board), cg-board piece, .vision-cover, #toast { visibility: hidden !important; } .board-col { box-shadow: none !important; } .cg-wrap { opacity: 1 !important; } cg-board, cg-container { border-radius: 0 !important; pointer-events: auto !important; }';
 
 export async function boardFlaws(page) {
   if (!await page.locator('cg-board').count() || await page.locator('.term-sheet, .promo-overlay, .menu-list:not(.hidden)').count()) return { seen: 0, flaws: [] };
+  const settled = () => page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
+  await settled();
+  // A font that arrives just now changes the page, and boards follow in the next frame. A real flaw is still there then.
+  let covers = await coverFlaws(page);
+  if (covers.length) { await page.evaluate(() => document.fonts.ready.then(() => {})); await settled(); covers = await coverFlaws(page); }
   const style = await page.addStyleTag({ content: BARE });
-  await page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
+  await settled();
   // A move can be taken back while the picture is made: a square counts as marked if it was before or is after.
   const marks = () => page.evaluate(() => [...document.querySelectorAll('cg-board')].map((b) => { const r = b.getBoundingClientRect(); return [...b.querySelectorAll('square')].map((s) => { const q = s.getBoundingClientRect(); return `${Math.round((q.left - r.left) / q.width)},${Math.round((q.top - r.top) / q.height)}`; }); }));
   const before = await marks();
@@ -18,7 +23,29 @@ export async function boardFlaws(page) {
   const after = await marks();
   const found = await page.evaluate(read, [picture, after.map((m, i) => [...m, ...(before[i] || [])])]);
   await style.evaluate((el) => el.remove());
-  return found;
+  return { seen: found.seen, flaws: [...covers, ...found.flaws] };
+}
+
+// What covers a board (anything drawn over its middle in its own box) has to hide all of it and lie exactly on it. So the
+// picture has to stay the same when the board is taken away.
+async function coverFlaws(page) {
+  const { box, flaws } = await page.evaluate(() => {
+    for (const board of document.querySelectorAll('.cg-wrap-outer cg-board')) {
+      const r = board.getBoundingClientRect();
+      const cover = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.cg-wrap-outer > *');
+      if (!cover || cover.contains(board) || !cover.parentElement.contains(board) || cover.matches('.fx')) continue;
+      const c = cover.getBoundingClientRect();
+      const off = Math.max(Math.abs(c.left - r.left), Math.abs(c.top - r.top), Math.abs(c.width - r.width), Math.abs(c.height - r.height));
+      return { box: { x: Math.max(0, r.left - 6), y: Math.max(0, r.top - 6), width: r.width + 12, height: r.height + 12 }, flaws: off > 0.05 ? [`${cover.className} is ${off.toFixed(2)}px off its board`] : [] };
+    }
+    return { box: null, flaws: [] };
+  });
+  if (!box) return [];
+  const shown = await page.screenshot({ clip: box });
+  const style = await page.addStyleTag({ content: '.cg-wrap { visibility: hidden !important; } .cg-wrap * { visibility: hidden !important; }' });
+  const gone = await page.screenshot({ clip: box });
+  await style.evaluate((el) => el.remove());
+  return shown.equals(gone) ? flaws : [...flaws, 'the board shows through or beside its cover'];
 }
 
 // Runs in the page.

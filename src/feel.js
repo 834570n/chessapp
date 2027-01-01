@@ -107,7 +107,7 @@ export function pulse(host, square, side, good) {
   let x = square.charCodeAt(0) - 97;
   let y = 8 - Number(square[1]);
   if (side === 'black') { x = 7 - x; y = 7 - y; }
-  const ring = h('i', { class: `fx ${good ? 'good' : 'bad'}`, 'aria-hidden': 'true', style: { left: `${x * 12.5}%`, top: `${y * 12.5}%` } });
+  const ring = h('i', { class: `fx ${good ? 'good' : 'bad'}`, 'aria-hidden': 'true', style: { left: `calc(var(--board-x, 0px) + var(--board-size, 100%) * ${x / 8})`, top: `calc(var(--board-y, 0px) + var(--board-size, 100%) * ${y / 8})` } });
   ring.addEventListener('animationend', () => ring.remove());
   box.append(ring);
   if (good) return;

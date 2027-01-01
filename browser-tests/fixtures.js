@@ -116,7 +116,7 @@ export const test = base.extend({
         // How the boards are drawn, in Safari's engine: the one an iPhone has, and the one that gets it wrong.
         // Once for boards of one size, place, theme and kinds of marks: a picture takes a while.
         if (info.project.name === 'layout iphone (Safari)') {
-          const boards = await page.evaluate(() => JSON.stringify([document.documentElement.dataset.theme, ...[...document.querySelectorAll('cg-board')].map((b) => { const { x, y, width } = b.getBoundingClientRect(); return [x, y, width, ...new Set([...b.querySelectorAll('square')].map((q) => q.className))]; })]));
+          const boards = await page.evaluate(() => JSON.stringify([document.documentElement.dataset.theme, !!document.querySelector('.vision-cover:not([hidden])'), ...[...document.querySelectorAll('cg-board')].map((b) => { const { x, y, width } = b.getBoundingClientRect(); return [x, y, width, ...new Set([...b.querySelectorAll('square')].map((q) => q.className))]; })]));
           if (!pictured.has(boards)) { pictured.add(boards); found.push(...(await boardFlaws(page)).flaws); }
         }
         await shot('');

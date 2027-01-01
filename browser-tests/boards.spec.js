@@ -31,6 +31,33 @@ test('at every size', async ({ app }) => {
   }
 });
 
+test('under a cover, and with a ring on a square', async ({ app }) => {
+  const { page, button } = app;
+  await app.open();
+  await app.tab('drill');
+  await app.row('Visualization').click();
+  await page.locator('.path-row', { hasText: 'Follow the moves' }).click();
+  await button('First move').click();
+  await expect(page.locator('.vision-cover')).toBeVisible();
+  const resize = (w) => page.evaluate((px) => { document.querySelector('.cg-wrap-outer').style.cssText += `; flex: none; width: ${px}px; max-width: none; margin: ${(px % 1).toFixed(2)}px 0 0 ${(px % 0.7).toFixed(2)}px`; }, w);
+  for (const id of THEME_IDS) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, id);
+    expect.soft(await boardFlaws(page), id).toEqual({ seen: 1, flaws: [] });
+  }
+  for (let w = 200; w <= 377; w += 19.3) { await resize(w); expect.soft(await boardFlaws(page), `${w.toFixed(1)}px`).toEqual({ seen: 1, flaws: [] }); }
+  // The ring that answers a move (feel.js) is as large as a square, and on it.
+  const off = await page.evaluate(async () => {
+    const box = document.querySelector('.cg-wrap-outer');
+    const ring = document.createElement('i');
+    ring.className = 'fx good';
+    ring.style.cssText = 'animation: none; left: calc(var(--board-x) + var(--board-size) * 0.875); top: calc(var(--board-y) + var(--board-size) * 0.875)';
+    box.append(ring);
+    const [r, b] = [ring, box.querySelector('cg-board')].map((e) => e.getBoundingClientRect());
+    return Math.max(Math.abs(r.right - b.right), Math.abs(r.bottom - b.bottom), Math.abs(r.width - b.width / 8));
+  });
+  expect(off).toBeLessThan(0.05);
+});
+
 test('the small boards of the pages', async ({ app }) => {
   await app.open();
   const look = async (name) => {

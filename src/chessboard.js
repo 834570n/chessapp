@@ -12,11 +12,15 @@ const boards = new Map(); // the box of each board → its chessground state, an
 function place(wrap, state) {
   const { container } = state.dom.elements;
   const box = wrap.getBoundingClientRect();
+  const size = getComputedStyle(container).width;
   if (!box.width || !container) return;
-  const start = (from, room, scrolled) => { const at = from + scrolled; return `${Math.round(at + (room - container.offsetWidth) / 2) - at}px`; };
+  const start = (from, room, scrolled) => { const at = from + scrolled; return `${Math.round(at + (room - parseFloat(size)) / 2) - at}px`; };
   const left = start(box.left, box.width, window.scrollX); const top = start(box.top, box.height, window.scrollY);
-  if (container.style.left === left && container.style.top === top) return;
+  // What lies over the board (a cover, a ring on a square) takes its place and size from here, not from the box.
+  const tell = () => { for (const [name, value] of [['x', left], ['y', top], ['size', size]]) wrap.parentElement?.style.setProperty(`--board-${name}`, value); };
+  if (container.style.left === left && container.style.top === top) { if (wrap.parentElement?.style.getPropertyValue('--board-size') !== size) tell(); return; }
   Object.assign(container.style, { left, top, right: 'auto', bottom: 'auto', margin: '0' });
+  tell();
   state.dom.bounds.clear();
 }
 // Boards move when they change size, and when what is above them does: other text, or its font arriving.
