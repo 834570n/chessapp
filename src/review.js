@@ -48,7 +48,7 @@ function counts(ch) {
   return c;
 }
 
-function list(pieces) {
+export function list(pieces) {
   const parts = Object.entries(pieces).filter(([, n]) => n > 0)
     .sort((a, b) => VAL[b[0]] - VAL[a[0]])
     .map(([t, n]) => (n === 1 ? `${t === 'q' ? 'the' : 'a'} ${NAME[t]}` : `${NUM[n] || n} ${PLURAL[t]}`));
@@ -70,7 +70,7 @@ function playLine(fen, ucis, plies = 8) {
 
 // What `side` ('w'|'b') gains and loses over a line: {won, lost, net} with piece counts
 // (like for like cancelled) and net material in pawns.
-function materialSwing(fen, ucis, side) {
+export function materialSwing(fen, ucis, side) {
   const before = counts(new Chess(fen));
   const { ch, moves } = playLine(fen, ucis);
   const after = counts(ch);
@@ -105,7 +105,7 @@ const sanLine = (moves, max = 6) => moves.slice(0, max).map((m) => m.san).join('
 // The first move of a line, in words. `capture` ("takes the knight on f6") is kept apart
 // from `tactic` (fork, check, promotion) so a sentence that already says what is won
 // doesn't repeat it.
-function motif(fen, uci) {
+export function motif(fen, uci) {
   const ch = new Chess(fen);
   let mv;
   try { mv = ch.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch (e) { return null; }
@@ -131,7 +131,10 @@ function motif(fen, uci) {
   return { san: mv.san, capture, tactic, text, move: mv };
 }
 
-const evalShift = (from, to, side) => `the position goes from ${describeEval(from, side)} to ${describeEval(to, side)}`;
+function evalShift(from, to, side) {
+  const [was, is] = [describeEval(from, side), describeEval(to, side)];
+  return was === is ? `it makes the position worse, though still ${is}` : `the position goes from ${was} to ${is}`;
+}
 
 // Why the played move was bad, from the engine's reply line (the PV from the position after it).
 function whyBad(fenBefore, played, reply, replyMate, side, evals) {

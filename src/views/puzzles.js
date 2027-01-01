@@ -12,7 +12,7 @@ import { loadTraining } from '../training.js';
 import { THEMES, dueCards, loadPuzzles, loadState, mainTheme, pickPuzzles, savePuzzle, solver } from '../puzzles.js';
 import { nextStep } from '../nextStep.js';
 import { engine } from '../engine.js';
-import { whyWrong } from '../why.js';
+import { whyWrongPuzzle } from '../why.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
 import { richText } from '../glossary.js';
 import { Run, celebrate, moveSound, pulse, scoreRing, sound } from '../feel.js';
@@ -56,7 +56,7 @@ export function puzzlesView(root, params, navigate) {
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back')),
       h('div', { class: 'card' }, h('h2', {}, 'Puzzles'),
-        h('p', {}, left ? `${left} left in today’s set, half of them from your openings.` : 'Today’s set is done. More is optional.', due ? ` ${count(due, 'puzzle')} you missed ${due === 1 ? 'is' : 'are'} back for another try.` : ''),
+        h('p', {}, left ? `${left} left in today’s set, half of them from games that began with your openings.` : 'Today’s set is done. More is optional.', due ? ` ${count(due, 'puzzle')} you missed ${due === 1 ? 'is' : 'are'} back for another try.` : ''),
         h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', {}, String(state.rating)), h('span', {}, 'your puzzle rating')), h('div', { class: 'stat' }, h('b', {}, String(Object.keys(state.solved).length)), h('span', {}, 'solved')), h('div', { class: 'stat' }, h('b', {}, String(Object.keys(state.cards).length)), h('span', {}, 'to repeat'))),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn accent big', onclick: () => session() }, left ? 'Start' : 'More puzzles'))),
       h('div', { class: 'card' }, h('h2', {}, 'From your openings'), h('p', { class: 'muted small' }, 'From games that began with the opening, seen from the side you play.'),
@@ -162,7 +162,7 @@ export function puzzlesView(root, params, navigate) {
         heading.className = `puzzle-ask ${clean ? 'ok' : ''}`;
         if (clean) { sound('right', streak.right()); heading.append(streak.badge()); }
         clear(feedback).append(h('p', {}, h('b', {}, `${t.name}. `), ...richText(t.text)),
-          own ? h('p', { class: 'muted' }, `From your opening: ${own.name}.`) : '',
+          own ? h('p', { class: 'muted' }, `From a Lichess game that began with ${own.began}. You play ${sideName(me)}.`) : '',
           rated);
         const now = await savePuzzle(p, clean);
         await logPlan('puzzles');
@@ -182,11 +182,10 @@ export function puzzlesView(root, params, navigate) {
         board.pause(() => { if (game.fen() === fen && hintBtn.isConnected) show(); }, 500);
         const reason = h('p', { class: 'muted' }, first ? `Checking ${m.san}…` : '');
         clear(feedback).append(h('p', { class: 'bad' }, `✗ ${m.san} is not it. Try again.`), reason);
-        const why = await whyWrong(fen, m, OWNER);
+        const why = await whyWrongPuzzle(fen, m, p.moves.slice(ply), OWNER);
         if (!reason.isConnected) return;
-        // Small differences are explained in terms of your repertoire, which a puzzle has nothing to do with.
-        const text = why && (/your (repertoire|move)\b/.test(why) ? 'It does no harm, but there is something much better.' : why);
-        if (text) { reason.textContent = text; reason.className = ''; } else reason.remove();
+        reason.textContent = why;
+        reason.className = '';
       };
 
       async function onMove(from, to) {
