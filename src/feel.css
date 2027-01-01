@@ -1,5 +1,5 @@
 /* Feedback and motion (feel.js) */
-.fx { position: absolute; width: 12.5%; height: 12.5%; pointer-events: none; z-index: 4; border-radius: 22%; }
+.fx { position: absolute; width: calc(var(--board-size, 100%) / 8); height: calc(var(--board-size, 100%) / 8); pointer-events: none; z-index: 4; border-radius: 22%; }
 .fx.good { box-shadow: 0 0 0 3px var(--ar); animation: fx-good .55s cubic-bezier(.2, .8, .3, 1) both; }
 .fx.bad { background: var(--ar-r); animation: fx-bad .45s ease-out both; }
 @keyframes fx-good { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
