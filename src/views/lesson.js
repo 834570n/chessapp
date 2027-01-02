@@ -7,6 +7,7 @@ import { getSetting, setSetting } from '../db.js';
 import { richText } from '../glossary.js';
 import { LESSONS, nextLesson } from '../lessons.js';
 import { celebrate, moveSound, pulse, sound } from '../feel.js';
+import { saveLesson } from '../unfinished.js';
 
 // The position of a step, with the move that led to it.
 export function stepPosition(step) {
@@ -25,9 +26,9 @@ export function judge(step, san) {
   return { ok: false, text: known ? step.wrong[known] : `That isn’t the move this lesson is looking for. ${step.hint}` };
 }
 
-// `onward`, if given, tells what comes after the lesson: {name, go} or null.
-export function playLesson(root, lesson, { exit, open, onward = async () => null }) {
-  let i = 0;
+// `onward`, if given, tells what comes after the lesson: {name, go} or null. `at` is the step to go on from.
+export function playLesson(root, lesson, { exit, open, at = 0, onward = async () => null }) {
+  let i = at;
   let destroyed = false;
   const host = h('div', { class: 'cg-board-host' });
   const dots = h('div', { class: 'lesson-dots', role: 'img' }, ...lesson.steps.map(() => h('i')));
@@ -47,6 +48,7 @@ export function playLesson(root, lesson, { exit, open, onward = async () => null
 
   function show() {
     const step = lesson.steps[i];
+    saveLesson(lesson, i);
     const { fen, lastMove, check } = stepPosition(step);
     const turn = fen.split(' ')[1] === 'w' ? 'white' : 'black';
     [...dots.children].forEach((d, n) => { d.className = n < i ? 'done' : n === i ? 'now' : ''; });
@@ -104,6 +106,7 @@ export function playLesson(root, lesson, { exit, open, onward = async () => null
   async function finish() {
     const done = { ...(await getSetting('lessonsDone', {})), [lesson.id]: Date.now() };
     await setSetting('lessonsDone', done);
+    await saveLesson(lesson, 0);
     const then = await onward();
     if (destroyed) return;
     [...dots.children].forEach((d) => { d.className = 'done'; });

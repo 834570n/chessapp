@@ -1,4 +1,4 @@
-/* Your lines as text that opens where they split (views/lines.js), and the test (views/recall.js). */
+/* Your lines as text that opens where they split (views/lines.js). */
 .ln-card .block-head { margin-bottom: 4px; }
 .ln-card > .btnrow { margin: 8px 0; }
 .ln-start { font-size: 13.5px; margin-bottom: 4px; }
@@ -17,20 +17,5 @@
 .ln-about p { margin: 4px 0 0; }
 .ln-about .btnrow { margin-top: 8px; }
 .ln-same { min-height: 28px; margin-top: 4px; padding: 3px 0; background: none; border: 0; color: var(--blue); font: inherit; font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer; }
-
-.rc-card { max-width: 640px; }
-.rc-card h3, .rc-card p { margin: 0; }
-.rc-card p { margin-top: 8px; }
-.rc-given { margin-top: 4px; font-size: 18px; font-weight: 650; line-height: 1.4; }
-.rc-answer { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 15.5px; line-height: 1.35; }
-.rc-card .mini-board { width: min(100%, 260px); height: auto; aspect-ratio: 1; margin-top: 12px; }
-.rc-card .btnrow { margin-top: 14px; }
-.rc-card .btnrow .btn { flex: 1; justify-content: center; min-height: 44px; }
-/* On a phone the search box has a row with the menu, and the buttons one under it. */
-@media (max-width: 520px) {
-  main .toolbar.map-search .input { flex: 1; width: 0; }
-  main .toolbar.map-search { flex-wrap: wrap; }
-  main .toolbar.map-search::after { content: ''; order: 1; flex-basis: 100%; margin-top: -8px; }
-  main .toolbar.map-search > .btn { order: 2; flex: 1; justify-content: center; white-space: nowrap; }
-}
+@media (max-width: 520px) { main .toolbar.map-search .input { flex: 1; width: 0; } }
 main .ln-card > .ln-list { margin-bottom: -9px; } /* the last row has room of its own */

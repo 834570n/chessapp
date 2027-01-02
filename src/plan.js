@@ -3,6 +3,7 @@
 // Openings are learned in stages, which belong to a plan (src/plans.js). Which plan and which openings
 // are yours is saved with your progress (src/training.js); nothing here assumes one.
 import { TRAPS } from './plans.js';
+import { unit } from './path.js';
 import { dayKey } from './srs.js';
 import { getSetting, setSetting } from './db.js';
 
@@ -26,7 +27,9 @@ export function stageLines(lines, stages) {
     const own = [];
     for (const step of stage.steps) {
       let room = step.most || Infinity;
-      for (const l of lines.get(step.unit) || []) {
+      const all = lines.get(step.unit) || [];
+      const first = unit(step.unit)?.first; // its main line, where that isn't the first one in the file
+      for (const l of [...all.filter((x) => x.id === first), ...all.filter((x) => x.id !== first)]) {
         if (!room || taken.has(l) || (step.imported && !l.imported) || (step.guide && l.guide !== step.guide && l.section !== step.guide) || (step.traps === false && isTrap(l)) || (step.groups && !step.groups.includes(l.group))) continue;
         taken.add(l);
         room--;

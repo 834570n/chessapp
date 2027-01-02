@@ -11,7 +11,6 @@
 //  - review log: per day, the larger count; learning path: opening by opening, the last change;
 //    training plan: the whole course wins over chosen openings, which add up; finished lessons: union; mistakes from your games: each one's last review;
 //    plan log: per day and kind, the larger count; puzzles: everything solved on either; visualization: the levels used last, the best of both; best scores: the higher; opening exams: the higher level; milestones: every mark reached on either; the ladder: for each rating the larger counts; answers on the map: the later; other synced settings: the newer change.
-import { mergeRecall } from './lineTree.js';
 import { exportBackup, applySynced, writeCount, getSetting, setSetting, SYNCED_SETTINGS, DEVICE_ONLY } from './db.js';
 import { loadBundleHashes, textHash } from './repertoire.js';
 import { mergeLogs } from './plan.js';
@@ -111,7 +110,6 @@ export function mergeData(local, remote, { bundles = [] } = {}) {
     settings.mistakeCards = cards;
   }
   if (ls.planLog || rs.planLog) settings.planLog = mergeLogs(ls.planLog, rs.planLog);
-  if (ls.mapRecall || rs.mapRecall) settings.mapRecall = mergeRecall(ls.mapRecall, rs.mapRecall);
   if (ls.puzzleState || rs.puzzleState) settings.puzzleState = mergePuzzles(ls.puzzleState, rs.puzzleState);
   if (ls.visionState || rs.visionState) settings.visionState = mergeVision(ls.visionState, rs.visionState);
   if (ls.exams || rs.exams) settings.exams = mergeExams(ls.exams, rs.exams);

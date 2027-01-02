@@ -46,9 +46,9 @@ export async function getSetting(key, fallback = null) {
 // Settings that follow you between devices (device sync). Each change is timestamped in
 // 'settingTimes' so the newer one wins.
 export const SYNCED_SETTINGS = ['reviewLog', 'dailyGoal', 'focusSections', 'chesscomUser', 'lichessUser', 'syncMonths',
-  'explorerSpeeds', 'explorerRatings', 'explorerSource', 'openingPath', 'training', 'lessonsDone', 'mistakeCards', 'planSize', 'planLog', 'puzzleState', 'mapRecall', 'checkpointsSeen', 'bests', 'visionState', 'visionDaily', 'exams', 'milestones', 'ladder'];
+  'explorerSpeeds', 'explorerRatings', 'explorerSource', 'openingPath', 'training', 'lessonsDone', 'mistakeCards', 'planSize', 'planLog', 'puzzleState', 'checkpointsSeen', 'bests', 'visionState', 'visionDaily', 'exams', 'milestones', 'ladder'];
 // Credentials and per-device bookkeeping never leave the device (backups or sync).
-export const DEVICE_ONLY = new Set(['autoSync', 'syncError', 'lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor', 'cardsFor', 'ongoingGames', 'xpShown', 'installedOpenings']);
+export const DEVICE_ONLY = new Set(['autoSync', 'syncError', 'lichessToken', 'githubToken', 'gistId', 'lastDeviceSync', 'deviationsFor', 'cardsFor', 'ongoingGames', 'xpShown', 'installedOpenings', 'unfinishedLine', 'unfinishedLesson']);
 
 // `stamp: false` saves a value the app made up itself, which must not win over a real choice
 // made on another device.

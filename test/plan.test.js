@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { GROUPS } from '../src/lineFormat.js';
 import { PATH, WHOLE_COURSE, loadPath } from '../src/path.js';
 import { activeDays, currentStage, daySteps, gameStep, logPlan, mergeLogs, planLine, progressOf, sizeOf, stageLines, weekStart } from '../src/plan.js';
-import { PLANS } from '../src/plans.js';
+import { PLANS, planFor } from '../src/plans.js';
 import { OWN_GROUP, buildLines, loadToday, todayPlan } from '../src/course.js';
 import { daySoFar } from '../src/nextStep.js';
 import { importPgnText } from '../src/repertoire.js';
@@ -43,6 +43,15 @@ describe('the stages', () => {
     const order = stageLines(lines, STAGES).slice(0, 5).flatMap((s) => s.lines);
     for (const [id, list] of lines) if (WHOLE_COURSE.includes(id)) for (const l of list.filter((x) => x.group === 'Start here')) expect(order, `${id}: ${l.name}`).toContain(l);
     expect(order.some((l) => l.group === 'Next steps' && !['italian', 'italianblack'].includes(l.unit))).toBe(false);
+  });
+
+  it('begin with the main line of an opening, whichever openings someone picks', async () => {
+    const { lines } = await setup();
+    for (const u of PATH.filter((x) => x.first)) expect(lines.get(u.id).map((l) => l.id), u.id).toContain(u.first);
+    const main = 'italian:the-pianissimo-4-bc5';
+    expect(planLine(lines, {}, STAGES).id).toBe(main);
+    expect(planLine(lines, {}, planFor(['italian'])).id).toBe(main);
+    expect(planLine(lines, {}, planFor(['carokann'])).name).toMatch(/^The main line/);
   });
 
   it('come in the order Easton asked for: fundamentals, common Italian lines, trap lines', async () => {

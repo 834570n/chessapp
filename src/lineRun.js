@@ -86,5 +86,9 @@ export class LineRun {
     }
   }
 
+  // Where the run is, to go on from later: LineRun.from() makes the same run of it.
+  save() { const { stages, stage, at, missed, asked, right, total, done } = this; return structuredClone({ stages, stage, at, missed, asked, right, total, done }); }
+  static from(saved) { return Object.assign(new LineRun([]), structuredClone(saved)); }
+
   get progress() { return this.total ? this.done / this.total : 0; }
 }

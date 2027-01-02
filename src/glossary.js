@@ -48,21 +48,42 @@ export function richText(text) {
     : h('button', { class: 'term', type: 'button', onclick: (e) => { e.stopPropagation(); showTerm(p); } }, p.word)));
 }
 
-function showTerm({ word, term }) {
+// A small window over the page, closed by its button, a tap beside it or Escape.
+function openSheet(name, ...inside) {
   document.querySelector('.term-sheet')?.remove();
   const opener = document.activeElement;
   const close = () => { sheet.remove(); document.removeEventListener('keydown', onKey); opener?.focus?.(); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
-  const board = term.moves ? h('div', { class: 'plan-board' }) : '';
   const button = h('button', { class: 'btn small', onclick: close }, 'Close');
   const sheet = h('div', { class: 'term-sheet', onclick: (e) => { if (e.target === sheet) close(); } },
-    h('div', { class: 'term-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': word }, h('h3', {}, word[0].toUpperCase() + word.slice(1)), h('p', {}, term.text), board, h('div', { class: 'btnrow' }, button)));
+    h('div', { class: 'term-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': name }, h('h3', {}, name), ...inside, h('div', { class: 'btnrow' }, button)));
   document.body.append(sheet);
   document.addEventListener('keydown', onKey);
   button.focus();
+}
+
+function showTerm({ word, term }) {
+  const board = term.moves ? h('div', { class: 'plan-board' }) : '';
+  openSheet(word[0].toUpperCase() + word.slice(1), h('p', {}, term.text), board);
   if (board) {
     const end = mainline(treeFromMoves(term.moves.split(' '))).at(-1);
     Chessground(board, { fen: end.fen, orientation: term.side || 'white', viewOnly: true, coordinates: false, lastMove: [end.uci.slice(0, 2), end.uci.slice(2, 4)],
       drawable: { enabled: false, autoShapes: term.shapes.map(([orig, dest, brush]) => ({ orig, dest: dest || undefined, brush })) } });
   }
 }
+
+// How moves are written. The app uses this everywhere, from the names of openings on.
+const NOTATION = [
+  ['e4', 'A pawn goes to e4. Pawns have no letter.'],
+  ['Nf3', 'The knight goes to f3. N is the knight, B bishop, R rook, Q queen, K king.'],
+  ['Bxe5', 'The bishop takes on e5. The x means takes.'],
+  ['exd5', 'The pawn from the e-file takes on d5.'],
+  ['O-O', 'Castles kingside. O-O-O is queenside.'],
+  ['+ and #', 'Check, and checkmate.'],
+  ['3.Bc4', 'White’s third move.'],
+  ['3...h6', 'Black’s third move. The dots stand for White’s.'],
+];
+// The button that explains it.
+export const notationHelp = () => h('button', { class: 'term notation-help', type: 'button', onclick: () => openSheet('How to read moves',
+  h('p', {}, 'Each square has a name: a letter from a to h, then a number from 1 to 8. You find them along the edges of the board.'),
+  h('dl', { class: 'notation' }, ...NOTATION.flatMap(([move, text]) => [h('dt', {}, move), h('dd', {}, text)]))) }, 'How to read moves');

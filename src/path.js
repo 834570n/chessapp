@@ -13,6 +13,7 @@ import { loadSectionIndex } from './sectionIndex.js';
 export const PATH = [
   {
     id: 'italian', side: 'white', name: 'Italian Game', began: 'the Italian Game', when: 'You play 1.e4 and Black answers 1...e5', sections: ['italian'], guide: 'italian',
+    first: 'italian:the-pianissimo-4-bc5', // the line a plan begins with: what you will meet most, not a trap or a side line
     plan: {
       moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O Re1 d6 c3', shapes: [['b1', 'd2', 'green'], ['d2', 'f1', 'green'], ['f1', 'g3', 'green'], ['d3', 'd4', 'blue']],
       text: 'Your king is safe and e4 is protected. Bring the last knight to d2, then f1 and g3. Push d4 when your pieces are ready for the centre to open.',

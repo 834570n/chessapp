@@ -171,7 +171,7 @@ export class ExplorerPanel {
     const rows = compareMoves(masters, club, whiteToMove);
     const level = levelText(data.ratings);
     if (data.noToken) {
-      this.body.append(h('div', { class: 'muted small ex-msg' }, 'Club statistics need a free Lichess token: add one in Settings > Opening explorer. Showing masters only.'));
+      this.body.append(h('div', { class: 'muted small ex-msg' }, 'Club statistics need a free Lichess token: add one in Settings > Advanced > Opening explorer. Showing masters only.'));
     } else if (data.clubError) {
       this.body.append(h('div', { class: 'muted small ex-msg' }, `Club statistics: ${data.clubError}`));
     }

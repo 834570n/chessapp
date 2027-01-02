@@ -34,12 +34,12 @@ export function ladderView(root, params, navigate) {
     const stat = (n, label) => h('div', { class: 'stat' }, h('b', {}, String(n)), h('span', {}, label));
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => navigate(params.back || 'drill') }, params.back === 'today' ? '‹ Today' : params.back === 'progress' ? '‹ Progress' : '‹ Drill')),
-      h('div', { class: 'section-head' }, h('h2', {}, 'The ladder'), h('p', { class: 'section-idea' }, 'Beat the computer and it gets 100 points stronger.')),
+      h('div', { class: 'section-head' }, h('h2', {}, 'Play the computer'), h('p', { class: 'section-idea' }, 'Climb the ladder: beat the computer and it gets 100 points stronger.')),
       saved?.sans?.length && saved.ladder ? h('div', { class: 'card' }, h('h2', {}, `Unfinished game against ${saved.ladder}`), h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => navigate('play', { resume: true }) }, 'Continue'))) : '',
       h('div', { class: 'card ladder-next' }, title, text, h('label', { class: 'small check' }, blind, ' Blindfold: hide the pieces'), h('div', { class: 'btnrow' }, start)),
+      h('div', { class: 'card also-card' }, alsoRow('games', 'Practice game', 'Pick an opening, with a coach and hints', { go: () => navigate('play', { back: 'ladder' }) })),
       h('div', { class: 'card' }, h('h2', {}, 'Opponents'), h('p', { class: 'muted small' }, 'Tap one you have beaten to play it again.'), rungs,
         h('div', { class: 'stats four ladder-stats' }, stat(best || '–', 'best win'), stat(t.won, 'won'), stat(t.drawn, 'drawn'), stat(t.lost, 'lost'))),
-      h('div', { class: 'card also-card' }, alsoRow('games', 'Practice game', 'Pick an opening, with a coach and hints', { go: () => navigate('play', { back: 'ladder' }) })),
       h('p', { class: 'muted small' }, 'The numbers are close to Chess.com ratings. They come from how real players of each level choose their moves, so expect them to be off by a hundred or two.'));
     window.scrollTo(0, 0);
   }
