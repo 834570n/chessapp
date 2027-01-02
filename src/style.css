@@ -157,7 +157,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 /* Phones: board edge to edge, tighter chrome */
 @media (max-width: 520px) {
   main { padding-left: 8px; padding-right: 8px; }
-  :root .nav .btn { padding: 10px 0; min-width: 0; }
+  :root .nav .btn { padding: 10px 0; min-width: 0; } :root .nav .btn.icon { padding-inline: 0; }
   :root .nav .btn:not(.icon) { flex: 1 0 auto; padding-inline: 8px; font-size: 13.5px; }
   .tree { font-size: 15px; }
   .comment { font-size: 14.5px; }
@@ -470,7 +470,7 @@ main .side-head h2 { margin: 0; font-size: 18px; color: inherit; }
 .comment.wrong { border-color: color-mix(in srgb, var(--bad) 40%, var(--panel)); background: color-mix(in srgb, var(--bad) 14%, var(--panel)); } .comment.wrong > b { color: var(--bad); }
 .term { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted var(--accent2); text-underline-offset: 3px; }
 .term-sheet { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-.term-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; width: min(100%, 320px); }
+.term-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; width: min(100%, 320px); max-height: 100%; overflow-y: auto; }
 .term-box h3 { margin: 0; } .term-box p { margin: 6px 0 12px; }
 .notation { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 14px; font-size: 14.5px; line-height: 1.35; } .notation dt { font-weight: 700; white-space: nowrap; } .notation dd { margin: 0; }
 
