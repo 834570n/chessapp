@@ -2,6 +2,7 @@
 // installed and planned (src/training.js). Someone who has used the app elsewhere brings that over instead.
 import { h, clear, toast } from '../ui.js';
 import { PATH } from '../path.js';
+import { sideHead } from '../side.js';
 import { PLANS } from '../plans.js';
 import { WHOLE, addOpenings, needsChoice, takeWholeCourse } from '../training.js';
 import '../today.css';
@@ -36,15 +37,15 @@ export function startView(root, params, navigate) {
     } }, mark, h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, u.name), h('span', { class: 'row-sub' }, u.when)));
     return b;
   };
-  const group = (title, text, side) => h('div', { class: 'card' }, h('h2', {}, title), h('p', { class: 'muted small' }, text), ...PATH.filter((u) => u.side === side).map(row));
+  const group = (side, text) => h('div', { class: 'card' }, sideHead(side, text), ...PATH.filter((u) => u.side === side).map(row));
 
   async function show() {
     if (!(await needsChoice())) { if (!destroyed) done(); return; } // a backup or another device brought a plan
     if (destroyed) return;
     clear(root).append(
       h('div', { class: 'section-head' }, h('h2', {}, 'What do you want to learn?'), h('p', { class: 'section-idea' }, 'Pick one opening or several. You can add more at any time.')),
-      group('As White', 'All of these start with 1.e4.', 'white'),
-      group('As Black', 'Your answers to 1.e4, 1.d4 and the rest.', 'black'),
+      group('white', 'All of these start with 1.e4.'),
+      group('black', 'Your answers to 1.e4, 1.d4 and the rest.'),
       h('div', { class: 'card' }, tally, h('div', { class: 'btnrow' }, go)),
       h('div', { class: 'card' }, h('h2', {}, PLANS[WHOLE].name), h('p', {}, `${PLANS[WHOLE].about} In stages, the most useful lines first.`), h('div', { class: 'btnrow' }, whole)),
       h('div', { class: 'card' }, h('h2', {}, 'Used Off Book before?'), h('p', {}, 'Bring your progress over with a backup file or device sync.'),

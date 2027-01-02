@@ -8,6 +8,7 @@ import { nagText, treeFromMoves } from '../pgn.js';
 import { alternatives, keyPositions, stepLabel } from '../guides.js';
 import { canDrill } from '../guideDrills.js';
 import { richText } from '../glossary.js';
+import { SIDES, sideHead, sideTag } from '../side.js';
 import '../guide.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -28,38 +29,47 @@ export function guideRow(title, sub, onclick) {
     h('span', { class: 'chev' }, '›'));
 }
 
-// open(guide) shows a guide; play(guide, line) starts one line.
-export function guideList(guides, { open, play }) {
+// open(guide) shows a guide; play(guide, line) starts one line. `view` remembers which side you were looking at.
+export function guideList(guides, { open, play, view = {} }) {
   const search = h('input', { class: 'input', type: 'search', placeholder: 'Opening (Panov, Lasker)', 'aria-label': 'Search the guides' });
-  const list = h('div', { class: 'guide-cards' });
+  const list = h('div');
+  const sides = h('div', { class: 'chips side-picker', role: 'radiogroup', 'aria-label': 'The side you play' });
   const render = () => {
     const words = search.value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
     const matches = (text) => words.every((w) => text.toLowerCase().includes(w));
     clear(list);
-    for (const g of guides) {
+    clear(sides).append(...[['', 'Both sides'], ['white', 'White'], ['black', 'Black']].map(([id, label]) => h('button', {
+      class: `chip ${(view.side || '') === id ? 'active' : ''}`, role: 'radio', 'aria-checked': String((view.side || '') === id), onclick: () => { view.side = id; render(); },
+    }, label)));
+    for (const side of SIDES) if (!view.side || view.side === side) renderSide(side, words, matches);
+    if (!list.children.length) list.append(h('div', { class: 'empty' }, 'No guide covers that yet. The Map lists every opening.'));
+  };
+  const renderSide = (side, words, matches) => {
+    const cards = h('div', { class: 'guide-cards' });
+    for (const g of guides.filter((x) => x.side === side)) {
       const hits = words.length ? g.lines.filter((l) => matches(`${g.name} ${l.name}`)) : [];
       if (words.length && !hits.length) continue;
       const cover = keyPositions(g)[g.side === 'white' ? 1 : 2];
-      list.append(h('div', { class: 'card guide-card' },
+      cards.append(h('div', { class: 'card guide-card' },
         h('div', { class: 'guide-card-top' }, diagram(cover.step, g.side), h('div', {},
           h('h2', {}, g.name),
-          h('div', { class: 'muted small' }, `For ${g.side === 'white' ? 'White' : 'Black'} · ${count(g.lines.length, 'line')} · ${count(keyPositions(g).length, 'key position')}`),
+          h('div', {}, sideTag(g.side), h('div', { class: 'muted small' }, `${count(g.lines.length, 'line')} · ${count(keyPositions(g).length, 'key position')}`)),
           h('p', {}, g.intro),
           h('button', { class: 'btn accent', onclick: () => open(g) }, 'Open guide'))),
         ...hits.filter(() => !matches(g.name)).map((l) => guideRow(l.name, l.summary, () => play(g, l)))));
     }
-    if (!list.children.length) list.append(h('div', { class: 'empty' }, 'No guide covers that yet. The Map lists every opening.'));
+    if (cards.children.length) list.append(sideHead(side, side === 'white' ? 'You move first and choose the opening.' : 'Your answers to White’s first move.'), cards);
   };
   search.addEventListener('input', render);
   render();
-  return h('div', {}, h('div', { class: 'map-search' }, search), list);
+  return h('div', {}, h('div', { class: 'map-search' }, search), sides, list);
 }
 
 // play(guide, line, ply) starts a line; drill() opens the lesson for its next line.
 export function guidePage(guide, { play, drill }) {
   const groups = [...new Set(guide.lines.map((l) => l.group))];
   return h('div', {},
-    h('div', { class: 'section-head' }, h('h2', {}, guide.name), h('p', { class: 'section-idea' }, guide.intro),
+    h('div', { class: 'section-head' }, h('h2', {}, guide.name), h('div', {}, sideTag(guide.side)), h('p', { class: 'section-idea' }, guide.intro),
       h('div', { class: 'btnrow' }, h('button', { class: 'btn accent', onclick: () => play(guide, guide.lines[0], 0) }, 'Start with the main line'),
         h('button', { class: 'btn', onclick: () => drill() }, 'Learn the lines'))),
     h('div', { class: 'card' }, h('h2', {}, 'Key ideas'), h('ul', { class: 'guide-ideas' }, ...guide.ideas.map((i) => h('li', {}, ...richText(i))))),

@@ -22,6 +22,7 @@ import { linesCard } from './lines.js';
 import { recallView } from './recall.js';
 import { loadBranches } from '../branches.js';
 import { bookContents, BookPage } from './book.js';
+import { sideTag, sidesOf } from '../side.js';
 import { guideList, guidePage, guideRow, GuidePlayer } from './guide.js';
 
 const SETS = [
@@ -69,8 +70,8 @@ export function studyView(root, params, navigate) {
   // Plain-word badges: emoji render differently on every device (or not at all).
   function badges(t, { compact = false } = {}) {
     const b = [];
-    if (t.white) b.push(h('span', { class: 'sbadge w', title: 'White repertoire chapters' }, `W ${t.white}`));
-    if (t.black) b.push(h('span', { class: 'sbadge b', title: 'Black repertoire chapters' }, `B ${t.black}`));
+    if (t.white) b.push(sideTag('white', `White ${t.white}`, 'Chapters in which you play White'));
+    if (t.black) b.push(sideTag('black', `Black ${t.black}`, 'Chapters in which you play Black'));
     if (t.plans + t.models) b.push(h('span', { class: 'sbadge', title: 'Plans, ideas and model games' }, `ideas ${t.plans + t.models}`));
     if (t.fundamentals && !compact) b.push(h('span', { class: 'sbadge', title: 'Main lines of the common openings' }, `main lines ${t.fundamentals}`));
     if (t.library + t.myGames) b.push(h('span', { class: 'sbadge', title: 'Library and your games' }, `games ${t.library + t.myGames}`));
@@ -81,13 +82,16 @@ export function studyView(root, params, navigate) {
   // ---- All openings (the book's tables) -------------------------------------------------------
 
   const bookView = {};
+  const guideView = {};
+  // Which side you play an opening from, for the screens that show one.
+  const sideFinder = async () => { const [idx, guides] = [await loadSectionIndex(), await guidesOrNone()]; return (id) => (section(id) ? sidesOf(id, idx.total(id), guides) : []); };
   async function showBook() {
     turn++;
     const bar = h('div', { class: 'toolbar' }, setChips());
     clear(root).append(bar);
     let content;
     try {
-      content = bookContents(await loadBook(), { open: (id, line) => showBookPage(id, { line }), view: bookView });
+      content = bookContents(await loadBook(), { open: (id, line) => showBookPage(id, { line }), view: bookView, sides: await sideFinder() });
     } catch (e) { content = h('div', { class: 'empty' }, e.message); }
     if (bar.isConnected) root.append(content); // still on this screen
   }
@@ -101,6 +105,7 @@ export function studyView(root, params, navigate) {
     try { book = await loadBook(); } catch (e) { toast(e.message); return; }
     const names = await loadOpenings();
     const guide = (await guidesOrNone()).find((g) => g.section === id);
+    const sides = (await sideFinder())(id);
     if (from && !from.isConnected) return; // moved on while it was loading
     if (board) board.destroy();
     const host = h('div');
@@ -110,7 +115,7 @@ export function studyView(root, params, navigate) {
       h('div', { class: 'spacer' }),
       guide ? h('button', { class: 'btn small', onclick: () => showGuide(guide, () => showBookPage(id, { line: page.line, ply: page.ply, back })) }, 'Walk through') : ''), host);
     window.scrollTo(0, 0);
-    const page = board = new BookPage(host, book, id, { line, ply, names, actions: {
+    const page = board = new BookPage(host, book, id, { line, ply, names, sides, actions: {
       open: (other) => showBookPage(other, { back }),
       explore: (l, at) => openExplore(parseGame(`${l.sans.slice(0, at).join(' ')} *`).root, 'end', () => showBookPage(id, { line: l, ply: at, back })),
     } });
@@ -125,7 +130,7 @@ export function studyView(root, params, navigate) {
     turn++;
     clear(root).append(h('div', { class: 'toolbar' }, setChips()));
     try {
-      const list = guideList(await loadGuides(), { open: (g) => showGuide(g), play: (g, line) => playGuide(g, line, undefined, showGuides) });
+      const list = guideList(await loadGuides(), { open: (g) => showGuide(g), play: (g, line) => playGuide(g, line, undefined, showGuides), view: guideView });
       if (state.set === 'guides') root.append(list);
     } catch (e) { root.append(h('div', { class: 'empty' }, e.message)); }
   }
@@ -159,7 +164,7 @@ export function studyView(root, params, navigate) {
     turn++;
     if (board) board.destroy();
     const host = h('div');
-    clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, '‹ Back'), h('span', { class: 'muted small' }, guide.name)), host);
+    clear(root).append(h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, '‹ Back'), h('span', { class: 'muted small' }, guide.name), sideTag(guide.side)), host);
     window.scrollTo(0, 0);
     const player = board = new GuidePlayer(host, guide, line, ply, {
       exit: () => back(),
@@ -183,7 +188,7 @@ export function studyView(root, params, navigate) {
   const OPEN_KEY = 'mapOpen';
   const readOpen = () => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) || '{}'); } catch (e) { return {}; } };
   const writeOpen = (o) => { try { localStorage.setItem(OPEN_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked */ } };
-  const FILTERS = [['all', 'All'], ['mine', 'My repertoire'], ['due', 'Due'], ['core', 'Core openings']];
+  const FILTERS = [['all', 'All'], ['white', 'As White'], ['black', 'As Black'], ['due', 'Due'], ['core', 'Core']];
 
   async function showMap() {
     const still = opening();
@@ -194,13 +199,14 @@ export function studyView(root, params, navigate) {
     let filter = 'all';
     try { filter = sessionStorage.getItem('mapFilter') || 'all'; } catch (e) { /* storage blocked */ }
     const opened = readOpen();
+    if (!FILTERS.some(([id]) => id === filter)) filter = 'all';
     const search = h('input', { class: 'input', type: 'search', placeholder: 'Name or e4 c5', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     const groupsEl = h('div', { class: 'map-groups' });
     const filterEl = h('div', { class: 'chips map-filters' });
     const has = (t) => t.white + t.black + t.plans + t.models + t.fundamentals + t.library + t.myGames > 0;
     const passes = (sec) => {
       const t = idx.total(sec.id);
-      if (filter === 'mine') return t.white + t.black > 0;
+      if (filter === 'white' || filter === 'black') return t[filter] > 0;
       if (filter === 'due') return t.due > 0;
       if (filter === 'core') return !!sec.core || SECTIONS.some((x) => x.core && ancestors(x.id).some((a) => a.id === sec.id));
       return true;
@@ -261,7 +267,7 @@ export function studyView(root, params, navigate) {
     const focusCards = focus.map((id) => section(id)).filter(Boolean).map((s) => {
       const t = idx.total(s.id);
       return h('div', { class: 'focus-card', onclick: () => showSection(s.id) },
-        h('div', { class: 'fc-side muted small' }, s.focus === 'black' ? 'Your Black focus' : s.focus === 'white' ? 'Your White focus' : 'Focus'),
+        h('div', { class: 'fc-side' }, ...sidesOf(s.id, t, guides).map((side) => sideTag(side))),
         h('div', { class: 'fc-name' }, displayName(s)),
         h('div', { class: 'fc-moves' }, movesLine(s, { full: true })),
         h('div', { class: 'muted small' }, `${t.cards} positions · ${t.learned} learned`),
@@ -298,7 +304,7 @@ export function studyView(root, params, navigate) {
       idx.unplaced.length ? h('div', { class: 'card compact' }, h('b', {}, 'Not on the map yet'),
         h('div', { class: 'muted small' }, 'These chapters start from positions the map does not cover.'),
         ...idx.unplaced.map((c) => h('div', { class: 'row slim', onclick: () => openChapter(c.id, null, showMap) }, h('span', { class: 'row-title' }, c.name)))) : '',
-      h('p', { class: 'muted small pad' }, 'The highlighted move is the one that defines each opening. W / B: your White and Black repertoire chapters · ideas: plans and model games · games: library and your own games. Everything you add is placed on the map by its moves.'),
+      h('p', { class: 'muted small pad' }, 'The highlighted move is the one that defines each opening. White and Black: your chapters for that side · ideas: plans and model games · games: library and your own games. Everything you add is placed on the map by its moves.'),
     );
   }
   const gapsEl = h('div');
@@ -342,7 +348,9 @@ export function studyView(root, params, navigate) {
     const idx = await loadSectionIndex();
     const focus = await loadFocus();
     const t = idx.total(id);
-    const guided = linesInSection(await guidesOrNone(), id);
+    const guides = await guidesOrNone();
+    const guided = linesInSection(guides, id);
+    const sides = sidesOf(id, t, guides);
     const lineList = await lineCards(id);
     if (!still()) return;
     const guide = guided.map((x) => x.guide).find((g) => g.section === id);
@@ -403,9 +411,10 @@ export function studyView(root, params, navigate) {
         h('a', { href: '#', onclick: (e) => { e.preventDefault(); state.set = 'map'; showList(); } }, group.name),
         ...ancestors(id).flatMap((a) => [' › ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); showSection(a.id); } }, displayName(a))])),
       h('div', { class: 'section-top' },
-        miniBoard(s, t),
+        miniBoard(s, sides),
         h('div', { class: 'section-head' },
           h('h2', {}, isFocus ? '★ ' : '', displayName(s)),
+          sides.length ? h('div', { class: 'side-tags' }, ...sides.map((side) => sideTag(side))) : '',
           h('div', { class: 'muted small' }, `ECO ${s.eco}${s.core ? ' · a core opening' : ''}`),
           h('div', { class: 'section-moves' }, movesLine(s, { full: true })),
           badges(t))),
@@ -414,7 +423,7 @@ export function studyView(root, params, navigate) {
       subs.length ? h('div', { class: 'sub-sections' }, h('div', { class: 'muted small sub-title' }, 'Variations'), ...subs.map((c) => h('button', { class: 'sub-chip', onclick: () => showSection(c.id) },
         h('span', { class: 'sc-name' }, displayName(c)), h('span', { class: 'sc-moves' }, movesLine(c)), badges(idx.total(c.id), { compact: true })))) : '',
       siblingNav(s),
-      block('Walkthroughs', guide ? [] : guided.map(({ guide: g, line }) => guideRow(line.name, line.summary, () => playGuide(g, line, undefined, back)))),
+      block('Walkthroughs', guide ? [] : guided.map(({ guide: g, line }) => guideRow(line.name, `As ${g.side === 'white' ? 'White' : 'Black'}: ${line.summary}`, () => playGuide(g, line, undefined, back)))),
       block('Your White repertoire', chapterRows('white')),
       block('Your Black repertoire', chapterRows('black')),
       block('Plans and ideas', chapterRows('plans')),
@@ -428,9 +437,9 @@ export function studyView(root, params, navigate) {
   }
 
   // A small picture of the opening position, from the side you play it (taps open Explore).
-  function miniBoard(s, t) {
+  function miniBoard(s, sides) {
     const host = h('div', { class: 'mini-board', title: 'Explore this position' });
-    const orientation = s.focus === 'black' || (t.black > t.white) ? 'black' : 'white';
+    const orientation = sides[0] === 'black' ? 'black' : 'white';
     const sans = parseGame(`${s.moves} *`).root;
     let last = sans; while (last.children.length) last = last.children[0];
     queueMicrotask(() => {

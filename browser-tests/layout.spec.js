@@ -840,6 +840,11 @@ test('the opening map and chapters', async ({ app }) => {
   await app.tab('study');
   await expect(app.page.locator('.map-row').first()).toBeVisible();
   await app.check('map');
+  await app.button('As Black').click();
+  await expect(app.page.locator('.map-row', { hasText: 'Evans Gambit' })).toHaveCount(0);
+  await expect(app.page.locator('.map-row', { hasText: 'Ruy Lopez' })).toBeVisible();
+  await app.check('map-black');
+  await app.button('All').click();
   await app.button('More actions').click();
   await app.check('map-menu', { end: false });
   await app.page.keyboard.press('Escape');
@@ -957,6 +962,12 @@ test('the guides, move by move', async ({ app }) => {
   await app.button('Guides').click();
   await expect(app.page.locator('.guide-card').first()).toBeVisible();
   await app.check('guides');
+  await expect(app.page.locator('.side-head')).toHaveText([/^You play White/, /^You play Black/]);
+  await app.page.getByRole('radio', { name: 'Black' }).click();
+  await expect(app.page.locator('.guide-card .side-tag').first()).toHaveText('You play Black');
+  await expect(app.page.locator('.guide-card .side-tag.white')).toHaveCount(0);
+  await app.check('guides-black');
+  await app.page.getByRole('radio', { name: 'Both sides' }).click();
   await app.button('Open guide').first().click();
   await app.check('guide');
   await app.button('Start with the main line').click();

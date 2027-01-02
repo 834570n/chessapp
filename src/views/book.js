@@ -10,6 +10,7 @@ import { gamesFor, layout, loadGames, loadTree, notation, scoreAt, searchLines, 
 import { movesAt } from '../bookTree.js';
 import { branchesAt, loadBranches } from '../branches.js';
 import { openingAt } from '../openings.js';
+import { sideTag } from '../side.js';
 import '../book.css';
 
 const FOUND_LIMIT = 60;
@@ -52,28 +53,29 @@ const signKey = () => h('details', { class: 'bk-key muted small' }, h('summary',
   h('p', {}, 'The verdict is Stockfish 19’s, for the position at the end of the line. +1.0 means White stands as well as if a pawn ahead. The moves in the tables are mostly the ones masters play; traps and mistakes are there to be recognised, and the text says so.'));
 
 // A main opening as a card: the position that defines it, its main line and who is better.
-function mainCard(book, c, open) {
+function mainCard(book, c, open, sides) {
   const board = h('div', { class: 'bk-card-board' });
   const main = book.chapters.get(c.id).columns[0];
   const g = new Chess();
   let last;
   for (const san of sansOf(c.moves)) last = g.move(san);
-  queueMicrotask(() => { if (board.isConnected) Chessground(board, { fen: g.fen(), orientation: c.focus === 'black' ? 'black' : 'white', viewOnly: true, coordinates: false, lastMove: [last.from, last.to] }); });
+  queueMicrotask(() => { if (board.isConnected) Chessground(board, { fen: g.fen(), orientation: sides[0] === 'black' ? 'black' : 'white', viewOnly: true, coordinates: false, lastMove: [last.from, last.to] }); });
   const words = displayName(c).split(/(?<= )/); // the sign stays on the line of the last word
   const end = words.pop();
   return h('button', { class: 'bk-card', onclick: () => open(c.id) }, board, h('div', {},
     h('div', { class: 'bk-card-name' }, ...words, h('span', { class: 'bk-keep' }, end, ' ', sign(scoreAt(book, sansOf(c.moves))))),
+    sides.length ? h('div', { class: 'side-tags' }, ...sides.map((side) => sideTag(side))) : '',
     h('div', { class: 'bk-line-moves' }, notation(main.sans.slice(0, 10))),
     h('div', { class: 'bk-card-keys muted small' }, `${book.chapters.get(c.id).columns.length} lines · ${book.chapters.get(c.id).keys.length} key position${book.chapters.get(c.id).keys.length === 1 ? '' : 's'}`)));
 }
 
 // open(id, line) shows an opening's table, on a given line if there is one. `view` remembers
-// which list was open: the main openings or all of them.
-export function bookContents(book, { open, view = {} }) {
+// which list was open: the main openings or all of them. sides(id): the sides you play an opening from.
+export function bookContents(book, { open, view = {}, sides = () => [] }) {
   const search = h('input', { class: 'input', type: 'search', placeholder: 'Name, ECO code or moves (e4 e5 f4)', 'aria-label': 'Search every opening', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
   const body = h('div');
   const main = () => h('div', {}, ...GROUPS.map((g) => [g, CHAPTERS.filter((c) => c.group === g.id && book.chapters.get(c.id).keys.length)]).filter(([, list]) => list.length).map(([g, list]) => h('section', { class: 'bk-group' },
-    h('h3', {}, g.name), h('div', { class: 'bk-cards' }, ...list.map((c) => mainCard(book, c, open))))));
+    h('h3', {}, g.name), h('div', { class: 'bk-cards' }, ...list.map((c) => mainCard(book, c, open, sides(c.id)))))));
   const pick = (all) => { view.all = all; render(); };
   const tabs = h('div', { class: 'chips bk-views' });
   const contents = () => h('div', { class: 'bk-contents' }, ...GROUPS.map((g) => h('section', { class: 'bk-group' },
@@ -98,10 +100,11 @@ export function bookContents(book, { open, view = {} }) {
 
 export class BookPage {
   // actions: open(id), explore(line, ply)
-  constructor(host, book, id, { line = null, ply = null, names = {}, actions }) {
+  constructor(host, book, id, { line = null, ply = null, names = {}, sides = [], actions }) {
     this.book = book;
     this.chapter = chapter(id);
     this.names = names;
+    this.sides = sides;
     this.actions = actions;
     const { columns, named, keys } = book.chapters.get(id);
     this.keys = keys;
@@ -109,7 +112,7 @@ export class BookPage {
     this.named = named;
     this.table = layout(columns);
     this.start = sansOf(this.chapter.moves).length;
-    this.orientation = this.chapter.focus === 'black' ? 'black' : 'white';
+    this.orientation = sides[0] === 'black' ? 'black' : 'white';
     this.el = h('div', { class: 'book bk-page' });
     clear(host).append(this.el);
     this.render();
@@ -300,7 +303,7 @@ export class BookPage {
         ...CHAPTERS.filter((x) => x.group === g.id).map((x) => h('button', { class: `${x.parent ? 'sub' : ''} ${x.id === c.id ? 'here' : ''}`, 'aria-current': x.id === c.id ? 'page' : undefined, onclick: () => this.actions.open(x.id) }, displayName(x)))])),
       this.panel,
       h('div', { class: 'bk-main' },
-        h('div', { class: 'bk-title' }, h('h2', {}, displayName(c)), h('span', { class: 'muted small' }, c.eco)),
+        h('div', { class: 'bk-title' }, h('h2', {}, displayName(c)), h('span', { class: 'muted small' }, c.eco), ...this.sides.map((side) => sideTag(side))),
         this.renderKeys(),
         this.renderTable(),
         kids.length ? h('div', { class: 'bk-more' }, h('span', { class: 'muted small' }, 'Tables for'), ...kids.map((x) => h('button', { class: 'chip small', onclick: () => this.actions.open(x.id) }, displayName(x)))) : '',
