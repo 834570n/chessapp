@@ -168,12 +168,17 @@ test('a new line from start to end', async ({ app }) => {
       i++;
     }
     if (i === mine.length) break;
-    await expect(page.getByRole('heading', { name: 'Now you' })).toBeVisible();
+    // The explanations stay until you go on.
+    await expect(page.locator('.line-ask')).toHaveText(/^Now you/);
+    await expect(page.locator('.line-note')).toHaveCount(part.length);
     await app.check('now-you');
+    await button('Go on').click();
+    await expect(page.locator('.line-note')).toHaveCount(0);
     for (const m of part) { await app.asked(/What do you play\?$/); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
   }
-  await expect(page.getByRole('heading', { name: 'From memory' })).toBeVisible();
+  await expect(page.locator('.line-ask')).toHaveText(/^From memory/);
   await app.check('from-memory');
+  await button('Go on').click();
   for (const [k, m] of mine.entries()) {
     await app.asked(/What do you play\?$/);
     await app.check(`memory-${k}`);
@@ -194,8 +199,9 @@ test('a new line from start to end', async ({ app }) => {
     await app.check(`after-${k}`);
     if (k === 1) await button('Go on').click();
   }
-  await expect(page.getByRole('heading', { name: 'Once more' })).toBeVisible();
+  await expect(page.locator('.line-ask')).toHaveText(/^Once more/);
   await app.check('once-more');
+  await button('Go on').click();
   await app.asked(/What do you play\?$/);
   await app.move(mine[1]);
   await expect(page.getByRole('heading', { name: 'Line learned' })).toBeVisible();
@@ -473,6 +479,34 @@ test('a perfect run and a race against the clock', async ({ app }) => {
   await app.check('race-over');
 });
 
+test('explanations stay when the next move is played, and wait while you read', async ({ app }) => {
+  const { page, button } = app;
+  const mine = lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0);
+  const box = page.locator('.line-text');
+  await app.open();
+  await button('Start').click();
+  await button('Start').click();
+  for (const m of mine.slice(0, 3)) { await app.asked(/^(Play|Take|Castle)/); await app.move(m); await expect(button('Hint')).toBeDisabled(); }
+  await expect(page.locator('.line-note')).toHaveCount(4);
+  await expect(page.locator('.line-note').first()).toContainText('1.e4');
+  await app.asked(/^(Play|Take|Castle)/);
+  await app.move(mine[3]);
+  // Scroll up at once: what the other side does then does not move the text.
+  await box.evaluate((el) => { el.scrollTop = 0; });
+  await expect(page.locator('.line-note')).toHaveCount(5);
+  await expect(button('Newest ↓')).toBeVisible();
+  expect(await box.evaluate((el) => el.scrollTop)).toBe(0);
+  await app.check('reading-back');
+  await button('Newest ↓').click();
+  await expect(button('Newest ↓')).toHaveCount(0);
+  await app.check('newest');
+  // Looking back at a move and returning leaves the notes as they were.
+  await button('Look back').click();
+  await expect(page.locator('.line-note')).toHaveCount(0);
+  await button('Forward').click();
+  await expect(page.locator('.line-note')).toHaveCount(5);
+});
+
 // The longest texts of every kind of screen: the lines of one opening as you go through them.
 test('the reasons in every line fit', async ({ app, phone }) => {
   test.skip(phone.width !== 393, 'The longest texts are checked on the iPhone.');
@@ -499,7 +533,8 @@ test('the reasons in every line fit', async ({ app, phone }) => {
     return out.sort((a, b) => (b[0] + b[1]).length - (a[0] + a[1]).length).slice(0, 40);
   });
   const cut = await page.evaluate(async ([list, themes]) => {
-    const [theirs, yours] = document.querySelectorAll('.line-text p');
+    const [theirs, yours] = document.querySelectorAll('.line-note:last-child p');
+    const note = theirs.parentElement;
     const box = document.querySelector('.line-text');
     document.querySelector('.line-ask b').textContent = 'Take the knight on d5 with the bishop from c4, check.';
     const cut = [];
@@ -510,7 +545,7 @@ test('the reasons in every line fit', async ({ app, phone }) => {
       await document.fonts.ready;
       window.dispatchEvent(new Event('resize'));
       await new Promise((done) => { setTimeout(done, 300); });
-      cut.push(...list.filter(([a, b]) => { theirs.innerHTML = `<b>10...Nxd4</b> ${a}`; yours.textContent = b; box.classList.remove('tight'); if (box.scrollHeight > box.clientHeight + 1) box.classList.add('tight'); return box.scrollHeight > box.clientHeight + 1; }).map(([a, b, name]) => `${id}, ${name}: ${(a + b).length}`));
+      cut.push(...list.filter(([a, b]) => { theirs.innerHTML = `<b>10...Nxd4</b> ${a}`; yours.textContent = b; note.classList.remove('tight'); if (note.offsetHeight > box.clientHeight) note.classList.add('tight'); return note.offsetHeight > box.clientHeight + 1; }).map(([a, b, name]) => `${id}, ${name}: ${(a + b).length}`));
     }
     return cut;
   }, [texts, THEME_IDS]);

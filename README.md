@@ -84,7 +84,7 @@ Stockfish searches 200,000 positions for each verdict, a million where a line's 
 A lesson teaches one line of an opening from the first move to a position you can play from (`src/views/line.js`):
 
 1. **Where it leads**: the final position and the plan.
-2. **Each move with its reason**, played by you on the board. After every handful of new moves (six at most) you play them again without the explanations. Moves you know from another line are played out quickly.
+2. **Each move with its reason**, played by you on the board. The explanations stay (`src/noteFeed.js`): each new one goes below the others, you scroll up to read an earlier one again, and while you read there nothing moves. After every handful of new moves (six at most) you go on, when you are ready, to play them again without the explanations. Moves you know from another line are played out quickly.
 3. **The whole line from memory**, with a hint if you need one. Where your repertoire has two answers, playing the one from another line is no mistake: you are told so, and look for this line's move yourself. Stockfish explains why a wrong move is wrong, and moves you missed come back at the end.
 4. **Line learned**: who stands better, what to do next, and a real master game that followed the line, to step through.
 
