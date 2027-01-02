@@ -584,6 +584,89 @@ test('practice games, short and long', async ({ app }) => {
   await app.check('finished');
 });
 
+test('a ladder game: pieces taken, looking back and the analysis board', async ({ app }) => {
+  const { page, button } = app;
+  const game = (sans, extra = {}) => app.put('settings', [['practiceGame', { ladder: 800, next: 800, side: 'white', sans, blind: false, peeks: 0, ...extra }]]);
+  const piece = (sq, role) => expect.poll(() => page.evaluate(([at, kind]) => [...document.querySelectorAll('cg-board piece')].some((p) => p.cgKey === at && p.className.includes(kind)), [sq, role])).toBe(true);
+  const saved = () => page.evaluate(() => new Promise((resolve) => { const req = indexedDB.open('chess-study'); req.onsuccess = () => { req.result.transaction('settings').objectStore('settings').get('practiceGame').onsuccess = (e) => { req.result.close(); resolve(e.target.result.sans); }; }; }));
+  const resume = async () => { await app.tab('today'); await app.row('Finish your game').click(); await expect(page.locator('.practice-moves .pair').last()).toBeVisible(); };
+  const sans = ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qa5'];
+  const text = page.locator('.practice-aside');
+  await app.open();
+  await game(sans);
+  await resume();
+  await expect(page.locator('.taken-side').first()).toHaveAttribute('aria-label', 'You took: pawn');
+  await app.check('live');
+
+  // Looking back: the arrows and the moves themselves, and the board can't be changed there.
+  await button('Previous move').click();
+  await piece('d5', 'black queen');
+  await expect(text).toContainText('After 3. Nc3.');
+  await app.check('looking-back');
+  await page.locator('.practice-moves .mv', { hasText: 'exd5' }).click();
+  await expect(text).toContainText('After 2. exd5.');
+  await app.move('d2d4');
+  await piece('d2', 'white pawn');
+  await button('Back to game').click();
+  await piece('a5', 'black queen');
+
+  // Trying moves for both sides leaves the game alone.
+  await button('Analyze').click();
+  await app.check('analysis');
+  await app.move('b2b4');
+  await app.move('a5b4');
+  await piece('b4', 'black queen');
+  await expect(page.locator('.practice-moves .mv.try')).toHaveText(['b4', 'Qxb4']);
+  await expect(page.locator('.taken-side').last()).toHaveAttribute('aria-label', '800 took: pawn, pawn, ahead by 1');
+  await app.check('analysis-moves');
+  await button('Previous move').click();
+  await piece('a5', 'black queen');
+  await button('Start over').click();
+  await expect(page.locator('.practice-moves .mv.try')).toHaveCount(0);
+  await piece('b2', 'white pawn');
+  await app.move('d2d4');
+  await page.locator('[data-back]').click(); // one step: out of the analysis, not out of the game
+  await piece('d2', 'white pawn');
+  expect(await saved()).toEqual(sans);
+
+  // The opponent moves while you analyze: the board stays yours, and the game has gone on.
+  await app.move('g1f3');
+  await button('Analyze').click();
+  await expect(text).toContainText('Black has played', { timeout: 30000 });
+  await app.check('analysis-news');
+  await button('Back to game').click();
+  await expect(page.locator('.practice-coach')).toContainText('Your move');
+  await expect.poll(async () => (await saved()).length).toBe(8);
+
+  // A long game with much taken, looked through from its start.
+  await game(SANS.slice(0, SANS.length - (SANS.length % 2)));
+  await resume();
+  await app.check('long');
+  await button('Analyze').click();
+  await app.check('long-analysis');
+  await button('Back to game').click();
+  await page.locator('.practice-moves .mv').first().evaluate((el) => el.click());
+  await expect(page.locator('.practice-moves .mv.cur')).toBeInViewport();
+  await app.check('long-start');
+  await button('Previous move').click();
+  await expect(text).toContainText('The start of the game.');
+  await expect(button('Previous move')).toBeDisabled();
+  await button('Back to game').click();
+  await button('Resign').click();
+  await expect(button('Review')).toBeVisible();
+  await button('Previous move').click();
+  await expect(button('Review game')).toBeEnabled();
+  await app.check('over-looking-back');
+
+  // Blindfold there is nothing to look at, so neither is offered.
+  await game(sans, { blind: true });
+  await resume();
+  await expect(button('Peek')).toBeVisible();
+  await expect(button('Analyze')).toHaveCount(0);
+  await expect(button('Previous move')).toHaveCount(0);
+  await expect(page.locator('.taken')).toBeHidden();
+});
+
 // Some months of work: a rank, goals, a table of weeks and most kinds of rewards.
 const HISTORY = [
   ['reviewLog', Object.fromEntries(Array.from({ length: 60 }, (_, i) => [day(Date.now() - i * 864e5), 20 + (i % 9) * 4]))],

@@ -3,6 +3,9 @@
 import { withoutPlans } from '../spoilers.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
+import { leavesAt, moveName, positionAt, taken, withTry } from '../gameTools.js';
+import { ownPiece } from '../themes/index.js';
+import { ICONS } from '../icons.js';
 import { h, clear, wholeLines } from '../ui.js';
 import { getSetting, setSetting, allChapters, putGame } from '../db.js';
 import { legalDests, syncSrsFromChapters } from '../srs.js';
@@ -11,7 +14,7 @@ import { repertoireIndex } from '../repertoire.js';
 import { findDeviation } from '../chesscom.js';
 import { engine } from '../engine.js';
 import { explainWrongMove, winPercent } from '../review.js';
-import { isPromotion, pickPromotion } from '../promotion.js';
+import { closePromotion, isPromotion, pickPromotion } from '../promotion.js';
 import { loadGuides } from '../guides.js';
 import { guideNotes } from '../guideDrills.js';
 import { loadMoveNotes, noteFor } from '../course.js';
@@ -30,6 +33,9 @@ const COACH_DEPTH = 11;
 const OWNER = 'practice';
 const squares = (uci) => [uci.slice(0, 2), uci.slice(2, 4)];
 
+// During a game you can look back through the moves and try out others on the same board (`tool`). Neither asks
+// the engine for anything, so a ladder result stays your own, and the game goes on underneath.
+//
 // A game on the ladder ({ladder: rating, side}) is played here too, without the coach, hints or taking back.
 // params: {ladder: {elo, side, blind}} starts one; {opening} preselects one; {blind: true} preselects a blindfold game; {resume: true} carries on the saved game.
 export function practiceView(root, params, navigate) {
@@ -38,6 +44,7 @@ export function practiceView(root, params, navigate) {
   let turnId = 0; // changes whenever the position does, so late engine answers are ignored
   let ladderGame = false;
   let starting = null; // one engine start at a time
+  let goMove = null; // (from, to) steps through the moves of the game on the board, for the arrow keys
   const timers = new Set();
   const wait = (ms) => new Promise((r) => { const t = setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
 
@@ -116,11 +123,24 @@ export function practiceView(root, params, navigate) {
     const coach = h('div', { class: 'practice-coach play-text', 'aria-live': 'polite' });
     const moves = h('div');
     const movesBox = h('div', { class: 'tree practice-moves' }, moves);
-    const controls = h('div', { class: 'btnrow play-controls' });
+    const controls = h('div', { class: 'btnrow play-controls practice-controls' });
+    // While you look back or try moves, these stand in for the coach and the buttons of the game.
+    let tool = null; // {kind: 'look' | 'try', line, at: how many of its moves are on the board, from, news}
+    let live = { shapes: [], wait: false }; // how the game itself was last drawn
+    let finished = null; // the record of the game, once it is over
+    const aside = h('div', { class: 'practice-aside play-text hidden', 'aria-live': 'polite' });
+    const asideControls = h('div', { class: 'btnrow play-controls hidden' });
+    const strip = h('div', { class: 'taken' });
+    const stepBtn = (label, icon, by) => h('button', { class: 'btn icon', title: label, 'aria-label': label, onclick: () => go(shown() + by), html: icon });
+    const prevBtn = stepBtn('Previous move', ICONS.prev, -1);
+    const nextBtn = stepBtn('Next move', ICONS.next, 1);
+    const leave = h('button', { class: 'btn small', 'data-back': true, onclick: () => { stopThinking(); out(); } }, '‹ Back');
+    // Back leaves these first, and is another button so that the phone's Back counts it as a screen (back.js).
+    const leaveTool = h('button', { class: 'btn small', 'data-back': true, onclick: () => closeTool() }, '‹ Game');
     clear(root).append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: () => { stopThinking(); out(); } }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, title)),
-      h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: `cg-wrap-outer ${game.blind ? 'blind' : ''}` }, host)), h('div', { class: 'side-col' }, coach, controls, movesBox)));
-    const fitMoves = wholeLines(movesBox, moves, [coach, coach.parentElement]);
+      h('div', { class: 'toolbar' }, leave, h('div', { class: 'spacer' }), h('span', { class: 'muted small' }, title)),
+      h('div', { class: 'study-grid play-screen' }, h('div', { class: 'board-col' }, h('div', { class: `cg-wrap-outer ${game.blind ? 'blind' : ''}` }, host)), h('div', { class: 'side-col' }, strip, coach, aside, controls, asideControls, h('div', { class: 'moves-row' }, prevBtn, movesBox, nextBtn))));
+    const fitMoves = wholeLines(movesBox, moves, [coach, aside, coach.parentElement], () => moves.querySelector('.mv.cur'));
     window.scrollTo(0, 0);
     board?.destroy();
     board = playBoard(host, { orientation: me, showDests: !game.blind, highlight: { check: !game.blind }, events: { select: onSelect } });
@@ -140,19 +160,112 @@ export function practiceView(root, params, navigate) {
     // Tells what became of a pre-move, as board.show does.
     function draw(shapes = [], { wait = false } = {}) {
       if (!board) return null; // you went back meanwhile
-      const turn = chess.turn() === 'w' ? 'white' : 'black';
-      const last = chess.history({ verbose: true }).at(-1);
-      const mine = turn === me && !over;
-      const planned = board.show({
-        fen: chess.fen(), turnColor: turn, check: chess.inCheck() ? turn : false, lastMove: last && !hidden() ? [last.from, last.to] : undefined,
-        drawable: { autoShapes: shapes },
-      }, { side: me, onMove: mine ? onMove : null, wait: wait && !mine && !over });
-      clear(moves);
-      for (let i = 0; i < sans.length; i += 2) moves.append(h('span', { class: 'pair' }, h('span', { class: 'num muted' }, `${i / 2 + 1}. `), sans.slice(i, i + 2).join(' ')), ' ');
-      if (!sans.length) moves.append(h('span', { class: 'muted' }, 'No moves yet.'));
-      fitMoves();
+      live = { shapes, wait };
+      if (tool) { drawTool(); return null; } // the board is yours for now; the game goes on without it
+      const mine = myTurn() && !over;
+      const planned = board.show(position(chess, shapes), { side: me, onMove: mine ? onMove : null, wait: wait && !mine && !over });
+      drawMoves();
       return planned;
     }
+
+    function position(at, shapes = []) {
+      const turn = at.turn() === 'w' ? 'white' : 'black';
+      const last = at.history({ verbose: true }).at(-1);
+      return { fen: at.fen(), turnColor: turn, check: at.inCheck() ? turn : false, lastMove: last && !hidden() ? [last.from, last.to] : undefined, drawable: { autoShapes: shapes } };
+    }
+
+    // ---- Looking back and trying moves ----
+    const shown = () => (tool ? tool.at : sans.length);
+
+    // The list of moves, the arrows beside it and the pieces taken, for the position on the board.
+    function drawMoves(at = chess) {
+      const line = tool ? tool.line : sans;
+      const tries = tool ? leavesAt(line, sans) : line.length;
+      const move = (san, i) => (hidden() ? san : h('span', { class: `mv ${i + 1 === shown() ? 'cur' : ''} ${i >= tries ? 'try' : ''}`, role: 'button', onclick: () => go(i + 1) }, san));
+      clear(moves);
+      for (let i = 0; i < line.length; i += 2) moves.append(h('span', { class: 'pair' }, h('span', { class: 'num muted' }, `${i / 2 + 1}. `), move(line[i], i), line[i + 1] ? ' ' : '', line[i + 1] ? move(line[i + 1], i + 1) : ''), ' ');
+      if (!line.length) moves.append(h('span', { class: 'muted' }, 'No moves yet.'));
+      for (const b of [prevBtn, nextBtn]) b.classList.toggle('hidden', hidden());
+      prevBtn.disabled = !shown();
+      nextBtn.disabled = !tool || shown() >= line.length;
+      fitMoves();
+      // Blindfold, what was taken is yours to remember.
+      strip.classList.toggle('hidden', hidden());
+      if (hidden()) return;
+      const t = taken(at);
+      const lead = me === 'white' ? t.lead : -t.lead;
+      const group = (side, name, ahead) => h('div', { class: 'taken-side', role: 'img', 'aria-label': `${name} took: ${t[side].join(', ') || 'nothing'}${ahead > 0 ? `, ahead by ${ahead}` : ''}` },
+        h('span', { class: 'muted small' }, name),
+        t[side].length ? h('span', { class: 'taken-men' }, ...t[side].map((role, i, all) => h('i', { class: role === all[i - 1] ? 'same' : '', style: { backgroundImage: ownPiece(role, side === 'white' ? 'black' : 'white') } }))) : '',
+        ahead > 0 ? h('b', { class: 'small' }, `+${ahead}`) : '');
+      const other = me === 'white' ? 'black' : 'white';
+      clear(strip).append(...(t.white.length || t.black.length || lead ? [group(me, 'You', lead), group(other, rung ? String(rung) : 'App', -lead)] : [h('span', { class: 'muted small' }, 'No pieces taken yet')]));
+    }
+
+    function showTool(next) {
+      board.cancelMove(); // also drops a pre-move: it belongs to the game
+      tool = next;
+      for (const el of [coach, controls]) el.classList.add('hidden');
+      for (const el of [aside, asideControls]) el.classList.remove('hidden');
+      if (leave.isConnected) leave.replaceWith(leaveTool);
+      const at = positionAt(tool.line, tool.at);
+      const trying = tool.kind === 'try';
+      board.show(position(at), { side: at.turn() === 'w' ? 'white' : 'black', onMove: trying ? onTry : null });
+      drawTool(at);
+    }
+
+    function drawTool(at = positionAt(tool.line, tool.at)) {
+      drawMoves(at);
+      const end = gameEnd(at);
+      const back = h('button', { class: 'btn accent', onclick: () => closeTool() }, over ? 'Back to result' : 'Back to game');
+      const news = tool.news ? h('p', {}, h('b', {}, tool.news)) : '';
+      if (tool.kind === 'try') {
+        clear(aside).append(h('div', { class: 'comment' }, h('p', {}, h('b', {}, 'Analysis board. '), end ? `This ends the game: ${end.reason}.` : 'Try moves for both sides. Your game does not change.'), news));
+        clear(asideControls).append(h('button', { class: 'btn', disabled: tool.line.join() === tool.start.join() && tool.at === tool.from, onclick: () => showTool({ ...tool, line: tool.start, at: tool.from }) }, 'Start over'), back);
+        return;
+      }
+      clear(aside).append(h('div', { class: 'comment' }, h('p', {}, h('b', {}, 'Looking back. '), tool.at ? `After ${moveName(tool.line, tool.at)}.` : 'The start of the game.'), news));
+      clear(asideControls).append(over ? h('button', { class: 'btn', disabled: !finished, onclick: () => navigate('games', { game: finished.id }) }, 'Review game') : h('button', { class: 'btn', onclick: analyze }, 'Analyze'), back);
+    }
+
+    function closeTool() {
+      if (!tool || !board) return;
+      tool = null;
+      closePromotion();
+      board.cancelMove();
+      for (const el of [aside, asideControls]) clear(el).classList.add('hidden');
+      for (const el of [coach, controls]) el.classList.remove('hidden');
+      leaveTool.replaceWith(leave);
+      draw(live.shapes, live);
+    }
+
+    // Shows the position after `n` moves. The end of the game itself is the game again.
+    function go(n) {
+      if (hidden() || !board || n < 0 || n === shown()) return;
+      if (tool?.kind === 'try') { if (n <= tool.line.length) showTool({ ...tool, at: n }); return; }
+      if (n >= sans.length) closeTool(); else showTool({ kind: 'look', news: '', ...tool, line: sans, at: n });
+    }
+
+    function analyze() {
+      const start = [...sans];
+      showTool({ kind: 'try', line: start, start, at: shown(), from: shown(), news: tool?.news || '' });
+    }
+
+    async function onTry(from, to) {
+      const t = tool;
+      const at = positionAt(t.line, t.at);
+      const promotion = isPromotion(at.fen(), from, to) ? await pickPromotion(at.turn() === 'w' ? 'white' : 'black') : undefined;
+      if (destroyed || tool !== t) return;
+      if (promotion === null) { showTool(t); return; }
+      const { san } = at.move({ from, to, promotion });
+      moveSound(san);
+      showTool({ ...t, ...withTry(t.line, t.at, san) });
+    }
+
+    // Something happened in the game while you were away from it.
+    function tell(news) { if (tool) { tool.news = news; drawTool(); } }
+
+    goMove = (where) => go(where === 'start' ? 0 : where === 'end' ? (tool?.line || sans).length : shown() + where);
 
     function buttons() {
       clear(controls);
@@ -160,6 +273,7 @@ export function practiceView(root, params, navigate) {
       controls.append(
         game.blind ? h('button', { class: 'btn', onclick: peek }, 'Peek') : rung ? '' : h('button', { class: 'btn', onclick: hint }, 'Hint'),
         rung ? '' : h('button', { class: 'btn', disabled: sans.length < (me === 'white' ? 2 : 3), onclick: takeBack }, 'Take back'),
+        game.blind ? '' : h('button', { class: 'btn', onclick: analyze }, 'Analyze'),
         h('button', { class: 'btn', onclick: () => { if (sans.length < 2) { setSetting('practiceGame', null); stopThinking(); out(); } else finish({ result: me === 'white' ? '0-1' : '1-0', reason: 'you resigned' }); } }, sans.length < 2 ? 'Cancel' : 'Resign'));
     }
 
@@ -227,6 +341,7 @@ export function practiceView(root, params, navigate) {
         const end = gameEnd(chess);
         if (end) { finish(end); return; }
         const planned = draw();
+        tell(`${me === 'white' ? 'Black' : 'White'} has played ${mv.san}.`);
         buttons();
         think();
         const exit = announceExit(m.strayed ? mv.san : '');
@@ -234,6 +349,7 @@ export function practiceView(root, params, navigate) {
       } catch (e) {
         if (destroyed || id !== turnId) return;
         say(`The engine could not answer (${e.message}).`);
+        tell('Your opponent is stuck. Go back to the game.');
         clear(controls).append(h('button', { class: 'btn accent', onclick: () => opponent() }, 'Try again'));
       }
     }
@@ -290,6 +406,7 @@ export function practiceView(root, params, navigate) {
     // The coach has something to say about your last move: take it back, or play on.
     function question(text, playOn, more = '') {
       draw();
+      tell('The coach has something to say about your move.');
       say(h('p', {}, h('b', { class: 'bad' }, 'Wait. '), ...richText(text)), more);
       clear(controls).append(
         h('button', { class: 'btn accent', onclick: () => { engine.stop(OWNER); undoOne(); save(); draw(); buttons(); think(); say('Try another move.'); } }, 'Take it back'),
@@ -341,7 +458,9 @@ export function practiceView(root, params, navigate) {
       await setSetting('practiceGame', null);
       if (game.blind && reason !== 'you resigned') await saveBlindGame({ moves: Math.floor(sans.length / 2), peeks });
       if (destroyed) return;
+      finished = record;
       host.parentElement.classList.remove('blind');
+      closeTool();
       draw();
       const how = record.score === 1 ? 'You won' : record.score ? 'Draw' : 'You lost';
       // How the opening went: how far you followed your lines, and who left them.
@@ -381,8 +500,18 @@ export function practiceView(root, params, navigate) {
   // Back from a game: to the page it was started from.
   const out = () => (ladderGame ? navigate('ladder') : setup());
 
+  // The arrow keys, as on the other boards.
+  const STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'start', ArrowDown: 'end' };
+  function onKey(e) {
+    if (!board || !goMove || !(e.key in STEPS) || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.promo-overlay')) return;
+    goMove(STEPS[e.key]);
+    e.preventDefault();
+  }
+  window.addEventListener('keydown', onKey);
+
   function stopThinking() {
     turnId++;
+    goMove = null;
     engine.stop(OWNER);
     board?.destroy();
     board = null;
@@ -390,5 +519,5 @@ export function practiceView(root, params, navigate) {
 
   if (params.ladder) play({ sans: [], peeks: 0, side: params.ladder.side, blind: params.ladder.blind, ladder: params.ladder.elo, next: params.ladder.next });
   else if (params.resume) getSetting('practiceGame', null).then((g) => (g && (g.ladder || unitById(g.opening)) ? play(g) : setup())); else setup();
-  return { busy: () => !!board, destroy() { destroyed = true; stopThinking(); for (const t of timers) clearTimeout(t); } };
+  return { busy: () => !!board, destroy() { destroyed = true; window.removeEventListener('keydown', onKey); stopThinking(); for (const t of timers) clearTimeout(t); } };
 }
