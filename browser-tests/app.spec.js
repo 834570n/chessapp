@@ -386,7 +386,7 @@ test('progress from before there was a choice stays, also on a new device that s
   await sync(old);
   const fresh = await device();
   await fresh.goto('./');
-  await fresh.getByRole('button', { name: 'Bring my progress' }).click();
+  await fresh.getByRole('button', { name: 'I used Off Book before' }).click();
   await sync(fresh);
   await tab(fresh, 'today');
   await expect(today(fresh)).toBeVisible();

@@ -53,7 +53,7 @@
 .bk-mv { background: none; border: 0; border-radius: 4px; padding: 5px 4px 5px 6px; font-size: 14px; line-height: 20px; text-align: left; white-space: nowrap; cursor: pointer; }
 .bk-shared .bk-mv { padding: 2px 4px; }
 .bk-mv.same { color: var(--muted); }
-.book .bk-mv:hover { background: var(--line); color: var(--text); }
+.book .bk-mv:hover { background: color-mix(in srgb, var(--text) 14%, var(--panel)); color: var(--text); }
 .book .bk-mv.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .bk-table thead th.on, .bk-table tfoot td.on { background: var(--tint); }
 .bk-table tbody td.on { box-shadow: inset 2px 0 var(--accent); }

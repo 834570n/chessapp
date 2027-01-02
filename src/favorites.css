@@ -3,6 +3,7 @@
 .star-ico path { fill: none; }
 [aria-pressed="true"] > .star-ico path { fill: var(--star, #ffc400); }
 .star { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; background: none; border: 0; color: var(--text); cursor: pointer; }
+.toolbar .star { margin-block: -6px; } /* never makes the bar taller */
 .map-row .star { grid-column: 4; grid-row: 1 / span 2; align-self: center; margin: -4px -4px -4px 0; }
 .star-btn { white-space: nowrap; }
 .star-btn[aria-pressed="true"] { background: var(--note); color: var(--text); }
