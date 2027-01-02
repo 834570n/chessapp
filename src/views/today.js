@@ -21,6 +21,7 @@ import { richText } from '../glossary.js';
 import { daySoFar, firstTimeToday, nextStep } from '../nextStep.js';
 import { celebrate, sound, weekStrip } from '../feel.js';
 import { STEP_SIGNS } from '../art/index.js';
+import { SIDES, sideHead, sideTag } from '../side.js';
 import { alsoRow } from './alsoRow.js';
 import { examStatus, loadExams } from '../exams.js';
 import { progressLine } from './progress.js';
@@ -28,7 +29,6 @@ import '../puzzles.css';
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const bar = (seen, total) => h('div', { class: 'progress' }, h('div', { style: { width: `${total ? (100 * seen) / total : 0}%` } }));
-const sideDot = (u) => h('span', { class: `side-dot ${u.side}`, title: u.side === 'white' ? 'You play White' : 'You play Black' });
 
 // The board for an opening's plan: the position with arrows, seen from your side.
 export function planPosition(u) {
@@ -216,6 +216,7 @@ export function todayView(root, params, navigate) {
     const started = usable.filter((u) => state[u.id]);
     const ahead = usable.filter((u) => !state[u.id] && training.openings.includes(u.id));
     const more = usable.filter((u) => !state[u.id] && !training.openings.includes(u.id)); // in the catalogue, not chosen
+    const bySide = (units) => SIDES.flatMap((side) => { const some = units.filter((u) => u.side === side); return some.length ? [sideHead(side), ...some.map((u) => row(u, lines.get(u.id), state[u.id]))] : []; });
     const sizes = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'Time for each training day' }, ...SIZES.map((s) => h('button', {
       class: `chip ${s === size ? 'active' : ''}`, role: 'radio', 'aria-checked': String(s === size), onclick: async () => { await setSetting('planSize', s.id); showPlan(); },
     }, s.name)));
@@ -244,13 +245,13 @@ export function todayView(root, params, navigate) {
         h('span', { class: `lesson-num ${s.done === s.lines.length ? 'done' : ''}` }, s.done === s.lines.length ? '✓' : String(i + 1)),
         h('div', { class: 'row-main' }, h('b', {}, s.stage.name), h('div', { class: 'row-sub' }, s.stage.about), bar(s.done, s.lines.length),
           h('div', { class: 'row-sub' }, `${s.done} of ${count(s.lines.length, 'line')}${s === now && next ? `. Next: ${next.name}` : ''}`))))),
-      h('div', { class: 'card' }, h('h2', {}, 'Openings you are learning'), ...started.map((u) => row(u, lines.get(u.id), state[u.id]))),
+      h('div', { class: 'card' }, h('h2', {}, 'Openings you are learning'), ...bySide(started)),
       ahead.length ? h('div', { class: 'card' }, h('h2', {}, 'Later in your plan'),
         h('p', { class: 'muted small' }, 'The plan gets to these by itself. You can start any of them now.'),
-        ...ahead.map((u) => row(u, lines.get(u.id), null))) : '',
+        ...bySide(ahead)) : '',
       more.length ? h('div', { class: 'card more-openings' }, h('h2', {}, 'More openings'),
         h('p', { class: 'muted small' }, 'Not in your plan. Open one to add it.'),
-        ...more.map((u) => row(u, lines.get(u.id), null))) : '',
+        ...bySide(more)) : '',
       h('div', { class: 'card' }, h('h2', {}, 'Your own lines'), h('p', {}, 'Learn lines from a Lichess study, a PGN file or pasted moves. They come before the rest of your plan.'),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => navigate('import', { back: 'today', backTo: { plan: true } }) }, 'Bring my lines'))),
       progressCard(progressOf(games), puzzleState),
@@ -277,7 +278,6 @@ export function todayView(root, params, navigate) {
   const row = (u, lines, s) => {
     const { done, total } = lineProgress(lines);
     return h('button', { class: `row slim path-row ${s?.paused ? 'paused' : ''}`, onclick: () => showOpening(u.id) },
-      sideDot(u),
       h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, u.name), h('span', { class: 'row-sub' }, s ? (s.paused ? 'Paused' : lineCount(lines)) : `${u.when} · ${count(total, 'line')}`), s && !s.paused ? bar(done, total) : ''),
       h('span', { class: 'chev' }, '›'));
   };
@@ -350,7 +350,7 @@ export function todayView(root, params, navigate) {
     };
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: showPlan }, '‹ My plan')),
-      h('div', { class: 'section-head' }, h('h2', {}, sideDot(u), ` ${u.name}`), h('div', { class: 'muted' }, `${u.when}.`),
+      h('div', { class: 'section-head' }, h('h2', {}, u.name), h('div', {}, sideTag(u.side)), h('div', { class: 'muted' }, `${u.when}.`),
         h('div', { class: 'btnrow' },
           next || due ? h('button', { class: 'btn accent', onclick: go }, s?.paused ? 'Resume and practise' : !s ? 'Start learning' : due ? 'Practise now' : 'Learn the next line') : '',
           exam.kind === 'ready' ? h('button', { class: 'btn', onclick: () => navigate('exam', { unit: id, back: 'today', backTo: { opening: id } }) }, 'Take the exam') : '',

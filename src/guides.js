@@ -72,7 +72,7 @@ export const GUIDES = [
     ],
   },
   {
-    id: 'london', section: 'london', side: 'black', name: 'London and other quiet systems',
+    id: 'london', section: 'london', side: 'black', name: 'Against the London and quiet systems',
     intro: 'White plays 1.d4 without c4 and builds the same set-up every game. You answer with your King’s Indian moves and one simple plan against each system.',
     ideas: [
       'Keep your set-up: ...Nf6, ...g6, ...Bg7, castle and ...d6.',

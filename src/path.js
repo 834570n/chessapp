@@ -31,7 +31,7 @@ export const PATH = [
     },
   },
   {
-    id: 'london', side: 'black', name: 'London and other quiet systems', began: 'the London or another quiet 1.d4 opening', when: 'White plays 1.d4 without 2.c4', sections: ['london', 'jobava', 'trompowsky', 'd4-systems'], guide: 'london',
+    id: 'london', side: 'black', name: 'Against the London and quiet systems', began: 'the London or another quiet 1.d4 opening', when: 'White plays 1.d4 without 2.c4', sections: ['london', 'jobava', 'trompowsky', 'd4-systems'], guide: 'london',
     plan: {
       moves: 'd4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O Nh5', shapes: [['h5', 'f4', 'green'], ['e7', 'e5', 'blue']],
       text: 'The same set-up as the King’s Indian. Chase the f4 bishop with your knight, then aim for ...e5 to take your share of the centre.',

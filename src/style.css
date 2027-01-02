@@ -321,8 +321,6 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .sibling-nav .btn { max-width: 48%; line-height: 1.25; }
 .sbadges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .sbadge { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.sbadge.w { color: var(--text); }
-.sbadge.b { color: var(--soft); }
 .sbadge.due { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--panel)); }
 /* Section page */
 .crumbs { margin: 0 0 8px; }
@@ -425,6 +423,17 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 .path-row.paused { opacity: .65; }
 .side-dot { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #8a8f99; }
 .side-dot.white { background: #f0f0f0; } .side-dot.black { background: #111; }
+/* The side an opening teaches (src/side.js). White and black are the pieces' colours, so they are the same in every theme. */
+.side-tag { display: inline-block; flex: none; padding: 1px 8px; border-radius: 6px; border: 1.5px solid #14120f; font-size: 12.5px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+.side-tag.white, .side-head.white { background: #fff; color: #14120f; }
+.side-tag.black, .side-head.black { background: #14120f; color: #fff; }
+.side-tag.black, .side-head.black { border-color: #8a8f99; }
+.side-tags, .fc-side { display: flex; flex-wrap: wrap; gap: 5px; }
+.side-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 14px 0 12px; padding: 7px 12px; border: 1.5px solid #14120f; border-radius: 8px; }
+main .side-head h2 { margin: 0; font-size: 18px; color: inherit; }
+.side-head span { font-size: 13.5px; }
+.card > .side-head:first-child { margin-top: 0; }
+.side-picker { margin: 10px 0 0; }
 .comment p { margin: 4px 0 0; }
 .plan-card { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 14px; align-items: start; }
 .plan-card h3 { margin: 0 0 6px; font-size: 16px; }
