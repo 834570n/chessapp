@@ -314,10 +314,12 @@ test('answers are seen and counted, and pages settle where they belong', async (
 
 test('a new player picks openings, learns those, and adds another later', async ({ page }) => {
   await page.goto('./');
+  const every = page.getByRole('button', { name: 'Choose from every opening' });
+  await expect(every).toBeVisible({ timeout: 20000 });
+  await tab(page, 'study'); // nothing to see there before you have chosen
+  await every.click();
   const start = page.getByRole('button', { name: 'Start learning' });
   await expect(start).toBeDisabled();
-  await tab(page, 'study'); // nothing to see there before you have chosen
-  await expect(start).toBeVisible();
   await page.getByRole('checkbox', { name: /King’s Indian/ }).click();
   await page.getByRole('checkbox', { name: /French/ }).click();
   await page.getByRole('checkbox', { name: /French/ }).click();
@@ -332,6 +334,17 @@ test('a new player picks openings, learns those, and adds another later', async 
   await page.getByRole('button', { name: 'Start learning' }).click();
   await expect(page.locator('.line-kicker')).toBeVisible();
   expect([...await openings()].sort()).toEqual(['Fre', 'KID']);
+});
+
+test('a new player starts with the openings offered for each situation', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('[data-pick=kid]').click({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Start with these 2' }).click();
+  await expect(today(page)).toBeVisible({ timeout: 20000 });
+  await tab(page, 'study');
+  await expect(page.locator('.focus-card .fc-name')).toHaveText(['Italian Game', 'Ruy Lopez (Spanish)']);
+  const sides = new Set((await readAll(page, 'chapters')).filter((c) => c.kind === 'repertoire').map((c) => c.set));
+  expect(sides).toEqual(new Set(['white', 'black']));
 });
 
 test('progress from before there was a choice stays, also on a new device that syncs before choosing', async ({ browser }) => {
