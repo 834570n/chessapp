@@ -44,7 +44,7 @@ describe('the lines', () => {
   });
 
   it('cover every line of the guides you can learn', () => {
-    const guides = buildGuides(read('guides')).filter((g) => g.id !== 'carokann');
+    const guides = buildGuides(read('guides'));
     for (const g of guides) for (const l of g.lines.filter(canDrill)) {
       const sans = l.steps.slice(1).map((s) => s.san).join(' ');
       expect(source.some((x) => x.side === g.side && [sans, sans.replace(/ \S+$/, '')].some((m) => `${x.steps.map((s) => s.san).join(' ')} `.startsWith(`${m} `))), l.name).toBe(true);

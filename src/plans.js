@@ -4,7 +4,7 @@
 //
 // Plans are part of the catalogue, like the openings in path.js. Which one a player follows is their own
 // data (src/training.js).
-import { PATH, unit } from './path.js';
+import { PATH, WHOLE_COURSE, unit } from './path.js';
 
 const FIRST = ['Start here', 'Early attacks and tricks', 'Punish early mistakes', 'Tricks', 'When White does something else', 'Tricks and mistakes', 'Tricks and other systems'];
 
@@ -69,15 +69,16 @@ const ITALIAN_KID = [
   },
   {
     id: 'common', name: 'Common replies', about: 'The other moves you will often meet in each opening, and a simple answer to each.',
-    steps: PATH.map((u) => ({ unit: u.id, groups: ['Main lines'], traps: false })),
+    steps: WHOLE_COURSE.map((id) => ({ unit: id, groups: ['Main lines'], traps: false })),
   },
   {
     id: 'punish', name: 'Punish mistakes', about: 'The tricks and early mistakes you will meet in every opening.',
-    steps: PATH.map((u) => ({ unit: u.id, groups: FIRST })),
+    steps: WHOLE_COURSE.map((id) => ({ unit: id, groups: FIRST })),
   },
   {
     id: 'deeper', name: 'Go deeper', about: 'The rest of your lines, opening by opening.',
-    steps: PATH.map((u) => ({ unit: u.id })),
+    // Chapters of your own may be in an opening that the whole course leaves out.
+    steps: PATH.map((u) => ({ unit: u.id, ...(u.optional ? { groups: ['From your chapters'] } : {}) })),
   },
 ];
 
@@ -89,6 +90,17 @@ export const IMPORTED = { id: 'own', name: 'Your own lines', about: 'The lines y
 export const PLANS = {
   'italian-kid': { name: 'The whole course', about: 'The Italian as White, 1...e5 and the King’s Indian as Black, and an answer to everything else.', stages: ITALIAN_KID },
 };
+
+// Pure. The stages of a ready-made plan with openings added to it: how they start comes first, as it is what someone
+// has just asked for, and the rest of their lines comes with that of all the others.
+export function withAdded(stages, ids) {
+  if (!ids.length) return stages;
+  const more = { common: { groups: ['Main lines'], traps: false }, punish: { groups: FIRST }, deeper: {} };
+  return [
+    { id: 'added', name: 'Openings you added', about: 'How each of them starts.', optional: true, steps: ids.map((id) => start(id)) },
+    ...stages.map((s) => (more[s.id] ? { ...s, steps: [...s.steps, ...ids.map((id) => ({ unit: id, ...more[s.id] }))] } : s)),
+  ];
+}
 
 // A plan for the openings someone chose, in the same spirit: a first answer in each, then the rest of the basics,
 // then what comes up often, then depth. A stage with nothing in it is left out (`optional`).

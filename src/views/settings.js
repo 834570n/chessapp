@@ -39,7 +39,9 @@ export function settingsView(root, params = {}) {
   let page = params.page || 'everyday'; // what most people need; the rest is under Advanced
   const open = (id) => { page = id; render().then(() => window.scrollTo(0, 0)); };
 
+  let drawing = 0; // only the latest drawing shows: opening Settings twice in a row must not show it twice
   async function render() {
+    const mine = ++drawing;
     clear(root);
     const s = {
       user: await getSetting('chesscomUser', ''),
@@ -159,6 +161,7 @@ export function settingsView(root, params = {}) {
           } }, 'Import backup')),
       gh.token ? h('div', { class: 'btnrow' }, syncBtn, syncStatus) : h('p', { class: 'muted small' }, 'You can also ', h('button', { class: 'term', onclick: () => open('advanced') }, 'sync your devices'), '.'));
     const tabs = h('div', { class: 'chips page-tabs' }, ...[['everyday', 'Everyday'], ['advanced', 'Advanced']].map(([id, label]) => h('button', { class: `chip ${page === id ? 'active' : ''}`, 'aria-pressed': String(page === id), onclick: () => open(id) }, label)));
+    if (mine !== drawing) return;
     root.append(tabs, ...(page === 'everyday' ? [
       h('div', { class: 'card' }, h('h2', {}, 'Your games'),
         field('Chess.com username', user),
@@ -201,4 +204,5 @@ export function settingsView(root, params = {}) {
     );
   }
   render();
+  return { destroy() { drawing++; } };
 }

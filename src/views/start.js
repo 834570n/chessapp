@@ -91,7 +91,7 @@ export function startView(root, params, navigate) {
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: showStarters }, '‹ Back')),
       h('div', { class: 'section-head' }, h('h2', {}, 'What do you want to learn?'), h('p', { class: 'section-idea' }, 'Pick one opening or several. You can add more at any time. New to moves like 1.e4? ', notationHelp())),
-      group('white', 'All of these start with 1.e4.'),
+      group('white', 'The London starts with 1.d4, all the others with 1.e4.'),
       group('black', 'Your answers to 1.e4, 1.d4 and the rest.'),
       h('div', { class: 'card' }, tally, h('div', { class: 'btnrow' }, go)),
       h('div', { class: 'card' }, h('h2', {}, PLANS[WHOLE].name), h('p', {}, `${PLANS[WHOLE].about} In stages, the most useful lines first.`), h('div', { class: 'btnrow' }, whole)),

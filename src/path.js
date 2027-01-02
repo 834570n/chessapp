@@ -8,6 +8,8 @@ import { loadSectionIndex } from './sectionIndex.js';
 
 // sections: the map sections an opening covers, with everything below them.
 // plan: what to do once the opening is over, shown on the position after `moves`.
+// optional: another choice for a situation that the whole course (plans.js) has an opening for already. Only who
+// picks it learns it.
 export const PATH = [
   {
     id: 'italian', side: 'white', name: 'Italian Game', began: 'the Italian Game', when: 'You play 1.e4 and Black answers 1...e5', sections: ['italian'], guide: 'italian',
@@ -18,6 +20,13 @@ export const PATH = [
     },
   },
   {
+    id: 'londonwhite', side: 'white', optional: true, name: 'London System', began: 'the London System', when: 'You play 1.d4 and 2.Bf4', sections: ['londond5', 'london', 'd4-systems', 'dutch', 'benoni'], guide: 'londonwhite',
+    plan: {
+      moves: 'd4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 c5 c3 Nc6 Nbd2', shapes: [['f3', 'e5', 'green'], ['f2', 'f4', 'blue'], ['d3', 'h7', 'green']],
+      text: 'Your centre is solid and every piece is out. Put a knight on e5, support it with the f-pawn, and aim at Black’s king with the bishop on d3.',
+    },
+  },
+  {
     id: 'italianblack', side: 'black', name: 'Italian Game as Black', began: 'the Italian Game or an early queen attack', when: 'White plays 1.e4 and goes for f7', sections: ['italian', 'qh5'], guide: 'italianblack',
     plan: {
       moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6', shapes: [['c5', 'a7', 'green'], ['c8', 'e6', 'blue']],
@@ -25,10 +34,24 @@ export const PATH = [
     },
   },
   {
+    id: 'carokannblack', side: 'black', optional: true, name: 'Caro-Kann Defence', began: 'the Caro-Kann', when: 'You answer 1.e4 with 1...c6', sections: ['carokann'], guide: 'carokann',
+    plan: {
+      moves: 'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7 O-O', shapes: [['c6', 'c5', 'green'], ['f5', null, 'yellow'], ['g8', 'e7', 'blue']],
+      text: 'Your bishop is outside the pawns and nothing of yours is weak. Bring out the last pieces and attack d4 with ...c5.',
+    },
+  },
+  {
     id: 'kid', side: 'black', name: 'King’s Indian Defence', began: 'the King’s Indian Defence', when: 'White plays 1.d4 and 2.c4', sections: ['kid'], guide: 'kid',
     plan: {
       moves: 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7', shapes: [['f7', 'f5', 'green'], ['f6', 'd7', 'blue'], ['c4', 'c5', 'red']],
       text: 'The centre is locked, so play on the side where your pawns point: move the f6 knight and push ...f5 at White’s king. White will push c5 on the other side, so every move counts.',
+    },
+  },
+  {
+    id: 'qgd', side: 'black', optional: true, name: 'Queen’s Gambit Declined', began: 'the Queen’s Gambit Declined', when: 'You answer 1.d4 with 1...d5 and 2.c4 with 2...e6', sections: ['qg', 'londond5', 'catalan', 'english', 'reti'], guide: 'qgd',
+    plan: {
+      moves: 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4', shapes: [['f6', 'e4', 'green'], ['d5', 'c4', 'blue'], ['c7', 'c5', 'blue']],
+      text: 'Your king is safe and d5 is well protected. Trade a few pieces with ...Ne4, take on c4 when White’s bishop has moved, and push ...c5 or ...e5 to free your game.',
     },
   },
   {
@@ -110,6 +133,8 @@ export const PATH = [
   },
 ];
 export const unit = (id) => PATH.find((u) => u.id === id);
+// The openings of the whole course.
+export const WHOLE_COURSE = PATH.filter((u) => !u.optional).map((u) => u.id);
 
 // The opening a chapter of this colour belongs to. Chapters the path doesn't name, such as
 // ones you add, join the last opening of their colour.
@@ -186,7 +211,8 @@ export async function loadPath() {
   const { chapterSectionOf: sectionOf } = await loadSectionIndex();
   const units = buildUnits({ chapters, cards: await allSrs(), sectionOf });
   let state = await getSetting('openingPath', null);
-  const chosen = (await getSetting('training', null))?.openings; // src/training.js
+  const training = await getSetting('training', null); // src/training.js
+  const chosen = training?.plan === 'chosen' ? training.openings : null;
   const imports = chapters.filter(isImported);
   const first = chosen?.[0] || [...units.values()].find((e) => imports.some((c) => e.chapterIds.includes(c.id)))?.unit.id;
   if (!state && chosen && !first) return { units, imports, state: {} }; // nothing chosen yet

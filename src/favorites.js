@@ -34,8 +34,7 @@ export function bySide(ids, idx, guides) {
 
 // The openings that teach lines in a map section and are not in the plan yet: [{unit, count}].
 export async function notInPlan(sectionId) {
-  const { chosen, openings } = await loadTraining();
-  if (!chosen) return []; // the whole course has them all
+  const { openings } = await loadTraining();
   const { lines } = await loadLines();
   const inside = (l) => l.section && (l.section === sectionId || ancestors(l.section).some((a) => a.id === sectionId));
   return PATH.filter((u) => !openings.includes(u.id) && lines.get(u.id).some(inside)).map((u) => ({ unit: u, count: lines.get(u.id).length }));

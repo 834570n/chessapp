@@ -60,7 +60,8 @@ const sideOf = (unitId) => PATH.find((u) => u.id === unitId).side;
 // lists your moves as {at, key, card}, where `at` counts the moves before it, and `key` is the
 // position and the move. `units` is what loadPath gives.
 // Where your chapters play another move than the line, the line stops there: two answers to one
-// position would both count as right.
+// position would both count as right. An opening you have no chapters of is one you have not taken up; its lines
+// are shown whole, for when you do.
 // `imports` are the chapters someone brought along (importLines.js): their lines come first in their opening.
 export function buildLines({ course, units, cards, imports = [] }) {
   const byPosition = new Map(cards.map((c) => [`${c.color} ${positionId(c.fen)}`, c]));
@@ -71,14 +72,17 @@ export function buildLines({ course, units, cards, imports = [] }) {
     const first = side === 'white' ? 0 : 1;
     const own = [];
     let stop = null;
+    const unused = !units.get(l.unit)?.chapterIds.length;
+    let other = false;
     l.keys.forEach((key, i) => {
       if (stop !== null) return;
       const card = byPosition.get(`${side} ${key.slice(0, 8)}`) || null;
-      if (card && !cardMoves(card).some((m) => m.uci === key.slice(8))) { stop = i; return; }
+      if (card && !cardMoves(card).some((m) => m.uci === key.slice(8))) { if (unused) other = true; else { stop = i; return; } }
       own.push({ at: first + 2 * i, key, card });
     });
     if (stop !== null && own.length < 2) continue;
-    for (const o of own) taught.add(`${side} ${o.key}`);
+    if (other) for (const o of own) o.card = null;
+    else for (const o of own) taught.add(`${side} ${o.key}`);
     const length = stop === null ? undefined : own.at(-1).at + 1;
     const moves = l.moves.split(' ').slice(0, length);
     out.get(l.unit)?.push({

@@ -51,6 +51,16 @@ export const GUIDES = [
     ],
   },
   {
+    id: 'londonwhite', section: 'londond5', side: 'white', name: 'London System',
+    intro: 'You play 1.d4 and 2.Bf4 against almost everything and get the same solid set-up each game. There is little to memorise, so you can spend your time on the plans. Learn “Start here” first.',
+    ideas: [
+      'The bishop comes out to f4 before e3 shuts it in.',
+      'The pyramid c3, d4 and e3 is hard to attack. Bd3 and the two knights complete it.',
+      'A knight on e5, supported by f4, starts your attack on the king.',
+      'When Black attacks b2 with the queen, answer with Qb3 or protect it calmly.',
+    ],
+  },
+  {
     id: 'italianblack', section: 'giuoco', side: 'black', name: 'Italian Game as Black',
     intro: 'You meet the Italian with 3...Bc5 and develop as actively as White does. Most games are quiet, so knowing where the pieces belong matters more than memorising. Learn “Start here” and the early tricks first; the rest can wait.',
     ideas: [
@@ -58,6 +68,16 @@ export const GUIDES = [
       '...a6 and ...Ba7 keep the bishop safe and on its best diagonal.',
       'If White opens the centre early, hit back with ...d5.',
       'Offer to trade the c4 bishop with ...Be6. It is White’s best piece.',
+    ],
+  },
+  {
+    id: 'qgd', section: 'qgd', side: 'black', name: 'Queen’s Gambit Declined',
+    intro: 'You answer 1.d4 with 1...d5 and keep the centre with ...e6. It is one of the oldest and safest defences, and the same moves also work against the London and the English. Learn “Start here” first.',
+    ideas: [
+      'The set-up: ...d5, ...e6, ...Nf6, ...Be7 and castle.',
+      'When White’s bishop goes to d3, take on c4: it has to move twice.',
+      'You have a little less room, so trades help you. Look for ...Ne4.',
+      'Free your c8 bishop with ...c5, ...e5 or ...b6.',
     ],
   },
   {

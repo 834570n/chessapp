@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { BUNDLES, importPgnText, seedIfNeeded, loadBundleHashes } from '../src/repertoire.js';
 import { allChapters, allSrs, applySynced, deleteChapter, exportBackup, getChapter, getSetting, putChapter, setSetting, wipeAll, SYNCED_SETTINGS } from '../src/db.js';
-import { grade, syncSrsFromChapters } from '../src/srs.js';
+import { cardMoves, grade, syncSrsFromChapters } from '../src/srs.js';
 import { PATH, loadPath, updatePath } from '../src/path.js';
 import { isLearned, loadLines, prepareLine } from '../src/course.js';
 import { planLine, stageLines } from '../src/plan.js';
@@ -25,7 +25,7 @@ async function open() { await startTraining(); if (await seedIfNeeded()) await s
 // A device as the app left it before there was a choice, with progress, an edited and a deleted chapter.
 async function oldDevice() {
   await wipeAll();
-  for (const { file, set } of BUNDLES) await importPgnText(read(file), set, { prefix: 'b', updated: 1 });
+  for (const { file, set } of BUNDLES.filter((b) => !/choices/.test(b.file))) await importPgnText(read(file), set, { prefix: 'b', updated: 1 });
   await setSetting('bundleVersion', bundles.at(-1).version);
   await syncSrsFromChapters();
   for (const c of (await allSrs()).filter((x) => x.ply < 5)) await grade(c, 'good');
@@ -178,6 +178,63 @@ describe('a new player', () => {
     await seedIfNeeded();
     expect((await getChapter(old)).pgn).not.toBe(stale);
     expect(await seedIfNeeded()).toBe(false);
+  });
+});
+
+describe('the openings that are another choice', () => {
+  const OPTIONAL = PATH.filter((u) => u.optional).map((u) => u.id);
+  const own = (list) => list.filter((c) => c.set === 'white' || c.set === 'black');
+
+  it('change nothing for someone on the whole course until they add one', async () => {
+    await fresh();
+    await takeWholeCourse();
+    let { units, lines, training } = await loadLines();
+    for (const id of OPTIONAL) {
+      expect(units.get(id).chapterIds, id).toEqual([]);
+      expect(training.openings, id).not.toContain(id);
+      expect(lines.get(id).length, id).toBeGreaterThan(25); // to look at, and whole
+      expect(lines.get(id).every((l) => l.own.every((o) => !o.card) && l.own.at(-1).at === l.sans.length - 1), id).toBe(true);
+    }
+    expect(stageLines(lines, training.stages).flatMap((s) => s.lines).some((l) => OPTIONAL.includes(l.unit))).toBe(false);
+    const [chapters, cards] = [own(await allChapters()), new Map((await allSrs()).map((c) => [c.key, c]))];
+
+    await addOpenings(['carokannblack']);
+    expect(await getSetting('training')).toEqual({ plan: 'italian-kid', openings: ['carokannblack'] });
+    ({ units, lines, training } = await loadLines());
+    expect(units.get('carokannblack').chapterIds.length).toBeGreaterThan(5);
+    expect(units.get('qgd').chapterIds).toEqual([]);
+    const stages = stageLines(lines, training.stages);
+    expect(stages[0].stage.id).toBe('added');
+    expect(new Set(stages[0].lines.map((l) => l.unit))).toEqual(new Set(['carokannblack']));
+    expect(stages.flatMap((s) => s.lines).filter((l) => l.unit === 'carokannblack').length).toBe(lines.get('carokannblack').length);
+    // What they had is all still there, and nothing of it is a new position to learn.
+    const after = new Map((await allChapters()).map((c) => [c.id, c]));
+    for (const c of chapters) expect(after.get(c.id).pgn).toBe(c.pgn);
+    const now = new Map((await allSrs()).map((c) => [c.key, c]));
+    for (const [key, c] of cards) expect(now.get(key), key).toMatchObject({ seen: c.seen, due: c.due });
+    expect(await seedIfNeeded()).toBe(false);
+  }, 30000);
+
+  it('can be a whole repertoire', async () => {
+    await fresh('londonwhite', 'carokannblack', 'qgd', 'blackother');
+    const { lines, training, state } = await loadLines();
+    expect(planLine(lines, state, training.stages).unit).toBe('londonwhite');
+    for (const id of OPTIONAL) expect(lines.get(id).every((l) => l.own.every((o) => o.card)), id).toBe(true);
+    expect(lines.get('italian').length).toBeGreaterThan(20); // still on offer
+  }, 30000);
+
+  it('teach the same moves as their chapters, and all of them', async () => {
+    await fresh(...OPTIONAL);
+    const { lines } = await loadLines();
+    const taught = new Set(OPTIONAL.flatMap((id) => lines.get(id)).flatMap((l) => l.own.map((o) => o.key.slice(8) + o.card.key)));
+    for (const c of await allSrs()) for (const m of cardMoves(c)) expect(taught.has(m.uci + c.key), `${c.chapterName}: ${c.line.map((x) => x.san).join(' ')} ${m.san}`).toBe(true);
+  }, 30000);
+
+  it('stay added when two devices meet', () => {
+    const whole = (...openings) => ({ plan: 'italian-kid', ...(openings.length ? { openings } : {}) });
+    expect(mergeTraining(whole('qgd'), whole('londonwhite'))).toEqual(whole('londonwhite', 'qgd'));
+    expect(mergeTraining(whole(), { plan: 'chosen', openings: ['kid', 'carokannblack'] })).toEqual(whole('carokannblack'));
+    expect(mergeTraining(whole(), whole())).toEqual(whole());
   });
 });
 

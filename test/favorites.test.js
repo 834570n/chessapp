@@ -5,7 +5,7 @@ import { allChapters, allSrs, exportBackup, getSetting, setSetting, wipeAll } fr
 import { bySide, loadFavorites, notInPlan, suggested, swapFavorites, toggleFavorite } from '../src/favorites.js';
 import { GUIDES } from '../src/guides.js';
 import { section } from '../src/openingMap.js';
-import { PATH, unit } from '../src/path.js';
+import { PATH, WHOLE_COURSE, unit } from '../src/path.js';
 import { seedIfNeeded } from '../src/repertoire.js';
 import { syncSrsFromChapters } from '../src/srs.js';
 import { STARTERS, keptAtHand } from '../src/starters.js';
@@ -32,7 +32,8 @@ describe('the star', () => {
     const { focusSections, settingTimes, ...rest } = after.settings;
     const { focusSections: f, settingTimes: t, ...was } = before.settings;
     expect(rest).toEqual(was);
-    expect(await notInPlan('ruy')).toEqual([]); // the whole course has them all
+    expect(await notInPlan('ruy')).toEqual([]); // the whole course has it
+    expect((await notInPlan('qgd')).map((m) => m.unit.id)).toEqual(['qgd']); // but not the openings that are another choice
   }, 30000);
 
   it('counts every one of several quick taps', async () => {
@@ -60,16 +61,19 @@ it('groups favorites by side, in the saved order', () => {
 });
 
 describe('what a new player is offered', () => {
-  it('has a course for every option, and together every opening once', () => {
+  it('has a course for every option, and together every opening', () => {
     for (const o of options) { expect(section(o.section), o.id).toBeTruthy(); for (const id of o.openings) expect(unit(id), id).toBeTruthy(); }
-    expect(options.flatMap((o) => o.openings).sort()).toEqual(PATH.map((u) => u.id).sort());
+    expect([...new Set(options.flatMap((o) => o.openings))].sort()).toEqual(PATH.map((u) => u.id).sort());
+    // What is picked beforehand is the whole course.
+    expect(STARTERS.flatMap((s) => s.options[0].openings).sort()).toEqual([...WHOLE_COURSE].sort());
   });
   it('keeps one card for each of them at hand, and saves no choice of its own', async () => {
-    await addOpenings(options.flatMap((o) => o.openings));
+    await addOpenings(STARTERS.flatMap((s) => s.options[0].openings));
     expect(await loadFavorites()).toEqual(['italian', 'ruy', 'kid']);
     expect(await getSetting('focusSections', null)).toBe(null);
     expect(keptAtHand(['kid', 'french'], unit)).toEqual(['kid', 'french']);
-    expect(suggested(['kid'])).toEqual(['italian', 'ruy']);
+    expect(keptAtHand(['londonwhite', 'carokannblack', 'qgd', 'blackother'], unit)).toEqual(['londond5', 'carokann', 'qgd']);
+    expect(suggested(['kid'])).toEqual(['italian', 'londond5', 'ruy', 'carokann', 'qgd']);
     expect((await allChapters()).some((c) => c.set === 'black')).toBe(true);
     expect((await allSrs()).length).toBeGreaterThan(100);
   });
