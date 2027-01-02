@@ -12,8 +12,13 @@ const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear
 
 test('a new player’s first choice, and their plan', async ({ app }) => {
   await app.page.goto('./');
-  await expect(app.button('Take it all')).toBeVisible({ timeout: 20000 });
+  await expect(app.button('Start with these 3')).toBeVisible({ timeout: 20000 });
   await app.check('start');
+  await app.page.locator('[data-pick=e5]').click();
+  await expect(app.button('Start with these 2')).toBeVisible();
+  await app.button('Choose from every opening').click();
+  await expect(app.button('Take it all')).toBeVisible();
+  await app.check('start-every');
   for (const name of [/Italian Game You/, /Ruy Lopez/]) await app.page.getByRole('checkbox', { name }).click();
   await app.check('start-picked');
   await app.button('Start learning').click();
@@ -25,11 +30,53 @@ test('a new player’s first choice, and their plan', async ({ app }) => {
   await app.tab('study');
   await expect(app.page.locator('.focus-row')).toBeVisible();
   await app.check('openings-chosen');
+  // A star on an opening that is not in the plan asks whether to learn it.
+  const star = app.page.locator('.map-row', { hasText: 'Scotch Game' }).locator('.star');
+  await star.click();
+  await expect(app.button('Add to my plan')).toBeVisible();
+  await expect(app.page.locator('.focus-card', { hasText: 'Scotch Game' })).toContainText('Not in your plan');
+  await app.check('star-asks');
+  await app.button('Add to my plan').click();
+  await expect(app.page.locator('.focus-card', { hasText: 'Scotch Game' })).toContainText('moves learned');
+  await app.page.locator('.map-row', { hasText: 'Italian Game' }).first().click();
+  await app.button('In my openings').click();
+  await expect(app.button('Add to my openings')).toBeVisible();
+  await app.button('Add to my openings').click();
+  await expect(app.button('Add to my plan')).toBeVisible(); // as Black, which is not in the plan
+  await app.check('section-asks');
+  await app.button('Just keep it handy').click();
+  await expect(app.page.locator('.learn-too')).toHaveCount(0);
+});
+
+test('my openings: taking off, putting back and moving them', async ({ app }) => {
+  const { page } = app;
+  await app.open();
+  await app.tab('study');
+  await app.button('Edit').click();
+  const rows = page.locator('[data-fav]');
+  await expect(rows).toHaveCount(4);
+  await app.check('favorites');
+  await app.button('Move Evans Gambit up').click();
+  await expect(rows.first()).toContainText('Evans Gambit');
+  await page.locator('[data-fav=kid] .star').click();
+  await expect(rows).toHaveCount(3);
+  await page.locator('.fav-row:not([data-fav])', { hasText: 'Indian Def' }).locator('.star').click();
+  await expect(rows).toHaveCount(4);
+  await app.button('‹ Done').click();
+  await expect(page.locator('.focus-card .fc-name')).toHaveText([/^Evans/, /^Fried/, /^Dubov/, /Indian/]);
+  await app.button('Edit').click();
+  await expect(rows).toHaveCount(4);
+  while (await rows.count()) { const n = await rows.count(); await rows.first().locator('.star').click(); await expect(rows).toHaveCount(n - 1); }
+  await app.check('favorites-none');
+  await app.button('‹ Done').click();
+  await expect(page.locator('.my-none')).toBeVisible();
+  await app.check('map-no-favorites');
 });
 
 test('a new player brings their own lines, and learns those', async ({ app }) => {
   const { page } = app;
   await page.goto('./');
+  await app.button('Choose from every opening').click({ timeout: 20000 });
   await app.button('Bring my lines').click({ timeout: 20000 });
   await app.check('import');
   await page.getByLabel('Moves or study link').fill('https://lichess.org/study/8rTFQ9UE');

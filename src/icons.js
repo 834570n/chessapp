@@ -8,6 +8,9 @@ export const ICONS = {
   next: svg('<path d="M8 6l8 6-8 6z" fill="currentColor"/>'),
   last: svg('<path d="M18 5v14"/><path d="M6 6l8 6-8 6z" fill="currentColor"/>'),
   flip: svg('<path d="M7 4v15"/><path d="M4 16l3 3 3-3"/><path d="M17 20V5"/><path d="M14 8l3-3 3 3"/>'),
+  up: svg('<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>'),
+  down: svg('<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>'),
+  star: svg('<path d="M12 3l2.8 5.8 6.3.8-4.6 4.4 1.1 6.3L12 17.3l-5.6 3 1.1-6.3-4.6-4.4 6.3-.8z"/>'),
   more: svg('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>'),
 };
 

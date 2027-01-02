@@ -9,6 +9,7 @@ import { allChapters, allSrs, getSetting, setSetting } from './db.js';
 import { PATH, unit } from './path.js';
 import { isImported } from './importLines.js';
 import { IMPORTED, PLANS, planFor } from './plans.js';
+import { keptAtHand } from './starters.js';
 import { seedIfNeeded } from './repertoire.js';
 import { syncSrsFromChapters } from './srs.js';
 
@@ -61,10 +62,10 @@ export async function addOpenings(ids) {
 }
 export const takeWholeCourse = () => choose({ plan: WHOLE });
 
-// The map sections pinned at the top of Openings: the ones you pinned, or else your plan's.
+// The map sections kept at the top of Openings (src/favorites.js): the ones you chose, or else your plan's.
 export async function loadFocus() {
   const own = await getSetting('focusSections', null);
   if (own) return own;
   const { chosen, openings } = await loadTraining();
-  return chosen ? [...new Set(openings.map((id) => unit(id).sections[0]))].slice(0, 4) : WHOLE_FOCUS;
+  return chosen ? keptAtHand(openings, unit) : WHOLE_FOCUS;
 }
