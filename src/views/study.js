@@ -17,6 +17,7 @@ import { loadGuides, linesInSection } from '../guides.js';
 import { isLearned, loadLines } from '../course.js';
 import { loadFocus } from '../training.js';
 import { loadBook } from '../book.js';
+import { notationHelp } from '../glossary.js';
 import { loadOpenings } from '../openings.js';
 import { linesCard } from './lines.js';
 import { recallView } from './recall.js';
@@ -68,13 +69,14 @@ export function studyView(root, params, navigate) {
   const ownChips = () => h('div', { class: 'chips' }, ...SETS.filter((s) => SET_HELP[s.id]).map((s) => tab(s.id, s.label, state.set === s.id)));
 
   // Plain-word badges: emoji render differently on every device (or not at all).
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   function badges(t, { compact = false } = {}) {
     const b = [];
     if (t.white) b.push(sideTag('white', `White ${t.white}`, 'Chapters in which you play White'));
     if (t.black) b.push(sideTag('black', `Black ${t.black}`, 'Chapters in which you play Black'));
-    if (t.plans + t.models) b.push(h('span', { class: 'sbadge', title: 'Plans, ideas and model games' }, `ideas ${t.plans + t.models}`));
-    if (t.fundamentals && !compact) b.push(h('span', { class: 'sbadge', title: 'Main lines of the common openings' }, `main lines ${t.fundamentals}`));
-    if (t.library + t.myGames) b.push(h('span', { class: 'sbadge', title: 'Library and your games' }, `games ${t.library + t.myGames}`));
+    if (t.plans + t.models) b.push(h('span', { class: 'sbadge', title: 'Plans, ideas and model games' }, plural(t.plans + t.models, 'plan')));
+    if (t.fundamentals && !compact) b.push(h('span', { class: 'sbadge', title: 'Main lines of the common openings' }, plural(t.fundamentals, 'main line')));
+    if (t.library + t.myGames) b.push(h('span', { class: 'sbadge', title: 'Library and your games' }, plural(t.library + t.myGames, 'game')));
     if (t.due) b.push(h('span', { class: 'sbadge due', title: 'Drill positions due' }, `${t.due} due`));
     return h('span', { class: 'sbadges' }, ...b);
   }
@@ -304,7 +306,7 @@ export function studyView(root, params, navigate) {
       idx.unplaced.length ? h('div', { class: 'card compact' }, h('b', {}, 'Not on the map yet'),
         h('div', { class: 'muted small' }, 'These chapters start from positions the map does not cover.'),
         ...idx.unplaced.map((c) => h('div', { class: 'row slim', onclick: () => openChapter(c.id, null, showMap) }, h('span', { class: 'row-title' }, c.name)))) : '',
-      h('p', { class: 'muted small pad' }, 'The highlighted move is the one that defines each opening. White and Black: your chapters for that side · ideas: plans and model games · games: library and your own games. Everything you add is placed on the map by its moves.'),
+      h('p', { class: 'muted small pad' }, 'The highlighted move is the one that defines each opening. White 3 or Black 3: how many chapters you have for that side. Plans: ideas and model games. Games: the library and your own. Codes such as C50 are an opening’s number in chess books. Everything you add is placed on the map by its moves. ', notationHelp()),
     );
   }
   const gapsEl = h('div');
@@ -317,7 +319,7 @@ export function studyView(root, params, navigate) {
     const [{ lines }, openings, record] = await Promise.all([loadLines(), loadBranches().catch(() => null), getSetting('mapRecall', {})]);
     if (!still()) return;
     if (board) { board.destroy(); board = null; }
-    recallView(root, { lines: [...lines.values()].flat(), openings, record, of: { side, ids, from }, title, back });
+    recallView(root, { lines: [...lines.values()].flat(), openings, record, of: { side, ids, from }, title, back, learn: () => navigate('drill', { learn: true, back: 'study' }) });
   }
 
   // Your lines in an opening and its variations, one card for each side you play it from.
@@ -415,7 +417,7 @@ export function studyView(root, params, navigate) {
         h('div', { class: 'section-head' },
           h('h2', {}, isFocus ? '★ ' : '', displayName(s)),
           sides.length ? h('div', { class: 'side-tags' }, ...sides.map((side) => sideTag(side))) : '',
-          h('div', { class: 'muted small' }, `ECO ${s.eco}${s.core ? ' · a core opening' : ''}`),
+          h('div', { class: 'muted small' }, `${s.core ? 'A core opening · ' : ''}${s.eco} in chess books`),
           h('div', { class: 'section-moves' }, movesLine(s, { full: true })),
           badges(t))),
       h('p', { class: 'section-idea' }, s.idea),
@@ -657,7 +659,7 @@ export function studyView(root, params, navigate) {
         { label: 'Export chapter as PGN', onclick: () => download(`${ch.name.replace(/[^\w.-]+/g, '_')}.pgn`, board.dirty ? toPgn(headers, board.root) : ch.pgn, 'application/x-chess-pgn') },
         { label: 'Delete chapter…', danger: true, onclick: async () => {
           const bundled = ch.id.startsWith('b-');
-          if (!confirm(`Delete "${ch.name}"?${bundled ? ' It is one of the bundled chapters; Settings > Reload bundled files brings it back.' : ''}`)) return;
+          if (!confirm(`Delete "${ch.name}"?${bundled ? ' It is one of the bundled chapters; Settings > Advanced > Reload bundled files brings it back.' : ''}`)) return;
           await deleteChapter(ch.id);
           board.dirty = false;
           await syncSrsFromChapters();
@@ -747,7 +749,7 @@ export function studyView(root, params, navigate) {
     // Club players and masters leave different holes: offer the other database.
     const other = source === 'lichess' ? 'masters' : 'lichess';
     box.append(h('button', { class: 'btn small', onclick: () => {
-      if (other === 'lichess' && !opts.token) return toast('Club statistics need a free Lichess token (Settings > Opening explorer)', 5000);
+      if (other === 'lichess' && !opts.token) return toast('Club statistics need a free Lichess token (Settings > Advanced > Opening explorer)', 5000);
       showGaps({ ...args, source: other });
     } }, other === 'lichess' ? 'Check at club level' : 'Check against masters'));
     clear(el).append(box);

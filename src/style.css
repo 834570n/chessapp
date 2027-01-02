@@ -90,9 +90,15 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 /* Study board layout */
 .study-title { font-weight: 600; margin: 0 0 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-@media (min-width: 900px) { .study-grid { grid-template-columns: minmax(360px, 560px) 1fr; align-items: start; } }
+/* On a computer the board grows with the window, as long as the text beside it keeps its room. */
+@media (min-width: 900px) and (min-height: 501px) {
+  :root { --board-max: max(560px, min(900px, 100dvh - 200px, 100vw - 440px)); }
+  .study-grid { grid-template-columns: minmax(360px, var(--board-max)) 1fr; align-items: start; }
+  .study-grid:has(.board-row) { --board-max: max(560px, min(900px, 100dvh - 270px, 100vw - 440px)); } /* with a row of buttons below */
+  main:has(> .study-grid, > div > .study-grid) { max-width: 1380px; }
+}
 .board-row { display: flex; gap: 6px; }
-.cg-wrap-outer { flex: 1; aspect-ratio: 1 / 1; position: relative; max-width: 560px; width: 100%; }
+.cg-wrap-outer { flex: 1; aspect-ratio: 1 / 1; position: relative; max-width: var(--board-max, 560px); width: 100%; }
 .cg-board-host { width: 100%; height: 100%; }
 /* A square is a whole number of CSS pixels, so a board is up to 7px smaller than its box. With any other size Safari cuts
    the pattern of squares short: slivers along two edges, and marks beside their square. Chessground's own size (whole
@@ -152,7 +158,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 @media (max-width: 520px) {
   main { padding-left: 8px; padding-right: 8px; }
   :root .nav .btn { padding: 10px 0; min-width: 0; }
-  .nav .btn:not(.icon) { flex: 1.4; font-size: 13.5px; }
+  :root .nav .btn:not(.icon) { flex: 1 0 auto; padding-inline: 8px; font-size: 13.5px; }
   .tree { font-size: 15px; }
   .comment { font-size: 14.5px; }
 }
@@ -466,6 +472,7 @@ main .side-head h2 { margin: 0; font-size: 18px; color: inherit; }
 .term-sheet { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
 .term-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; width: min(100%, 320px); }
 .term-box h3 { margin: 0; } .term-box p { margin: 6px 0 12px; }
+.notation { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 14px; font-size: 14.5px; line-height: 1.35; } .notation dt { font-weight: 700; white-space: nowrap; } .notation dd { margin: 0; }
 
 /* Practice games */
 .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }

@@ -10,7 +10,7 @@ import { getSetting, getSrs, putSrs, setSetting } from '../db.js';
 import { cardMoves, grade, logReview, noteMistake, streakDays } from '../srs.js';
 import { engine } from '../engine.js';
 import { verdict } from '../book.js';
-import { richText } from '../glossary.js';
+import { notationHelp, richText } from '../glossary.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
 import { whyWrong } from '../why.js';
 import { lineSteps, loadCourse, newMoves, prepareLine, sayMove, withMarks } from '../course.js';
@@ -127,7 +127,8 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     if (destroyed) return;
     say(h('div', { class: 'line-kicker' }, fresh ? 'New line' : 'You know this line', ` · you play ${sideName(line.side === 'white')}`), h('h2', {}, line.name), fresh ? line2('', line.summary) : '',
       h('p', { class: 'muted' }, left ? 'You were in the middle of this line.' : !fresh ? 'Play it from memory, or go through it again with the explanations.'
-        : `${count(line.own.length, 'move')} of yours${known > 0 ? `; you know the first ${known === 1 ? 'one' : known}` : ''}. This is where it leads.`));
+        : `${count(line.own.length, 'move')} of yours${known > 0 ? `; you know the first ${known === 1 ? 'one' : known}` : ''}. This is where it leads.`),
+      fresh ? h('p', {}, notationHelp()) : '');
     clear(ask);
     const go = async (again, from = null) => {
       for (const b of controls.querySelectorAll('button')) b.disabled = true;

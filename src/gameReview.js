@@ -38,6 +38,18 @@ export function myReviewGame(g, seen = null) {
   };
 }
 
+// The game shown while you have none of your own (scripts/build-sample.mjs). Nothing of it is saved.
+export async function sampleReviewGame() {
+  const res = await fetch('data/sample-game.json');
+  if (!res.ok) throw new Error(`Could not load the sample game (${res.status})`);
+  const { pgn, analysis } = await res.json();
+  const nodes = gameNodes(pgn);
+  return {
+    sample: true, record: { id: 'sample', pgn, myColor: 'white' }, myColor: 'white', orientation: 'white', analysis,
+    nodes, tree: treeFromMoves(nodes.slice(1).map((n) => n.san)), title: 'Sample review: you are White', link: null, book: null,
+  };
+}
+
 // Where a game between other people left your repertoire, in words.
 export function describeBookExit(d) {
   if (!d) return null;
@@ -93,7 +105,7 @@ export function openReview(root, game, { fen = null, navigate, onBack, reopen, m
   }
   const goPly = (ply) => board.goto(byPly[Math.max(0, Math.min(byPly.length - 1, ply))]);
 
-  const analyzeLabel = !a ? 'Analyze game (SF19)' : a.version === 2 ? 'Re-analyze' : 'Re-analyze for explanations';
+  const analyzeLabel = !a ? 'Analyze game' : a.version === 2 ? 'Re-analyze' : 'Re-analyze for explanations';
   const idle = () => { analyzeBtn.disabled = false; analyzeBtn.textContent = analyzeLabel; };
   const analyzeBtn = h('button', { class: `btn small ${a && a.version === 2 ? '' : 'accent'}`, onclick: async () => {
     analyzeBtn.disabled = true;
@@ -171,7 +183,7 @@ export function openReview(root, game, { fen = null, navigate, onBack, reopen, m
     }
     if (at === node && bookPly !== null && moveFrom === bookPly) body.push(h('p', { class: 'coach-book' }, book.text));
     if (!body.length) {
-      const text = at !== node ? `Side line from ${ply ? `${moveNo(moveFrom)}${at.san}` : 'the start'}. Turn on SF19 to check it.`
+      const text = at !== node ? `Side line from ${ply ? `${moveNo(moveFrom)}${at.san}` : 'the start'}. Turn on the engine to check it.`
         : !a ? 'Analyze the game to see the key moments explained move by move.'
           : ply === 0 ? `${keys.length} key moment${keys.length === 1 ? '' : 's'} in this game.${keys.length ? ' Tap › to step through them.' : ''}`
             : `${moveNo(moveFrom)}${node.san}${a.evals[ply] !== undefined ? ` · ${evalText(a.evals[ply])}` : ''}`;
@@ -205,10 +217,10 @@ export function openReview(root, game, { fen = null, navigate, onBack, reopen, m
   root.append(h('div', { class: 'toolbar game-bar' },
     h('button', { class: 'btn small', 'data-back': true, onclick: onBack, 'aria-label': 'Back to games' }, '‹'),
     h('div', { class: 'game-title', title: game.title }, game.title),
-    analyzeBtn, menuEl));
+    game.sample ? '' : analyzeBtn, menuEl));
   const links = h('div', { class: 'btnrow' },
     h('button', { class: 'btn small', title: 'Take the moves up to this position to the free board, to explore and save into a chapter', onclick: () => navigate('study', { freePgn: board.linePgn() }) }, 'Open on free board'),
-    myColor && a?.version === 2 && a.flags.some((f) => f.best) ? h('button', { class: 'btn small accent', onclick: () => navigate('mistakes', { game: game.record.id }) }, 'Practise my mistakes') : '',
+    !game.sample && myColor && a?.version === 2 && a.flags.some((f) => f.best) ? h('button', { class: 'btn small accent', onclick: () => navigate('mistakes', { game: game.record.id }) }, 'Practise my mistakes') : '',
     game.link ? h('a', { class: 'btn small', href: game.link.href, target: '_blank', rel: 'noopener' }, game.link.label) : '');
   const host = h('div');
   root.append(host);

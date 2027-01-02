@@ -100,7 +100,7 @@ describe('syncing two sites', () => {
     const root = document.createElement('div');
     const view = gamesView(root, {}, () => {});
     try {
-      await vi.waitFor(() => expect(root.querySelector('.empty')).toBeTruthy());
+      await vi.waitFor(() => expect(root.querySelector('.sample-card')).toBeTruthy());
       root.querySelector('input[placeholder^="Chess.com"]').value = 'me';
       root.querySelector('input[placeholder^="Lichess"]').value = 'me';
       [...root.querySelectorAll('button')].find((b) => b.textContent === 'Sync games').click();

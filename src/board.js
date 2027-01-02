@@ -223,7 +223,7 @@ export class StudyBoard {
         this.setExplorer(on);
         if (!on && this.isNarrow()) this.setPanel('moves');
       } }, 'Book'),
-      this.engineBtn = h('button', { class: 'btn', title: 'Engine', onclick: () => this.toggleEngine() }, 'SF19'),
+      this.engineBtn = h('button', { class: 'btn', title: 'The computer’s view of this position (Stockfish 19)', onclick: () => this.toggleEngine() }, 'Engine'),
     );
     this.el.append(
       o.title ? h('div', { class: 'study-title' }, o.title) : '',

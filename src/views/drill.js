@@ -541,6 +541,7 @@ export function drillView(root, params, navigate) {
 
   const orHome = (started) => started.catch((e) => toast(e.message, 5000)).then(() => { if (!playing && !destroyed) home(); });
   if (params.today) orHome(startToday());
+  else if (params.learn) orHome(startSession('', { learn: true }));
   else if (params.line) orHome(startLine(params.line));
   else if (params.unit) orHome(startUnit(params.unit));
   else if (params.section) orHome(syncSrsFromChapters().then(() => startSession(`section:${params.section}`)));

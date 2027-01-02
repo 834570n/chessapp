@@ -43,7 +43,7 @@ const TABS = [
   { id: 'study', label: 'Openings', view: studyView },
   { id: 'drill', label: 'Drill', view: drillView },
   { id: 'games', label: 'My Games', view: gamesView },
-  { id: 'library', label: 'Library', view: libraryView },
+  { id: 'library', view: libraryView, hidden: true, under: 'games' },
   { id: 'settings', label: 'Settings', view: settingsView, hidden: true },
   { id: 'play', view: practiceView, hidden: true, under: 'today' },
   { id: 'ladder', view: ladderView, hidden: true, under: 'drill' },

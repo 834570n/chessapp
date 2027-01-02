@@ -14,6 +14,10 @@ test('a new player’s first choice, and their plan', async ({ app }) => {
   await app.page.goto('./');
   await expect(app.button('Take it all')).toBeVisible({ timeout: 20000 });
   await app.check('start');
+  await app.button('How to read moves').click();
+  await expect(app.page.getByRole('dialog')).toContainText('The knight goes to f3');
+  await app.check('notation');
+  await app.button('Close').click();
   for (const name of [/Italian Game You/, /Ruy Lopez/]) await app.page.getByRole('checkbox', { name }).click();
   await app.check('start-picked');
   await app.button('Start learning').click();
@@ -121,8 +125,11 @@ test('Today and the pages of an opening', async ({ app }) => {
   await app.check('plan-busy');
   await app.button('‹ Today').click();
   await app.page.locator('#gear').click();
-  await expect(app.button('Test engine')).toBeVisible();
+  await expect(app.button('Export backup')).toBeVisible();
   await app.check('settings');
+  await app.button('Advanced').click();
+  await expect(app.button('Test engine')).toBeVisible();
+  await app.check('settings-advanced');
 });
 
 // iOS pushes a home-screen app up by the status bar's height when the phone is turned back upright.
@@ -399,7 +406,7 @@ for (const look of ['blocks', 'poster', 'neon', 'cafe']) test(`a session of revi
   for (const m of lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0)) { await app.asked(/What do you play\?$/); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); }
   await button('Finish').click();
   await expect(page.getByRole('heading', { name: 'Session done' })).toBeVisible();
-  await expect(page.locator('.finish-stats')).toContainText('9/9');
+  await expect(page.locator('.finish-stats')).toContainText('12/12');
   await app.check('session-done');
 });
 
@@ -890,8 +897,16 @@ test('mistakes from my games', async ({ app }) => {
 test('my games, the report and a review', async ({ app }) => {
   await app.open();
   await app.tab('games');
-  await expect(app.page.getByText('No games yet.')).toBeVisible();
+  await expect(app.button('See a sample review')).toBeVisible();
   await app.check('no-games');
+  await app.button('See a sample review').click();
+  await expect(app.page.locator('.coach-card')).toContainText('key moments');
+  await app.check('sample-review');
+  await app.button('Next key moment').click();
+  await expect(app.page.locator('.coach-head')).toBeVisible();
+  await app.check('sample-moment');
+  await app.page.locator('[data-back]').click();
+  await expect(app.button('See a sample review')).toBeVisible();
   await app.put('games', [[null, reviewedGame('g')], [null, reviewedGame('h', { analysis: null, deviation: null })]]);
   await app.tab('games');
   await expect(app.page.locator('.row').first()).toBeVisible();
@@ -1002,9 +1017,12 @@ test('your lines as text, and the test of your memory', async ({ app }) => {
   const row = (text) => page.locator('.ln-row', { hasText: text }).first();
   const opening = async (name) => { await app.tab('study'); await page.locator('.map-row', { hasText: name }).first().click(); await expect(page.locator('.ln-row').first()).toBeVisible(); };
   await app.open();
-  // Nothing learned yet: asked about all lines. The first question has fifteen answers.
+  // Nothing learned yet: a line comes first, unless you ask for all of them. The first question has fifteen answers.
   await app.tab('study');
   await button('Test my memory').click();
+  await expect(page.getByRole('heading', { name: 'Learn a line first' })).toBeVisible();
+  await app.check('recall-nothing');
+  await button('All').click();
   await expect(page.getByText('Black has 15 moves here')).toBeVisible();
   await app.check('recall');
   await button('Show board').click();
@@ -1017,6 +1035,7 @@ test('your lines as text, and the test of your memory', async ({ app }) => {
   await expect(page.getByText('7 of 8 from memory')).toBeVisible();
   await app.check('recall-done');
   await button('Black').click();
+  await button('All').click();
   await expect(page.getByText('From the start')).toBeVisible();
   await app.check('recall-black');
 

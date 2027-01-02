@@ -1,4 +1,4 @@
-// Library tab: master games and club games. Every game opens in the shared review screen.
+// The Library, a page of My Games: master games and club games. Every game opens in the shared review screen.
 import { h, clear, toast, pickFile, menu } from '../ui.js';
 import { chaptersBySet, getChapter, putChapter, deleteChapter, getSetting } from '../db.js';
 import { splitGames, parseHeaders } from '../pgn.js';
@@ -6,6 +6,7 @@ import { importPgnText } from '../repertoire.js';
 import { fetchClubPgn } from '../lichess.js';
 import { openReview, libraryReviewGame } from '../gameReview.js';
 import { invalidateLocalExplorer } from '../explorer.js';
+import { gamesTabs } from './gamesTabs.js';
 
 const LEVELS = [{ id: 'master', label: 'Masters' }, { id: 'club', label: 'Club' }];
 export const levelOf = (c) => (c.level === 'club' ? 'club' : 'master');
@@ -57,6 +58,7 @@ export function libraryView(root, params, navigate) {
     };
     search.addEventListener('input', () => { query = search.value; sessionStorage.setItem('libQuery', query); render(); });
     root.append(
+      gamesTabs('library', { navigate }),
       h('div', { class: 'chips' }, ...LEVELS.map((l) => h('button', {
         class: `chip ${level === l.id ? 'active' : ''}`,
         onclick: () => { level = l.id; sessionStorage.setItem('libLevel', level); home(); },

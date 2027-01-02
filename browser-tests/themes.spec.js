@@ -171,6 +171,7 @@ for (const id of THEME_IDS) {
     await expect(page.locator('.map-row').first()).toBeVisible();
     await look('map');
     await button('Test my memory').click();
+    await expect(page.locator('.rc-given')).toBeVisible();
     await look('recall');
     await button('Show answer').click();
     await look('recall-answer');
@@ -256,7 +257,7 @@ test('the lit tab lines up on every page', async ({ app, phone }) => {
   await app.open();
   for (const id of THEME_IDS) {
     await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, id);
-    for (const tab of ['today', 'study', 'drill', 'games', 'library']) {
+    for (const tab of ['today', 'study', 'drill', 'games']) {
       await app.tab(tab);
       const off = await page.evaluate((mobile) => {
         const bar = document.getElementById('tabs').getBoundingClientRect();

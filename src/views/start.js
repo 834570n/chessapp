@@ -1,6 +1,7 @@
 // The first screen of a new player: which openings to learn. Nothing is assumed: only what is picked here is
 // installed and planned (src/training.js). Someone who has used the app elsewhere brings that over instead.
 import { h, clear, toast } from '../ui.js';
+import { notationHelp } from '../glossary.js';
 import { PATH } from '../path.js';
 import { sideHead } from '../side.js';
 import { PLANS } from '../plans.js';
@@ -43,7 +44,7 @@ export function startView(root, params, navigate) {
     if (!(await needsChoice())) { if (!destroyed) done(); return; } // a backup or another device brought a plan
     if (destroyed) return;
     clear(root).append(
-      h('div', { class: 'section-head' }, h('h2', {}, 'What do you want to learn?'), h('p', { class: 'section-idea' }, 'Pick one opening or several. You can add more at any time.')),
+      h('div', { class: 'section-head' }, h('h2', {}, 'What do you want to learn?'), h('p', { class: 'section-idea' }, 'Pick one opening or several. You can add more at any time. New to moves like 1.e4? ', notationHelp())),
       group('white', 'All of these start with 1.e4.'),
       group('black', 'Your answers to 1.e4, 1.d4 and the rest.'),
       h('div', { class: 'card' }, tally, h('div', { class: 'btnrow' }, go)),

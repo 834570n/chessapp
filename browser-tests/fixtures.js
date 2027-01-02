@@ -95,7 +95,10 @@ export const test = base.extend({
       // One of the short lines on Today, by its title.
       row: (title) => page.locator('.also-row', { hasText: title }),
       open: () => openApp(page),
-      tab: (id) => page.locator(`#tabs [data-tab=${id}]`).click(),
+      tab: async (id) => {
+        await page.locator(`#tabs [data-tab=${id === 'library' ? 'games' : id}]`).click();
+        if (id === 'library') await page.locator('.page-tabs .chip', { hasText: 'Library' }).click(); // a page of My Games
+      },
       put: (store, entries) => page.evaluate(([name, items]) => new Promise((resolve, reject) => {
         const req = indexedDB.open('chess-study');
         req.onsuccess = () => {
