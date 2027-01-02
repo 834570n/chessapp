@@ -36,6 +36,7 @@
 /* The table */
 .bk-title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
 .bk-title h2 { margin: 0; font-size: 20px; }
+.bk-title .side-tag { margin-block: -3px; } /* never makes the line taller: board and table share one phone screen */
 .bk-table-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .bk-shared { padding: 5px 10px; font-size: 13.5px; border-bottom: 1px solid var(--line); }
 .bk-scroll { overflow-x: auto; overscroll-behavior-x: contain; position: relative; }
