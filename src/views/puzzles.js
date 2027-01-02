@@ -39,14 +39,14 @@ export function puzzlesView(root, params, navigate) {
     const [all, state, size, path, training, log] = [await loadPuzzles(), await loadState(), await loadSize(), await loadPath(), await loadTraining(), await getSetting('planLog', {})];
     // Puzzles come from the openings you have started, or from the first ones of the plan.
     const own = PATH.filter((u) => path.state[u.id] && !path.state[u.id].paused).map((u) => u.id);
-    return { all, state, size, units: [...new Set([...own, ...(training.stages.find((s) => s !== IMPORTED)?.steps || []).map((s) => s.unit)])], done: log[dayKey(Date.now())]?.puzzles || 0 };
+    return { all, state, size, yours: training.openings, units: [...new Set([...own, ...(training.stages.find((s) => s !== IMPORTED)?.steps || []).map((s) => s.unit)])], done: log[dayKey(Date.now())]?.puzzles || 0 };
   };
 
   // ---- The list of what you can practise ---------------------------------------------------
 
   async function home() {
     stop();
-    const { all, state, size, done } = await load();
+    const { all, state, size, done, yours } = await load();
     if (destroyed) return;
     const left = Math.max(0, size.puzzles - done);
     const due = dueCards(state).length;
@@ -61,7 +61,7 @@ export function puzzlesView(root, params, navigate) {
         h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', {}, String(state.rating)), h('span', {}, 'your puzzle rating')), h('div', { class: 'stat' }, h('b', {}, String(Object.keys(state.solved).length)), h('span', {}, 'solved')), h('div', { class: 'stat' }, h('b', {}, String(Object.keys(state.cards).length)), h('span', {}, 'to repeat'))),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn accent big', onclick: () => session() }, left ? 'Start' : 'More puzzles'))),
       h('div', { class: 'card' }, h('h2', {}, 'From your openings'), h('p', { class: 'muted small' }, 'From games that began with the opening, seen from the side you play.'),
-        ...PATH.filter((u) => byUnit.get(u.id) >= 8).map((u) => row(u.name, `You play ${sideName(u.side)}`, byUnit.get(u.id), () => session({ unit: u.id })))),
+        ...PATH.filter((u) => byUnit.get(u.id) >= 8 && (!u.optional || yours.includes(u.id))).map((u) => row(u.name, `You play ${sideName(u.side)}`, byUnit.get(u.id), () => session({ unit: u.id })))),
       h('div', { class: 'card' }, h('h2', {}, 'By idea'), ...THEMES.filter((t) => byTheme.get(t.id) >= 8 && t.id !== 'advantage').map((t) => row(t.name, t.text, byTheme.get(t.id), () => session({ theme: t.id })))),
       h('p', { class: 'muted small' }, 'Puzzles from the Lichess puzzle database (CC0), taken from games played there.'));
     window.scrollTo(0, 0);

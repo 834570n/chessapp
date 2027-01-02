@@ -2,6 +2,8 @@
 //
 //   node scripts/build-puzzles.mjs --fetch   gets puzzles from the Lichess API into a cache file
 //   node scripts/build-puzzles.mjs           picks from the cache and writes the file
+//   node scripts/build-puzzles.mjs --add     keeps every puzzle that is in the file and fills up, from the cache, the
+//                                            openings that have fewer than they could (after adding one to path.js)
 //
 // The API gives up to 50 puzzles for an opening or an idea at a level. Every puzzle is played
 // through to check it, and placed with an opening of the learning path by the moves of its game.
@@ -19,12 +21,14 @@ const MAX_MOVES = 4; // moves of yours
 const PER_UNIT = 170;
 const PER_THEME = 170;
 
-const OPENINGS = ['Italian_Game', 'Italian_Game_Evans_Gambit', 'Italian_Game_Two_Knights_Defense', 'Italian_Game_Giuoco_Piano', 'Italian_Game_Classical_Variation', 'Italian_Game_Scotch_Gambit', 'Italian_Game_Anti-Fried_Liver_Defense', 'Kings_Indian_Defense', 'Queens_Pawn_Game', 'Indian_Defense', 'Trompowsky_Attack', 'Rapport-Jobava_System', 'Sicilian_Defense', 'Sicilian_Defense_Alapin_Variation', 'French_Defense', 'French_Defense_Advance_Variation', 'Caro-Kann_Defense', 'Caro-Kann_Defense_Advance_Variation', 'Scandinavian_Defense', 'Scandinavian_Defense_Mieses-Kotroc_Variation', 'Ruy_Lopez', 'Scotch_Game', 'Four_Knights_Game', 'Three_Knights_Opening', 'Vienna_Game', 'Kings_Gambit', 'Kings_Gambit_Accepted', 'Bishops_Opening', 'Center_Game', 'Ponziani_Opening', 'Russian_Game', 'Philidor_Defense', 'Pirc_Defense', 'Modern_Defense', 'Alekhine_Defense', 'Nimzowitsch_Defense', 'Kings_Pawn_Game', 'Bird_Opening', 'Nimzo-Larsen_Attack', 'English_Opening'];
+const OPENINGS = ['Italian_Game', 'Italian_Game_Evans_Gambit', 'Italian_Game_Two_Knights_Defense', 'Italian_Game_Giuoco_Piano', 'Italian_Game_Classical_Variation', 'Italian_Game_Scotch_Gambit', 'Italian_Game_Anti-Fried_Liver_Defense', 'Kings_Indian_Defense', 'Queens_Pawn_Game', 'Indian_Defense', 'Trompowsky_Attack', 'Rapport-Jobava_System', 'Sicilian_Defense', 'Sicilian_Defense_Alapin_Variation', 'French_Defense', 'French_Defense_Advance_Variation', 'Caro-Kann_Defense', 'Caro-Kann_Defense_Advance_Variation', 'Scandinavian_Defense', 'Scandinavian_Defense_Mieses-Kotroc_Variation', 'Ruy_Lopez', 'Scotch_Game', 'Four_Knights_Game', 'Three_Knights_Opening', 'Vienna_Game', 'Kings_Gambit', 'Kings_Gambit_Accepted', 'Bishops_Opening', 'Center_Game', 'Ponziani_Opening', 'Russian_Game', 'Philidor_Defense', 'Pirc_Defense', 'Modern_Defense', 'Alekhine_Defense', 'Nimzowitsch_Defense', 'Kings_Pawn_Game', 'Bird_Opening', 'Nimzo-Larsen_Attack', 'English_Opening',
+  'Queens_Gambit_Declined', 'Queens_Gambit_Declined_Exchange_Variation', 'Queens_Gambit_Declined_Modern_Variation', 'Queens_Pawn_Game_Accelerated_London_System', 'Queens_Pawn_Game_London_System', 'Queens_Pawn_Game_Colle_System', 'Blackmar-Diemer_Gambit', 'Indian_Defense_London_System', 'Dutch_Defense', 'Benoni_Defense', 'Caro-Kann_Defense_Exchange_Variation', 'Caro-Kann_Defense_Classical_Variation', 'Caro-Kann_Defense_Two_Knights_Attack'];
 const IDEAS = ['mix', ...THEMES.map((t) => t.id), 'opening', 'advancedPawn'];
 
 const cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
 if (process.argv.includes('--fetch')) {
-  for (const angle of [...OPENINGS, ...IDEAS]) {
+  const only = process.argv[process.argv.indexOf('--fetch') + 1]?.split(','); // some openings or ideas by name
+  for (const angle of only || [...OPENINGS, ...IDEAS]) {
     for (const difficulty of ['easiest', 'easier', 'normal']) {
       const res = await fetch(`https://lichess.org/api/puzzle/batch/${angle}?nb=50&difficulty=${difficulty}`);
       if (res.status === 429) throw new Error('Lichess asks for a pause: run this again in a few minutes');
@@ -67,8 +71,17 @@ const spread = (list) => {
   return out;
 };
 const chosen = new Set();
-for (const u of PATH) for (const p of spread(all.filter((x) => x.unit === u.id)).slice(0, PER_UNIT)) chosen.add(p);
-for (const t of THEMES) for (const p of spread(all.filter((x) => x.themes.includes(t.id))).slice(0, PER_THEME)) chosen.add(p);
+const adding = process.argv.includes('--add');
+if (adding) {
+  const old = JSON.parse(readFileSync('public/data/puzzles.json', 'utf8'));
+  for (const [id, rating, fen, moves, ideas, at] of old.puzzles) chosen.add({ id, rating, fen, moves, themes: ideas.map((i) => old.themes[i]), unit: old.units[at] || null });
+}
+for (const u of PATH) {
+  const have = new Set([...chosen].map((p) => p.id));
+  const room = PER_UNIT - [...chosen].filter((p) => p.unit === u.id).length;
+  for (const p of spread(all.filter((x) => x.unit === u.id && !have.has(x.id))).slice(0, adding ? Math.max(0, room) : PER_UNIT)) chosen.add(p);
+}
+if (!adding) for (const t of THEMES) for (const p of spread(all.filter((x) => x.themes.includes(t.id))).slice(0, PER_THEME)) chosen.add(p);
 const themes = THEMES.map((t) => t.id);
 const units = PATH.map((u) => u.id);
 const puzzles = [...chosen].sort((a, b) => a.rating - b.rating || (a.id < b.id ? -1 : 1)).map((p) => [p.id, p.rating, p.fen, p.moves, p.themes.map((t) => themes.indexOf(t)), p.unit ? units.indexOf(p.unit) : -1]);

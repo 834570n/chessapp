@@ -347,6 +347,18 @@ test('a new player starts with the openings offered for each situation', async (
   expect(sides).toEqual(new Set(['white', 'black']));
 });
 
+test('a new player can take the London, the Caro-Kann and the Queen’s Gambit Declined instead', async ({ page }) => {
+  await page.goto('./');
+  for (const id of ['london', 'carokann', 'qgd']) await page.locator(`[data-pick=${id}]`).click({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Start with these 3' }).click();
+  await expect(today(page)).toBeVisible({ timeout: 20000 });
+  await tab(page, 'study');
+  await expect(page.locator('.focus-card .fc-name')).toHaveText([/London/, /Caro-Kann/, /Queen's Gambit Declined/]);
+  const chapters = (await readAll(page, 'chapters')).filter((c) => c.kind === 'repertoire');
+  expect(chapters.some((c) => /^(KID|Ruy|vs Ruy|Evans)/.test(c.name))).toBe(false);
+  expect(chapters.length).toBeGreaterThan(10);
+});
+
 test('progress from before there was a choice stays, also on a new device that syncs before choosing', async ({ browser }) => {
   let gist = null;
   const device = async () => {

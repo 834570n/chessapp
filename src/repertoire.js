@@ -2,7 +2,7 @@
 import { Chess } from 'chess.js';
 import { parsePgnFile, splitGames, parseHeaders, parseGame, fenKey, walkTree, toPgn, mergeLine, START_FEN } from './pgn.js';
 import { RETIRED } from './retired.js';
-import { covers, unitOf } from './path.js';
+import { WHOLE_COURSE, covers, unit, unitOf } from './path.js';
 import { chapterSection } from './sectionIndex.js';
 import { allChapters, putChapter, chaptersBySet, getChapter, getSetting, setSetting, deleteChapter } from './db.js';
 
@@ -11,6 +11,9 @@ import { allChapters, putChapter, chaptersBySet, getChapter, getSetting, setSett
 export const BUNDLES = [
   { file: 'data/repertoire_white.pgn', set: 'white' },
   { file: 'data/repertoire_black.pgn', set: 'black' },
+  // Openings that are a choice beside those two (`optional` in path.js): only who picks one gets its chapters.
+  { file: 'data/choices_white.pgn', set: 'white' },
+  { file: 'data/choices_black.pgn', set: 'black' },
   { file: 'data/plans.pgn', set: 'plans' },
   { file: 'data/fundamentals.pgn', set: 'fundamentals' },
   { file: 'data/gm_starter.pgn', set: 'library' },
@@ -30,7 +33,8 @@ export const BUNDLES = [
 // 11: more replies in every other opening, for both colours, so that common club moves have an answer.
 // 12: every move of yours checked again with Stockfish and master games; about 30 weak ones replaced.
 // 13: notes that only named a move now say why it is good.
-export const BUNDLE_VERSION = 13;
+// 14: three openings that are a choice: the London System, the Caro-Kann and the Queen's Gambit Declined.
+export const BUNDLE_VERSION = 14;
 
 export function chapterKind(set, name) {
   if (set === 'library') return 'game';
@@ -80,20 +84,28 @@ const FIRST_INSTALL = 1;
 // and nobody else gets it.
 const PERSONAL = new Set(['b-plans-my-game-jobava-london-annotated']);
 
-// Whether a bundled chapter is for someone who learns these openings (path.js ids; null: all of them). The
+// Whether a bundled chapter is for someone who learns these openings (path.js ids). Who takes the whole course has
+// everything but the repertoire of the optional openings they did not add. The
 // basics of every opening and the famous games are for everyone.
-function isFor(openings, entry) {
+function isFor({ whole, openings }, entry) {
   if (PERSONAL.has(entry.id)) return false;
-  if (!openings || entry.set === 'fundamentals') return true;
+  if (entry.set === 'fundamentals' || (whole && !['white', 'black'].includes(entry.set))) return true;
   if (entry.file === 'data/gm_kid.pgn') return openings.includes('kid');
   if (entry.set === 'library') return true;
   if (entry.set === 'plans') return covers(openings, chapterSection(entry));
   return openings.includes(unitOf(entry.set, chapterSection(entry)).id);
 }
 
-// Which openings a player chose to learn: null for all of them, as for everyone who began before there was a
-// choice. Kept in the setting 'training' (src/training.js).
-const chosenOpenings = async () => { const t = await getSetting('training', null); return t?.plan === 'chosen' ? t.openings : null; };
+// Which openings a player learns: {whole, openings, record}. Without a choice it is the whole course, as for everyone
+// who began before there was one. `record` is what 'installedOpenings' says once they are installed: null for the whole
+// course with nothing added. The choice is kept in the setting 'training' (src/training.js).
+async function chosenOpenings() {
+  const t = await getSetting('training', null);
+  if (t?.plan === 'chosen') return { whole: false, openings: t.openings, record: t.openings };
+  const more = (t?.openings || []).filter((id) => unit(id)?.optional);
+  const openings = [...WHOLE_COURSE, ...more];
+  return { whole: true, openings, record: more.length ? openings : null };
+}
 
 // Bundled chapters change between versions. data/bundle.json fingerprints the current
 // bundle, and data/bundle-v<N>.json each earlier one, so an upgrade can tell which chapters
@@ -105,12 +117,12 @@ const chosenOpenings = async () => { const t = await getSetting('training', null
 // Drill progress is stored per position, so it carries over either way.
 //
 // Only the chapters of the openings a player chose are installed. 'installedOpenings' says which those are on
-// this device (nothing saved: all), so that openings added later, here or by device sync, are filled in.
+// this device (nothing saved: the whole course), so that openings added later, here or by device sync, are filled in.
 export async function seedIfNeeded(force = false, { fetchText = fetchBundleText } = {}) {
   const seeded = await getSetting('bundleVersion', 0);
-  const openings = await chosenOpenings();
+  const choice = await chosenOpenings();
   const installed = await getSetting('installedOpenings', null);
-  const lacking = !!installed && (!openings || openings.some((id) => !installed.includes(id)));
+  const lacking = (!!installed && !choice.record) || choice.openings.some((id) => !(installed || WHOLE_COURSE).includes(id));
   if (seeded >= BUNDLE_VERSION && !force && !lacking) return false;
   // Fetch everything first, so nothing is changed unless all files arrived.
   const texts = [];
@@ -122,14 +134,14 @@ export async function seedIfNeeded(force = false, { fetchText = fetchBundleText 
     throw new Error('The app received an outdated copy of its repertoire files. Reopen it while online to finish the update.');
   }
   const here = new Map((await allChapters()).map((c) => [c.id, c]));
-  const wanted = entries.filter((e) => here.has(e.id) || isFor(openings, e));
+  const wanted = entries.filter((e) => here.has(e.id) || isFor(choice, e));
   const install = async (list, updated) => {
     const ids = new Set(list.map((e) => e.id));
     const skip = new Set(entries.filter((e) => !ids.has(e.id)).map((e) => e.id));
     for (let i = 0; i < BUNDLES.length; i++) await importPgnText(texts[i], BUNDLES[i].set, { prefix: 'b', skip, updated });
   };
   const finish = async () => {
-    if (openings || installed) await setSetting('installedOpenings', openings);
+    if (choice.record || installed) await setSetting('installedOpenings', choice.record);
     await setSetting('bundleVersion', BUNDLE_VERSION);
     return true;
   };

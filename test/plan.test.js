@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { GROUPS } from '../src/lineFormat.js';
-import { PATH, loadPath } from '../src/path.js';
+import { PATH, WHOLE_COURSE, loadPath } from '../src/path.js';
 import { activeDays, currentStage, daySteps, gameStep, logPlan, mergeLogs, planLine, progressOf, sizeOf, stageLines, weekStart } from '../src/plan.js';
 import { PLANS } from '../src/plans.js';
-import { buildLines, loadToday, todayPlan } from '../src/course.js';
+import { OWN_GROUP, buildLines, loadToday, todayPlan } from '../src/course.js';
 import { daySoFar } from '../src/nextStep.js';
 import { importPgnText } from '../src/repertoire.js';
 import { dayKey, syncSrsFromChapters } from '../src/srs.js';
@@ -25,13 +25,13 @@ async function setup() {
 const learn = (line) => { for (const o of line.own) o.card = { ...(o.card || { key: o.key }), seen: true }; };
 
 describe('the stages', () => {
-  it('name real openings and groups, and cover every line once', async () => {
+  it('name real openings and groups, and cover every line of the whole course once', async () => {
     const { lines } = await setup();
     for (const s of STAGES) for (const step of s.steps) {
       expect(PATH.some((u) => u.id === step.unit), step.unit).toBe(true);
-      for (const g of step.groups || []) expect(GROUPS, g).toContain(g);
+      for (const g of step.groups || []) expect([...GROUPS, OWN_GROUP], g).toContain(g);
     }
-    const all = [...lines.values()].flat();
+    const all = [...lines].flatMap(([id, list]) => (WHOLE_COURSE.includes(id) ? list : []));
     const placed = stageLines(lines, STAGES).flatMap((s) => s.lines);
     expect(placed.length).toBe(all.length);
     expect(new Set(placed).size).toBe(all.length);
@@ -41,7 +41,7 @@ describe('the stages', () => {
   it('teach the first answers of every opening before the depths of one', async () => {
     const { lines } = await setup();
     const order = stageLines(lines, STAGES).slice(0, 5).flatMap((s) => s.lines);
-    for (const [id, list] of lines) for (const l of list.filter((x) => x.group === 'Start here')) expect(order, `${id}: ${l.name}`).toContain(l);
+    for (const [id, list] of lines) if (WHOLE_COURSE.includes(id)) for (const l of list.filter((x) => x.group === 'Start here')) expect(order, `${id}: ${l.name}`).toContain(l);
     expect(order.some((l) => l.group === 'Next steps' && !['italian', 'italianblack'].includes(l.unit))).toBe(false);
   });
 

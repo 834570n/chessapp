@@ -4011,3 +4011,1013 @@
 [Summary "White puts both bishops on the long diagonals. Take the centre and develop."]
 
 1. g3 e5 2. Bg2 d5 3. b3 Nf6 { The knight comes out and protects d5, which the g2 bishop looks at. That holds your centre together. } 4. Bb2 Bd6 { [%cal Gd6e5] White's b2 bishop attacks e5. Your bishop protects the pawn and comes out at the same time. } 5. d3 O-O { Your king is safe and your rook can join in to support the centre. White has not attacked anything yet. } 6. Nf3 Nbd7 { [%cal Gd7e5] White's f3 knight and b2 bishop both attack e5. Your knight gives it another protector, so your centre stays. } *
+
+[Event "London System: ...Bd6 and ...b6: break with e4"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "...Bd6 and ...b6: break with e4"]
+[Group "Main lines"]
+[Summary "When Black puts a bishop on b7, open the centre. Your queen and bishops are ready for it."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... e6 { [%cal Re6c8] Solid, but it shuts in Black's bishop on c8. } 4. Nf3 { [%cal Gf3e5,Gf3d4] The knight protects d4 and controls e5, the square your pieces want most in this opening. Your centre pawn now has all the support it needs. } 4... Bd6 { [%cal Bd6f4] Black offers to trade your good bishop. } 5. Bg3 { [%cal Gh2g3,Bh1h7] You don't mind a trade here: if Black takes, your h-pawn takes back and your rook gets an open file towards the king. } 5... O-O { [%cal Bf8e8] Black's king is on the side where your pieces are heading. } 6. Bd3 { [%cal Gd3h7] The bishop takes the best diagonal it can have: it points straight at the h7 pawn beside Black's king. } 6... c5 { [%cal Rc5d4] The usual way to attack d4. } 7. c3 { [%csl Yd4] [%cal Gc3d4] If Black takes on d4, you can take back with a pawn and your centre stays whole. The pawn also keeps Black's queen away from b2 a little longer. } 7... Nc6 { [%cal Rc6d4] Black attacks d4 once more. } 8. Nbd2 { [%cal Gd2f3,Gd2e4] Your last knight comes out and backs up its partner on f3. It also watches the centre, so Black can't put a knight there for free. } 8... b6 { [%cal Bc8b7] Black prepares to bring out the c8 bishop. } 9. Qe2 { [%cal Ge2e4,Gd3a6] The queen lines up behind your centre pawns and supports a push there. It also eyes a6, where you could trade off Black's bishop. } 9... Bb7 10. e4 { [%cal Ge4d5,Ge4f6] All your pieces are out, so open lines help you more than Black. The pawn attacks d5 and threatens to hit the f6 knight. } 10... dxe4 11. Nxe4 { [%cal Ge4d6,Ge4f6] Your knight lands in the centre, attacks two of Black's pieces, and opens the diagonal to h7 after a trade. Your pieces now work well together, and Black has to be careful. } *
+
+[Event "London System: King's Indian set-up with ...Nbd7 and ...e5"]
+[Orientation "white"]
+[Section "london"]
+[Guide "londonwhite"]
+[Line "King's Indian set-up with ...Nbd7 and ...e5"]
+[Group "Main lines"]
+[Summary "Black pushes ...e5. Your bishop is already safe on h2, and your c-pawn gains space."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... Nf6 { [%cal Bf6e4] Black waits before choosing a pawn move. } 2. Bf4 { [%cal Gf4e5] You play the same move against almost everything. The bishop comes out first, so the pawns can't lock it in later. } 2... g6 { [%cal Bf8g7] Black's bishop will stand on g7 and look at your centre. } 3. e3 { [%cal Ge3d4] The pawn holds d4, where Black's bishop is going to press. It also opens the way for your light-squared bishop. } 3... Bg7 4. Nf3 { [%cal Gf3d4,Gf3e5] A natural square: the knight guards d4 and keeps an eye on e5, where Black would like to push a pawn. Whoever wins that small fight gets the easier game. } 4... O-O 5. Be2 { [%cal Be1g1] With Black's pawn on g6, a bishop on d3 would only look at a wall. Here it clears the back row for your king and never gets in the way. } 5... d6 { [%cal Be7e5] Black prepares ...e5, or a knight trip to h5. } 6. h3 { [%cal Gh3g4,Bf4h2] Black would love to trade a knight for your London bishop. This quiet pawn move gives it a safe square on h2, where it still looks down the long line. } 6... Nbd7 { [%cal Bd7e5] The knight supports the ...e5 push. } 7. O-O { [%cal Gf1e1] Black needs another move or two before the centre opens. Use that time to put your king in safety. } 7... Qe8 { [%cal Be8e5] An odd square, but it backs up ...e5 and steps out of the d-file. } 8. c4 { [%csl Yd5] [%cal Gc4d5] Black is busy on the other side, so take space here. Your pawns on c4 and d4 leave few good squares for Black's pieces. } 8... e5 { [%cal Re5f4] The pawn attacks your bishop. } 9. Bh2 { [%cal Gh2e5] Here is the square you made in advance. The bishop is safe and keeps pressing on the e5 pawn through the whole line. } 9... Ne4 10. Nbd2 { [%cal Gd2e4] You challenge Black's best piece at once. If it trades, your pieces come out easily; if it stays, you can take it. } *
+
+[Event "London System: Black copies you: 2...Bf5"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "Black copies you: 2...Bf5"]
+[Group "Main lines"]
+[Summary "Hit d5 with the c-pawn and bring the queen to b3. Black's bishop is missing from the defence of b7."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Bf5 { [%csl Yb7] Black copies your bishop move. It leaves the b7 pawn without its protector. } 3. e3 { [%cal Ge3d4] Nothing to fear here, so support your centre and open the diagonal of the f1 bishop. It may take back on c4 later. } 3... e6 4. c4 { [%cal Gc4d5,Bd1b3] Black's bishop has left the queen's side, so attack there. This pawn hits d5 and clears the way for your queen to go after b7. } 4... Nf6 5. Nc3 { [%cal Gc3d5] The knight joins the attack on d5. Black now has two things to look after, the centre and the b7 pawn. } 5... c6 6. Qb3 { [%cal Gb3b7,Gb3d5] The queen hits b7, which has no protector now that the bishop went to f5. She adds pressure on d5 too, so Black has two things to look after. } 6... Qb6 { [%cal Rb6b3] Black offers a queen trade to cover b7. } 7. c5 { [%cal Gc5b6] The pawn attacks the queen, and she has no good square to run to. Black has to trade, and that opens the a-file for you. } 7... Qxb3 8. axb3 { [%cal Ga1a7] Your rook on a1 has an open file without moving, and it presses on a7. Doubled pawns are no problem here: they can march. } 8... Nbd7 9. b4 { [%cal Bb4b5,Gb4c5] The front pawn gets support, and the next push will break up Black's pawns. Every trade from here makes your a1 rook stronger. } *
+
+[Event "London System: 2...Nf6 and 3...Bf5"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "2...Nf6 and 3...Bf5"]
+[Group "Main lines"]
+[Summary "The same plan as against an early ...Bf5: c4 and pressure on the queen's side."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... Bf5 { [%csl Yb7] Black's bishop leaves b7 behind, as in the line where Black copies you. } 4. c4 { [%cal Gc4d5] The moment Black's bishop leaves the queen's side, attack there. Your pawn hits d5 and the line to b7 opens for the queen. } 4... e6 5. Nc3 { [%cal Gc3d5] The knight joins the attack on d5. Black now has two things to look after, the centre and the b7 pawn. } 5... Nc6 { [%csl Yc7] This blocks the c-pawn that should protect d5. } 6. Nf3 { [%cal Gf3e5] Simple development: the knight looks at e5 and your king's side is almost ready. Black's c6 knight still stands in its own way. } 6... Bb4 { [%cal Rb4c3] Black pins your knight. } 7. Rc1 { [%cal Gc1c3] The rook protects the knight, so a trade there won't damage your pawns. It also stands on the file that will open. } 7... O-O 8. a3 { [%cal Ga3b4] Ask the bishop what it wants. It has to take the knight or run, and in both cases you gain something. } 8... Bxc3+ 9. Rxc3 { [%cal Gc3c6,Gf1d3] You take back with the rook, which now presses down the c-file. You have both bishops and the easier game. } *
+
+[Event "London System: Black takes on c4"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "Black takes on c4"]
+[Group "Main lines"]
+[Summary "Black gives up the centre. Develop a knight first, then take the pawn back with your bishop."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... Bf5 { [%csl Yb7] Black's bishop leaves b7 behind, as in the line where Black copies you. } 4. c4 { [%cal Gc4d5] The moment Black's bishop leaves the queen's side, attack there. Your pawn hits d5 and the line to b7 opens for the queen. } 4... dxc4 { [%csl Yc4] Black wins a pawn for a moment. } 5. Nc3 { [%cal Gc3d5,Gc3e4] No rush, because the pawn on c4 can't be held. The knight takes control of the centre squares that Black has just given up. } 5... e6 6. Bxc4 { [%cal Gc4e6] You have the pawn back with a developed bishop, and you are the only one with a pawn in the middle of the board. } 6... c6 7. Nf3 { [%cal Gf3e5,Be1g1] The knight heads for e5 and your king's side is clear. You have the centre, and Black has no quick way to attack it. } *
+
+[Event "London System: Queen to b3 and a bad answer: 6...b6"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "Queen to b3 and a bad answer: 6...b6"]
+[Group "Main lines"]
+[Summary "Black protects b7 with a pawn and weakens the light squares instead."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... Bf5 { [%csl Yb7] Black's bishop leaves b7 behind, as in the line where Black copies you. } 4. c4 { [%cal Gc4d5] The moment Black's bishop leaves the queen's side, attack there. Your pawn hits d5 and the line to b7 opens for the queen. } 4... c6 5. Nc3 { [%cal Gc3d5] The knight attacks d5 a second time, so Black has to keep protecting it. That makes the queen's trip to the left even stronger. } 5... e6 6. Qb3 { [%cal Gb3b7,Gb3d5] The queen hits b7, which has no protector now that the bishop went to f5. She adds pressure on d5 too, so Black has two things to look after. } 6... b6 { [%csl Yc6] The b-pawn steps out of the attack, but now the c6 pawn is weak. } 7. cxd5 { [%cal Gd5c6] Trade now that Black's c-pawn has lost its support from b7. Whichever way Black takes back, a weakness stays behind. } 7... cxd5 $2 { [%csl Yb5,Yc7] The wrong pawn: it opens the way to c7. } 8. Nb5 { [%cal Gb5c7,Gf4c7] Knight and bishop both hit c7. A check there would win the rook in the corner, so Black has to do something at once. } 8... Na6 9. Qa4 { [%cal Ga4e8,Gb5d6] The queen looks through to the king on e8, so every move of your b5 knight is now a discovered check. Black has too many weak points to hold them all. } *
+
+[Event "London System: Slav style: 3...c6 and 4...Bg4"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "Slav style: 3...c6 and 4...Bg4"]
+[Group "Main lines"]
+[Summary "Ask the bishop at once. You get both bishops and a small lead for nothing."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... c6 { [%cal Gc6d5] Solid. Black supports d5 and wants to bring out the c8 bishop. } 4. Nf3 { [%cal Gf3e5] The knight looks at e5 and gets your king's side moving. Black has no threat, so simple development is best. } 4... Bg4 { [%cal Rg4f3] Black pins your knight. } 5. h3 { [%cal Gh3g4] The bishop must choose now: take the knight or go back. If it takes, you own two bishops against bishop and knight. } 5... Bxf3 6. Qxf3 { [%cal Gf3f7] The queen takes back and is developed for free. You have both bishops and no weaknesses, which is a small, lasting plus. } 6... Nbd7 7. Nd2 { [%cal Gd2f3,Be3e4] The knight replaces the one that was traded. It supports a push in the centre, where your two bishops want open lines. } 7... e6 8. Bd3 { [%cal Gd3h7] Your second bishop takes its best diagonal. Black has no light-squared bishop left to challenge it. } 8... Be7 9. O-O { [%cal Be3e4,Bf1e1] Your king is safe and your rook is ready for the centre. Open the game when you can, because bishops love open lines. } *
+
+[Event "London System: Early trade: 2...c5 and 3...cxd4"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "Early trade: 2...c5 and 3...cxd4"]
+[Group "Main lines"]
+[Summary "The pawns are now like a Caro-Kann Exchange with colours reversed. Your plan is the king's side."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... c5 { [%cal Rc5d4] Black attacks d4 at once. } 3. e3 { [%cal Ge3d4] The pawn protects d4, so you can take back with a pawn and keep your hold on the centre. Don't hurry to take on c5. } 3... cxd4 4. exd4 { [%csl Yd4] [%cal Ge1e5] Take with the e-pawn: it keeps a pawn in the centre and opens the e-file for your rook. The e5 square is a fine place for a knight later. } 4... Nc6 5. c3 { [%cal Gc3d4] With d4 protected by a pawn, your pieces are free to go where they like. Nothing in your position needs guarding now. } 5... Nf6 6. Bd3 { [%cal Gd3f5,Gd3h7] Black would like to develop the c8 bishop to f5. This move takes that square and puts your bishop on its best diagonal. } 6... Bg4 7. Qb3 { [%cal Gb3b7,Gb3d5] When Black's bishop goes to the king's side, b7 is left alone. The queen attacks it and d5 at once. } 7... Qd7 8. Nd2 { [%cal Gd2f3] This knight is ready to support the other one, so a trade on f3 won't spoil your pawns. It is a small move that keeps your whole position healthy. } 8... e6 9. Ngf3 { [%cal Gf3e5,Be1g1] Everything is developed, and e5 waits for a knight. Black's pieces are fine, but your plan is easier to play. } *
+
+[Event "London System: Chasing the bishop: 4...Nh5"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "Chasing the bishop: 4...Nh5"]
+[Group "Main lines"]
+[Summary "Black spends two moves with one knight to trade your bishop. Trade it on your terms."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... e6 { [%cal Re6c8] Solid, but it shuts in Black's bishop on c8. } 4. Nf3 { [%cal Gf3e5,Gf3d4] The knight protects d4 and controls e5, the square your pieces want most in this opening. Your centre pawn now has all the support it needs. } 4... Nh5 { [%cal Rh5f4] Black wants your London bishop. } 5. Bg5 { [%cal Gg5d8] The bishop leaves with a threat to the queen, so Black has no time to take anything. The knight on h5 is left at the edge. } 5... Be7 6. Bxe7 { [%cal Ge7d8] Trade bishops instead of letting the knight have yours. Black's remaining bishop is the bad one, stuck behind the e6 pawn. } 6... Qxe7 7. Nbd2 { [%cal Gd2f3,Gd2e4] You develop while Black still has to bring the h5 knight back into the game. That is worth a move or two for you. } 7... O-O 8. c4 { [%cal Gc4d5] The knight on h5 is far from this side, so attack the centre here. Your pawn hits d5 and your rook will get an open file. } *
+
+[Event "London System: Queen's Indian set-up: ...b6 and ...Bb7"]
+[Orientation "white"]
+[Section "london"]
+[Guide "londonwhite"]
+[Line "Queen's Indian set-up: ...b6 and ...Bb7"]
+[Group "Main lines"]
+[Summary "Build the usual wall and keep your bishop. Your knight on d2 makes sure Black can't settle on e4."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... Nf6 { [%cal Bf6e4] Black waits before choosing a pawn move. } 2. Bf4 { [%cal Gf4e5] You play the same move against almost everything. The bishop comes out first, so the pawns can't lock it in later. } 2... e6 { [%cal Bc7c5] Black keeps every choice open. } 3. e3 { [%cal Ge3d4] The same solid pawn as always. It protects d4 before Black attacks it, and it frees the f1 bishop. } 3... c5 { [%cal Rc5d4] Black attacks your centre. } 4. Nf3 { [%cal Gf3d4] The knight protects d4 a second time, so the centre holds without any trouble. } 4... b6 { [%cal Bc8b7] The bishop is going to the long diagonal. } 5. Nbd2 { [%cal Gd2e4] Black's bishop and knight both want the e4 square. Your knight covers it, so they can't settle there. } 5... Bb7 6. Bd3 { [%cal Gd3e4,Gd3h7] Another piece that guards e4, and it aims at h7 at the same time. All your pieces now stand ready on good squares. } 6... cxd4 7. exd4 { [%cal Ge1e5] Taking with this pawn opens the e-file for your rook and keeps a pawn in the centre. Your dark-squared bishop gets more room too. } 7... Be7 8. c3 { [%cal Gc3d4] This makes the centre solid, so your pieces don't have to guard it. They can think about the king's side. } 8... O-O 9. h3 { [%cal Gh3g4,Bf4h2] Black could still chase your bishop with ...Nh5 or ...Nd5. Now it has a safe square to go back to, and you keep your best piece. } *
+
+[Event "London System: Black plays ...g6 and ...d5"]
+[Orientation "white"]
+[Section "london"]
+[Guide "londonwhite"]
+[Line "Black plays ...g6 and ...d5"]
+[Group "Main lines"]
+[Summary "A solid set-up. Protect b2 with the queen again when ...Qb6 comes."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... Nf6 { [%cal Bf6e4] Black waits before choosing a pawn move. } 2. Bf4 { [%cal Gf4e5] You play the same move against almost everything. The bishop comes out first, so the pawns can't lock it in later. } 2... g6 { [%cal Bf8g7] Black's bishop will stand on g7 and look at your centre. } 3. e3 { [%cal Ge3d4] The pawn holds d4, where Black's bishop is going to press. It also opens the way for your light-squared bishop. } 3... Bg7 4. Nf3 { [%cal Gf3d4,Gf3e5] A natural square: the knight guards d4 and keeps an eye on e5, where Black would like to push a pawn. Whoever wins that small fight gets the easier game. } 4... O-O 5. Be2 { [%cal Be1g1] With Black's pawn on g6, a bishop on d3 would only look at a wall. Here it clears the back row for your king and never gets in the way. } 5... d5 { [%csl Yd5] Black takes the centre with a pawn after all. } 6. O-O { [%cal Gf1e1] There is nothing to attack or defend yet, so the king goes to safety first. Then your rooks can choose their files. } 6... c5 { [%cal Rc5d4] The standard break against d4. } 7. c3 { [%cal Gc3d4] The pawn triangle again. The bishop on g7 stares at d4, and now it runs into a wall. } 7... Nc6 8. h3 { [%cal Bf4h2,Gh3g4] A useful waiting move: ...Bg4 is stopped and your bishop gets a safe square. Black's knight can't trade itself for it any more. } 8... Qb6 { [%cal Rb6b2] The familiar attack on b2. } 9. Qb3 { [%cal Gb3b6,Gb3d5] As always when the queen comes to b6, offer a trade. Your queen protects b2 and also presses on d5. } *
+
+[Event "London System: Black starts with 1...Nc6"]
+[Orientation "white"]
+[Section "d4-systems"]
+[Guide "londonwhite"]
+[Line "Black starts with 1...Nc6"]
+[Group "Main lines"]
+[Summary "Wait one move with the bishop: develop the knight first, so that ...e5 never comes."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... Nc6 { [%cal Bc6e5] Black wants to push ...e5. } 2. Nf3 { [%cal Gf3e5] Black's knight supports a push to e5. Your knight stops it, so you can bring out the bishop next without being hit. } 2... d5 3. Bf4 { [%cal Gf4e5,Gf4c7] Back in the London, with Black's c-pawn blocked by its own knight. Your bishop adds more control over e5. } 3... Bg4 { [%cal Rg4f3] A pin on your knight. } 4. e3 { [%cal Ge3d4] The pawn gives d4 extra support, which you need while the f3 knight is pinned. The other bishop can now step in. } 4... e6 5. Be2 { [%cal Ge2f3] The bishop breaks the pin: if Black takes the knight, your bishop takes back and nothing is damaged. } 5... Bd6 6. Bg3 { [%cal Gh2g3] As usual, let Black do the trading. If it happens on g3, your h-pawn takes back and the rook wakes up. } 6... Nf6 7. Nbd2 { [%cal Gd2f3] Your second knight supports the first. If Black trades on f3, you always have a knight ready there. } 7... O-O 8. c3 { [%cal Gc3d4,Bd1b3] The centre is solid, and the queen gets a way out to the left side, where b7 is unprotected. Black can't use the c-pawn. } *
+
+[Event "London System: Against the Dutch: 1...f5"]
+[Orientation "white"]
+[Section "dutch"]
+[Guide "londonwhite"]
+[Line "Against the Dutch: 1...f5"]
+[Group "Main lines"]
+[Summary "The pawn on f5 weakens Black's king. Keep your bishop, develop, then open the centre."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... f5 { [%csl Ye4] [%cal Re8h5] Black controls e4 but weakens the king's own side. } 2. Bf4 { [%cal Gf4e5] Your usual move works well here: Black's pawns on light squares leave the dark ones weak, and this bishop controls them. } 2... Nf6 3. e3 { [%cal Ge3d4] This opens the way for the other bishop and supports the centre. Black's king's side already has a hole, so you can take your time. } 3... e6 4. Nf3 { [%cal Gf3e5] The knight looks at e5, a square no black pawn can easily cover any more now that the f-pawn has moved. Developing with a clear target beats any early attack here. } 4... Be7 5. h3 { [%cal Gh3g4,Bf4h2] Black's knight could come after your bishop. This gives it a retreat, and it may support a pawn push against f5 later. } 5... O-O 6. Bd3 { [%cal Gd3f5] The bishop attacks f5, the pawn that holds Black's position together. It is ready to open lines to the king. } 6... d6 7. O-O { [%cal Gf1e1] Your king is safe, while Black's has a pawn missing in front of it. The rook can go to the e-file, where e6 is weak. } 7... Nc6 8. c4 { [%cal Gc4d5,Bb1c3] You take more space, and the centre squares belong to you. Black's pawns on e6 and f5 will be hard to protect once lines open. } *
+
+[Event "London System: Benoni: 1...c5 2.d5 e5"]
+[Orientation "white"]
+[Section "benoni"]
+[Guide "londonwhite"]
+[Line "Benoni: 1...c5 2.d5 e5"]
+[Group "Main lines"]
+[Summary "Take the space that Black offers. Your e-pawn joins, and Black's bishop has no life."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... c5 { [%cal Rc5d4] Black attacks d4 on move one. } 2. d5 { [%csl Yd5] [%cal Gd5c6] Push past instead of defending, because this pawn gives you more room for the whole game. It also takes c6 away from Black's knight. } 2... e5 3. e4 { [%cal Ge4d5] The pawn protects its neighbour and opens both diagonals for your pieces. The centre is closed, and you have the larger half. } 3... d6 4. Nc3 { [%cal Gc3d5,Gc3e4] A good square when your c-pawn isn't needed there. The knight supports both centre pawns. } 4... Be7 5. Nf3 { [%cal Gf3e5] The knight develops and presses on e5. Black has little room, so simple moves are enough to stay better. } 5... Nf6 6. h3 { [%cal Gh3g4] With little room, Black would like to trade a bishop for a knight. This stops ...Bg4 and keeps Black cramped. } 6... O-O 7. Be2 { [%cal Be1g1,Bf3d2] A modest square, but it gets your king ready for safety and blocks nothing. Your knight can later go to c4 and hit d6. } *
+
+[Event "London System: Benoni set-up with ...g6"]
+[Orientation "white"]
+[Section "benoni"]
+[Guide "londonwhite"]
+[Line "Benoni set-up with ...g6"]
+[Group "Main lines"]
+[Summary "Your pawns on d5 and e4 hold the centre. Develop naturally behind them."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... c5 { [%cal Rc5d4] Black attacks d4 on move one. } 2. d5 { [%csl Yd5] [%cal Gd5c6] Push past instead of defending, because this pawn gives you more room for the whole game. It also takes c6 away from Black's knight. } 2... Nf6 { [%cal Rf6e4] Black attacks the e4 square before your pawn gets there. } 3. Nc3 { [%cal Gc3e4,Gc3d5] The knight protects d5 and makes sure your e-pawn can take its place in the centre. } 3... g6 4. e4 { [%csl Yd5,Ye4] Now the two centre pawns stand next to each other and take away many squares from Black's pieces. } 4... d6 5. Nf3 { [%cal Gf3e5] Natural development. The knight is ready to support a push in the middle, which is your plan for later. } 5... Bg7 6. Be2 { [%cal Ge2b5] The bishop clears the way for your king and covers b5, where Black likes to push a pawn. Small, useful moves are enough when you have more room. } 6... O-O 7. O-O { [%cal Gf1e1,Be4e5] Both kings are safe, but you have more room. Put a rook behind the e-pawn and prepare to push it. } *
+
+[Event "London System: ...Be7 and ...b6: queen to f3"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "...Be7 and ...b6: queen to f3"]
+[Group "Main lines"]
+[Summary "With the knight on e5 first, your queen swings to the attack."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... e6 { [%cal Re6c8] Solid, but it shuts in Black's bishop on c8. } 4. Nf3 { [%cal Gf3e5,Gf3d4] The knight protects d4 and controls e5, the square your pieces want most in this opening. Your centre pawn now has all the support it needs. } 4... Be7 { [%cal Be8g8] Black avoids the bishop trade and gets ready to castle. } 5. Bd3 { [%cal Gd3h7] The bishop aims at h7, next to where Black's king will soon stand. Once Black castles, only the king and one knight protect that pawn. } 5... O-O 6. Nbd2 { [%cal Gd2f3,Gd2e4] The knight comes out without blocking anything, and it gives the f3 knight a partner. Now that one is free to jump forward. } 6... c5 { [%cal Rc5d4] Black attacks your centre, as in every London. } 7. c3 { [%cal Gc3d4] The pawn backs up d4, so a trade there never leaves you with a hole in the centre. } 7... b6 8. Ne5 { [%cal Ge5c6,Ge5f7] The knight goes in before Black has any piece that can challenge it. It also takes c6 away from Black's knight. } 8... Bb7 9. Qf3 { [%cal Gf3h3,Gf3f7] The queen comes to the attacking side and can slide to h3, where she hits h7 together with your bishop. Black's pieces are mostly on the other side of the board. } *
+
+[Event "London System: ...Qb6 with ...e6: keep the queens facing"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "...Qb6 with ...e6: keep the queens facing"]
+[Group "Main lines"]
+[Summary "Protect b2 with the queen and let Black decide about the trade."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... e6 { [%cal Re6c8] Solid, but it shuts in Black's bishop on c8. } 4. Nf3 { [%cal Gf3e5,Gf3d4] The knight protects d4 and controls e5, the square your pieces want most in this opening. Your centre pawn now has all the support it needs. } 4... c5 { [%cal Rc5d4] Black breaks before developing the bishop. } 5. c3 { [%cal Gc3d4] First things first: a pawn protects d4, and the queen gets the squares on the left side that she may need. } 5... Qb6 { [%cal Rb6b2] The usual attack on b2. } 6. Qb3 { [%cal Gb3b6] Protect b2 and offer the trade. A trade would only help you, because your a1 rook gets a file to work on. } 6... Nc6 7. Nbd2 { [%cal Gd2f3] You develop and keep the offer standing. Black's queen has nothing to attack, so there is no hurry to trade. } 7... Be7 8. Be2 { [%cal Be1g1] The last piece leaves the back row, and your king can find shelter next. Quiet, but everything is protected. } 8... O-O 9. O-O { [%cal Ga1c1,Bf3e5] Both sides are developed, and Black's queen on b6 has no target left. Your knight can look at e5, and your rooks are ready for the c-file. } *
+
+[Event "London System: The side set-up: 1...b6"]
+[Orientation "white"]
+[Section "d4-systems"]
+[Guide "londonwhite"]
+[Line "The side set-up: 1...b6"]
+[Group "Main lines"]
+[Summary "Black aims a bishop at e4. Keep the London shape and castle."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... b6 { [%cal Bc8b7] Black goes for the long diagonal at once. } 2. Bf4 { [%cal Gf4c7] Play your set-up: the bishop comes out, and it already looks at c7, which lost some cover when the b-pawn moved. } 2... Bb7 3. e3 { [%cal Ge3d4] The pawn supports d4 and blocks nothing that matters. Black's bishop looks along the long diagonal and finds no target yet. } 3... e6 4. Nf3 { [%cal Gf3e5] The knight covers e5 and stands safely in front of Black's bishop, because g2 protects it. Black's long diagonal is blocked by a well-protected piece. } 4... Nf6 5. h3 { [%cal Gh3g4,Bf4h2] Black's knight would like to hunt your bishop down. With a home on h2, your best piece can't be caught. } 5... Be7 6. Bd3 { [%cal Gd3e4,Gd3h7] The bishop fights for e4, the square that Black's whole set-up is built around. It looks at h7 as well, so it does two jobs from one square. } 6... O-O 7. O-O { [%cal Ge3d4,Bc2c4] King safe, pieces out, no weak spots. From here your c-pawn can take more of the centre. } *
+
+[Event "London System: Modern set-up: ...d6, ...Nd7 and ...e5"]
+[Orientation "white"]
+[Section "london"]
+[Guide "londonwhite"]
+[Line "Modern set-up: ...d6, ...Nd7 and ...e5"]
+[Group "Main lines"]
+[Summary "Make room for your bishop before the pawn arrives on e5."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... g6 { [%cal Bf8g7] Black lets you take the centre. } 2. Bf4 { [%cal Gf4e5] The bishop slows down Black's only real break, the push to e5. Everything else you know stays the same, so play your usual set-up. } 2... Bg7 3. e3 { [%cal Ge3d4] Black's bishop already points at d4, so give that pawn solid support first. } 3... d6 4. Nf3 { [%cal Gf3e5,Gf3d4] Another piece that guards d4 and makes the ...e5 push harder for Black. } 4... Nd7 { [%cal Bd7e5] Black insists on ...e5. } 5. h3 { [%cal Bf4h2] Black is going to push a pawn to e5 and hit your bishop. Now it will have a good square to drop back to. } 5... e5 { [%cal Re5f4] } 6. Bh2 { [%cal Gh2e5] The bishop is safe here and still attacks e5. Black's pawn stands in the line of fire for the rest of the game. } 6... Ne7 7. Be2 { [%cal Be1g1] A quiet square that makes room for your king. The centre may open soon, so get ready for it. } 7... O-O 8. O-O { [%cal Gh2e5,Bc2c4] Your king is safe before anything opens, so you can choose your plan in peace. Your bishop keeps an eye on e5, and your c-pawn can gain space next. } *
+
+[Event "London System: Early ...Qb6 with ...c6"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "Early ...Qb6 with ...c6"]
+[Group "Main lines"]
+[Summary "With Black's pawn still on c6, a calm queen move protects b2."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... c6 2. Bf4 { [%cal Gf4c7] Black's c-pawn has moved, so the bishop's long line to c7 and b8 is open. It is a fine square against this set-up, and it is out before the pawns close. } 2... d5 3. e3 { [%cal Ge3d4] Support the centre and open the way for the other bishop. Black's queen may come out now, so be ready for it. } 3... Qb6 { [%cal Rb6b2] The queen attacks b2 before you have your pawn on c3. } 4. Qc1 { [%cal Gc1b2] The queen protects b2 and loses nothing. Black's queen stands in front of her own b-pawn, so it is Black who will lose time. } 4... Bf5 5. Nf3 { [%cal Gf3e5] Back to development, as your queen's side is covered for now. The knight controls e5 and your king's side gets going. } 5... e6 6. c4 { [%cal Gc4d5,Bc4c5] Now attack d5. This pawn can also step forward and hit the queen, so Black has to think about both. } *
+
+[Event "London System: 2...Nc6 and ...Bg4"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "2...Nc6 and ...Bg4"]
+[Group "Main lines"]
+[Summary "Two pins at once. Yours is stronger, because Black's c-pawn can't help."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nc6 { [%csl Yc7] Natural, but the knight now stands in front of its own c-pawn, so Black can't attack your centre with it. } 3. e3 { [%cal Ge3d4] The pawn supports d4 and opens the door for your other bishop, which will soon have a target on the left side. } 3... Nf6 4. Nf3 { [%cal Gf3e5] The knight stops ...e5 for good. Without that push, Black's knight on c6 only stands in its own way. } 4... Bg4 { [%cal Rg4f3] A pin on your knight. } 5. Bb5 { [%cal Gb5c6] You pin a knight too, and your pin is better: Black's c-pawn is stuck, so nothing can easily chase your bishop. } 5... e6 6. h3 { [%cal Gh3g4] Ask the bishop to decide. If it takes your knight, your queen takes back and looks at f7 and c6. } 6... Bh5 7. Nbd2 { [%cal Gd2f3] The second knight supports the first, so the queen is free to move. Black's pin has lost its point. } 7... Be7 8. c3 { [%cal Gc3d4] The centre is firmly protected, and the queen can now leave for the left side. } 8... O-O 9. Bxc6 { [%csl Yc6,Yc7] Take the knight before Black can move it, because the trade ruins Black's pawns. The pawns on c6 and c7 end up doubled, and e5 is yours for good. } *
+
+[Event "London System: ...c5, ...cxd4 and the bishop trade on d6"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "...c5, ...cxd4 and the bishop trade on d6"]
+[Group "Main lines"]
+[Summary "Trade bishops and you get the e5 square. Black's c8 bishop is still shut in."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... e6 { [%cal Re6c8] Solid, but it shuts in Black's bishop on c8. } 4. Nf3 { [%cal Gf3e5,Gf3d4] The knight protects d4 and controls e5, the square your pieces want most in this opening. Your centre pawn now has all the support it needs. } 4... c5 { [%cal Rc5d4] Black breaks before developing the bishop. } 5. c3 { [%cal Gc3d4] First things first: a pawn protects d4, and the queen gets the squares on the left side that she may need. } 5... cxd4 6. exd4 { [%cal Ge1e5] The open e-file suits your rook, and a pawn still holds d4. Black's bishop on c8 stays behind its own pawn. } 6... Bd6 { [%cal Rd6f4] } 7. Bxd6 { [%csl Yc8] Without this bishop, the dark squares around e5 are weak, and no black pawn can cover them. Black keeps only the shut-in bishop. } 7... Qxd6 8. Bd3 { [%cal Gd3h7,Rc8d7] Compare the two bishops: yours has an open road to h7, Black's on c8 is locked in by its own pawns. That small difference can last for the whole game. } *
+
+[Event "London System: The queen grabs b2 too early"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "The queen grabs b2 too early"]
+[Group "Punish early mistakes"]
+[Summary "If Black plays ...Qb6 before ...Nf6, d5 has no second protector. Your knight takes it and hits everything."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... c5 { [%cal Rc5d4] Black attacks d4 at once. } 3. e3 { [%cal Ge3d4] The pawn protects d4, so you can take back with a pawn and keep your hold on the centre. Don't hurry to take on c5. } 3... Nc6 4. Nf3 { [%cal Gf3d4,Gf3e5] One more piece protects d4, which Black now attacks twice. It also stops Black from pushing ...e5. } 4... Qb6 $2 { [%csl Yd5] [%cal Rb6b2] One move too early: no knight on f6 protects d5. } 5. Nc3 { [%cal Gc3d5] Forget about b2, because development is worth more than that pawn here. The knight attacks d5, and taking there would also hit Black's queen on b6. } 5... Qxb2 $2 { [%csl Yd5,Yc7] Greedy, and the centre falls apart. } 6. Nxd5 { [%cal Gd5c7] Your knight has taken a centre pawn and now looks at c7, where a check would hit king and rook together. You got a better pawn than Black did, and Black's queen is far from home. } 6... e5 7. Nc7+ { [%cal Gc7e8,Gc7a8] The fork: check to the king and an attack on the a8 rook. Black's queen on b2 is far away and can't help. } *
+
+[Event "London System: Two pawn moves and a check: 2...f6"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "Two pawn moves and a check: 2...f6"]
+[Group "Punish early mistakes"]
+[Summary "Black pushes ...f6 and ...e5. The open diagonal to the king costs a rook."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... f6 $2 { [%cal Re8h5] Black prepares ...e5 but opens the diagonal to the king. } 3. e3 { [%cal Gd1h5] This supports d4 and also opens the line for your queen. She can now reach the weak diagonal beside Black's king. } 3... e5 $2 4. dxe5 { [%cal Ge5f6] Just take it. If the f-pawn takes back, nothing stands between your queen and Black's king any more. } 4... fxe5 $2 5. Qh5+ { [%cal Gh5e8,Gh5e5] Check, and the queen also looks at e5. Black's own pawn moves opened this line. } 5... g6 6. Qxe5+ { [%cal Ge5e8,Ge5h8] Check again, and the queen also hits the h8 rook, because the g7 square is empty. Black has to answer the check and loses the rook. } *
+
+[Event "London System: A knight for free: 3...Nh5"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "A knight for free: 3...Nh5"]
+[Group "Punish early mistakes"]
+[Summary "Black chases your bishop and forgets that the e-pawn has just opened a line for the queen."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... Nh5 $2 { [%cal Rh5f4] Black attacks your bishop, but look at the line from d1. } 4. Qxh5 { Your last pawn move opened the line from d1 to h5, and nothing protects the knight. Always check what a move of yours has opened. } *
+
+[Event "London System: Queen takes b2 after ...e6 and ...cxd4"]
+[Orientation "white"]
+[Section "london"]
+[Guide "londonwhite"]
+[Line "Queen takes b2 after ...e6 and ...cxd4"]
+[Group "Punish early mistakes"]
+[Summary "You give a pawn for quick development, and the queen is hunted."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... e6 { [%cal Bd7d5] Black keeps the choice open. } 2. Bf4 { [%cal Gf4c7] Your usual start. You are ready for ...d5, ...Nf6 or ...c5, and the bishop is already outside the pawns. } 2... c5 3. e3 { [%cal Ge3d4] The pawn protects d4, so a trade there gives you an open file and not a weakness. } 3... cxd4 4. exd4 { [%cal Ge1e6] You keep a centre pawn and get the e-file. Your pieces will come out faster than Black's. } 4... Qb6 { [%cal Rb6b2,Rb6d4] The queen attacks two pawns, before any black piece is developed. } 5. Nc3 { [%cal Gc3b5] A knight that comes out is worth more than the b-pawn. From here it can jump at the queen and at c7. } 5... Qxb2 { [%cal Rb2c3] Black takes, and the queen attacks your knight. } 6. Nge2 { [%cal Ge2c3] The knight protects the one on c3 and keeps d4 safe. Now Black's queen has few squares, and you develop by attacking her. } 6... Bb4 7. Bd2 { [%cal Gd2c3] The bishop steps in and ends the pin on your c3 knight. Now that knight can move and attack the queen. } 7... Qa3 8. Rb1 { [%cal Gb1b4,Gc3b5] The rook attacks the bishop on b4 and owns the open file. Your c3 knight is ready to jump at the queen too. That is good value for a pawn. } *
+
+[Event "London System: Queen takes b2 after ...Nf6 and ...c5"]
+[Orientation "white"]
+[Section "london"]
+[Guide "londonwhite"]
+[Line "Queen takes b2 after ...Nf6 and ...c5"]
+[Group "Punish early mistakes"]
+[Summary "The same idea: develop a knight, let Black take, and chase the queen."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... Nf6 { [%cal Bf6e4] Black waits before choosing a pawn move. } 2. Bf4 { [%cal Gf4e5] You play the same move against almost everything. The bishop comes out first, so the pawns can't lock it in later. } 2... c5 3. e3 { [%cal Ge3d4] Hold the centre with a pawn. Black's queen may come for b2 now, and you will be happy to see her there. } 3... Qb6 4. Nc3 { [%cal Gc3b5,Gc3d5] You develop instead of guarding the pawn, because it is poisoned. The knight can jump to b5 or d5, and both squares hurt Black. } 4... Qxb2 { [%cal Rb2c3] } 5. Nge2 { [%cal Ge2c3,Ge2d4] The knight protects c3 and d4 in one move. Black's queen is out alone, and the rest of the army is asleep. } 5... cxd4 6. exd4 { [%csl Yd4] Your centre stands and the diagonal for your f4 bishop is open again. Black has no pieces near it. } 6... Qb6 7. Rb1 { [%cal Gb1b6,Gc3b5] The rook attacks the queen, so she must move for the fourth time. You are far ahead in development, which is worth the pawn. } *
+
+[Event "London System: 1...e5 and 2...d6"]
+[Orientation "white"]
+[Section "d4-systems"]
+[Guide "londonwhite"]
+[Line "1...e5 and 2...d6"]
+[Group "Punish early mistakes"]
+[Summary "Black offers a pawn. Take it, trade queens and stay a pawn up."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... e5 $2 { [%csl Ye5] The Englund Gambit. Black gives a centre pawn for tricks. } 2. dxe5 { [%csl Ye5] Take it. Black has no real threat after this, so you are simply a pawn up if you develop with care. } 2... d6 { [%cal Rd6e5] Black wants you to open lines. } 3. Nf3 { [%cal Gf3e5] The knight protects your extra pawn and comes into play. That is better than taking on d6 and helping Black's bishop out. } 3... dxe5 $2 4. Qxd8+ { [%cal Gd8e8] Trade queens when you are a pawn up. Black's king has to take back and can't find a safe home any more. } 4... Kxd8 5. Nxe5 { [%cal Ge5f7] You have a clean extra pawn. The knight also looks at f7, where it would fork the king and the h8 rook. } 5... Be6 { [%cal Ge6f7] Black covers f7. } 6. Nc3 { [%cal Gc3d5] Just develop. Each calm move brings you closer to winning with the extra pawn. } 6... Nf6 7. Bf4 { [%cal Gf4e5,Be1c1] The bishop protects your strong knight, which now stands in the middle for good. With queens off, Black has no attack to show for the lost pawn. } *
+
+[Event "London System: 1...e5 and 2...f6"]
+[Orientation "white"]
+[Section "d4-systems"]
+[Guide "londonwhite"]
+[Line "1...e5 and 2...f6"]
+[Group "Punish early mistakes"]
+[Summary "Push a pawn and wait for the mistake. The queen check wins a rook."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... e5 { [%csl Ye5] The Englund Gambit. Black gives a centre pawn for tricks. } 2. dxe5 { [%csl Ye5] Take it. Black has no real threat after this, so you are simply a pawn up if you develop with care. } 2... f6 $2 { [%cal Re8h5] Black opens the diagonal next to the king. } 3. e4 { [%cal Gd1h5] This pawn opens the line for your queen. You now threaten a check on the weak diagonal, and you are still a pawn up. } 3... fxe5 $2 { [%csl Ye5] Black wins the pawn back and walks into the check. } 4. Qh5+ { [%cal Gh5e8,Gh5e5] Here it is: check, and the e5 pawn hangs too. Black's king has no good square. } 4... g6 5. Qxe5+ { [%cal Ge5e8,Ge5h8] The queen gives check and looks at h8 in the corner. Black can save the king but not the rook. } *
+
+[Event "London System: 1...d6 and a pawn lost: 2...e5"]
+[Orientation "white"]
+[Section "d4-systems"]
+[Guide "londonwhite"]
+[Line "1...d6 and a pawn lost: 2...e5"]
+[Group "Punish early mistakes"]
+[Summary "Black hits your bishop but loses a pawn and the right to castle."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d6 { [%cal Be7e5] Black prepares ...e5. } 2. Bf4 { [%cal Gf4e5] Your bishop looks at e5, so Black's favourite push is not possible yet. Some players try it anyway, and then you simply win a pawn. } 2... e5 $2 3. dxe5 { [%cal Ge5d6] Take, because Black can't win this pawn back. Count the attackers: your bishop covers e5 too. } 3... dxe5 4. Qxd8+ { [%cal Gd8e8] The trade makes Black's king take back, and a king in the middle is a target all game. The e5 pawn is left without a protector as well. } 4... Kxd8 5. Bxe5 { [%cal Ge5c7,Ge5g7] You win a clean pawn. From here your bishop also looks at c7 and g7. } 5... Nc6 { [%cal Rc6e5] } 6. Bf4 { [%cal Gf4c7] The bishop steps back to a safe square and still looks at c7, right beside the king. You have an extra pawn for nothing. } 6... Nb4 { [%cal Rb4c2] Black threatens a fork on c2. } 7. Na3 { [%cal Ga3c2] The knight protects c2, so Black's only threat is over. Always look for a fork when a knight comes near your king. } *
+
+[Event "London System: 2...Nc6 and 3...e5"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "2...Nc6 and 3...e5"]
+[Group "Punish early mistakes"]
+[Summary "Black gives a pawn to chase your bishop. Keep the pawn by supporting it."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nc6 { [%csl Yc7] Natural, but the knight now stands in front of its own c-pawn, so Black can't attack your centre with it. } 3. e3 { [%cal Ge3d4] The pawn supports d4 and opens the door for your other bishop, which will soon have a target on the left side. } 3... e5 $2 { [%cal Re5f4] An aggressive try that costs a pawn. } 4. dxe5 { [%csl Ye5] Take it. Your bishop protects the pawn, so Black has to weaken the king's side to attack it. } 4... g5 { [%cal Rg5f4] } 5. Bg3 { [%cal Gg3e5] The bishop is safe and still protects the extra pawn. Black's g-pawn can never go back, and the king will miss it. } 5... Bg7 { [%cal Rg7e5,Rc6e5] Two pieces attack e5 now. } 6. f4 { [%cal Gf4e5,Gf4g5] A second pawn protects e5 and attacks g5 as well. Black has given away a pawn and has a broken king's side. } *
+
+[Event "London System: The bishop comes out too early: 2...Bg4"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "The bishop comes out too early: 2...Bg4"]
+[Group "Punish early mistakes"]
+[Summary "Chase the bishop, then attack the queen's side it has left."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Bg4 { [%csl Yb7] There is no knight to pin yet, so the bishop only becomes a target. } 3. h3 { [%cal Gh3g4] You gain a useful move for free, because the bishop has to go somewhere. It is already missing from the queen's side. } 3... Bh5 4. c4 { [%cal Gc4d5] Attack the centre on the side the bishop has left. Black's d5 pawn and b7 pawn are both hard to look after. } 4... e6 5. cxd5 { [%cal Gd5e6] The trade opens the c-file and gives your queen a clear view of d5 and b7. } 5... exd5 6. Qb3 { [%cal Gb3b7,Gb3d5] Two attacks at once, on b7 and d5. Black's bishop on h5 can't protect either of them. } 6... Nc6 { [%cal Rc6d4] Black attacks d4 and hopes you take on b7. } 7. e3 { [%cal Ge3d4,Gb3d5] Protect d4 first. Black still has both problems, and your f1 bishop is ready to come out. } *
+
+[Event "London System: The queen on c5 falls: 8...Qe7"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "The queen on c5 falls: 8...Qe7"]
+[Group "Punish early mistakes"]
+[Summary "A bishop sacrifice on h7 opens the line to Black's queen."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... e6 { [%cal Re6c8] Solid, but it shuts in Black's bishop on c8. } 4. Nf3 { [%cal Gf3e5,Gf3d4] The knight protects d4 and controls e5, the square your pieces want most in this opening. Your centre pawn now has all the support it needs. } 4... Bd6 { [%cal Bd6f4] Black offers to trade your good bishop. } 5. Bg3 { [%cal Gh2g3,Bh1h7] You don't mind a trade here: if Black takes, your h-pawn takes back and your rook gets an open file towards the king. } 5... O-O { [%cal Bf8e8] Black's king is on the side where your pieces are heading. } 6. Bd3 { [%cal Gd3h7] The bishop takes the best diagonal it can have: it points straight at the h7 pawn beside Black's king. } 6... c5 { [%cal Rc5d4] The usual way to attack d4. } 7. c3 { [%csl Yd4] [%cal Gc3d4] If Black takes on d4, you can take back with a pawn and your centre stays whole. The pawn also keeps Black's queen away from b2 a little longer. } 7... Nc6 { [%cal Rc6d4] Black attacks d4 once more. } 8. Nbd2 { [%cal Gd2f3,Gd2e4] Your last knight comes out and backs up its partner on f3. It also watches the centre, so Black can't put a knight there for free. } 8... Qe7 { [%cal Be7e5] Black prepares ...e5. } 9. Ne5 { [%csl Yd4] [%cal Ge5c6] The knight blocks the ...e5 push, and Black's queen now looks at a wall. } 9... Nd7 { [%cal Rd7e5] Black wants to trade your strong knight. } 10. Nxd7 { [%cal Gd7f6] Take it, because Black's king has just lost the knight that used to protect h7. } 10... Bxd7 11. Bxd6 { [%cal Gd6e7] Trade the bishops too. Black's queen takes back and will soon stand on a square where you can hit her. } 11... Qxd6 12. dxc5 { [%cal Gc5d6] The pawn attacks the queen and invites her to c5. That is exactly where you want her, because she will stand there without protection. } 12... Qxc5 $2 { [%csl Yc5,Yh7] The queen and the h7 pawn are now both loose. } 13. Bxh7+ { [%cal Gh7g8,Gd1h5] The bishop opens the king's side with check. Your queen and knight are close, and Black's pieces are all on the other side. } 13... Kxh7 14. Qh5+ { [%cal Gh5h7,Gh5f7] The queen comes in with check and there is no piece near the king to help. } 14... Kg8 15. Ne4 { [%cal Ge4c5,Ge4g5] The knight attacks the queen on c5, and it also threatens to come to g5 with mate on h7. Black can't meet both threats with a single move. } *
+
+[Event "London System: The open h-file: Black takes on g3"]
+[Orientation "white"]
+[Section "londond5"]
+[Guide "londonwhite"]
+[Line "The open h-file: Black takes on g3"]
+[Group "Punish early mistakes"]
+[Summary "Black opens the h-file for your rook, trades on e5, and the h7 pawn can't be held."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... d5 { [%csl Yd5] Black takes an equal share of the centre. } 2. Bf4 { [%cal Gf4e5,Gf4c7] This is the whole idea of the London: the bishop gets out before your pawns can shut it in. From here it looks down the line to c7. } 2... Nf6 { [%cal Bf6e4] Black develops and watches the centre. } 3. e3 { [%cal Ge3d4,Bf1d3] The pawn supports d4 and lets the other bishop out. Your first bishop is already outside, so this pawn blocks nothing. } 3... e6 { [%cal Re6c8] Solid, but it shuts in Black's bishop on c8. } 4. Nf3 { [%cal Gf3e5,Gf3d4] The knight protects d4 and controls e5, the square your pieces want most in this opening. Your centre pawn now has all the support it needs. } 4... Bd6 { [%cal Bd6f4] Black offers to trade your good bishop. } 5. Bg3 { [%cal Gh2g3,Bh1h7] You don't mind a trade here: if Black takes, your h-pawn takes back and your rook gets an open file towards the king. } 5... Bxg3 { [%csl Yh7] Black trades and opens the h-file. } 6. hxg3 { [%cal Gh1h7] Take with the h-pawn, because that opens the file for your rook. It now looks all the way down to h7 without having moved. } 6... O-O $6 { } 7. Nbd2 { [%cal Gd2f3,Gd2e4] Another piece gets ready, and it covers the centre so that Black can't answer your attack there. } 7... c5 8. c3 { [%cal Gc3d4] Keep the centre closed while you attack. If d4 stands, Black has no quick counterplay. } 8... Nc6 9. Bd3 { [%cal Gd3h7,Gh1h7] Bishop and rook now both attack h7. Only the king and one knight protect it. } 9... Re8 10. Ne5 { [%csl Yd4] [%cal Ge5f7] The knight joins the attack and stops ...e5. If Black trades it, your pawn chases the last defender away. } 10... Nxe5 $2 11. dxe5 { [%cal Ge5f6] The f6 knight has to move, and then nothing but the king protects h7. } 11... Nd7 12. Bxh7+ { [%cal Gh1h7,Gh7g8] The rook protects the bishop, so the king can't take it. You win a pawn, and the king has to run. } 12... Kf8 13. f4 { [%cal Gf4e5] Your e5 pawn keeps f6 closed to Black's pieces, so protect it. Now the queen can come over and finish the job. } *
+
+[Event "London System: The Englund trap: 4...Qb4+"]
+[Orientation "white"]
+[Section "d4-systems"]
+[Guide "londonwhite"]
+[Line "The Englund trap: 4...Qb4+"]
+[Group "Tricks"]
+[Summary "Black's queen takes on b2 and hopes you block with the wrong piece. You don't, and she gets lost."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... e5 { [%csl Ye5] The Englund Gambit. Black gives a centre pawn for tricks. } 2. dxe5 { [%csl Ye5] Take it. Black has no real threat after this, so you are simply a pawn up if you develop with care. } 2... Nc6 { [%cal Rc6e5] Black attacks the pawn. } 3. Nf3 { [%cal Gf3e5] The knight protects your extra pawn and develops. Be ready for some queen tricks now. } 3... Qe7 { [%cal Re7e5] A second attacker on e5. } 4. Bf4 { [%cal Gf4e5] The bishop protects the pawn again. Black's next checks look scary, but they only bring the queen into danger. } 4... Qb4+ { [%cal Rb4e1,Rb4f4,Rb4b2] Check, and the queen also attacks f4 and b2. } 5. Bd2 { [%cal Gd2b4] This blocks the check and attacks the queen. She has to move again, and she usually takes on b2. } 5... Qxb2 6. Nc3 { [%cal Gc3d5,Gd2c3] Only the knight is right here. A bishop on c3 would be pinned by ...Bb4, and you would lose a rook or get mated. The knight covers the back row's weak spots instead. } 6... Bb4 7. Rb1 { [%cal Gb1b2] The rook attacks the queen, who has hardly any safe squares left. You gain time with every move now. } 7... Qa3 8. Nd5 { [%cal Gd5b4,Gd5c7] The knight attacks the b4 bishop and the c7 pawn, where it would fork king and rook. Black can't cover both. } 8... Bxd2+ 9. Qxd2 { [%cal Gd5c7] You take back and still threaten the fork on c7. You are a pawn up with a winning position. } *
+
+[Event "London System: The knight hunts your bishop: ...Nh5 and ...g5"]
+[Orientation "white"]
+[Section "london"]
+[Guide "londonwhite"]
+[Line "The knight hunts your bishop: ...Nh5 and ...g5"]
+[Group "Tricks"]
+[Summary "Let Black chase the bishop. One quiet knight move shows that the h5 knight has no protector."]
+
+1. d4 { [%csl Yd4,Ye5] The pawn takes space in the centre, and your queen already protects it. It also opens the way for the c1 bishop. } 1... Nf6 { [%cal Bf6e4] Black waits before choosing a pawn move. } 2. Bf4 { [%cal Gf4e5] You play the same move against almost everything. The bishop comes out first, so the pawns can't lock it in later. } 2... g6 { [%cal Bf8g7] Black's bishop will stand on g7 and look at your centre. } 3. e3 { [%cal Ge3d4] The pawn holds d4, where Black's bishop is going to press. It also opens the way for your light-squared bishop. } 3... Bg7 4. Nf3 { [%cal Gf3d4,Gf3e5] A natural square: the knight guards d4 and keeps an eye on e5, where Black would like to push a pawn. Whoever wins that small fight gets the easier game. } 4... d6 5. Be2 { [%cal Ge2h5] A useful square: behind the knight, the bishop looks all the way to h5. Black often forgets that, and it costs a whole knight. } 5... Nh5 { [%cal Rh5f4] Black goes after your bishop before you have made room for it. } 6. Bg5 { [%cal Gg5e7] The bishop sidesteps and looks at e7. If Black wants it, the king's side pawns have to come forward. } 6... h6 { [%cal Rh6g5] } 7. Bh4 { [%cal Gh4e7] Stay on the same diagonal. Chasing the bishop further costs Black the pawns in front of the king. } 7... g5 $2 { [%cal Rg5h4] Black thinks the bishop is trapped. } 8. Nfd2 { [%cal Ge2h5] The knight steps aside, and your e2 bishop suddenly attacks the knight on h5. Black can't save both the knight and the pawns. } 8... gxh4 9. Bxh5 { [%csl Yh4,Yh6] Each side has taken one piece, so material is level. But Black's pawns on h4 and h6 are broken, and the king has no safe home there. } *
+
+[Event "Caro-Kann: Knight first and a trade: 2.Nf3 and 3.exd5"]
+[Orientation "black"]
+[Section "ckexchange"]
+[Guide "carokann"]
+[Line "Knight first and a trade: 2.Nf3 and 3.exd5"]
+[Group "Start here"]
+[Summary "What you will meet most often. Trade, develop, and get the c8 bishop out before your e-pawn moves."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Nf3 { [%cal Gf3e5] The most popular answer among club players. } 2... d5 { [%cal Gd5e4] You attack e4 right away. White has to decide now: trade, push past or protect. } 3. exd5 { } 3... cxd5 { [%csl Yd5] Taking with the c-pawn keeps a pawn in the centre. It also opens the c-file for your rook later. } 4. d4 Nc6 { [%cal Gc6d4] The knight comes to its best square and attacks d4. White has to look after that pawn from now on. } 5. Bb5 { [%cal Gb5c6] White pins your knight. } 5... Nf6 { [%cal Gf6e4] You develop and cover e4, the square White's pieces want. The pin does no harm, because your b-pawn protects c6. } 6. O-O Bg4 { [%csl Yd4] [%cal Gg4f3] Your problem piece is out before the e-pawn shuts the door. It pins the knight that protects d4. } 7. c3 e6 { [%cal Ge6d5] Now this pawn may move: the bishop is already outside. It supports d5 and opens the way for the other bishop. } 8. Bg5 Qb6 { [%cal Gb6b5,Gb6b2] The queen attacks the bishop on b5 and looks at b2 behind it. She also steps out of the pin on your f6 knight. } *
+
+[Event "Caro-Kann: Knight first and a push: 2.Nf3 and 3.e5"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "Knight first and a push: 2.Nf3 and 3.e5"]
+[Group "Start here"]
+[Summary "White closes the centre. Pin the knight, then build a wall with your bishop outside it."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Nf3 { [%cal Gf3e5] The most popular answer among club players. } 2... d5 { [%cal Gd5e4] You attack e4 right away. White has to decide now: trade, push past or protect. } 3. e5 { [%csl Ye5] White takes space. } 3... Bg4 { [%cal Gg4f3] The bishop gets out before your e-pawn moves and pins the knight. That knight is White's best protector of e5 and d4. } 4. d4 e6 { [%cal Ge6d5] With the bishop outside, this pawn makes your centre solid and blocks nothing. Your other bishop can move now. } 5. Be2 { [%cal Ge2f3] White breaks the pin. } 5... Ne7 { [%cal Ge7f5] White's pawn on e5 takes f6 away from this knight, so it goes the other way round. It supports your bishop and leaves the c-pawn free to move. } 6. O-O Nd7 { [%cal Gd7e5] The knight comes out and looks at e5, without blocking your c-pawn. That pawn is your main way to attack White's centre. } 7. h3 Bh5 { [%cal Gh5f3] Step back along the same line and keep the knight tied down. A trade would only bring White's e2 bishop into play. } *
+
+[Event "Caro-Kann: Knight first, push, and h3"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "Knight first, push, and h3"]
+[Group "Main lines"]
+[Summary "White asks the bishop. Trade it, then attack the centre with the c-pawn."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Nf3 { [%cal Gf3e5] The most popular answer among club players. } 2... d5 { [%cal Gd5e4] You attack e4 right away. White has to decide now: trade, push past or protect. } 3. e5 { [%csl Ye5] White takes space. } 3... Bg4 { [%cal Gg4f3] The bishop gets out before your e-pawn moves and pins the knight. That knight is White's best protector of e5 and d4. } 4. h3 { [%cal Rh3g4] White asks your bishop at once. } 4... Bxf3 { Take the knight: it was the main protector of White's centre. Your pawns will stand on light squares, so you won't miss this bishop. } 5. Qxf3 e6 { [%cal Ge6d5] The pawns form a solid wall on light squares. Your dark-squared bishop, the good one, gets an open road. } 6. d4 c5 { [%cal Gc5d4] The knight that protected d4 is gone, so attack that pawn now. White's centre is big but has few helpers. } 7. dxc5 Bxc5 { [%cal Gc5f2] You take back and develop at the same time. Your bishop looks at f2 and your pieces come out easily. } 8. Bd3 Nc6 { [%cal Gc6e5] The knight attacks e5, which has lost its pawn support on d4. White has to spend moves on protecting that pawn, and you get to develop. } *
+
+[Event "Caro-Kann: The early bishop: 2.Bc4"]
+[Orientation "black"]
+[Section "ckexchange"]
+[Guide "carokann"]
+[Line "The early bishop: 2.Bc4"]
+[Group "Main lines"]
+[Summary "White's bishop runs into your d-pawn. You win time and get a free game."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Bc4 { [%cal Gc4f7] Many players do this against everything. } 2... d5 { [%cal Gd5c4] The pawn attacks the bishop and the e4 pawn in one move. That is why the bishop is badly placed on c4 against your set-up. } 3. exd5 cxd5 { [%cal Gd5c4] You take back and attack the bishop again. You now have a centre pawn and White has none. } 4. Bb3 Nc6 { [%cal Gc6d4] A natural square that fights for the centre. White has moved one bishop twice, so you are already level in development. } 5. d4 Nf6 { [%cal Gf6e4] The knight protects d5 and controls e4. Everything comes out without effort, because White's early bishop move lost time. } 6. Nf3 Bg4 { [%cal Gg4f3] The bishop leaves before the e-pawn closes the door, and it pins the knight that guards d4. } 7. O-O e6 { [%cal Ge6d5] This makes d5 solid, so the bishop on b3 stares at a wall. Your last bishop gets its way out. } 8. c3 Bd6 { [%cal Gd6h2] The bishop comes out to an active square and points at the white king. Your own king can go to safety next. } *
+
+[Event "Caro-Kann: White trades first: 3.exd5 and 4.Nf3"]
+[Orientation "black"]
+[Section "ckexchange"]
+[Guide "carokann"]
+[Line "White trades first: 3.exd5 and 4.Nf3"]
+[Group "Main lines"]
+[Summary "A calm game. Develop in the same order every time: knight, bishop, e-pawn."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. exd5 cxd5 4. Nf3 Nc6 { [%cal Gc6d4] The knight comes to its best square and attacks d4. White has to look after that pawn from now on. } 5. Nc3 Bg4 { [%cal Gg4f3] Bishop first, e-pawn second: that is the order to remember in every Caro-Kann. Here it also pins a knight. } 6. Be2 e6 { [%cal Ge6d5,Bf8d6] The bishop is out, so the door may close. The pawn protects d5 a second time. } 7. O-O Nf6 { [%cal Be8g8,Gf6e4] All your pieces have good squares, and d5 is rock solid. Your king can go to safety next. } *
+
+[Event "Caro-Kann: The Exchange with 4.Bf4"]
+[Orientation "black"]
+[Section "ckexchange"]
+[Guide "carokann"]
+[Line "The Exchange with 4.Bf4"]
+[Group "Main lines"]
+[Summary "White brings out the bishop early. Your set-up does not change."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. exd5 cxd5 4. Bf4 Nc6 { [%cal Gc6d4] As in every Exchange: the knight attacks d4 and White has to protect it. Your pieces come out just as fast as White's. } 5. c3 Nf6 { [%cal Gf6e4] The knight covers e4 and supports d5. White can't put a piece in the centre without a trade. } 6. Nf3 Bg4 { [%cal Gg4f3] Your light-squared bishop gets out while it can. White's f3 knight is pinned to the queen. } 7. Nbd2 e6 { [%cal Ge6d5] Solid: d5 is protected, and your dark-squared bishop can come out. } 8. Be2 Bd6 { [%cal Gd6f4] White's f4 bishop is the better one, because it controls e5. Offer to trade it. Your king is ready for safety too. } *
+
+[Event "Caro-Kann: 3.Nd2 and a knight jump: 5.Nc5"]
+[Orientation "black"]
+[Section "ckclassical"]
+[Guide "carokann"]
+[Line "3.Nd2 and a knight jump: 5.Nc5"]
+[Group "Main lines"]
+[Summary "The knight attacks b7. One pawn move sends it home again."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. Nd2 dxe4 { [%csl Yd4] Take, because White can't keep a pawn in the centre on e4 now. Your d-file opens and the queen sees d4. } 4. Nxe4 Bf5 { [%cal Gf5e4] The bishop comes out with a threat to the knight, so you win time. This is the point of your whole opening. } 5. Nc5 { [%cal Rc5b7] The knight attacks b7. } 5... b6 { [%cal Gb6c5] The pawn attacks the knight and saves itself at the same time. The knight has made three moves and must make a fourth. } 6. Nb3 e6 { [%cal Gf8d6] Your bishop is outside, so this door may close. It opens the way for the other bishop. } 7. Nf3 Bd6 { [%cal Gd6h2] An active square for the bishop, pointing at the king's side. White's knight on b3 is far away from there. } 8. Bd3 Bxd3 { Trade White's attacking bishop. Your pawns on light squares do the work of your own bishop. } 9. Qxd3 Nf6 { [%cal Be8g8] The last piece you need before your king goes to safety. The position is level, and White has lost time with the knight. } *
+
+[Event "Caro-Kann: The Classical without h4: 6.Nf3 and 7.Bd3"]
+[Orientation "black"]
+[Section "ckclassical"]
+[Guide "carokann"]
+[Line "The Classical without h4: 6.Nf3 and 7.Bd3"]
+[Group "Main lines"]
+[Summary "White develops quietly. You trade pieces, castle short and stay solid."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 { [%cal Gf5e4] The bishop comes out with a threat to the knight, so you win time. This is the point of your whole opening. } 5. Ng3 Bg6 6. Nf3 Nd7 { [%cal Gd7e5] The knight covers e5, so White's knight can't jump in and bother your bishop. It also supports its partner, who comes to f6 next. Without this move you would have to retreat again. } 7. Bd3 e6 { [%cal Gf8d6] White's bishop may trade on g6, and that only opens the h-file for your rook. So carry on and free the other bishop. } 8. O-O Ngf6 { [%cal Gf6e4] Now both knights work together: if this one is traded, the other takes its place. They keep White out of e4. } 9. c4 Be7 { [%cal Be8g8] A modest but safe square. White has more room, so get your king ready first and fight later. } 10. b3 O-O { [%cal Gc6c5] Your position has no weak points. Next you can attack d4 with your c-pawn and trade a few more pieces. } *
+
+[Event "Caro-Kann: The bishop on c4: 6.Bc4"]
+[Orientation "black"]
+[Section "ckclassical"]
+[Guide "carokann"]
+[Line "The bishop on c4: 6.Bc4"]
+[Group "Main lines"]
+[Summary "White aims at e6. Keep that square solid and develop."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 { [%cal Gf5e4] The bishop comes out with a threat to the knight, so you win time. This is the point of your whole opening. } 5. Ng3 Bg6 6. Bc4 e6 { [%cal Ge6c4] The pawn shuts the c4 bishop's road to f7. Your own bishop is already outside on g6, so nothing is locked in. } 7. N1e2 { [%cal Ge2f4] The knight is on its way to f4. } 7... Nf6 { [%cal Gf6e4] Develop towards your king's side. White's pieces look active, but there is nothing to attack yet. } 8. Nf4 { [%cal Rf4g6] White goes for your bishop. } 8... Bd6 { [%cal Gd6f4] The bishop comes out with a look at the knight on f4. If White takes on g6, your h-file opens and your rook comes to life. } 9. Nxg6 hxg6 { [%cal Gh8h2] You lost a bishop for a knight, but your rook on h8 now has an open file towards White's king's side. A rook that is in play without moving is worth a lot. } 10. Bg5 Nbd7 { [%cal Gd7f6] The second knight protects the first, so the pin on the queen means little. You can castle on either side. } *
+
+[Event "Caro-Kann: The pawn runs at once: 7.h5"]
+[Orientation "black"]
+[Section "ckclassical"]
+[Guide "carokann"]
+[Line "The pawn runs at once: 7.h5"]
+[Group "Main lines"]
+[Summary "White pushes straight to h5. Your bishop has h7, so carry on as usual."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 { [%cal Gf5e4] The bishop comes out with a threat to the knight, so you win time. This is the point of your whole opening. } 5. Ng3 Bg6 6. h4 h6 7. h5 { [%cal Rh5g6] White gains space and attacks the bishop. } 7... Bh7 { [%cal Gh7d3] This is why the h-pawn made one step: the bishop has a safe square and keeps its diagonal. } 8. Nf3 Nd7 { [%cal Gd7e5] Cover e5 first, as always in the Classical. Otherwise a white knight would settle there, right next to your king. } 9. Bd3 Bxd3 { Trade bishops. White's best attacking piece disappears, and yours has done its job. } 10. Qxd3 e6 { [%cal Gf8e7] Your light squares are well covered by pawns now. The f8 bishop can come out. } 11. Bf4 Ngf6 { [%cal Gf6e4] The knight develops and controls e4. It is also ready to go after the h5 pawn, which stands far from home. } 12. O-O-O Be7 { [%cal Be8g8] Everything is developed, and your king has a safe place to go to. White has space, but no weak spot to attack. } *
+
+[Event "Caro-Kann: The Advance with 4.c3"]
+[Orientation "black"]
+[Section "ckadvance"]
+[Guide "carokann"]
+[Line "The Advance with 4.c3"]
+[Group "Main lines"]
+[Summary "White protects d4 before anyone attacks it. Your c-pawn strikes at once."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. e5 Bf5 4. c3 { [%cal Gc3d4] A common, slightly slow move. } 4... e6 { [%cal Ge6d5] The bishop is out, so close the door. You have a French Defence without its one big problem. } 5. Nf3 c5 { [%cal Gc5d4] Attack the base of White's pawn chain. White spent a move on a quiet pawn, so you can strike immediately. } 6. Be2 Nc6 { [%cal Gc6d4] One more attacker on d4. All your play in this structure is against that one pawn. } 7. O-O cxd4 { [%csl Yd4] Trade first, so that White must take back with the c-pawn. Then d4 can never be protected by a pawn again. } 8. cxd4 Nge7 { [%cal Be7f5,Gc6d4] White's pawn on e5 covers f6, so the knight comes out this way. It protects your bishop and leaves d4 under fire. } *
+
+[Event "Caro-Kann: The Advance with 4.Nc3 and 5.Nf3"]
+[Orientation "black"]
+[Section "ckadvance"]
+[Guide "carokann"]
+[Line "The Advance with 4.Nc3 and 5.Nf3"]
+[Group "Main lines"]
+[Summary "White develops calmly. Keep your set-up and make a hole for the bishop."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. e5 Bf5 4. Nc3 e6 { [%cal Ge6d5] The normal wall. White can chase your bishop with pawns from here, but that loosens White's own king. } 5. Nf3 Nd7 { [%cal Gd7e5] The knight looks at e5 and keeps the c-pawn free. With the knight on c3, White can't support d4 with a pawn. } 6. Be2 Ne7 { [%cal Ge7f5] The other knight goes to e7, because f6 is covered by White's pawn. It protects your bishop on f5, so a trade there won't hurt you. } 7. O-O h6 { [%cal Gf5h7] White's knight would like to trade itself for your good bishop. This gives the bishop a square to go back to. } *
+
+[Event "Caro-Kann: The Advance with 4.c4"]
+[Orientation "black"]
+[Section "ckadvance"]
+[Guide "carokann"]
+[Line "The Advance with 4.c4"]
+[Group "Main lines"]
+[Summary "White attacks d5 from the side. Hold it, then take on c4 at the right moment."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. e5 Bf5 4. c4 { [%cal Gc4d5] } 4... e6 { [%cal Ge6d5] The wall holds d5. White has moved many pawns, and d4 has lost the support of the c-pawn for good. } 5. Nc3 Ne7 { [%cal Ge7d5,Ge7f5] The knight protects both your d-pawn and your bishop. It is the most useful square here. } 6. Nf3 Nd7 { [%cal Bd7b6] Develop without blocking the c-pawn, which you will want to move later. From here the knight can go after White's pawn on c4. } 7. Be2 dxc4 { [%csl Yc4,Yd5] Wait until the f1 bishop has moved, then take: it needs a second move to take back. So you win a move, and the d5 square for your knights as well. } 8. Bxc4 Nb6 { [%csl Yd5] [%cal Gb6c4] The knight attacks the bishop and joins the fight for d5. That square is now a fine home for your pieces. } *
+
+[Event "Caro-Kann: The Advance with 4.Bd3"]
+[Orientation "black"]
+[Section "ckadvance"]
+[Guide "carokann"]
+[Line "The Advance with 4.Bd3"]
+[Group "Main lines"]
+[Summary "White trades off the bishops. Without its light-squared bishop White's space means less."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. e5 Bf5 4. Bd3 { [%cal Gd3f5] A popular club move. White trades its good bishop. } 4... Bxd3 { A good trade for you: White's pawns stand on dark squares, so the light-squared bishop was the better one. } 5. Qxd3 e6 { [%cal Ge6d5] All your pawns stand on light squares, and the bishop they would block is gone. You have no bad piece. } 6. Nf3 Qa5+ { [%cal Ga5e1] The check makes White close a line or give up the chance to trade well. The queen is on her way to a better diagonal. } 7. c3 Qa6 { [%cal Ga6d3] You offer a queen trade on the light squares, where White has no bishop any more. If White moves away, your queen stops castling. } *
+
+[Event "Caro-Kann: The Advance with 4.Be3"]
+[Orientation "black"]
+[Section "ckadvance"]
+[Guide "carokann"]
+[Line "The Advance with 4.Be3"]
+[Group "Main lines"]
+[Summary "White supports d4 with a piece. Develop, then break with the c-pawn."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. e5 Bf5 4. Be3 { [%cal Ge3d4] } 4... e6 { [%cal Ge6d5] Your usual wall. White's bishop on e3 does a pawn's job, and that is good news for you. } 5. Nd2 Nd7 { [%cal Gd7c5] The knight supports the coming attack on d4 and keeps an eye on e5. It doesn't stand in the way of the c-pawn, which is your most useful attacker. } 6. Ngf3 Ne7 { [%cal Ge7f5] Complete your development on this side. The knight protects the f5 bishop and can take its place later. } 7. Be2 c5 { [%cal Gc5d4,Gd7c5] Your pieces are out, so now attack the base of the chain. Your d7 knight takes back if White trades. } *
+
+[Event "Caro-Kann: The Advance with 4.f4"]
+[Orientation "black"]
+[Section "ckadvance"]
+[Guide "carokann"]
+[Line "The Advance with 4.f4"]
+[Group "Main lines"]
+[Summary "A big pawn wall with holes behind it. Attack d4 and the dark squares."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. e5 Bf5 4. f4 { [%cal Re1g3] White builds an even bigger wall, but it weakens the king. } 4... e6 { [%cal Ge6d5] Stay solid. White's own pawn on f4 now blocks the c1 bishop, so the big wall helps you too. } 5. Nf3 c5 { [%cal Gc5d4] Strike at the base at once. White has made five pawn moves, so the pieces aren't ready to defend. } 6. Be3 Qb6 { [%cal Gb6b2,Gb6d4] The bishop left c1, so b2 is loose, and d4 is under attack as well. One queen move makes two threats, and White has to find a clumsy defence. } 7. Qc1 Nc6 { [%cal Gc6d4] A third attacker on d4. White's queen had to go to a passive square, and your pieces come out with threats. } *
+
+[Event "Caro-Kann: The pawn rush: 4.g4"]
+[Orientation "black"]
+[Section "ckadvance"]
+[Guide "carokann"]
+[Line "The pawn rush: 4.g4"]
+[Group "Main lines"]
+[Summary "White throws pawns at the bishop. Step away, and use the holes they leave."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. e5 Bf5 4. g4 { [%cal Gg4f5] It looks scary, but it weakens White's own king. } 4... Be4 { [%cal Ge4h1] The bishop attacks the rook on h1. White has to push another pawn in front of the king to chase it away. } 5. f3 Bg6 { [%csl Yg3] Now go back. White's pawns on f3 and g4 have left dark holes around the king, and you have lost nothing. } 6. e6 { [%cal Re6f7] White tries to shut in your pieces. } 6... Qd6 { [%cal Gd6g3,Gd6e6] The queen attacks the e6 pawn and looks at g3, where a check would be very unpleasant. White's king has no cover there, because the g-pawn has run away. } 7. exf7+ Bxf7 { [%cal Gd6g3] You take back and your bishop is safe. Your king can go to the queen's side, while White's king has no good home. } *
+
+[Event "Caro-Kann: White pushes past: 5.c5"]
+[Orientation "black"]
+[Section "ckpanov"]
+[Guide "carokann"]
+[Line "White pushes past: 5.c5"]
+[Group "Main lines"]
+[Summary "White gains space, but leaves the centre to you. Strike back at once."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. c5 { [%csl Yc5] White closes the queen's side too early. } 5... e5 { [%cal Ge5d4] White's pawn no longer attacks d5, so your centre is free to move. This hits d4, the support of the c5 pawn. } 6. Nc3 exd4 { Take, and the pawn on c5 loses its protector. White has to bring the queen out early to get the pawn back. } 7. Qxd4 Nc6 { [%cal Gc6d4] The knight develops with an attack on the queen. You are ahead in development and your d-pawn is strong. } *
+
+[Event "Caro-Kann: The slow 2.d3"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "The slow 2.d3"]
+[Group "Main lines"]
+[Summary "White plays a King's Indian the other way round. Take the whole centre."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d3 { [%cal Gd3e4] A quiet system. } 2... d5 { [%cal Gd5e4] Same move as always. White can't push past well here, so you will get a big centre. } 3. Nd2 e5 { [%csl Ye5,Yd5] White didn't fight for the centre, so take it with two pawns. That is your reward for a quiet white opening. } 4. Ngf3 Bd6 { [%cal Gd6e5] The bishop protects the e5 pawn and develops. Your king's side is nearly ready. } 5. g3 Nf6 { [%cal Gf6e4] The knight adds pressure on e4 and clears the way for your king. Your centre pawns are safe, and you have as much space as White. } 6. Bg2 O-O { [%cal Gf8e8] Your king is safe and the rook can support the centre. White has no quick way to attack your pawns. } 7. O-O Re8 { [%cal Ge8e5] The rook stands behind the e-pawn and presses against e4 if the file opens. You have more space and an easy game. } *
+
+[Event "Caro-Kann: The early push: 2.e5"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "The early push: 2.e5"]
+[Group "Main lines"]
+[Summary "White pushes before you have done anything. Hit the pawn and develop."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. e5 { [%csl Ye5] White takes space at once. } 2... d5 { [%cal Gd5e5] Take your share of the centre. If White takes in passing, your e-pawn takes back and lines open for your pieces. } 3. exd6 exd6 { [%cal Gd6e5] Taking this way opens the road for your bishop and queen. Material is level and nothing of yours is weak. } 4. d4 Nf6 { [%cal Gf6e4] A natural square, free again because the e5 pawn is gone. You are fully in the game. } 5. Nf3 Be7 { [%cal Be8g8] Quiet and useful: the bishop shields the open e-file, so your king can leave the middle in peace. } 6. Bd3 O-O { [%cal Gf8e8] The king is out of the open file. Your rook will be happy to use that file instead. } 7. O-O Bg4 { [%cal Gg4f3] The last bishop comes out with a pin. Both sides have the same pawns, and you have solved all your problems. } *
+
+[Event "Caro-Kann: 2.c4: hitting d5 first"]
+[Orientation "black"]
+[Section "ckexchange"]
+[Guide "carokann"]
+[Line "2.c4: hitting d5 first"]
+[Group "Main lines"]
+[Summary "White wants a Panov. Trade twice and aim your knight at d5."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. c4 { [%cal Gc4d5] White controls d5 before you get there. } 2... d5 { [%cal Gd5e4] Play it anyway. The pawn attacks both white pawns, and you have enough pieces to win it back. } 3. exd5 cxd5 { [%cal Gd5c4] You take back with the c-pawn and keep a pawn in the centre. White has no pawn on d4 yet, so that square is weak. } 4. cxd5 Nf6 { [%cal Gf6d5] The pawn on d5 can't run away. Taking it with the queen would let White gain time against her, so the knight goes first. } 5. Nc3 Nxd5 { [%cal Gd5c3] You have the pawn back, and your knight stands well in the middle. White's d-pawn will stand alone, without neighbours. } 6. Nf3 Nc6 { [%cal Gc6d4] The second knight controls d4, the square in front of White's lonely pawn. } 7. Bb5 e6 { [%cal Ge6d5,Bf8e7] This protects your strong knight and opens the way for the bishop. The pin on c6 is harmless, as b7 protects it. } 8. O-O Be7 { [%csl Yd2] [%cal Be8g8] Your king is ready to go to safety. White's d-pawn has no neighbours, and it will need protection all game. } *
+
+[Event "Caro-Kann: Giving the bishop: 3.Bd3"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "Giving the bishop: 3.Bd3"]
+[Group "Main lines"]
+[Summary "White protects e4 with the bishop, which gets in the way of its own d-pawn. Win time on it."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. Bd3 { [%cal Gd3e4] } 3... dxe4 { [%csl Yd4] Take, so that the bishop has to come out and take back. It will be a target in the middle of the board. } 4. Bxe4 Nf6 { [%cal Gf6e4] The knight attacks the bishop and develops. White has to move the same piece a third time. } 5. Bf3 Bf5 { [%csl Yf5] Your problem bishop gets a great diagonal for free. White's bishop on f3 blocks its own knight. } 6. Ne2 e6 { [%cal Bf8d6] With your bishop outside, the door can close. Your dark-squared bishop comes out next. } 7. O-O Bd6 { [%cal Gd6h2,Be8g8] Both your bishops point at White's side, and your king can go to safety. You have no weakness at all. } *
+
+[Event "Caro-Kann: Two knights: 2.Nf3, 3.Nc3 and 4.d4"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "Two knights: 2.Nf3, 3.Nc3 and 4.d4"]
+[Group "Main lines"]
+[Summary "White lets you pin the knight. Trade it and keep the centre closed."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Nf3 { [%cal Gf3e5] The most popular answer among club players. } 2... d5 { [%cal Gd5e4] You attack e4 right away. White has to decide now: trade, push past or protect. } 3. Nc3 Bg4 { [%cal Gg4f3] The pin makes it hard for White to use the f3 knight in the centre. Your usual ...dxe4 and ...Bf5 would allow a quick Ne5 here. } 4. d4 e6 { [%cal Ge6d5] Protect d5 so that White gains nothing from a trade. Your bishop is already out, so the pawn blocks nothing. } 5. h3 Bxf3 { The pinned knight was guarding the centre. Trade it: your pawns on light squares replace the bishop. } 6. Qxf3 Nf6 { [%cal Gf6e4] More pressure on e4. White has to push the pawn or trade it. } 7. e5 { [%cal Re5f6] White pushes past. } 7... Nfd7 { [%csl Yd4] [%cal Bc6c5] The knight steps back and keeps an eye on e5. White's d4 pawn lost its knight, so it will be your target. } *
+
+[Event "Caro-Kann: The modest 3.d3"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "The modest 3.d3"]
+[Group "Main lines"]
+[Summary "White keeps everything protected. Pin the knight, trade nothing by force, and develop."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Nf3 { [%cal Gf3e5] The most popular answer among club players. } 2... d5 { [%cal Gd5e4] You attack e4 right away. White has to decide now: trade, push past or protect. } 3. d3 { [%cal Gd3e4] } 3... Bg4 { [%cal Gg4f3] The bishop comes out while the door is open, and it makes the f3 knight less useful. White has shut in the f1 bishop. } 4. Nbd2 e6 { [%cal Ge6d5] Solid and simple. If White pushes past, you will be in a good version of the Advance. } 5. Be2 Nf6 { [%cal Gf6e4] The knight hits e4 and develops. White's pieces stand on top of each other, while yours have room. } 6. O-O Be7 { [%cal Be8g8] One calm move before your king goes to safety. Nothing of yours can be attacked quickly. } 7. h3 Bh5 { [%cal Gh5f3] The bishop stays on its diagonal and keeps the knight busy. You have no weak points and an easy plan in the centre. } *
+
+[Event "Caro-Kann: A free pawn: 5.Bd3"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "A free pawn: 5.Bd3"]
+[Group "Punish early mistakes"]
+[Summary "White protects the knight and forgets d4. Take the pawn."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 { [%cal Gf5e4] The bishop comes out with a threat to the knight, so you win time. This is the point of your whole opening. } 5. Bd3 $2 { [%csl Yd4] White protects the knight but not the d4 pawn. } 5... Qxd4 { White's bishop on d3 stands in front of its own queen, so nobody protects d4. It is a free pawn. } 6. Nf3 { [%cal Gf3d4] } 6... Qd8 { [%cal Gd8d3] Go home with the pawn. The queen is safe here, and White has to show something for it. } 7. Qe2 e6 { [%cal Ge6f5] The pawn supports your bishop and opens the way for the other one. Be careful with your king on the e-file and keep it closed. } 8. O-O Nd7 { [%cal Gd7f6] Bring the pieces out calmly. White is a little ahead in development, but you have an extra pawn and no weakness. } *
+
+[Event "Caro-Kann: The Scholar's queen: 3.Bb3 and 4.Qh5"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "The Scholar's queen: 3.Bb3 and 4.Qh5"]
+[Group "Punish early mistakes"]
+[Summary "White plays for mate on f7. Chase the queen and keep the pawn."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Bc4 { [%cal Gc4f7] Many players do this against everything. } 2... d5 { [%cal Gd5c4] The pawn attacks the bishop and the e4 pawn in one move. That is why the bishop is badly placed on c4 against your set-up. } 3. Bb3 $2 { [%cal Rd5e4] White keeps the bishop and leaves e4 alone. } 3... dxe4 { Nothing protects e4, so take it. You are a pawn up after three moves. } 4. Qh5 { [%cal Rh5f7] White threatens mate on f7. } 4... g6 { [%cal Gg6h5] The pawn blocks the road to f7 and attacks the queen. One move solves everything. } 5. Qe5 { [%cal Re5h8,Re5e4] The queen attacks the rook in the corner. } 5... Nf6 { [%cal Gf6h8] The knight shuts the line to your rook and protects your extra pawn. White's queen is out alone. } 6. Nc3 Nbd7 { [%cal Gd7e5] You develop and attack the queen. White has lost a pawn and a lot of time, and your pieces are coming out fast. } *
+
+[Event "Caro-Kann: The queen check that isn't: 2.Qh5"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "The queen check that isn't: 2.Qh5"]
+[Group "Punish early mistakes"]
+[Summary "White's queen comes out on move two. Win time on her, and then a pawn."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Qh5 $2 { [%cal Rh5f7] } 2... Nf6 { [%cal Gf6h5,Gf6e4] The knight attacks the queen and the e4 pawn. White must save the queen first. } 3. Qe5 d6 { [%cal Gd6e5] Attack her again. Every move you make develops something, while White only moves the queen. } 4. Qg3 Nxe4 { [%cal Ge4g3] Now take the pawn, and the knight hits the queen once more. You are a pawn up and far ahead. } *
+
+[Event "Caro-Kann: The gambit 4.f3"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "The gambit 4.f3"]
+[Group "Punish early mistakes"]
+[Summary "White gives a pawn for quick attack. Take it, get your bishop out and keep f7 covered."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. Nc3 dxe4 4. f3 { [%cal Gf3e4] White offers a pawn to open the f-file. } 4... exf3 { Take it. White gets some open lines, but a pawn is a pawn, and you have no weak squares yet. } 5. Nxf3 Nf6 { [%cal Gf6g8] Develop near your king first. The knight stands in the way on the f-file, where White wants to attack. } 6. Bc4 { [%cal Rc4f7] } 6... Bf5 { [%cal Bf5g6] Your bishop gets out before the e-pawn moves. It can also come back to help your king. } 7. O-O e6 { [%cal Ge6c4] The pawn blocks the c4 bishop, and White's attack loses its main line. Take your time now: you are a pawn up. } 8. Ne5 { [%cal Re5f7] } 8... Bg6 { [%cal Gg6f7] The bishop covers f7, the only square White can attack. Finish your development and the extra pawn will count. } *
+
+[Event "Caro-Kann: The queen protects the knight: 5.Qf3"]
+[Orientation "black"]
+[Section "ckclassical"]
+[Guide "carokann"]
+[Line "The queen protects the knight: 5.Qf3"]
+[Group "Punish early mistakes"]
+[Summary "White protects with the queen and leaves d4 loose. Attack the knight again first."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 { [%cal Gf5e4] The bishop comes out with a threat to the knight, so you win time. This is the point of your whole opening. } 5. Qf3 { [%cal Gf3f5] A tricky move: White's queen looks at your bishop. } 5... e6 { [%cal Ge6f5] Protect the bishop first. Don't grab d4 here: White would take your bishop, because its queen and knight both look that way. } 6. c3 Nd7 { [%cal Gd7f6] The knight prepares to help its partner attack e4. White's queen stands where a knight wants to be. } 7. Bf4 Ngf6 { [%cal Gf6e4,Gf5e4] Knight and bishop both attack e4 now. White has to trade or move again, and you have solved your opening. } *
+
+[Event "Caro-Kann: 2.Qf3: the queen takes the knight's square"]
+[Orientation "black"]
+[Section "carokann"]
+[Guide "carokann"]
+[Line "2.Qf3: the queen takes the knight's square"]
+[Group "Punish early mistakes"]
+[Summary "White wants a quick mate. Open the centre while the queen is in the way."]
+
+1. e4 c6 { [%cal Gd7d5] You prepare to hit the centre with the next pawn, and this one will take back if White trades. Your c8 bishop stays free, unlike in the French. } 2. Qf3 $6 { [%cal Rf3f7] } 2... d5 { [%cal Gd5e4] Open the centre. White's queen stands on the knight's best square and protects e4 alone. } 3. exd5 cxd5 { [%csl Yd5] You have a centre pawn and quick development. White's queen now looks at d5, so protect it next. } 4. Nc3 Nf6 { [%cal Gf6d5] The knight protects d5 and blocks the queen's view of f7. All threats are over. } 5. Bb5+ Nc6 { [%cal Gc6b5] Block the check with a developing move, so you lose no time at all. This knight also looks at d4, where White wants to put a pawn. } 6. d4 Bg4 { [%cal Gg4f3] Your bishop comes out and attacks the queen. She has to move again, and you are ahead in development. } *
+
+[Event "Queen's Gambit Declined: The Colle: Nf3, e3 and Bd3"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The Colle: Nf3, e3 and Bd3"]
+[Group "Start here"]
+[Summary "White prepares e4. Develop freely, and be ready when the centre opens."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Nf3 { [%cal Gf3e5] White develops and keeps the c-pawn at home for now. } 2... Nf6 { [%cal Gf6e4] The knight covers e4, the square White's quiet systems are after. It is the same first step as against everything, so there is nothing new to learn. } 3. e3 e6 { [%cal Ge6d5,Bf8d6] Solid and simple. White's c1 bishop is shut in too, so neither side is ahead. } 4. Bd3 c5 { [%cal Gc5d4] White hasn't used the c-pawn against you, so use yours against White. It attacks d4 and frees your pieces. } 5. c3 Nc6 { [%cal Gc6d4,Gc6e5] The knight attacks d4 and watches e5. White's only active plan is a push in the centre, and you are getting ready for it. } 6. Nbd2 Bd6 { [%cal Gd6h2] The bishop covers e5 and looks at White's king. It is more active here than one square further back. } 7. O-O O-O { [%cal Gf8e8] Both kings are safe before the centre opens. Now you don't have to fear any sudden check. } 8. dxc5 Bxc5 { [%cal Gc5f2] You take back with a good bishop. It looks at f2, and your pieces have open lines. } 9. e4 { [%cal Ge4d5] } 9... Qc7 { [%cal Gc7e5] The queen covers e5, so White's pawn can't push on and chase your knight so easily. Leaving the back row also lets your rooks come to the middle. } *
+
+[Event "Queen's Gambit Declined: The pin with Bg5 and cxd5"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "The pin with Bg5 and cxd5"]
+[Group "Main lines"]
+[Summary "After the trades White gets a centre, but you hit it at once."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. Bg5 { [%cal Rg5f6] White pins the knight that protects d5. } 4... Be7 { [%cal Be8g8] The bishop steps between, so your knight is free again. If White takes it, your bishop takes back and stands well. } 5. e3 O-O { [%cal Gf8e8] The king leaves the middle, and your rook comes closer to the centre. Everything around your king is protected. } 6. Nf3 h6 { [%cal Gh6g5] A useful question: the bishop must take or step back. The move also gives your king an exit on the back row for later. } 7. Bh4 Ne4 { [%cal Ge4c3,Ge7h4] You have a little less room, so trades help you. This jump offers two at once: the knight on c3 and the bishop on h4 behind it. } 8. Bxe7 Qxe7 { [%cal Ge7e4] The queen takes back and is developed at the same time. Two attackers are gone, and your position can breathe. } 9. cxd5 Nxc3 { White attacks your knight's support, so trade it while you can. White has to take back with a pawn. } 10. bxc3 exd5 { [%csl Yd5] [%cal Gc8g4] Now take the pawn. The road for your c8 bishop is open, and two pairs of pieces are gone. } 11. Qb3 { [%cal Rb3d5] } 11... Rd8 { [%cal Gd8d5] The rook protects the d-pawn and leaves your queen free. Nothing else of yours needs care. } 12. c4 { [%cal Rc4d5] } 12... dxc4 { Trade, and the files open for your rooks. White's centre pawns have no partner on the left any more. } 13. Bxc4 Nc6 { [%cal Gc6d4,Gd8d4] Knight and rook both press on d4. White has a centre pawn to look after, and your bishop gets out next. } *
+
+[Event "Queen's Gambit Declined: White takes on f6: 7.Bxf6"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "White takes on f6: 7.Bxf6"]
+[Group "Main lines"]
+[Summary "White gives up a bishop. Open the centre for the two you have."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. Bg5 { [%cal Rg5f6] White pins the knight that protects d5. } 4... Be7 { [%cal Be8g8] The bishop steps between, so your knight is free again. If White takes it, your bishop takes back and stands well. } 5. e3 O-O { [%cal Gf8e8] The king leaves the middle, and your rook comes closer to the centre. Everything around your king is protected. } 6. Nf3 h6 { [%cal Gh6g5] A useful question: the bishop must take or step back. The move also gives your king an exit on the back row for later. } 7. Bxf6 { White gives bishop for knight. } 7... Bxf6 { [%cal Gf6d4] Your bishop takes back and stands on a long diagonal, facing d4. White has no bishop that can challenge it. } 8. cxd5 exd5 { [%cal Gc8g4] Take with the pawn and open the road for your other bishop. You have two bishops against bishop and knight. } 9. Bd3 c5 { [%cal Gc5d4,Gf6d4] Open the position, because you have two bishops. This pawn and your f6 bishop attack d4 together. } *
+
+[Event "Queen's Gambit Declined: Early trade on f6 in the Exchange"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "Early trade on f6 in the Exchange"]
+[Group "Main lines"]
+[Summary "White hands you both bishops before move six. Build a wall on d5 and develop."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. cxd5 { [%csl Yd5] White settles the centre at once. } 4... exd5 { [%cal Gc8f5] Take with the e-pawn: it opens the road for your c8 bishop and gives your rooks the e-file. That was your only problem in this opening. } 5. Bg5 Be7 { [%cal Be8g8] The simple answer to the pin again. Your knight is free, and your king is one move from safety. } 6. Bxf6 { } 6... Bxf6 { [%cal Gf6d4] Your bishop takes back and looks at d4. You own both bishops, and you didn't have to give anything for them. } 7. e3 c6 { [%cal Gc6d5] White's knight attacks d5, and your f6 knight is gone. So protect the pawn with another pawn, and your queen is free. } 8. Bd3 Be6 { [%cal Ge6d5] Your second bishop gets out at once. It supports d5, the only point White can attack. } 9. Nf3 Nd7 { [%cal Be8g8,Gd7f8] Your last minor piece is out, and your king can choose a side. Keep the bishops and open the game later. } *
+
+[Event "Queen's Gambit Declined: The Exchange with Nge2"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "The Exchange with Nge2"]
+[Group "Main lines"]
+[Summary "White's knight supports a push in the centre. Keep the e-file under control."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. cxd5 { [%csl Yd5] White settles the centre at once. } 4... exd5 { [%cal Gc8f5] Take with the e-pawn: it opens the road for your c8 bishop and gives your rooks the e-file. That was your only problem in this opening. } 5. Bg5 Be7 { [%cal Be8g8] The simple answer to the pin again. Your knight is free, and your king is one move from safety. } 6. e3 O-O { [%cal Gf8e8] Your king is safe, and the rook will soon stand on the open e-file. } 7. Bd3 { [%cal Gd3h7] } 7... Nbd7 { [%cal Gd7f6] The second knight supports the first. If White trades on f6, you take back with a knight and keep everything together. } 8. Nge2 { [%cal Be2g3] White keeps the f-pawn free to support e4. } 8... Re8 { [%cal Ge8e3] White plans to push the e-pawn with help from the f-pawn. Your rook stands against that plan on the same file. } 9. O-O c6 { [%cal Gc6d5] The wall on d5 is solid. If White's e-pawn comes forward, you can trade it and attack what is left. } 10. f3 { [%cal Bf3e4] } 10... Nf8 { [%cal Gf8h7,Gc8e6] The knight covers h7 and opens the line for your c8 bishop. White's e3 pawn has lost some of its cover and may become weak. } *
+
+[Event "Queen's Gambit Declined: The Exchange with 5.Bf4"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "The Exchange with 5.Bf4"]
+[Group "Main lines"]
+[Summary "The bishop goes to f4 instead of pinning. Offer trades on both sides."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. cxd5 exd5 { [%cal Gc8f5] White traded too early: your c8 bishop can come out right away, and you have the e-file. } 4. Nc3 Nf6 { [%cal Gc8f5] Take with the e-pawn: it opens the road for your c8 bishop and gives your rooks the e-file. That was your only problem in this opening. } 5. Bf4 { [%cal Gf4c7] } 5... c6 { [%cal Gc6d5,Gd8b6] This covers d5 and b5, where White's knight could jump to attack c7. The d-pawn is now as solid as it can be, and your queen gets a way out as well. } 6. e3 Bf5 { [%cal Gf5d3] In most lines this bishop has to wait for a long time. Here it comes out on move six to its best diagonal. } 7. Bd3 Bxd3 { Trade White's best attacking piece. There will be no attack on your king without it. } 8. Qxd3 Bd6 { [%cal Gd6f4] Offer to trade the second pair of bishops. With fewer pieces on the board, your solid pawns are all you need. } *
+
+[Event "Queen's Gambit Declined: 4.e3 before the bishop comes out"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "4.e3 before the bishop comes out"]
+[Group "Main lines"]
+[Summary "White shuts in its own bishop. You can attack the centre right away."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. e3 { [%csl Yc1] White blocks the c1 bishop. } 4... c5 { [%cal Gc5d4] White's bishop can't pin your knight any more, so there is time for this push right away. It attacks d4. } 5. Nf3 Nc6 { [%cal Gc6d4] Your pieces come out just like White's. The position is a mirror, and that means you are equal already. } 6. Bd3 dxc4 { White's bishop moved to d3, so take now and make it move twice. } 7. Bxc4 a6 { [%cal Ba6b5] You prepare to gain space with your b-pawn and chase the bishop away from e6. } 8. O-O b5 { [%cal Gb5c4] The pawn attacks the bishop and wins space. Your own bishop gets the long diagonal in return. } 9. Bd3 Bb7 { [%cal Gb7f3] The bishop that usually sleeps is now your best piece. It looks through the centre at White's king's side. } *
+
+[Event "Queen's Gambit Declined: The modern 5.Bf4 with a trade on d5"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "The modern 5.Bf4 with a trade on d5"]
+[Group "Main lines"]
+[Summary "White trades everything in the centre. You get a lone pawn and active pieces."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. Nf3 { [%cal Gf3e5] White develops and waits with the bishop. } 4... Be7 { [%cal Be8g8] You are ready for the pin before it comes, and your king can leave the middle. Flexible and safe. } 5. Bf4 { [%cal Gf4c7] } 5... O-O { [%cal Gf8e8] Your king is safe first. The centre may open soon, and then you want to be the one who is ready. } 6. e3 c5 { [%cal Gc5d4] White's bishop isn't pinning anything, so you have time to attack d4. This push gives your pieces the room they need. } 7. cxd5 Nxd5 { [%cal Gd5f4,Gd5c3] Take with the knight: it attacks the f4 bishop, so White has no time to grab your c-pawn in peace. } 8. Nxd5 exd5 { [%csl Yd5] [%cal Gc8g4] You take back and your c8 bishop is free. Your d-pawn may end up alone, but it gives your pieces good squares. } 9. dxc5 Nc6 { [%cal Gc6b4] The pawn on c5 can't be held, so develop before you take it. Your pieces get active squares very quickly. } 10. Be2 Bxc5 { [%cal Gc5e3] Now take it back. Material is level, and your pieces are at least as active as White's. } *
+
+[Event "Queen's Gambit Declined: The pawn chain: 7.c5"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "The pawn chain: 7.c5"]
+[Group "Main lines"]
+[Summary "White closes the queen's side. Attack the chain from both ends before it is supported."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. Nf3 { [%cal Gf3e5] White develops and waits with the bishop. } 4... Be7 { [%cal Be8g8] You are ready for the pin before it comes, and your king can leave the middle. Flexible and safe. } 5. Bf4 { [%cal Gf4c7] } 5... O-O { [%cal Gf8e8] Your king is safe first. The centre may open soon, and then you want to be the one who is ready. } 6. c5 { [%csl Yc5] White gains space but takes the pressure off d5. } 6... b6 { [%cal Gb6c5] Attack the front of the chain at once. White needs several pawn moves to hold it, and all of them cost time. } 7. b4 a5 { [%cal Ga5b4] Now attack the pawn that holds it up. White's pawns look big, but they fall one after the other. } 8. a3 Ne4 { [%cal Ge4c3,Ge4c5] The knight attacks c3 and c5. White's king is still in the middle, and there are too many things to protect. } *
+
+[Event "Queen's Gambit Declined: The queen on c2: 5.Qc2"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "The queen on c2: 5.Qc2"]
+[Group "Main lines"]
+[Summary "White prepares e4. Answer in the centre before it comes."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. Nf3 { [%cal Gf3e5] White develops and waits with the bishop. } 4... Be7 { [%cal Be8g8] You are ready for the pin before it comes, and your king can leave the middle. Flexible and safe. } 5. Qc2 { [%cal Bc2e4] } 5... O-O { [%cal Gf8d8] White's queen supports a push in the centre, and your knight and pawn already stop it. So you have time for your king. } 6. Bg5 c5 { [%cal Gc5d4] White's queen left d1, so d4 has lost a protector. Attack that pawn immediately, before White can bring new support. } 7. dxc5 dxc4 { [%cal Gd8d1] Take as well, and the d-file opens for your queen. White's king still stands in the middle, so open lines suit you. } *
+
+[Event "Queen's Gambit Declined: The quiet 4.a3"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "The quiet 4.a3"]
+[Group "Main lines"]
+[Summary "White spends a move on a small pawn step. Use the time to attack the centre."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. a3 { [%cal Ba3b4] White stops ...Bb4, which you weren't going to play. } 4... c5 { [%cal Gc5d4] White used a move on the edge of the board. That gives you time to attack in the centre first. } 5. cxd5 exd5 { [%cal Gc8g4] Keep a pawn in the centre and open your bishop's road. Your pieces will have plenty of room. } 6. Nf3 Nc6 { [%cal Gc6d4] One more attacker on d4. You are the one asking questions in this position. } 7. Bg5 Be7 { [%cal Ge7g5] Break the pin in the usual way. Your pieces come out naturally, and White's small pawn move did nothing. } *
+
+[Event "Queen's Gambit Declined: Catalan with the knight on c3"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "Catalan with the knight on c3"]
+[Group "Main lines"]
+[Summary "White lets you take on c4 and attacks the long diagonal. Return the pawn when it suits you."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. Nf3 { [%cal Gf3e5] White develops and waits with the bishop. } 4... Be7 { [%cal Be8g8] You are ready for the pin before it comes, and your king can leave the middle. Flexible and safe. } 5. g3 { [%cal Bf1g2] } 5... O-O { [%cal Gf8d8] White's bishop is going to the long diagonal. Get your king safe before the centre opens. } 6. Bg2 dxc4 { [%csl Yc4] The bishop has left the diagonal that protects c4. The knight on c3 also blocks the c-file, so White needs more time to win the pawn back. } 7. O-O Nc6 { [%cal Gc6d4] Don't cling to the extra pawn. Your knight attacks d4 and develops, so White has to choose what to protect. } *
+
+[Event "Queen's Gambit Declined: An early Bd3 with the pin"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "An early Bd3 with the pin"]
+[Group "Main lines"]
+[Summary "White skips Nf3. Take on c4, then give White a lonely pawn."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. Nc3 { [%cal Gc3d5] White attacks d5 again. } 3... Nf6 { [%cal Gf6d5,Gf6e4] The knight protects d5 a second time and covers e4, so White can't push there. A knight in the centre is never wrong, and your king gets closer to safety. } 4. Bg5 { [%cal Rg5f6] White pins the knight that protects d5. } 4... Be7 { [%cal Be8g8] The bishop steps between, so your knight is free again. If White takes it, your bishop takes back and stands well. } 5. e3 O-O { [%cal Gf8e8] The king leaves the middle, and your rook comes closer to the centre. Everything around your king is protected. } 6. Bd3 dxc4 { The rule again: when the bishop goes to d3, take on c4. It has to move twice to reach the same square. } 7. Bxc4 c5 { [%cal Gc5d4] Attack the centre straight away. White's king is still on e1, so open lines are good for you. } 8. Nf3 cxd4 { [%csl Yd4] Trade, and White is left with a lone centre pawn. It has no neighbours to protect it. } 9. exd4 Nc6 { [%cal Gc6d4] The knight attacks it immediately. White has active pieces for now, but the pawn stays weak for the whole game. } 10. O-O h6 { [%cal Gh6g5] Ask the bishop at a good moment. It also takes g5 away from White's knight, which would like to attack h7. } *
+
+[Event "Queen's Gambit Declined: The London: early Bd3 and ...Qb6"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The London: early Bd3 and ...Qb6"]
+[Group "Main lines"]
+[Summary "White leaves b2 and d3 open to attack. Your queen and c-pawn use both."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Nf3 { [%cal Gf3e5] White develops and keeps the c-pawn at home for now. } 2... Nf6 { [%cal Gf6e4] The knight covers e4, the square White's quiet systems are after. It is the same first step as against everything, so there is nothing new to learn. } 3. Bf4 { [%cal Gf4c7] The London by another road. } 3... e6 { [%cal Gf8d6,Ge6d5] The same set-up as before: the pawn supports d5 and prepares to challenge White's bishop. } 4. e3 c5 { [%cal Gc5d4] In the London White leaves your c-pawn alone, so use it. It attacks d4 and makes room for your queen's knight. } 5. c3 { [%cal Gc3d4] } 5... Nc6 { [%cal Gc6d4] Another attacker on d4. The knight stands behind the c-pawn, where it blocks nothing. } 6. Bd3 Qb6 { [%cal Gb6b2] Nothing protects b2, because the c1 bishop went to f4. White has to react to your queen, and that means White's own plans have to wait. } 7. Qb3 c4 { [%cal Gc4d3,Gc4b3] The pawn attacks queen and bishop together. White has to trade queens first, and you win time. } 8. Qxb6 axb6 { [%cal Ga8a2] Take with the a-pawn: your rook on a8 has an open file without moving. The doubled pawns are strong here, because they can march. } 9. Bc2 b5 { [%cal Bb5b4,Gb5c4] The b-pawn protects its neighbour and gets ready to break open White's queen's side, where your rook is waiting. } *
+
+[Event "Queen's Gambit Declined: The London: White trades on d6"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The London: White trades on d6"]
+[Group "Main lines"]
+[Summary "White trades the bishops. Your queen supports a push in the centre."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Bf4 { [%cal Gf4c7] The London. White plays the same set-up against everything. } 2... Nf6 { [%cal Gf6e4] It controls e4, and you can still choose how to place your pawns. The knight belongs on this square against every set-up of White's. } 3. e3 e6 { [%cal Gf8d6,Ge6d5] The pawn supports d5 and opens the road for your bishop, which will challenge the one on f4. } 4. Nf3 c5 { [%cal Gc5d4] In the London White leaves your c-pawn alone, so use it. It attacks d4 and makes room for your queen's knight. } 5. c3 { [%cal Gc3d4] } 5... Nc6 { [%cal Gc6d4] Another attacker on d4. The knight stands behind the c-pawn, where it blocks nothing. } 6. Nbd2 Bd6 { [%cal Gd6f4] White's f4 bishop is the best piece in this set-up, so offer to trade it. Your own bishop is developed at the same time. } 7. Bxd6 Qxd6 { [%cal Bd6e5,Ge6e5] Your queen takes back and is well placed. She supports your e-pawn, which wants to move forward. } 8. Bd3 O-O { [%cal Gf8e8] Before you open the centre, get your king out of it. Your rook also comes closer to the e-file. } 9. O-O e5 { [%cal Ge5d4,Gc8g4] This push was your goal from the start. It attacks d4, and your c8 bishop finally has an open road. } *
+
+[Event "Queen's Gambit Declined: The London: 5.dxc5"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The London: 5.dxc5"]
+[Group "Main lines"]
+[Summary "White gives up the centre. You develop for free."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Bf4 { [%cal Gf4c7] The London. White plays the same set-up against everything. } 2... Nf6 { [%cal Gf6e4] It controls e4, and you can still choose how to place your pawns. The knight belongs on this square against every set-up of White's. } 3. e3 e6 { [%cal Gf8d6,Ge6d5] The pawn supports d5 and opens the road for your bishop, which will challenge the one on f4. } 4. Nf3 c5 { [%cal Gc5d4] In the London White leaves your c-pawn alone, so use it. It attacks d4 and makes room for your queen's knight. } 5. dxc5 Bxc5 { [%cal Gc5e3] You take back and develop at once. White no longer has a pawn in the centre, and you do. } 6. Bd3 Nc6 { [%cal Bc6b4] The knight comes out to a square where it controls the centre. Your e-pawn may soon move forward. } 7. O-O O-O { [%cal Gf8d8] Everything is normal and safe. Your centre pawn gives you a small, pleasant plus in space. } 8. c4 dxc4 { Trade, so that you don't get a weak pawn on d5. The position is open and completely level. } 9. Bxc4 Qe7 { [%cal Gf8d8,Be6e5] The queen leaves the d-file so that your rook can use it. She also supports a later push of the e-pawn. } *
+
+[Event "Queen's Gambit Declined: The early knight: 2.Nc3 and 3.Bf4"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The early knight: 2.Nc3 and 3.Bf4"]
+[Group "Main lines"]
+[Summary "White looks at c7 with two pieces. Pin the knight and get rid of the London bishop."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Nc3 { [%csl Yc2] White blocks the c-pawn, so there is no Queen's Gambit. } 2... Nf6 { [%cal Gf6e4] White wants to push the e-pawn. Your knight and d-pawn together stop that. } 3. Bf4 { [%cal Gf4c7,Bc3b5] } 3... e6 { [%cal Gf8b4,Ge6d5] The bishop gets an open road, and a knight on c3 is exactly what it likes to pin. Your centre stands firm, and you have lost no time at all. } 4. e3 Bb4 { [%cal Gb4c3] White's knight can no longer jump to b5 or support the centre. That was the whole idea of White's set-up, so you have taken the sting out of it. } 5. Ne2 O-O { [%cal Gf8e8] White had to put a knight in front of the f1 bishop. You are ahead, so make your king safe. } 6. a3 Bd6 { [%cal Gd6f4] White chased you to a better square. Your bishop now challenges the strong one on f4. } *
+
+[Event "Queen's Gambit Declined: The early knight: the jump to b5"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The early knight: the jump to b5"]
+[Group "Main lines"]
+[Summary "The knight and bishop hit c7. Cover it, then send the knight back."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Nc3 { [%csl Yc2] White blocks the c-pawn, so there is no Queen's Gambit. } 2... Nf6 { [%cal Gf6e4] White wants to push the e-pawn. Your knight and d-pawn together stop that. } 3. Bf4 { [%cal Gf4c7,Bc3b5] } 3... e6 { [%cal Gf8b4,Ge6d5] The bishop gets an open road, and a knight on c3 is exactly what it likes to pin. Your centre stands firm, and you have lost no time at all. } 4. Nb5 { [%cal Rb5c7,Rf4c7] Two white pieces attack c7. } 4... Na6 { [%cal Ga6c7] The knight protects c7, so there is no threat. White's knight on b5 has jumped out alone. } 5. e3 Be7 { [%cal Be8g8] Develop in peace. White's knight can't do anything on b5 without help. } 6. Nf3 O-O { [%cal Gf8e8] Your king is safe, and now you can send the knight away whenever you like. } 7. h3 c6 { [%cal Gc6b5] The pawn attacks the knight and strengthens d5. White has to go back and has lost two moves. } 8. Nc3 c5 { [%cal Gc5d4] White spent moves on going there and back. Use them: attack d4 now, with your knight on a6 behind the pawn. } *
+
+[Event "Queen's Gambit Declined: The Veresov: 2.Nc3 and 3.Bg5"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The Veresov: 2.Nc3 and 3.Bg5"]
+[Group "Main lines"]
+[Summary "White hopes for a quick e4. If it comes too soon, you win a pawn."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Nc3 { [%csl Yc2] White blocks the c-pawn, so there is no Queen's Gambit. } 2... Nf6 { [%cal Gf6e4] White wants to push the e-pawn. Your knight and d-pawn together stop that. } 3. Bg5 { [%cal Rg5f6] } 3... Nbd7 { [%cal Gd7f6] The second knight protects the first, so your pawns stay healthy if White takes. It also keeps an eye on e5. } 4. Nf3 h6 { [%cal Gh6g5] Ask the bishop early. If it takes your knight, your other knight takes back and you have both bishops. } 5. Bh4 e6 { [%cal Ge6d5] Protect d5 and let your bishop out. Your centre can't be shaken any more. } 6. e4 $2 { [%csl Yh4] White pushes at the wrong moment. } 6... g5 { [%cal Gg5h4] Attack the bishop that pins your knight. When it moves, your f6 knight is free to take. } 7. Bg3 Nxe4 { The pin is gone and the e-pawn hangs. You win a pawn, and White has nothing to show for it. } *
+
+[Event "Queen's Gambit Declined: Knights and a pin: 2.Nc3 and 3.Nf3"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "Knights and a pin: 2.Nc3 and 3.Nf3"]
+[Group "Main lines"]
+[Summary "White develops without a plan. Use your normal set-up and break with the c-pawn."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Nc3 { [%csl Yc2] White blocks the c-pawn, so there is no Queen's Gambit. } 2... Nf6 { [%cal Gf6e4] White wants to push the e-pawn. Your knight and d-pawn together stop that. } 3. Nf3 e6 { [%cal Ge6d5,Gf8e7] White's c-pawn is blocked by its own knight, so nothing attacks d5. Keep it simple and free your bishop. } 4. Bg5 Be7 { [%cal Ge7g5] You know this answer to the pin. Your knight is free again and your king is nearly safe. } 5. e3 O-O { [%cal Gf8e8] White has no pressure on the centre, so you can take your time. Make your king safe first. } 6. Bd3 c5 { [%cal Gc5d4] Attack d4. White's c-pawn is stuck behind the knight and can't help, so you get more of the centre. } 7. O-O Nc6 { [%cal Gc6d4] All your pieces work together against d4. You have a comfortable game with Black. } *
+
+[Event "Queen's Gambit Declined: The Zukertort: b3 and Bb2"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The Zukertort: b3 and Bb2"]
+[Group "Main lines"]
+[Summary "White puts a bishop behind the centre. Mirror the set-up and keep your c-pawn flexible."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. e3 Nf6 { [%cal Gf6e4] White plays modestly, so you can develop naturally and without worries. The knight controls e4, the square White needs for any attack. } 3. Nf3 e6 { [%cal Ge6d5,Bf8d6] Solid and simple. White's c1 bishop is shut in too, so neither side is ahead. } 4. b3 c5 { [%cal Gc5d4] Attack the centre before White's bishop comes to b2. You have as much space as White now, which is a success for Black so early. } 5. Bb2 Nc6 { [%cal Gc6e5,Gc6d4] White wants a knight on e5. Your knight covers that square and attacks d4. } 6. Bd3 Bd6 { [%cal Gd6e5] One more piece that controls e5. Without that square, White's attack doesn't work. } 7. O-O O-O { [%cal Gf8e8] Your king is well covered, and nobody has a weak point. } 8. Nbd2 Qe7 { [%cal Be6e5,Be7a3] The queen supports your own push in the centre. She also looks at a3, where you could offer to trade White's good bishop. } *
+
+[Event "Queen's Gambit Declined: The Torre set-up: 2.Nf3 and 3.Bg5"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The Torre set-up: 2.Nf3 and 3.Bg5"]
+[Group "Main lines"]
+[Summary "Meet the pin as always and attack the centre with your c-pawn."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Nf3 { [%cal Gf3e5] White develops and keeps the c-pawn at home for now. } 2... Nf6 { [%cal Gf6e4] The knight covers e4, the square White's quiet systems are after. It is the same first step as against everything, so there is nothing new to learn. } 3. Bg5 e6 { [%cal Gf8e7,Ge6d5] Prepare to break the pin with your bishop. White isn't attacking d5, so there is no danger. } 4. e3 Be7 { [%cal Ge7g5] The pin is over. If White takes your knight, your bishop gets a fine diagonal. } 5. Nbd2 O-O { [%cal Gf8e8] White plays slowly, so you can finish the basics first: king safe, rook closer to the centre. } 6. Bd3 c5 { [%cal Gc5d4] White's set-up puts no pressure on your centre. So take space on the c-file side and attack d4. } 7. c3 b6 { [%cal Bc8b7] The b-pawn supports your c-pawn and gives the c8 bishop a road to the long diagonal. } *
+
+[Event "Queen's Gambit Declined: The bishop jumps out: 2.Bg5"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The bishop jumps out: 2.Bg5"]
+[Group "Main lines"]
+[Summary "There is no knight to pin yet. Chase the bishop, then look at b2."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Bg5 h6 { [%cal Gh6g5] Ask the bishop at once, because the question costs you nothing. There is no knight on f6, so White can't damage your pawns. } 3. Bh4 c6 { [%cal Gd8b6] The bishop has left the queen's side, so b2 is weak. This pawn supports d5 and opens a road for your queen. } 4. e3 Qb6 { [%cal Gb6b2] Attack b2 immediately. White has to protect it with a clumsy move. } 5. Qc1 e5 { [%cal Ge5d4] You take over the centre with a gain of time. If White takes the pawn, your queen has a check on b4 that also attacks the bishop on h4. } *
+
+[Event "Queen's Gambit Declined: The Stonewall: f4, d4 and e3"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The Stonewall: f4, d4 and e3"]
+[Group "Main lines"]
+[Summary "White builds a wall on dark squares. Get your bishop out before your own pawns shut it in, and use the hole on e4."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. e3 Nf6 { [%cal Gf6e4] White plays modestly, so you can develop naturally and without worries. The knight controls e4, the square White needs for any attack. } 3. Bd3 c5 { [%cal Gc5d4] The earlier this pawn attacks d4, the less comfortable White's wall becomes. } 4. c3 Nc6 { [%cal Gc6d4,Gc6e5] The knight watches e5, which is where White wants to put a knight of its own. If that plan fails, White's wall of pawns is only in the way. } 5. f4 { [%csl Ye4] White's pawns are all on dark squares, so e4 is weak for good. } 5... Bg4 { [%cal Gg4d1] Your bishop leaves with an attack on the queen. In this structure it is usually the problem piece. } 6. Nf3 e6 { [%cal Ge6d5] Your bishop is outside, so this pawn can move and support d5. White's own c1 bishop is shut in badly. } 7. O-O Bd6 { [%cal Gd6f4,Be8g8] A good square that also watches e5 and f4. White's attack has no pieces, and your king can go to safety. } *
+
+[Event "Queen's Gambit Declined: The Blackmar-Diemer: 2.e4"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The Blackmar-Diemer: 2.e4"]
+[Group "Main lines"]
+[Summary "White gives a pawn for an attack. Take it, develop, and take the next one too."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. e4 { [%cal Ge4d5] White offers a pawn for quick development. } 2... dxe4 { Take it. White can't win it back quickly without your permission, and you have no weak squares. } 3. Nc3 Nf6 { [%cal Gf6e4] Protect the extra pawn while you develop. White needs another pawn move to open lines. } 4. f3 { [%cal Bf1f7] } 4... exf3 { Take again and stay a pawn up. White gets an open file, but you get time to build a safe house. } 5. Nxf3 e6 { [%cal Ge6d5,Bf8e7] Close the c4 to f7 diagonal before White uses it. Your structure is now a solid one with an extra pawn. } 6. Bg5 Be7 { [%cal Ge7g5] Break the pin as always. Every trade is good for you, because you are a pawn up. } 7. Bd3 Nc6 { [%cal Gc6d4] White's bishop blocks the d-file, so d4 is hard to protect. Your knight attacks it right away. } 8. O-O $2 Nxd4 { White thought that the pawn was poisoned. Your queen stands behind the knight, and two pawns are two pawns. } *
+
+[Event "Queen's Gambit Declined: The Blackmar-Diemer with 4.Bg5"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "The Blackmar-Diemer with 4.Bg5"]
+[Group "Main lines"]
+[Summary "White pins before taking back. Get your bishop out and trade pieces."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. e4 { [%cal Ge4d5] White offers a pawn for quick development. } 2... dxe4 { Take it. White can't win it back quickly without your permission, and you have no weak squares. } 3. Nc3 Nf6 { [%cal Gf6e4] Protect the extra pawn while you develop. White needs another pawn move to open lines. } 4. Bg5 { [%cal Rg5f6] } 4... Bf5 { [%cal Gf5e4] Your bishop protects the extra pawn and gets out at the same time. No e-pawn stands in its way here. } 5. f3 Nbd7 { [%cal Gd7f6] Support the pinned knight, so a trade on f6 doesn't spoil your pawns. Your extra pawn can go back at a good moment. } 6. fxe4 Nxe4 { Take with the knight. Every trade weakens White's attack, and White has opened its own king. } 7. Nxe4 Bxe4 { [%cal Ge4g2] Your bishop stands strongly in the centre and attacks g2. White has less than nothing for the trouble. } *
+
+[Event "Queen's Gambit Declined: The English: 1.c4 and cxd5"]
+[Orientation "black"]
+[Section "english"]
+[Guide "qgd"]
+[Line "The English: 1.c4 and cxd5"]
+[Group "Main lines"]
+[Summary "Answer 1.c4 with the same pawns. You reach an Exchange you know already."]
+
+1. c4 { [%cal Gc4d5] White controls d5 from the side. } 1... e6 { [%cal Bd7d5] You prepare to put a pawn in the centre with support, just as in the Queen's Gambit. So you need no new opening here. } 2. Nc3 d5 { [%cal Gd5c4] Take your place in the centre. The pawn is protected, so White can trade but not win it. } 3. cxd5 exd5 { [%cal Gc8f5] Your c8 bishop is free again after this trade. You have a pawn in the centre, and White traded away one from the side. } 4. d4 Nf6 { [%cal Gc8f5] Take with the e-pawn: it opens the road for your c8 bishop and gives your rooks the e-file. That was your only problem in this opening. } 5. Bg5 Be7 { [%cal Be8g8] The simple answer to the pin again. Your knight is free, and your king is one move from safety. } *
+
+[Event "Queen's Gambit Declined: The English with g3"]
+[Orientation "black"]
+[Section "english"]
+[Guide "qgd"]
+[Line "The English with g3"]
+[Group "Main lines"]
+[Summary "White's bishop goes to the long diagonal. Develop, castle and take space with the c-pawn."]
+
+1. c4 { [%cal Gc4d5] White controls d5 from the side. } 1... e6 { [%cal Bd7d5] You prepare to put a pawn in the centre with support, just as in the Queen's Gambit. So you need no new opening here. } 2. Nf3 d5 { [%cal Ge6d5] You take your place in the centre with a protected pawn. If White takes it, your e-pawn takes back and your c8 bishop gets out. } 3. g3 { [%cal Bf1g2] } 3... Nf6 { [%cal Gf6d5] The knight supports d5, which White's bishop is going to look at from g2. Your centre is ready before the pressure on it begins. } 4. Bg2 Be7 { [%cal Be8g8] A safe square that is never wrong in this opening. Your king can leave the centre now. } 5. O-O O-O { [%cal Gf8e8] Both sides are safe. White has not taken the centre, so you will be able to do that yourself. } 6. b3 c5 { [%cal Gc5d4] White leaves d4 empty, so control it. Your two pawns side by side give your pieces more room. } 7. Bb2 Nc6 { [%cal Gc6d4,Gc6e5] Your knight covers both centre squares on White's side of the board. You have more room and an easy game. } *
+
+[Event "Queen's Gambit Declined: The English with 2.e4"]
+[Orientation "black"]
+[Section "english"]
+[Guide "qgd"]
+[Line "The English with 2.e4"]
+[Group "Main lines"]
+[Summary "White opens the centre early. You get a level game with open lines."]
+
+1. c4 { [%cal Gc4d5] White controls d5 from the side. } 1... e6 { [%cal Bd7d5] You prepare to put a pawn in the centre with support, just as in the Queen's Gambit. So you need no new opening here. } 2. e4 d5 { [%cal Gd5e4,Gd5c4] The pawn attacks two pawns at once. White's centre is not supported yet, so this is the right moment. } 3. exd5 exd5 { [%cal Gc8g4] The e-file opens and your c8 bishop is free. You have no problems left to solve. } 4. d4 Nf6 { [%cal Gf6d5] Protect d5 and get closer to castling. In open positions quick development matters most. } 5. Nc3 Bb4 { [%cal Gb4c3] White's knight attacks d5, so pin it to the king. Your bishop is developed and active at once. } 6. Nf3 O-O { [%cal Gf8e8] Your king is safe, and your rook can use the open e-file first. White's king is still on it. } *
+
+[Event "Queen's Gambit Declined: The King's Indian Attack: 1.Nf3 and g3"]
+[Orientation "black"]
+[Section "reti"]
+[Guide "qgd"]
+[Line "The King's Indian Attack: 1.Nf3 and g3"]
+[Group "Main lines"]
+[Summary "White waits behind a small wall. Take the centre and gain space on the queen's side."]
+
+1. Nf3 { [%csl Yd4,Ye5] White waits and watches the centre. } 1... d5 { [%csl Yd5] White didn't take the centre, so you take it. The queen protects this pawn right away. } 2. g3 Nf6 { [%cal Gf6e4] Develop and control e4. That is where White wants to break through later. } 3. Bg2 e6 { [%cal Ge6d5] White's bishop looks at d5, so support that pawn well. You have your usual set-up again. } 4. O-O Be7 { [%cal Be8g8] Your king gets ready to leave the middle. White has no threats, so this is good enough. } 5. d3 O-O { [%cal Gf8e8] Be safe before White pushes in the centre. Your king's side has no weakness. } 6. Nbd2 c5 { [%csl Yd4] [%cal Gc5d4] White plays on the king's side, so you play on the other. This pawn gains space and controls d4. } 7. e4 Nc6 { [%cal Gc6d4,Gc6e5] The knight covers e5, so White's e-pawn can't run ahead so easily. It also looks at d4. While the centre holds, White's attack on your king comes slowly. } 8. Re1 b5 { [%cal Bb5b4,Bc5c4] White will attack your king slowly, and you open lines on the other side faster. Keep pushing these pawns. } *
+
+[Event "Queen's Gambit Declined: 1.Nf3 and b3"]
+[Orientation "black"]
+[Section "reti"]
+[Guide "qgd"]
+[Line "1.Nf3 and b3"]
+[Group "Main lines"]
+[Summary "White puts a bishop on the long diagonal. Your usual set-up is all you need."]
+
+1. Nf3 { [%csl Yd4,Ye5] White waits and watches the centre. } 1... d5 { [%csl Yd5] White didn't take the centre, so you take it. The queen protects this pawn right away. } 2. b3 Nf6 { [%cal Gf6e4] There is no reason to change your usual set-up against this quiet move. Your knight controls e4 and blocks the long diagonal in front of g7. } 3. Bb2 e6 { [%cal Ge6d5] The solid wall. White's bishop looks at your knight, which is well protected. } 4. e3 Be7 { [%cal Be8g8] The bishop protects the knight on f6, so White's long diagonal is closed. That makes White's best piece much less dangerous. } 5. Be2 O-O { [%cal Gf8e8] Your king is safe and you have a pawn in the centre, which White doesn't. } 6. O-O c5 { [%csl Yd4] [%cal Gc5d4] Two pawns in the middle give your pieces more room. That is a good result with Black after six moves. } *
+
+[Event "Queen's Gambit Declined: The early push: 3.c5"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "The early push: 3.c5"]
+[Group "Punish early mistakes"]
+[Summary "White runs ahead with the c-pawn. Your side pawns take the chain apart and win a rook."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. c5 $2 { [%csl Yc5] White pushes past and gives up the fight for d5. } 3... b6 { [%cal Gb6c5] The pawn has run ahead without support, so attack it at once. White wants to keep it and needs more pawns for that. } 4. b4 a5 { [%cal Ga5b4] The b-pawn holds everything together, so hit it. Your rook on a8 helps from behind. } 5. a3 axb4 { [%cal Ga8a3] Trade and open the a-file. Look at White's a-pawn: your rook now pins it to the rook on a1. } 6. axb4 $4 Rxa1 { White's pawn left the a-file, and the rook behind it has no cover. That is why your side pawns attack so well. } *
+
+[Event "Queen's Gambit Declined: White rushes with 3.e4"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "White rushes with 3.e4"]
+[Group "Punish early mistakes"]
+[Summary "White gives a pawn to get a big centre. Take it and take the next one."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. e4 $2 { [%cal Ge4d5] } 3... dxe4 { Simply take it. White's d4 pawn has lost the support of both neighbours and will be weak. } 4. Nc3 Nf6 { [%cal Gf6e4] Protect the extra pawn with a developing move. White has to spend more time to win it back. } 5. Bg5 Be7 { [%cal Ge7g5] The pin is broken, and your knight still protects the pawn. } 6. Bxf6 Bxf6 { [%cal Gf6d4] Your bishop takes back and looks at d4. White can't protect that pawn and take on e4 at the same time. } 7. Nxe4 Bxd4 { White won one pawn back, and you take another. Your bishop stands strongly in the centre. } *
+
+[Event "Queen's Gambit Declined: 3.e4 and the gambit with f3"]
+[Orientation "black"]
+[Section "qgd"]
+[Guide "qgd"]
+[Line "3.e4 and the gambit with f3"]
+[Group "Punish early mistakes"]
+[Summary "White wants open lines. Pin the knight that White's centre depends on."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. c4 { [%cal Gc4d5] The Queen's Gambit. White attacks d5 from the side and hopes you let go of the centre. } 2... e6 { [%cal Ge6d5,Bf8e7] You protect d5 with a pawn, so if White takes, you take back with a pawn and keep your place in the centre. The only price is that your c8 bishop has to wait. } 3. e4 { [%cal Ge4d5] } 3... dxe4 { Simply take it. White's d4 pawn has lost the support of both neighbours and will be weak. } 4. Nc3 Nf6 { [%cal Gf6e4] Protect the extra pawn with a developing move. White has to spend more time to win it back. } 5. f3 { [%cal Gf3e4] } 5... Bb4 { [%cal Gb4c3] White's knight is needed to win back e4, and now it can't move. Your king is also closer to safety. } 6. fxe4 Nxe4 { [%cal Ge4c3,Gb4c3] Take the pawn. Knight and bishop both attack c3, and White's king is open on the dark diagonal. } *
+
+[Event "Queen's Gambit Declined: White pushes e4 too soon"]
+[Orientation "black"]
+[Section "londond5"]
+[Guide "qgd"]
+[Line "White pushes e4 too soon"]
+[Group "Punish early mistakes"]
+[Summary "White plays e4 with a knight on c3 and f3, but nothing protects the knight that takes back."]
+
+1. d4 { [%csl Yd4,Ye5,Yc5] White takes the centre with the queen's pawn, which the queen already protects. } 1... d5 { [%cal Gd5e4] You take an equal share and stop White's e-pawn from joining the first. White can't simply roll over you in the centre. } 2. Nc3 { [%csl Yc2] White blocks the c-pawn, so there is no Queen's Gambit. } 2... Nf6 { [%cal Gf6e4] White wants to push the e-pawn. Your knight and d-pawn together stop that. } 3. Nf3 e6 { [%cal Ge6d5,Gf8e7] White's c-pawn is blocked by its own knight, so nothing attacks d5. Keep it simple and free your bishop. } 4. e4 $2 dxe4 { Take it, and count: White has one piece that attacks e4, and you have a knight that protects it. } 5. Nxe4 $4 { [%csl Ye4] White takes back without counting. } 5... Nxe4 { White's knight had no protection, so you win a whole piece. Count attackers and protectors before every trade. } *

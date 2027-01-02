@@ -7,15 +7,13 @@ import { GROUPS, positionId } from '../src/lineFormat.js';
 
 export const sourceOf = (read) => textHash(read('guides') + read('lines'));
 
-// The Caro-Kann as Black is for reading: the repertoire answers 1.e4 with 1...e5.
-const READING_ONLY = ['carokann'];
 const taught = (l) => l.drill && l.group !== 'Model games';
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // read(name) gives the text of public/data/<name>.pgn. A line is {id, unit, side, guide, section,
 // name, group, summary, steps}, a step {san, uci, fen, ply, mine, before, text, shapes, mark}.
 export function readCourse(read) {
-  const guides = buildGuides(read('guides')).filter((g) => !READING_ONLY.includes(g.id));
+  const guides = buildGuides(read('guides'));
   const raw = guides.flatMap((g) => g.lines.filter(taught).map((l) => ({ ...l, side: g.side, guide: g.id, steps: l.steps.slice(1) })));
   for (const { headers, root } of parsePgnFile(read('lines'))) {
     const side = headers.Orientation;
