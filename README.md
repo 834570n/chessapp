@@ -35,10 +35,9 @@ It works offline from `public/data/branches.json`: every position of the tables,
 Tap an opening on the Openings map: **Your lines as White** (or Black) shows the lines you have in it as text. A row is a stretch of moves without a choice, with the move you meet and your answer in bold.
 
 - Tap a row to see where it splits, with the notes of the lessons on its moves; tap it again to close it. The number says how many lines go that way, ✓ that you have learned them all. *Open all* shows everything at once.
-- An open row leads to its lesson, to the free board and to a test from there. **⇄** goes to the row that reaches the same position by other moves.
-- **Test my memory** asks for your lines without showing them, eight questions at a time: which moves can they play here and what do you answer, or how a line goes on. Say the answer, then look; there is no board unless you ask for it. What you missed comes once more at the end and first next time; what you knew comes back after 1, 3, 7, 16, 35 and 90 days. It asks about the lines you have learned; **All** asks about the rest too, and with nothing learned yet it sends you to your first line. On the Openings page it covers everything you play as White or as Black.
+- An open row leads to its lesson and to the free board. **⇄** goes to the row that reaches the same position by other moves.
 
-`src/lineTree.js` builds the tree and picks the questions, `src/views/lines.js` shows the rows and `src/views/recall.js` asks. The answers are the setting `mapRecall`, which follows you between devices.
+`src/lineTree.js` builds the tree and `src/views/lines.js` shows the rows.
 
 ## Opening explorer
 

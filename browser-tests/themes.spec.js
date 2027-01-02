@@ -170,12 +170,6 @@ for (const id of THEME_IDS) {
     await app.tab('study');
     await expect(page.locator('.map-row').first()).toBeVisible();
     await look('map');
-    await button('Test my memory').click();
-    await expect(page.locator('.rc-given')).toBeVisible();
-    await look('recall');
-    await button('Show answer').click();
-    await look('recall-answer');
-    await app.tab('study');
     await button('More actions').click();
     await look('menu', { end: false });
     await page.keyboard.press('Escape');

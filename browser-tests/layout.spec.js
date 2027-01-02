@@ -1012,33 +1012,11 @@ test('the opening map and chapters', async ({ app }) => {
   await app.check('set-up-position');
 });
 
-test('your lines as text, and the test of your memory', async ({ app }) => {
+test('your lines as text', async ({ app }) => {
   const { page, button } = app;
   const row = (text) => page.locator('.ln-row', { hasText: text }).first();
   const opening = async (name) => { await app.tab('study'); await page.locator('.map-row', { hasText: name }).first().click(); await expect(page.locator('.ln-row').first()).toBeVisible(); };
   await app.open();
-  // Nothing learned yet: a line comes first, unless you ask for all of them. The first question has fifteen answers.
-  await app.tab('study');
-  await button('Test my memory').click();
-  await expect(page.getByRole('heading', { name: 'Learn a line first' })).toBeVisible();
-  await app.check('recall-nothing');
-  await button('All').click();
-  await expect(page.getByText('Black has 15 moves here')).toBeVisible();
-  await app.check('recall');
-  await button('Show board').click();
-  await app.check('recall-board');
-  for (let i = 0; i < 9; i++) {
-    await button('Show answer').click();
-    await app.check(`recall-answer-${i}`);
-    await button(i ? 'Knew it' : 'Not yet').click();
-  }
-  await expect(page.getByText('7 of 8 from memory')).toBeVisible();
-  await app.check('recall-done');
-  await button('Black').click();
-  await button('All').click();
-  await expect(page.getByText('From the start')).toBeVisible();
-  await app.check('recall-black');
-
   await app.learned('Fried Liver: the king steps back, 7...Ke8');
   await opening('Italian');
   await app.check('lines');
@@ -1059,10 +1037,6 @@ test('your lines as text, and the test of your memory', async ({ app }) => {
   await expect(page.locator('cg-board')).toBeVisible();
   await button('‹ Back').click();
   await expect(page.locator('.ln-row.here')).toBeInViewport();
-  await button('Test my memory').first().click();
-  await expect(button('Learned')).toBeVisible();
-  await app.check('recall-opening');
-  await button('‹ Back').click();
   await opening('Indian Def');
   await button('Open all').first().click();
   await app.check('lines-black');

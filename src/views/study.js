@@ -20,7 +20,6 @@ import { loadBook } from '../book.js';
 import { notationHelp } from '../glossary.js';
 import { loadOpenings } from '../openings.js';
 import { linesCard } from './lines.js';
-import { recallView } from './recall.js';
 import { loadBranches } from '../branches.js';
 import { bookContents, BookPage } from './book.js';
 import { sideTag, sidesOf } from '../side.js';
@@ -290,7 +289,6 @@ export function studyView(root, params, navigate) {
     clear(root).append(
       h('div', { class: 'toolbar' }, setChips()),
       h('div', { class: 'toolbar map-search' }, search,
-        h('button', { class: 'btn small', onclick: () => showRecall() }, 'Test my memory'),
         h('button', { class: 'btn small', onclick: () => openExplore() }, 'Free board'),
         menu([
           { label: 'Unfold all variations', onclick: () => { for (const x of SECTIONS) if (children(x.id).length) opened[x.id] = true; writeOpen(opened); render(); } },
@@ -313,15 +311,6 @@ export function studyView(root, params, navigate) {
 
   // ---- Section page --------------------------------------------------------------------------
 
-  // Asks for lines of yours from memory: those of an opening, or a whole side.
-  async function showRecall({ side = 'white', ids = null, from = 0 } = {}, title = '', back = showList) {
-    const still = opening();
-    const [{ lines }, openings, record] = await Promise.all([loadLines(), loadBranches().catch(() => null), getSetting('mapRecall', {})]);
-    if (!still()) return;
-    if (board) { board.destroy(); board = null; }
-    recallView(root, { lines: [...lines.values()].flat(), openings, record, of: { side, ids, from }, title, back, learn: () => navigate('drill', { learn: true, back: 'study' }) });
-  }
-
   // Your lines in an opening and its variations, one card for each side you play it from.
   async function lineCards(id) {
     const [{ lines }, openings] = await Promise.all([loadLines(), loadBranches().catch(() => null)]);
@@ -335,7 +324,6 @@ export function studyView(root, params, navigate) {
       if (!some.length) return '';
       const back = () => showSection(id);
       return linesCard({ lines: some, side, openings, title: `Your lines as ${side === 'white' ? 'White' : 'Black'}`, place: `${id} ${side}`, go: {
-        test: (stop) => showRecall({ side, ids: new Set(stop.lines.map((l) => l.id)), from: stop.sans.length }, displayName(s), back),
         explore: (moves) => openExplore(parseGame(`${moves.join(' ')} *`).root, 'end', back),
         learn: (line) => navigate('drill', { line: line.id, back: 'study', backTo: { section: id } }),
       } });
