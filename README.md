@@ -88,6 +88,8 @@ A lesson teaches one line of an opening from the first move to a position you ca
 3. **The whole line from memory**, with a hint if you need one. Where your repertoire has two answers, playing the one from another line is no mistake: you are told so, and look for this line's move yourself. Stockfish explains why a wrong move is wrong, and moves you missed come back at the end.
 4. **Line learned**: who stands better, what to do next, and a real master game that followed the line, to step through.
 
+Leave in the middle, or let the phone close the app, and Today and Drill offer **Finish your line**: it goes on at the move you were at, for a week (`src/unfinished.js`). A lesson of the fundamentals course opens at the step you were on.
+
 Every position is still a drill card with its own review date (`src/srs.js`), but reviews are played as whole lines from memory (`src/course.js`). A line counts as learned once each of its positions is, so progress made in single positions counts too.
 
 A session of reviews holds about as many moves as your training day (`SIZES` in `src/plan.js`). Its last screen says how much is still due and offers **Keep reviewing**. Once nothing is due, Review goes on with the lines that are not *solid* yet, five at a time, the ones you know least first (`learnedLines` in `src/course.js`): a line is solid once each of its moves was right in three due reviews in a row. **Practise your lines** on the Drill page does the same for every line you have learned, or those of one opening. Before a move is due, a right answer leaves the review date as it was, a miss brings the move back sooner.

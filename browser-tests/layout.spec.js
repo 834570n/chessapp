@@ -270,6 +270,50 @@ test('a new line from start to end', async ({ app }) => {
   await app.check('next-intro');
 });
 
+// Reloading is what an iPhone does to an app it closed in the background.
+test('a line and a lesson go on where they were left', async ({ app }) => {
+  const { page, button } = app;
+  const mine = lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0);
+  const reopen = async () => { await page.goto('about:blank'); await page.goto('./'); await expect(page.locator('.today-card')).toBeVisible({ timeout: 20000 }); };
+  const left = () => expect(button('Hint')).toBeDisabled();
+  await app.open();
+  await button('Start').click();
+  await button('Start').click();
+  for (const m of mine.slice(0, 3)) { await app.asked(/^(Play|Take|Castle)/); await app.move(m); await left(); }
+  await app.asked(/^(Play|Take|Castle)/);
+  await reopen();
+  await expect(page.getByRole('heading', { name: 'Finish your line' })).toBeVisible();
+  await app.check('today-unfinished-line');
+  await button('Continue').click();
+  await app.asked(/^(Play|Take|Castle)/);
+  await expect(page.locator('.line-note')).toHaveCount(4); // what you had read is still there
+  await app.check('line-resumed');
+  await app.move(mine[3]);
+  await left();
+  await app.tab('drill');
+  await app.check('drill-unfinished-line');
+  await button('Finish your line').click();
+  await app.asked(/^(Play|Take|Castle)/);
+  await app.move(mine[4]);
+  await left();
+  await app.tab('drill');
+  await button('Learn a new line').click();
+  await expect(page.locator('.line-text')).toContainText('You were in the middle of this line.');
+  await app.check('line-go-on');
+  await button('Start again').click();
+  await app.asked(/^(Play|Take|Castle)/);
+  await expect(page.locator('.line-note')).toHaveCount(1);
+  // A lesson of the fundamentals course opens at its step.
+  await app.tab('today');
+  await page.locator('[data-step=lesson]').click();
+  await button('Next').click();
+  await expect(page.locator('.lesson-dots')).toHaveAttribute('aria-label', /^Step 2 /);
+  await expect.poll(() => app.setting('unfinishedLesson')).toMatchObject({ step: 1 }); // written just after it is shown
+  await reopen();
+  await page.locator('[data-step=lesson]').click();
+  await expect(page.locator('.lesson-dots')).toHaveAttribute('aria-label', /^Step 2 /);
+});
+
 test('a line is reviewed as a whole, and a new one follows', async ({ app }) => {
   const { page, button } = app;
   await app.open();
@@ -520,11 +564,11 @@ test('a perfect run and a race against the clock', async ({ app }) => {
   await page.locator('.mode', { hasText: 'Beat the clock' }).click();
   for (const m of mine) await play(m); // to the end of the line, and into the next
   await expect(page.locator('.line-ask')).toHaveText('Your move');
-  await app.move('h2h3');
+  await app.move('g1h1'); // the line goes on from near its end, where you have castled
   await expect(page.locator('.line-ask')).toContainText('−3 seconds');
   await app.check('race-miss');
   await button('Stop').click();
-  await expect(page.locator('.big-score')).toHaveText('9');
+  await expect(page.locator('.big-score')).toHaveText(String(mine.length));
   await app.check('race-over');
 });
 

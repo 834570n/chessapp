@@ -105,6 +105,10 @@ export const test = base.extend({
           tx.onerror = () => reject(tx.error);
         };
       }), [store, entries]),
+      setting: (key) => page.evaluate((k) => new Promise((resolve, reject) => {
+        const req = indexedDB.open('chess-study');
+        req.onsuccess = () => { const got = req.result.transaction('settings').objectStore('settings').get(k); got.onsuccess = () => { req.result.close(); resolve(got.result); }; got.onerror = () => reject(got.error); };
+      }), key),
       // Checks the screen as it is, and scrolled to its end. On a desktop only the spacing.
       check: async (name, { end = true } = {}) => {
         await page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));

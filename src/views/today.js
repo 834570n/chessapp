@@ -20,6 +20,7 @@ import { playLesson, stepPosition } from './lesson.js';
 import { richText } from '../glossary.js';
 import { daySoFar, firstTimeToday, nextStep } from '../nextStep.js';
 import { celebrate, sound, weekStrip } from '../feel.js';
+import { lessonStep, unfinishedLine } from '../unfinished.js';
 import { STEP_SIGNS } from '../art/index.js';
 import { SIDES, sideHead, sideTag } from '../side.js';
 import { alsoRow } from './alsoRow.js';
@@ -27,6 +28,7 @@ import { examStatus, loadExams } from '../exams.js';
 import { progressLine } from './progress.js';
 import '../puzzles.css';
 
+const lineTitle = (line) => (line.imported ? line.name : `${unitById(line.unit).name}: ${line.name}`);
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const bar = (seen, total) => h('div', { class: 'progress' }, h('div', { style: { width: `${total ? (100 * seen) / total : 0}%` } }));
 
@@ -58,13 +60,13 @@ export function todayView(root, params, navigate) {
 
   const learn = (line, back = {}, more = {}) => navigate('drill', { line: line.id, back: 'today', backTo: back, ...more });
   const onward = async () => { const step = await nextStep(); return step && { name: step.name, go: () => navigate('today', { go: step.id }) }; };
-  const openLesson = (lesson, exit = show) => { home = false; close(); playing = playLesson(root, lesson, { exit: () => { close(); exit(); }, open: (l) => openLesson(l, exit), onward: exit === show ? onward : undefined }); };
+  const openLesson = async (lesson, exit = show) => { const at = await lessonStep(lesson); if (destroyed) return; home = false; close(); playing = playLesson(root, lesson, { exit: () => { close(); exit(); }, open: (l) => openLesson(l, exit), at, onward: exit === show ? onward : undefined }); };
   const puzzles = () => navigate('puzzles', { today: true, back: 'today', onward: true });
 
   // ---- Today's training ------------------------------------------------------------------
 
   // The steps of the day; the big button starts the first one that is left.
-  function dayCard(data, { steps, reviewLog, lessonsDone, puzzleState, vision }) {
+  function dayCard(data, { steps, reviewLog, lessonsDone, puzzleState, vision, halfway, lessonAt }) {
     const { lines, state, training, size, log, due, held, line } = data;
     const reviewed = reviewsToday(reviewLog);
     const did = log[dayKey(Date.now())] || {};
@@ -83,9 +85,10 @@ export function todayView(root, params, navigate) {
       },
       line: {
         short: 'New line', name: 'Learn a new line', go: () => (line && !due ? today() : line ? learn(line, {}, { onward: true }) : training.openings.length ? showOpening(training.openings[0]) : showPlan()),
-        text: line ? (line.imported ? line.name : `${unitById(line.unit).name}: ${line.name}`) : '', done: `${count(did.lines || 0, 'line')} learned`,
+        text: line ? lineTitle(line) : '', done: `${count(did.lines || 0, 'line')} learned`,
       },
-      lesson: { short: 'Lesson', name: lesson?.name || 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Fundamentals, lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}.` : '', done: 'finished' },
+      ...(halfway ? { line: { short: 'New line', name: 'Finish your line', go: () => learn(halfway, {}, { onward: true, resume: true }), text: `${lineTitle(halfway)}. You go on where you left off.`, done: `${count(did.lines || 0, 'line')} learned` } } : {}),
+      lesson: { short: 'Lesson', name: lesson?.name || 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Fundamentals, lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}.${lessonAt ? ` You are at step ${lessonAt + 1} of ${lesson.steps.length}.` : ''}` : '', done: 'finished' },
       puzzles: { short: 'Puzzles', name: `Solve ${size.puzzles} puzzles`, go: puzzles, text: solved ? `${solved} of ${size.puzzles} done.` : `At your level, ${puzzleState.rating}.`, done: `${count(solved, 'puzzle')} done` },
       vision: { short: 'Vision', name: 'See it without a board', go: () => navigate('vision', { today: true, back: 'today', onward: true }), text: `Visualization: ${levelText(vision, 'follow')}.`, done: 'set finished' },
     };
@@ -99,8 +102,8 @@ export function todayView(root, params, navigate) {
       h('div', { class: 'today-top' }, h('div', { class: 'today-say' },
         h('p', { class: 'streak' }, kicker.filter(Boolean).join(' · ') || 'Today'),
         h('h2', {}, next ? parts[next.id].name : 'Done for today'),
-        h('p', { class: 'today-text' }, next ? parts[next.id].text : 'See you tomorrow. More is optional.')), nextBoard(next?.id, line, lesson, state)),
-      next ? h('div', { class: 'btnrow' }, h('button', { class: 'btn accent big', onclick: parts[next.id].go }, started ? 'Continue' : 'Start'))
+        h('p', { class: 'today-text' }, next ? parts[next.id].text : 'See you tomorrow. More is optional.')), nextBoard(next?.id, halfway || line, lesson, state)),
+      next ? h('div', { class: 'btnrow' }, h('button', { class: 'btn accent big', onclick: parts[next.id].go }, started || (next.id === 'line' && halfway) || (next.id === 'lesson' && lessonAt) ? 'Continue' : 'Start'))
         : h('div', { class: 'btnrow' },
           another ? h('button', { class: 'btn', onclick: () => learn(another) }, 'Learn another line') : '',
           h('button', { class: 'btn', onclick: puzzles }, 'More puzzles')),
@@ -307,11 +310,13 @@ export function todayView(root, params, navigate) {
     const progress = await progressLine({ lines: data.lines, games });
     const waiting = waitingCheckpoints({ reviewLog, log: data.log, games, puzzleState }, await getSetting('checkpointsSeen', {}));
     const steps = await daySoFar(data);
+    const [halfway, lessonAt] = [await unfinishedLine(data.lines), await lessonStep(nextLesson(lessonsDone))];
     if (destroyed) return;
-    const day = dayCard(data, { steps, reviewLog, lessonsDone, puzzleState, vision: await loadVision() });
+    const day = dayCard(data, { steps, reviewLog, lessonsDone, puzzleState, vision: await loadVision(), halfway, lessonAt });
     if (!day) return; // a step of it has opened instead
     if (day.matches('.complete') && firstTimeToday()) { celebrate(70); sound('perfect'); }
     clear(root).append(h('div', { class: 'today' }, day, h('div', { class: 'card also-card' },
+      halfway && steps.find((s) => !s.done)?.id !== 'line' ? alsoRow('line', 'Finish your line', lineTitle(halfway), { go: () => learn(halfway, {}, { resume: true }), cls: 'also-line' }) : '',
       ...checkpointRows(waiting),
       gamesRow(gameStep({ games, mistakes, size: data.size, log: data.log }), mistakes, unfinished),
       ongoingRow(ongoing),

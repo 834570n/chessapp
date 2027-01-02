@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { fits } from '../src/unfinished.js';
 import { LineRun, learnStages, reviewStages } from '../src/lineRun.js';
 
 // A line of `n` moves by White, of which the first `known` are learned already.
@@ -82,5 +83,34 @@ describe('playing on', () => {
     for (let step = run.next(); step && step.stage?.kind !== 'repair'; step = run.next()) if (step.how === 'review') run.answered(step, false);
     expect(run.next()).toEqual({ ply: 1, how: 'repair' });
     expect(run.goesOn(1)).toBe(false);
+  });
+});
+
+describe('a run that was left in the middle', () => {
+  it('goes on from any answer exactly as it would have', () => {
+    const whole = (cut) => {
+      let run = new LineRun(learnStages(own(9)));
+      const asked = [];
+      for (let step = run.next(); step; step = run.next()) {
+        if (step.stage || step.how === 'auto') continue;
+        asked.push(`${step.how} ${step.ply}`);
+        run.answered(step, step.ply !== 5 || step.how === 'repair'); // one is missed, so that it comes back at the end
+        if (asked.length === cut) run = LineRun.from(JSON.parse(JSON.stringify(run.save())));
+        if (asked.length > 100) throw new Error('the run never ends');
+      }
+      return [asked, run.right, run.asked, run.progress];
+    };
+    const expected = whole(0);
+    for (let cut = 1; cut <= expected[0].length; cut++) expect(whole(cut)).toEqual(expected);
+  });
+
+  it('is forgotten after a week, and when the line was changed', () => {
+    const line = { id: 'a', sans: ['e4', 'e5'] };
+    const saved = { id: 'a', sans: 'e4 e5', time: 1e12 };
+    expect(fits(saved, line, 1e12 + 6 * 864e5)).toBe(true);
+    expect(fits(saved, line, 1e12 + 8 * 864e5)).toBe(false);
+    expect(fits(saved, { ...line, sans: ['e4', 'c5'] }, 1e12)).toBe(false);
+    expect(fits(saved, undefined, 1e12)).toBe(false);
+    expect(fits(null, line, 1e12)).toBe(false);
   });
 });

@@ -20,6 +20,7 @@ import { updatePath } from '../path.js';
 import { activeDays, logPlan } from '../plan.js';
 import { Run, celebrate, moveSound, pulse, scoreRing, sound, weekStrip } from '../feel.js';
 import { withoutPlans } from '../spoilers.js';
+import { clearLine, placeIn, saveLine } from '../unfinished.js';
 import { noteFeed } from '../noteFeed.js';
 import '../line.css';
 
@@ -28,7 +29,8 @@ const PAUSE = { known: 280, reply: 550, right: 750 };
 const surname = (name) => name.split(',')[0].trim();
 const sideName = (white) => (white ? 'White' : 'Black');
 
-// items: [{line, kind: 'learn' | 'review', until}], played one after the other. nextAfter(line)
+// items: [{line, kind: 'learn' | 'review', until, resume}], played one after the other. `resume` goes straight on
+// from where a new line was left (unfinished.js). nextAfter(line)
 // gives the line to offer once a new one is learned: {line, place} or null; `onward` what comes after
 // all of them: {name, go} or null; `more` what a session of reviews left over: {text, name, go} or null.
 export function playLines(root, items, { back = '‹ Back', leave, nextAfter = async () => null, onward = async () => null, more = async () => null, navigate }) {
@@ -110,8 +112,9 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
   }
 
   // Where the line leads, before it starts.
-  function intro(item) {
+  async function intro(item) {
     const { line } = item;
+    clear(controls);
     title.textContent = line.name;
     const steps = withMarks(lineSteps(line), line.side);
     const fresh = newMoves(line);
@@ -120,28 +123,38 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
     const ready = prepareLine(line); // the drill cards of its moves, while you read
     ready.catch(() => {});
     place(steps, line.side, fresh ? steps.length - 1 : 0); // a line you know is asked for next, so it isn't shown
+    const left = await placeIn(line);
+    if (destroyed) return;
     say(h('div', { class: 'line-kicker' }, fresh ? 'New line' : 'You know this line', ` · you play ${sideName(line.side === 'white')}`), h('h2', {}, line.name), fresh ? line2('', line.summary) : '',
-      h('p', { class: 'muted' }, !fresh ? 'Play it from memory, or go through it again with the explanations.'
+      h('p', { class: 'muted' }, left ? 'You were in the middle of this line.' : !fresh ? 'Play it from memory, or go through it again with the explanations.'
         : `${count(line.own.length, 'move')} of yours${known > 0 ? `; you know the first ${known === 1 ? 'one' : known}` : ''}. This is where it leads.`));
     clear(ask);
-    const go = async (again) => {
+    const go = async (again, from = null) => {
       for (const b of controls.querySelectorAll('button')) b.disabled = true;
       let full;
       try { full = await ready; } catch (e) { toast(`This line could not be prepared: ${e.message}`, 6000); leave(); return; }
       if (destroyed) return;
+      if (from) { play(item, full, null, from); return; }
       play(item, full, learnStages(full.own.map((o) => ({ ply: o.at + 1, seen: again ? false : !!o.card?.seen }))));
     };
+    if (left) {
+      item.fresh = left.fresh;
+      if (item.resume) { item.resume = false; go(false, left); return; }
+      clear(controls).append(h('button', { class: 'btn accent', onclick: () => go(false, left) }, 'Go on'), h('button', { class: 'btn', onclick: () => go(true) }, 'Start again'));
+      return;
+    }
     clear(controls).append(fresh ? h('button', { class: 'btn accent', onclick: () => go(false) }, 'Start')
       : h('button', { class: 'btn accent', onclick: () => go(false) }, 'From memory'), fresh ? '' : h('button', { class: 'btn', onclick: () => go(true) }, 'Teach me again'));
   }
 
-  function play(item, line, stages) {
+  // `from`: the place where this line was left, instead of its stages.
+  function play(item, line, stages, from = null) {
     const steps = withMarks(lineSteps(line), line.side);
     const { side } = line;
-    const run = new LineRun(stages);
+    const run = from ? LineRun.from(from.run) : new LineRun(stages);
     const cards = new Map(line.own.map((o) => [o.at + 1, o.card?.key]));
     const white = side === 'white';
-    let at = 0; // the position reached
+    let at = from ? from.at : 0; // the position reached
     let open = 0; // the ply of the question on the board, 0 while there is none
     // While you play from memory nothing may name the line: most names have its moves in them.
     const reviews = items.filter((i) => i.kind === 'review');
@@ -194,6 +207,12 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       board.pause(advance, upcoming && upcoming.how !== 'auto' ? PAUSE.reply : PAUSE.known);
     };
 
+    // The opponent's move and yours, each with its reason.
+    const teach = (ply) => {
+      const prev = steps[ply - 1];
+      notes.add(ply > 1 ? line2(prev.text ? `${prev.number}${prev.san}${prev.mark}` : `${sideName(!white)} played ${prev.number}${prev.san}${prev.mark}.`, prev.text, prev.mark ? 'theirs slip' : 'theirs') : '', mine(steps[ply], steps[ply].text));
+    };
+
     const question = ({ ply, how }) => {
       if (at !== ply - 1) { at = ply - 1; board.cancelMove(); } // another position: not the one you planned a move for
       const step = steps[ply];
@@ -211,7 +230,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
 
       const theirs = ply > 1 ? `${sideName(!white)} played ${prev.number}${prev.san}${prev.mark}.` : '';
       if (teaching) {
-        notes.add(ply > 1 ? line2(prev.text ? `${prev.number}${prev.san}${prev.mark}` : theirs, prev.text, prev.mark ? 'theirs slip' : 'theirs') : '', mine(step, step.text));
+        teach(ply);
         clear(ask).append(h('b', {}, `${sayMove(step)}.`));
       } else {
         for (const [p, el] of told) { const now = mine(steps[p], reason(p, ply - 1)); if (now.textContent !== el.textContent) { el.replaceWith(now); told.set(p, now); } }
@@ -249,6 +268,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
         if (engineBusy) { engine.stop('line'); engineBusy = false; }
         at = ply;
         run.answered({ ply, how }, clean);
+        if (item.kind === 'learn') saveLine(line, { at, run: run.save(), fresh: item.fresh });
         showProgress(run.progress);
         place(steps, side, ply, { shapes: teaching ? step.shapes : [], badge: '✓', wait: run.goesOn(ply) });
         hintBtn.disabled = true;
@@ -325,6 +345,12 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       reset();
     };
 
+    if (from) {
+      say(''); clear(ask); clear(controls);
+      showProgress(run.progress);
+      place(steps, side, at, { wait: true });
+      for (const m of run.stages[run.stage].moves.slice(0, run.at)) if (m.how === 'learn') teach(m.ply); // what you have read
+    }
     advance();
   }
 
@@ -349,6 +375,7 @@ export function playLines(root, items, { back = '‹ Back', leave, nextAfter = a
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => start(n + 1) }, !next ? 'Finish' : next.kind === 'learn' ? 'Now a new line' : 'Next line'));
       return;
     }
+    await clearLine();
     celebrate(perfect ? 60 : 30);
     if (item.fresh) await logPlan('lines');
     await updatePath(line.unit, { paused: false });

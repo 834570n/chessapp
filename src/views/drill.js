@@ -28,6 +28,7 @@ import { alsoRow } from './alsoRow.js';
 import { playLines } from './line.js';
 import { richText } from '../glossary.js';
 import { Run, moveSound, pulse, scoreRing, sound } from '../feel.js';
+import { unfinishedLine } from '../unfinished.js';
 
 // Sections in map order with their depth (top-level sections first, then their sub-sections).
 function mapRows() {
@@ -65,6 +66,7 @@ export function drillView(root, params, navigate) {
     const started = [...path.lines].filter(([id]) => path.state[id]).flatMap(([, list]) => list);
     const bests = await loadBests();
     const known = playable(path.lines).length;
+    const halfway = await unfinishedLine(path.lines);
     const rung = nextRung(await loadLadder());
     const { reviews: most } = await loadSize();
     const learned = learnedLines(path.lines);
@@ -80,7 +82,8 @@ export function drillView(root, params, navigate) {
         h('h2', {}, due.length ? 'Time to review' : weak ? 'Nothing is due, so practise' : 'Nothing is due'),
         h('div', { class: 'progress' }, h('div', { style: { width: `${Math.min(100, (100 * today) / goal)}%` } })),
         h('div', { class: 'btnrow' },
-          h('button', { class: 'btn accent big', onclick: () => startSession('') }, due.length ? `Review ${count(due.length, 'move')}` : weak ? `Review ${count(weak, 'line')}` : 'Learn a new line'),
+          halfway ? h('button', { class: `btn big ${due.length ? '' : 'accent'}`, onclick: () => openLines([{ line: halfway, kind: 'learn', resume: true }]) }, 'Finish your line') : '',
+          h('button', { class: `btn big ${halfway && !due.length ? '' : 'accent'}`, onclick: () => startSession('') }, due.length ? `Review ${count(due.length, 'move')}` : weak ? `Review ${count(weak, 'line')}` : 'Learn a new line'),
           !due.length && weak && learned.length < inAll ? h('button', { class: 'btn big', onclick: () => startSession('', { learn: true }) }, 'Learn a new line') : ''),
         h('p', { class: 'muted small' }, `${learned.length} of ${inAll} lines learned. ${left} to go in the ${openings === 1 ? 'opening' : `${openings} openings`} you have started.${due.length > most ? ` Reviews come about ${most} moves at a time.` : !due.length && weak ? ` ${count(weak, 'line')} not solid yet.` : ''}`)),
       h('div', { class: 'card' }, h('h2', {}, 'Challenges'),
@@ -246,7 +249,7 @@ export function drillView(root, params, navigate) {
       const side = filter.slice(6) || null;
       findDue = () => allDue(side);
       const mine = new Map([...lines].filter(([id]) => !side || unitById(id).side === side));
-      line = nextLine(mine, state) || planLine(mine, state, training.stages); // once your openings are done, the plan's next one
+      line = planLine(mine, state, training.stages) || nextLine(mine, state); // the same line as on Today; then openings outside the plan
     } else {
       const chapters = filter.startsWith('section:') ? sectionChapterIds(await loadSectionIndex(), filter.slice(8)) : [filter];
       if (filter.startsWith('section:')) label = section(filter.slice(8))?.name || 'this opening';
@@ -291,7 +294,7 @@ export function drillView(root, params, navigate) {
     const { lines } = await loadLines();
     if (destroyed) return;
     const line = [...lines.values()].flat().find((l) => l.id === id);
-    if (line) openLines([{ line, kind: 'learn' }]); else leave();
+    if (line) openLines([{ line, kind: 'learn', resume: params.resume }]); else leave();
   }
 
   // Why the moves of a card are played: the guides' explanation of the position after `uci`,
