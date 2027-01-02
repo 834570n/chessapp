@@ -1,0 +1,36 @@
+/* "My openings": the star, the cards at the top of the Map, the page to edit them, and the first screen's choices. */
+.star-ico { display: inline-grid; line-height: 0; }
+.star-ico path { fill: none; }
+[aria-pressed="true"] > .star-ico path { fill: var(--star, #ffc400); }
+.star { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; background: none; border: 0; color: var(--text); cursor: pointer; }
+.toolbar .star { margin-block: -6px; } /* never makes the bar taller */
+.map-row .star { grid-column: 4; grid-row: 1 / span 2; align-self: center; margin: -4px -4px -4px 0; }
+.star-btn { white-space: nowrap; }
+.star-btn[aria-pressed="true"] { background: var(--note); color: var(--text); }
+.my-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 8px; }
+.my-head h2 { margin: 0; font-size: 21px; }
+.my-none { margin: 0 0 12px; }
+.focus-card .btn { margin-top: auto; align-self: flex-start; }
+@media (max-width: 599px) { .focus-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .focus-card { padding: 11px 12px; } main .focus-card .fc-name { font-size: 18px; overflow-wrap: anywhere; } }
+.card.learn-too { background: var(--note); border-color: var(--note-line); }
+.map-group .learn-too { margin: 6px 0; }
+.fav-row { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid var(--line); }
+.fav-row > b { flex: 1; min-width: 0; }
+.fav-row .side-tags { justify-content: flex-end; }
+h2 + .fav-row, .side-head + .fav-row { border-top: 0; }
+.fav-move { display: grid; place-items: center; flex: none; width: 32px; height: 36px; padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.fav-move:disabled { opacity: .3; cursor: default; }
+.pick { margin-bottom: 16px; }
+.pick-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 8px; }
+.pick-options { display: grid; gap: 9px; }
+.pick-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; background: var(--panel); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); font: inherit; text-align: left; cursor: pointer; }
+.pick-option[aria-checked="true"] { background: var(--tint); }
+.pick-option .row-main { display: flex; flex-direction: column; }
+.pick-option .row-sub { color: inherit; }
+.pick-option .lesson-num:not(.done) { background: none; border: 1.5px solid currentColor; color: inherit; }
+.pick-board { width: 72px; height: 72px; flex: none; pointer-events: none; }
+.pick-go { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pick-go .btn.big { margin-top: 0; }
+.link-btn { padding: 6px 8px; background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.card > .fav-row:last-child { margin-bottom: -14px; }
+[data-theme="candy"] .pick-option { color: #2a1c52; }

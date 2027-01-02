@@ -15,7 +15,8 @@ import { Chessground } from '../chessboard.js';
 import { loadSectionIndex } from '../sectionIndex.js';
 import { loadGuides, linesInSection } from '../guides.js';
 import { isLearned, loadLines } from '../course.js';
-import { loadFocus } from '../training.js';
+import { bySide, loadFavorites } from '../favorites.js';
+import { favoritesPage, starButton, starred } from './favorites.js';
 import { loadBook } from '../book.js';
 import { loadOpenings } from '../openings.js';
 import { linesCard } from './lines.js';
@@ -48,6 +49,8 @@ function mapOrder(groupId) {
   for (const s of SECTIONS.filter((x) => x.group === groupId && !x.parent)) add(s, 0);
   return out;
 }
+
+const fill = (el, ...kids) => { el.append(...kids); return el; };
 
 export function studyView(root, params, navigate) {
   let board = null;
@@ -106,6 +109,7 @@ export function studyView(root, params, navigate) {
     const names = await loadOpenings();
     const guide = (await guidesOrNone()).find((g) => g.section === id);
     const sides = (await sideFinder())(id);
+    const fav = (await loadFavorites()).includes(id);
     if (from && !from.isConnected) return; // moved on while it was loading
     if (board) board.destroy();
     const host = h('div');
@@ -113,6 +117,7 @@ export function studyView(root, params, navigate) {
     clear(root).append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', 'data-back': true, onclick: () => back() }, back === showList ? '‹ All openings' : '‹ Back'),
       h('div', { class: 'spacer' }),
+      section(id) ? starButton(id, fav, (on) => starred(id, on, root.firstChild)) : '',
       guide ? h('button', { class: 'btn small', onclick: () => showGuide(guide, () => showBookPage(id, { line: page.line, ply: page.ply, back })) }, 'Walk through') : ''), host);
     window.scrollTo(0, 0);
     const page = board = new BookPage(host, book, id, { line, ply, names, sides, actions: {
@@ -194,7 +199,7 @@ export function studyView(root, params, navigate) {
     const still = opening();
     const idx = await loadSectionIndex();
     const guides = await guidesOrNone();
-    const focus = await loadFocus();
+    const focus = await loadFavorites();
     if (!still()) return;
     let filter = 'all';
     try { filter = sessionStorage.getItem('mapFilter') || 'all'; } catch (e) { /* storage blocked */ }
@@ -218,6 +223,15 @@ export function studyView(root, params, navigate) {
       onclick: () => { filter = id; try { sessionStorage.setItem('mapFilter', id); } catch (e) { /* storage blocked */ } renderFilters(); render(); },
     }, label)));
 
+    // A star was tapped: the cards above change, and the list stays where it is under your finger.
+    const changed = async (id, on, row) => {
+      focus.splice(0, Infinity, ...await loadFavorites());
+      if (!row.isConnected) return;
+      const top = row.getBoundingClientRect().top;
+      drawMine();
+      window.scrollBy(0, row.getBoundingClientRect().top - top);
+      await starred(id, on, row, () => showMap());
+    };
     const render = () => {
       const q = search.value.trim().toLowerCase();
       const byMoves = q ? sectionsByMoves(search.value) : null;
@@ -244,12 +258,14 @@ export function studyView(root, params, navigate) {
             class: 'mr-toggle', 'aria-expanded': String(open), title: open ? 'Hide variations' : 'Show variations',
             onclick: (e) => { e.stopPropagation(); if (narrowed) return; opened[sec.id] = !open; writeOpen(opened); render(); },
           }, open ? '▾' : '▸') : h('span', { class: 'mr-toggle none' });
-          det.append(h('div', { class: `map-row d${Math.min(depth, 3)} ${has(t) ? '' : 'unused'} ${hit ? 'hit' : ''}`, onclick: () => showSection(sec.id) },
+          const row = h('div', { class: `map-row d${Math.min(depth, 3)} ${has(t) ? '' : 'unused'} ${hit ? 'hit' : ''}`, onclick: () => showSection(sec.id) },
             toggle,
-            h('span', { class: 'mr-name' }, sec.focus && focus.includes(sec.id) ? h('span', { class: 'mr-star' }, '★ ') : '', displayName(sec),
+            h('span', { class: 'mr-name' }, displayName(sec),
               kids.length && !open ? h('span', { class: 'mr-kids muted' }, ` · ${kids.length} variation${kids.length > 1 ? 's' : ''}`) : ''),
             h('span', { class: 'mr-eco muted' }, sec.eco.split(',')[0]),
-            h('div', { class: 'mr-sub' }, movesLine(sec, { full: depth === 0 }), linesInSection(guides, sec.id).length ? h('span', { class: 'sbadge' }, 'guide') : '', badges(t, { compact: true }))));
+            h('div', { class: 'mr-sub' }, movesLine(sec, { full: depth === 0 }), linesInSection(guides, sec.id).length ? h('span', { class: 'sbadge' }, 'guide') : '', badges(t, { compact: true })),
+            starButton(sec.id, focus.includes(sec.id), (on) => changed(sec.id, on, row)));
+          det.append(row);
           if (open) for (const c of kids) add(c, depth + 1);
         };
         for (const sec of SECTIONS.filter((x) => x.group === g.id && !x.parent)) add(sec, 0);
@@ -260,22 +276,27 @@ export function studyView(root, params, navigate) {
       }
     };
     // The openings you are learning step aside while you search.
-    search.addEventListener('input', () => { render(); root.querySelector('.focus-row')?.toggleAttribute('hidden', !!search.value.trim()); });
+    search.addEventListener('input', () => { render(); mineEl.toggleAttribute('hidden', !!search.value.trim()); });
     renderFilters();
     render();
 
-    const focusCards = focus.map((id) => section(id)).filter(Boolean).map((s) => {
-      const t = idx.total(s.id);
-      return h('div', { class: 'focus-card', onclick: () => showSection(s.id) },
-        h('div', { class: 'fc-side' }, ...sidesOf(s.id, t, guides).map((side) => sideTag(side))),
-        h('div', { class: 'fc-name' }, displayName(s)),
-        h('div', { class: 'fc-moves' }, movesLine(s, { full: true })),
-        h('div', { class: 'muted small' }, `${t.cards} positions · ${t.learned} learned`),
-        t.cards ? h('div', { class: 'progress' }, h('div', { style: { width: `${(100 * t.learned) / t.cards}%` } })) : '',
-        h('div', { class: 'btnrow' },
-          t.cards ? h('button', { class: 'btn small accent', onclick: (e) => { e.stopPropagation(); navigate('drill', { section: s.id }); } }, t.due ? `Review ${t.due}` : 'Learn') : '',
-          h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); showSection(s.id); } }, 'Open')));
-    });
+    const mineEl = h('section', { 'aria-label': 'My openings' });
+    const drawMine = () => {
+      const mine = bySide(focus, idx, guides).flatMap((g) => g.ids).map(section);
+      const focusCards = mine.map((s) => {
+        const t = idx.total(s.id);
+        return h('div', { class: 'focus-card', onclick: () => showSection(s.id) },
+          h('div', { class: 'fc-side' }, ...sidesOf(s.id, t, guides).map((side) => sideTag(side))),
+          h('div', { class: 'fc-name' }, displayName(s)),
+          t.cards ? h('div', { class: 'small' }, `${t.learned} of ${t.cards} moves learned`) : h('div', { class: 'small' }, 'Not in your plan'),
+          t.cards ? h('button', { class: `btn small ${t.due ? 'accent' : ''}`, onclick: (e) => { e.stopPropagation(); navigate('drill', { section: s.id }); } }, t.due ? `Review ${t.due}` : 'Learn')
+            : h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); showSection(s.id); } }, 'Open'));
+      });
+      clear(mineEl).append(
+        h('div', { class: 'my-head' }, h('h2', {}, 'My openings'), h('button', { class: 'btn small', onclick: showFavorites }, 'Edit')),
+        focusCards.length ? h('div', { class: 'focus-row' }, ...focusCards) : h('p', { class: 'muted my-none' }, 'Tap the star beside an opening to keep it here.'));
+    };
+    drawMine();
 
     // Jump straight to a family of openings.
     const jump = h('div', { class: 'map-jump' }, ...GROUPS.map((g) => h('button', {
@@ -297,7 +318,7 @@ export function studyView(root, params, navigate) {
           { label: 'Find gaps in all Black chapters', onclick: () => runGapsAll('black', gapsEl, { disabled: false }) },
         ])),
       gapsEl,
-      focusCards.length ? h('div', { class: 'focus-row' }, ...focusCards) : '',
+      mineEl,
       filterEl,
       jump,
       groupsEl,
@@ -308,6 +329,12 @@ export function studyView(root, params, navigate) {
     );
   }
   const gapsEl = h('div');
+
+  async function showFavorites() {
+    const still = opening();
+    const [idx, guides] = [await loadSectionIndex(), await guidesOrNone()];
+    if (still()) await favoritesPage(root, { idx, guides, back: showMap });
+  }
 
   // ---- Section page --------------------------------------------------------------------------
 
@@ -346,7 +373,7 @@ export function studyView(root, params, navigate) {
     const s = section(id);
     if (!s) return showList();
     const idx = await loadSectionIndex();
-    const focus = await loadFocus();
+    const focus = await loadFavorites();
     const t = idx.total(id);
     const guides = await guidesOrNone();
     const guided = linesInSection(guides, id);
@@ -379,7 +406,8 @@ export function studyView(root, params, navigate) {
         h('div', { class: 'row-sub' }, `${g.myColor} · ${g.timeClass || ''}`)),
       h('span', { class: 'chev' }, '›')));
 
-    const isFocus = focus.includes(id);
+    const top = h('div', { class: 'section-top' });
+    const star = starButton(id, focus.includes(id), (on) => starred(id, on, top, back), { label: true });
     const newHere = (set, label) => ({ label, onclick: async () => {
       const name = prompt(`Name for the new chapter in ${s.name}:`, set === 'plans' ? `${s.name} plan: ` : `${s.name}: `);
       if (!name) return;
@@ -394,6 +422,7 @@ export function studyView(root, params, navigate) {
       h('div', { class: 'toolbar section-bar' },
         h('button', { class: 'btn small', 'data-back': true, onclick: () => { state.set = 'map'; remember('map'); showList(); } }, '‹ Map'),
         h('div', { class: 'spacer' }),
+        star,
         guide ? h('button', { class: 'btn small', onclick: () => showGuide(guide, back) }, 'Walk through') : '',
         h('button', { class: 'btn small', title: 'This opening’s lines in chess notation', onclick: () => showBookPage(id, { back }) }, 'Table'),
         h('button', { class: 'btn small', onclick: () => openExplore(parseGame(`${s.moves} *`).root, 'end', back) }, 'Explore'),
@@ -402,18 +431,14 @@ export function studyView(root, params, navigate) {
           newHere('white', 'New White chapter here…'),
           newHere('black', 'New Black chapter here…'),
           newHere('plans', 'New plan or notes here…'),
-          { label: isFocus ? 'Remove from focus' : 'Add to focus (pin on the map)', onclick: async () => {
-            await setSetting('focusSections', isFocus ? focus.filter((x) => x !== id) : [...focus, id]);
-            showSection(id);
-          } },
         ])),
       h('div', { class: 'crumbs muted small' },
         h('a', { href: '#', onclick: (e) => { e.preventDefault(); state.set = 'map'; showList(); } }, group.name),
         ...ancestors(id).flatMap((a) => [' › ', h('a', { href: '#', onclick: (e) => { e.preventDefault(); showSection(a.id); } }, displayName(a))])),
-      h('div', { class: 'section-top' },
+      fill(top,
         miniBoard(s, sides),
         h('div', { class: 'section-head' },
-          h('h2', {}, isFocus ? '★ ' : '', displayName(s)),
+          h('h2', {}, displayName(s)),
           sides.length ? h('div', { class: 'side-tags' }, ...sides.map((side) => sideTag(side))) : '',
           h('div', { class: 'muted small' }, `ECO ${s.eco}${s.core ? ' · a core opening' : ''}`),
           h('div', { class: 'section-moves' }, movesLine(s, { full: true })),

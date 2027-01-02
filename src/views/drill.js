@@ -20,7 +20,7 @@ import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 import { pathReviews, unit as unitById } from '../path.js';
 import { isLearned, learnedLines, lineProgress, loadLines, loadMoveNotes, loadToday, nextLine, noteFor, reviewLines } from '../course.js';
 import { loadSize, logPlan, planLine } from '../plan.js';
-import { loadTraining } from '../training.js';
+import { loadFavorites } from '../favorites.js';
 import { MODES, loadBests, playable } from '../challenge.js';
 import { nextStep } from '../nextStep.js';
 import { loadLadder, nextRung } from '../ladder.js';
@@ -136,7 +136,7 @@ export function drillView(root, params, navigate) {
 
   // Work on one opening, one colour or one chapter instead of what the plan offers.
   async function choose() {
-    const [idx, training] = [await loadSectionIndex(), await loadTraining()];
+    const [idx, favorites] = [await loadSectionIndex(), await loadFavorites()];
     const sectionRows = mapRows().filter(({ s }) => idx.total(s.id).cards > 0); // in map order
     if (destroyed) return;
     clear(root).append(
@@ -146,7 +146,7 @@ export function drillView(root, params, navigate) {
       h('div', { class: 'card' }, ...sectionRows.map(({ s, depth }) => {
         const t = idx.total(s.id);
         return h('button', { class: `chapter-progress d${Math.min(depth, 2)}`, onclick: () => startSession(`section:${s.id}`) },
-          h('div', { class: 'cp-head' }, h('span', {}, s.focus && depth === 0 && !training.chosen ? '★ ' : '', s.name),
+          h('div', { class: 'cp-head' }, h('span', {}, favorites.includes(s.id) ? '★ ' : '', s.name),
             h('span', { class: 'muted small' }, `${t.learned}/${t.cards}`, t.due ? h('span', { class: 'badge warn' }, `${t.due} due`) : '')),
           h('div', { class: 'progress' }, h('div', { style: { width: `${(100 * t.learned) / t.cards}%` } })));
       })),
