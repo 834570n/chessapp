@@ -5,6 +5,7 @@ import './style.css';
 import { applyTheme } from './themes/index.js';
 import { smoothPages, wakeSound } from './feel.js';
 import { APP_ICONS } from './icons.js';
+import { reportButtons, reportOpen } from './report.js';
 import { registerSW } from 'virtual:pwa-register';
 import { h, clear, toast } from './ui.js';
 import { seedIfNeeded } from './repertoire.js';
@@ -66,6 +67,7 @@ steadyRotation();
 
 let current = null;
 let currentTab = null;
+reportButtons({ main, before: gear, page: () => currentTab });
 let choosing = false; // a new player who has not picked an opening yet: everything but Settings waits for that
 export function navigate(tabId, params = {}) {
   if (tabId === 'start') choosing = !params.chosen;
@@ -102,7 +104,7 @@ updateNet();
 // A new version reloads the page once it is installed. In the middle of a drill, lesson, game or
 // review that waits until you move to another tab, or put the app away.
 let updateReady = false;
-const busy = () => !!current?.busy?.() || boardOpen() || reviewsRunning() || !!runningBatch();
+const busy = () => reportOpen() || !!current?.busy?.() || boardOpen() || reviewsRunning() || !!runningBatch();
 function reloadIfReady() {
   if (updateReady && !busy()) { updateReady = false; location.reload(); }
 }

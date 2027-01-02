@@ -27,6 +27,29 @@ test('a new player’s first choice, and their plan', async ({ app }) => {
   await app.check('openings-chosen');
 });
 
+test('reporting a problem, from Today and from a lesson', async ({ app }) => {
+  const { page } = app;
+  await app.open();
+  await page.locator('#report').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await app.check('report');
+  await app.button('Cancel').click();
+  await app.button('Start').click();
+  await expect(page.locator('.line-kicker')).toBeVisible();
+  await page.locator('.toolbar .report-flag').click();
+  await page.getByLabel('What happened?').fill('This explanation is about another move.');
+  await page.locator('.report-box summary').click();
+  await expect(page.locator('.report-box li', { hasText: /Position: \S+\// })).toBeVisible();
+  await app.check('report-lesson');
+  await page.evaluate(() => { window.open = (url) => { window.opened = url; }; });
+  await app.button('Continue on GitHub').click();
+  const url = new URL(await page.evaluate(() => window.opened));
+  expect(url.hostname + url.pathname).toBe('github.com/834570n/chessapp/issues/new');
+  expect(url.searchParams.get('title')).toBe('Wrong move or text: This explanation is about another move.');
+  expect(url.searchParams.get('body')).toMatch(/- Page: drill, [^]*New line · you play White [^]*- Position: /);
+  await expect(page.locator('.report-box')).toHaveCount(0);
+});
+
 test('Today and the pages of an opening', async ({ app }) => {
   await app.open();
   await app.check('today');

@@ -189,6 +189,10 @@ The app has no accounts and no server of its own. Everyone who opens the link ge
 
 The published page carries a Content-Security-Policy, set in `vite.config.js`: the browser refuses code that is not part of the app, and connections to any address not on the list. When the app needs a new outside service, add it there.
 
+## Report a problem
+
+The flag in the top bar, and in the bar of every page behind another, opens a short form (`src/report.js`). What someone writes goes together with the page, the text and position on screen and the app's version, all of it shown first. There is no server yet, so the report opens as a ready-written GitHub issue that the person sends, or is copied. Issues are public: names, games and settings are never included. Once the app has accounts, only `issueLink` has to change.
+
 ## Sounds and feedback
 
 `src/feel.js` answers what you do: sounds (made in the browser, no files; Settings > **Sound** turns them off), a pulse on the square you played to, a count of right answers in a row, the score ring and week strip at the end of a session, and pages that slide in. Nothing moves when the device asks for reduced motion.
