@@ -462,12 +462,26 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
 .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .levels .btn.option { flex-direction: column; align-items: flex-start; gap: 2px; }
 .levels .btn.chosen { border-color: var(--accent); background: var(--tint); }
-.practice-coach .comment { white-space: normal; min-height: 66px; }
-.practice-coach .comment > :first-child { margin-top: 0; }
+:is(.practice-coach, .practice-aside) .comment { white-space: normal; min-height: 66px; }
+:is(.practice-coach, .practice-aside) .comment > :first-child { margin-top: 0; }
 .practice-coach h3 { margin: 0; font-size: 17px; }
 .practice-moves { font-size: 14px; }
 .practice-moves > div { overflow-y: auto; }
 .practice-moves .pair { white-space: nowrap; }
+.practice-moves .mv { padding: 0 3px; margin: 0 -1px; line-height: inherit; }
+.practice-moves .mv.try:not(.cur) { text-decoration: underline dotted; text-underline-offset: 3px; }
+/* The moves, with a step back and a step forward at their sides. */
+.moves-row { display: flex; gap: 8px; align-items: stretch; }
+.moves-row .practice-moves { flex: 1; min-width: 0; }
+.moves-row .practice-moves.tree { margin-bottom: 0; } /* as tall as the buttons beside it */
+:is([data-theme="candy"], [data-theme="pixel"]) .moves-row .practice-moves.tree { margin-bottom: 4px; }
+.moves-row .btn { flex: none; min-width: 44px; justify-content: center; }
+/* The pieces taken: yours on the left, the opponent's on the right, on a light square so that both colours show. */
+.taken { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 20px; }
+.taken-side { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.taken-men { display: flex; height: 20px; padding: 0 2px; background: var(--sq-l); border-radius: 4px; }
+.taken-men i { width: 16px; height: 20px; background: center / 16px no-repeat; }
+.taken-men .same { margin-left: -10px; }
 
 /* Phones: the title bar scrolls away with the page, and only the tabs' first screens have it. The
    strip under the status bar stays, so text never runs behind the clock. */
@@ -531,12 +545,18 @@ button.ex-game.linkish { background: none; border: 0; text-align: left; cursor: 
   .play-controls .btn { flex: 1; min-height: 44px; justify-content: center; }
   .play-controls > span { flex: 2; }
   /* Practice games: the coach comes first; the moves take the room that is left, in whole lines. */
-  .practice-coach.play-text { flex: 0 0 auto; max-height: calc(100% - 104px); }
-  .practice-coach .comment { min-height: 0; }
-  .play-screen .practice-moves { flex: 0 1 auto; min-height: 42px; margin-top: auto; padding: 6px 12px; line-height: 28px; overflow: hidden; }
+  :is(.practice-coach, .practice-aside).play-text { flex: 0 0 auto; max-height: calc(100% - 130px); }
+  :is(.practice-coach, .practice-aside) .comment { min-height: 0; }
+  .taken { flex: none; margin-bottom: -2px; }
+  /* A question of the coach is the longest text there is: it gets the room of the pieces taken. */
+  .side-col:has(.practice-coach:not(.hidden) .bad) .taken { display: none; }
+  .side-col .practice-coach.play-text:has(.bad) { max-height: calc(100% - 104px); }
+  .play-screen .practice-controls .btn { padding-inline: 4px; white-space: nowrap; }
+  .moves-row { flex: 0 1 auto; min-height: 44px; margin-top: auto; }
+  .play-screen .practice-moves { min-height: 42px; padding: 6px 12px; line-height: 28px; overflow: hidden; }
 }
 @media (max-width: 899px) and (max-height: 700px) and (orientation: portrait) {
-  .play-screen:has(.practice-coach) .cg-wrap-outer { max-width: max(200px, calc(100cqh - 256px)); }
+  .play-screen:has(.practice-coach) .cg-wrap-outer { max-width: max(200px, calc(100cqh - 284px)); }
 }
 /* A phone on its side: the board on the left, everything else beside it. */
 @media (max-height: 500px) and (orientation: landscape) {
