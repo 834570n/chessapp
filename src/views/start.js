@@ -2,6 +2,7 @@
 // already picked, or any of the openings one by one. Nothing is assumed: only what is picked here is
 // installed and planned (src/training.js). Someone who has used the app elsewhere brings that over instead.
 import { h, clear, toast } from '../ui.js';
+import { notationHelp } from '../glossary.js';
 import { PATH } from '../path.js';
 import { sideHead, sideTag } from '../side.js';
 import { STARTERS } from '../starters.js';
@@ -68,7 +69,7 @@ export function startView(root, params, navigate) {
     };
     const swap = STARTERS.some((s) => s.options.length > 1);
     clear(root).append(
-      h('div', { class: 'section-head' }, h('h2', {}, 'Pick your openings'), h('p', { class: 'section-idea' }, `These ${taken.size === 3 ? 'three ' : ''}suit beginners. ${swap ? 'Tap another to swap.' : 'Tap one to leave it out.'}`)),
+      h('div', { class: 'section-head' }, h('h2', {}, 'Pick your openings'), h('p', { class: 'section-idea' }, `These ${taken.size === 3 ? 'three ' : ''}suit beginners. ${swap ? 'Tap another to swap.' : 'Tap one to leave it out.'} New to moves like 1.e4? `, notationHelp())),
       ...STARTERS.map((s) => h('section', { class: 'pick' }, h('div', { class: 'pick-head' }, sideTag(s.side), h('b', {}, s.when)), h('div', { class: 'pick-options' }, ...s.options.map((o) => option(s, o))))),
       h('div', { class: 'pick-go' }, begin,
         h('button', { class: 'link-btn', onclick: showAll }, 'Choose from every opening'),
@@ -89,7 +90,7 @@ export function startView(root, params, navigate) {
   function showAll() {
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: showStarters }, '‹ Back')),
-      h('div', { class: 'section-head' }, h('h2', {}, 'What do you want to learn?'), h('p', { class: 'section-idea' }, 'Pick one opening or several. You can add more at any time.')),
+      h('div', { class: 'section-head' }, h('h2', {}, 'What do you want to learn?'), h('p', { class: 'section-idea' }, 'Pick one opening or several. You can add more at any time. New to moves like 1.e4? ', notationHelp())),
       group('white', 'All of these start with 1.e4.'),
       group('black', 'Your answers to 1.e4, 1.d4 and the rest.'),
       h('div', { class: 'card' }, tally, h('div', { class: 'btnrow' }, go)),

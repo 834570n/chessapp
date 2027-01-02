@@ -1,9 +1,9 @@
 // Study tab: the Opening Map (sections with everything you have in each), chapter lists by
 // set, and the study board.
-import { h, clear, toast, pickFile, download, menu, resultMark } from '../ui.js';
+import { h, clear, toast, download, menu, resultMark } from '../ui.js';
 import { chaptersBySet, getChapter, deleteChapter, getSetting, setSetting, allChapters } from '../db.js';
 import { parseGame, toPgn, walkTree, fenKey, mainline } from '../pgn.js';
-import { importPgnText, saveChapterTree, repertoireIndex, createChapter, addLineToChapter, readPosition, mergedRepertoire } from '../repertoire.js';
+import { saveChapterTree, repertoireIndex, createChapter, addLineToChapter, readPosition, mergedRepertoire } from '../repertoire.js';
 import { syncSrsFromChapters } from '../srs.js';
 import { StudyBoard, pathTo } from '../board.js';
 import { openPositionEditor } from '../positionEditor.js';
@@ -18,37 +18,26 @@ import { isLearned, loadLines } from '../course.js';
 import { bySide, loadFavorites } from '../favorites.js';
 import { favoritesPage, starButton, starred } from './favorites.js';
 import { loadBook } from '../book.js';
+import { notationHelp } from '../glossary.js';
 import { loadOpenings } from '../openings.js';
 import { linesCard } from './lines.js';
-import { recallView } from './recall.js';
 import { loadBranches } from '../branches.js';
 import { bookContents, BookPage } from './book.js';
 import { sideTag, sidesOf } from '../side.js';
 import { guideList, guidePage, guideRow, GuidePlayer } from './guide.js';
 
-const SETS = [
+const PAGES = [
   { id: 'map', label: 'Map' },
   { id: 'book', label: 'All openings' },
   { id: 'guides', label: 'Guides' },
+];
+// Where a chapter of yours can go.
+const SETS = [
   { id: 'white', label: 'White' },
   { id: 'black', label: 'Black' },
   { id: 'plans', label: 'Ideas' },
   { id: 'fundamentals', label: 'Main lines' },
 ];
-const SET_HELP = {
-  white: 'Your White repertoire. Drilled in the Drill tab.',
-  black: 'Your Black repertoire. Drilled in the Drill tab.',
-  plans: 'Plans, ideas and annotated games: play them through as lessons.',
-  fundamentals: 'Main lines and key ideas of the common openings, for understanding (not drilled).',
-};
-
-// Sections in map order: each group's top-level sections, each followed by its sub-sections.
-function mapOrder(groupId) {
-  const out = [];
-  const add = (s, depth) => { out.push({ s, depth }); for (const c of children(s.id)) add(c, depth + 1); };
-  for (const s of SECTIONS.filter((x) => x.group === groupId && !x.parent)) add(s, 0);
-  return out;
-}
 
 const fill = (el, ...kids) => { el.append(...kids); return el; };
 
@@ -59,25 +48,21 @@ export function studyView(root, params, navigate) {
   const opening = () => { const mine = ++turn; return () => mine === turn; };
   let saved = null;
   try { saved = sessionStorage.getItem('studySet'); } catch (e) { /* storage blocked */ }
-  const state = { set: params.set || (SETS.some((s) => s.id === saved) ? saved : 'map'), back: null };
+  const state = { set: PAGES.some((s) => s.id === saved) ? saved : 'map', back: null };
   const remember = (set) => { try { sessionStorage.setItem('studySet', set); } catch (e) { /* storage blocked */ } };
 
-  // Four pages in one row; your own chapters are one of them, with a second row for its parts.
   const tab = (id, label, on) => h('button', { class: `chip ${on ? 'active' : ''}`, onclick: () => { state.set = id; remember(id); showList(); } }, label);
-  const isOwn = () => !!SET_HELP[state.set];
-  function setChips() {
-    return h('div', { class: 'chips page-tabs' }, ...SETS.filter((s) => !SET_HELP[s.id]).map((s) => tab(s.id, s.label, state.set === s.id)), tab(isOwn() ? state.set : 'white', 'My lines', isOwn()));
-  }
-  const ownChips = () => h('div', { class: 'chips' }, ...SETS.filter((s) => SET_HELP[s.id]).map((s) => tab(s.id, s.label, state.set === s.id)));
+  const setChips = () => h('div', { class: 'chips page-tabs' }, ...PAGES.map((s) => tab(s.id, s.label, state.set === s.id)));
 
   // Plain-word badges: emoji render differently on every device (or not at all).
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   function badges(t, { compact = false } = {}) {
     const b = [];
     if (t.white) b.push(sideTag('white', `White ${t.white}`, 'Chapters in which you play White'));
     if (t.black) b.push(sideTag('black', `Black ${t.black}`, 'Chapters in which you play Black'));
-    if (t.plans + t.models) b.push(h('span', { class: 'sbadge', title: 'Plans, ideas and model games' }, `ideas ${t.plans + t.models}`));
-    if (t.fundamentals && !compact) b.push(h('span', { class: 'sbadge', title: 'Main lines of the common openings' }, `main lines ${t.fundamentals}`));
-    if (t.library + t.myGames) b.push(h('span', { class: 'sbadge', title: 'Library and your games' }, `games ${t.library + t.myGames}`));
+    if (t.plans + t.models) b.push(h('span', { class: 'sbadge', title: 'Plans, ideas and model games' }, plural(t.plans + t.models, 'plan')));
+    if (t.fundamentals && !compact) b.push(h('span', { class: 'sbadge', title: 'Main lines of the common openings' }, plural(t.fundamentals, 'main line')));
+    if (t.library + t.myGames) b.push(h('span', { class: 'sbadge', title: 'Library and your games' }, plural(t.library + t.myGames, 'game')));
     if (t.due) b.push(h('span', { class: 'sbadge due', title: 'Drill positions due' }, `${t.due} due`));
     return h('span', { class: 'sbadges' }, ...b);
   }
@@ -309,13 +294,14 @@ export function studyView(root, params, navigate) {
     clear(root).append(
       h('div', { class: 'toolbar' }, setChips()),
       h('div', { class: 'toolbar map-search' }, search,
-        h('button', { class: 'btn small', onclick: () => showRecall() }, 'Test my memory'),
         h('button', { class: 'btn small', onclick: () => openExplore() }, 'Free board'),
         menu([
           { label: 'Unfold all variations', onclick: () => { for (const x of SECTIONS) if (children(x.id).length) opened[x.id] = true; writeOpen(opened); render(); } },
           { label: 'Fold all variations', onclick: () => { for (const x of SECTIONS) if (children(x.id).length) opened[x.id] = false; writeOpen(opened); render(); } },
+          { label: 'Import your own lines…', onclick: () => navigate('import', { back: 'study' }) },
           { label: 'Find gaps in all White chapters', onclick: () => runGapsAll('white', gapsEl, { disabled: false }) },
           { label: 'Find gaps in all Black chapters', onclick: () => runGapsAll('black', gapsEl, { disabled: false }) },
+          ...['white', 'black'].map((set) => ({ label: `Export ${set === 'white' ? 'White' : 'Black'} chapters as PGN`, onclick: () => exportSet(set) })),
         ])),
       gapsEl,
       mineEl,
@@ -325,7 +311,7 @@ export function studyView(root, params, navigate) {
       idx.unplaced.length ? h('div', { class: 'card compact' }, h('b', {}, 'Not on the map yet'),
         h('div', { class: 'muted small' }, 'These chapters start from positions the map does not cover.'),
         ...idx.unplaced.map((c) => h('div', { class: 'row slim', onclick: () => openChapter(c.id, null, showMap) }, h('span', { class: 'row-title' }, c.name)))) : '',
-      h('p', { class: 'muted small pad' }, 'The highlighted move is the one that defines each opening. White and Black: your chapters for that side · ideas: plans and model games · games: library and your own games. Everything you add is placed on the map by its moves.'),
+      h('p', { class: 'muted small pad' }, 'The highlighted move is the one that defines each opening. White 3 or Black 3: how many chapters you have for that side. Plans: ideas and model games. Games: the library and your own. Codes such as C50 are an opening’s number in chess books. Everything you add is placed on the map by its moves. ', notationHelp()),
     );
   }
   const gapsEl = h('div');
@@ -337,15 +323,6 @@ export function studyView(root, params, navigate) {
   }
 
   // ---- Section page --------------------------------------------------------------------------
-
-  // Asks for lines of yours from memory: those of an opening, or a whole side.
-  async function showRecall({ side = 'white', ids = null, from = 0 } = {}, title = '', back = showList) {
-    const still = opening();
-    const [{ lines }, openings, record] = await Promise.all([loadLines(), loadBranches().catch(() => null), getSetting('mapRecall', {})]);
-    if (!still()) return;
-    if (board) { board.destroy(); board = null; }
-    recallView(root, { lines: [...lines.values()].flat(), openings, record, of: { side, ids, from }, title, back });
-  }
 
   // Your lines in an opening and its variations, one card for each side you play it from.
   async function lineCards(id) {
@@ -360,7 +337,6 @@ export function studyView(root, params, navigate) {
       if (!some.length) return '';
       const back = () => showSection(id);
       return linesCard({ lines: some, side, openings, title: `Your lines as ${side === 'white' ? 'White' : 'Black'}`, place: `${id} ${side}`, go: {
-        test: (stop) => showRecall({ side, ids: new Set(stop.lines.map((l) => l.id)), from: stop.sans.length }, displayName(s), back),
         explore: (moves) => openExplore(parseGame(`${moves.join(' ')} *`).root, 'end', back),
         learn: (line) => navigate('drill', { line: line.id, back: 'study', backTo: { section: id } }),
       } });
@@ -440,7 +416,7 @@ export function studyView(root, params, navigate) {
         h('div', { class: 'section-head' },
           h('h2', {}, displayName(s)),
           sides.length ? h('div', { class: 'side-tags' }, ...sides.map((side) => sideTag(side))) : '',
-          h('div', { class: 'muted small' }, `ECO ${s.eco}${s.core ? ' · a core opening' : ''}`),
+          h('div', { class: 'muted small' }, `${s.core ? 'A core opening · ' : ''}${s.eco} in chess books`),
           h('div', { class: 'section-moves' }, movesLine(s, { full: true })),
           badges(t))),
       h('p', { class: 'section-idea' }, s.idea),
@@ -488,73 +464,18 @@ export function studyView(root, params, navigate) {
       next ? h('button', { class: 'btn small', onclick: () => showSection(next.id) }, `${displayName(next)} ›`) : h('span'));
   }
 
-  // ---- Lists by set ---------------------------------------------------------------------------
+  // ---- The pages ---------------------------------------------------------------------------
 
   async function showList() {
     if (board) { board.destroy(); board = null; }
-    if (state.set === 'map') return showMap();
     if (state.set === 'book') return showBook();
     if (state.set === 'guides') return showGuides();
-    const still = opening();
-    clear(root);
-    const idx = await loadSectionIndex();
-    const chapters = await chaptersBySet(state.set);
-    if (!still()) return;
-    const list = h('div', { class: 'list' });
-    // Grouped by section, in map order.
-    const bySection = new Map();
-    for (const ch of chapters) {
-      const sid = idx.chapterSectionOf.get(ch.id) || '';
-      if (!bySection.has(sid)) bySection.set(sid, []);
-      bySection.get(sid).push(ch);
-    }
-    const order = GROUPS.flatMap((g) => mapOrder(g.id).map(({ s }) => s.id));
-    for (const sid of [...order, '']) {
-      const items = bySection.get(sid);
-      if (!items) continue;
-      const s = section(sid);
-      list.append(h('div', { class: 'list-head', onclick: s ? () => showSection(sid) : undefined },
-        s ? [...ancestors(sid).map((a) => `${a.name} › `), s.name].join('') : 'Not on the map'));
-      for (const ch of items) {
-        list.append(h('div', { class: 'row', onclick: () => openChapter(ch.id, null, showList) },
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, ch.name),
-            h('div', { class: 'row-sub' }, ch.kind === 'game' ? 'Annotated game' : ch.kind === 'plan' ? 'Plan · play it as a lesson' : ch.kind === 'fundamental' ? `Fundamentals · ${ch.orientation}` : `Repertoire · ${ch.orientation}`)),
-          h('span', { class: 'chev' }, '›')));
-      }
-    }
-    if (!chapters.length) list.append(h('div', { class: 'empty' }, 'No chapters yet.'));
-    const running = { disabled: false };
-    const colour = state.set === 'white' ? 'White' : 'Black';
-    root.append(
-      h('div', { class: 'toolbar' }, setChips()),
-      h('div', { class: 'toolbar' }, ownChips()),
-      h('div', { class: 'toolbar own-bar' }, h('div', { class: 'muted small' }, SET_HELP[state.set]),
-        h('button', { class: 'btn small', onclick: () => newChapterForm(list) }, 'New chapter'),
-        menu([
-          { label: `Find gaps in all ${colour} chapters`, hidden: state.set !== 'white' && state.set !== 'black', onclick: () => { if (!running.disabled) runGapsAll(state.set, gapsEl, running); } },
-          { label: 'Import your own lines…', hidden: !['white', 'black'].includes(state.set), onclick: () => navigate('import', { back: 'study', backTo: { set: state.set } }) },
-          { label: 'Import PGN…', hidden: ['white', 'black'].includes(state.set), onclick: importChapters },
-          { label: `Export ${SETS.find((s) => s.id === state.set).label} chapters as PGN`, onclick: exportSet },
-        ])),
-      gapsEl,
-      list,
-    );
+    return showMap();
   }
 
-  async function importChapters() {
-    const f = await pickFile('.pgn,text/plain');
-    if (!f) return;
-    try {
-      const n = await importPgnText(f.text, state.set);
-      const added = await syncSrsFromChapters();
-      toast(`Imported ${n} ${n === 1 ? 'chapter' : 'chapters'}${added ? `, ${added} new drill positions` : ''}`);
-      showList();
-    } catch (e) { toast(`Import failed: ${e.message}`); }
-  }
-
-  async function exportSet() {
-    const chapters = await chaptersBySet(state.set);
-    download(`repertoire_${state.set}.pgn`, chapters.map((c) => c.pgn.trim()).join('\n\n') + '\n', 'application/x-chess-pgn');
+  async function exportSet(set) {
+    const chapters = await chaptersBySet(set);
+    download(`repertoire_${set}.pgn`, chapters.map((c) => c.pgn.trim()).join('\n\n') + '\n', 'application/x-chess-pgn');
   }
 
   // Free board: explore from the start, a pasted FEN or pasted PGN, then keep what you
@@ -609,17 +530,15 @@ export function studyView(root, params, navigate) {
     const chapters = (await allChapters()).filter((c) => c.kind !== 'game' && c.set !== 'library');
     const idx = await loadSectionIndex();
     if (!board || !panel.isConnected) return; // you left the board meanwhile
-    const sets = SETS.filter((x) => !['map', 'book', 'guides'].includes(x.id));
     const sel = h('select', { class: 'select' },
       h('option', { value: '' }, '+ New chapter…'),
-      ...sets.map((st) => h('optgroup', { label: st.label }, ...chapters.filter((c) => c.set === st.id).map((c) => h('option', { value: c.id }, c.name)))));
+      ...SETS.map((st) => h('optgroup', { label: st.label }, ...chapters.filter((c) => c.set === st.id).map((c) => h('option', { value: c.id }, c.name)))));
     // Suggest a chapter in the section this line reaches.
     const reached = sectionsOnLine(board.root).map((x) => x.id).reverse();
     const suggestion = reached.map((sid) => chapters.find((c) => idx.chapterSectionOf.get(c.id) === sid && (c.set === 'white' || c.set === 'black'))).find(Boolean);
     if (suggestion) sel.value = suggestion.id;
     const name = h('input', { class: 'input', placeholder: 'New chapter name' });
-    const set = h('select', { class: 'select' }, ...sets.map((x) => h('option', { value: x.id }, x.label)));
-    set.value = sets.some((x) => x.id === state.set) ? state.set : 'white';
+    const set = h('select', { class: 'select' }, ...SETS.map((x) => h('option', { value: x.id }, x.label)));
     const newFields = h('div', { class: 'syncrow' }, name, set);
     newFields.classList.toggle('hidden', !!sel.value);
     sel.addEventListener('change', () => newFields.classList.toggle('hidden', !!sel.value));
@@ -642,20 +561,6 @@ export function studyView(root, params, navigate) {
         h('button', { class: 'btn small', onclick: () => clear(panel) }, 'Cancel'))));
   }
 
-  function newChapterForm(list) {
-    const name = h('input', { class: 'input', placeholder: `New ${SETS.find((s) => s.id === state.set).label} chapter name` });
-    const create = async () => {
-      try {
-        const ch = await createChapter(state.set, name.value);
-        openChapter(ch.id);
-      } catch (e) { toast(e.message); }
-    };
-    name.addEventListener('keydown', (e) => { if (e.key === 'Enter') create(); });
-    list.prepend(h('div', { class: 'card compact' }, h('div', { class: 'syncrow' }, name,
-      h('button', { class: 'btn accent', onclick: create }, 'Create'))));
-    name.focus();
-  }
-
   function canLeave() {
     return !(board && board.dirty) || confirm('This chapter has unsaved changes. Leave without saving?');
   }
@@ -672,17 +577,15 @@ export function studyView(root, params, navigate) {
     if (startFen) walkTree(tree, (n) => { if (!start && fenKey(n.fen) === fenKey(startFen)) start = n; });
     const gapsEl = h('div');
     const gapsBtn = h('button', { class: 'btn small', onclick: () => runGaps(ch, gapsEl, gapsBtn) }, 'Find gaps');
-    const lessonBtn = h('button', { class: 'btn small', onclick: () => navigate('drill', { lessonChapter: ch.id }) }, 'Play through');
     root.append(h('div', { class: 'toolbar' },
       h('button', { class: 'btn small', 'data-back': true, onclick: () => { if (canLeave()) back(); } }, '‹ Back'),
       h('div', { class: 'spacer' }),
       ch.kind === 'repertoire' ? gapsBtn : '',
-      ch.kind !== 'game' ? lessonBtn : '',
       menu([
         { label: 'Export chapter as PGN', onclick: () => download(`${ch.name.replace(/[^\w.-]+/g, '_')}.pgn`, board.dirty ? toPgn(headers, board.root) : ch.pgn, 'application/x-chess-pgn') },
         { label: 'Delete chapter…', danger: true, onclick: async () => {
           const bundled = ch.id.startsWith('b-');
-          if (!confirm(`Delete "${ch.name}"?${bundled ? ' It is one of the bundled chapters; Settings > Reload bundled files brings it back.' : ''}`)) return;
+          if (!confirm(`Delete "${ch.name}"?${bundled ? ' It is one of the bundled chapters; Settings > Advanced > Reload bundled files brings it back.' : ''}`)) return;
           await deleteChapter(ch.id);
           board.dirty = false;
           await syncSrsFromChapters();
@@ -772,7 +675,7 @@ export function studyView(root, params, navigate) {
     // Club players and masters leave different holes: offer the other database.
     const other = source === 'lichess' ? 'masters' : 'lichess';
     box.append(h('button', { class: 'btn small', onclick: () => {
-      if (other === 'lichess' && !opts.token) return toast('Club statistics need a free Lichess token (Settings > Opening explorer)', 5000);
+      if (other === 'lichess' && !opts.token) return toast('Club statistics need a free Lichess token (Settings > Advanced > Opening explorer)', 5000);
       showGaps({ ...args, source: other });
     } }, other === 'lichess' ? 'Check at club level' : 'Check against masters'));
     clear(el).append(box);

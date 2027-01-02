@@ -7,11 +7,11 @@ An offline-first chess study app for phone and desktop: your opening repertoire,
 | Tab | What it does |
 | --- | --- |
 | Today | **Your training for today**, opened with one clear next step and one button. Under it, the day's steps as a row of signs (reviews, one new line, a fundamentals lesson until the course is done, puzzles, visualization) and the days of this week. Everything else is one line each: a checkpoint when one is ready, your games of the week and what to do next with them (play, review, practise the mistakes), correspondence games waiting for your move, and your plan. **My plan** shows the whole plan and your openings with all their lines, sets how much time a training day takes, and measures whether it works. See **The training plan** below. **Practice games** (`src/practice.js`, `src/views/practice.js`): play one of your openings against the app. The opponent answers from your chapters, sometimes leaves them, then plays on with a weakened engine at one of three strengths. The coach speaks up when you leave your lines or make a big mistake. Finished games are saved in My Games for review, but are kept out of "Where I go wrong" and your opening statistics. |
-| Openings | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with **My openings** on top: the ones you starred. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. Also lists by set: White, Black, Ideas (plans and annotated games), Main lines (of the common openings). Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
-| Drill | Reviews and new lines (see **Lessons** below), **Practise your lines** for lines that are not due yet, work on one opening, colour or chapter under **One opening**, your **trouble spots** one position at a time, **Puzzles**, and **Play through a chapter**, which goes through every line of one chapter. |
-| My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and opens it in the **game review**. **Learn from my mistakes** reviews your latest games in one go and turns the biggest mistakes in each into positions to solve, repeated like the drills (`src/mistakes.js`). **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. |
-| Library | **Masters** and **Club** games with search, each opening in the game review. Import any PGN collection into either list; add club games from Lichess by game link, or by username (the player's latest 20 games) where Lichess allows it. A game can be moved between the lists from its ⋯ menu. |
-| Settings (⚙) | Chess.com username, engine choice, depth, backup export/import. |
+| Openings | The **Opening Map**: every opening grouped as 1.e4 e5 / 1.e4 other / 1.d4 d5 / 1.d4 Nf6 / flank, with **My openings** on top: the ones you starred. Each section page gathers your chapters, plans, model games, fundamentals, library and Chess.com games for that opening, with Explore and Drill buttons. Content is placed on the map automatically by its moves. The ⋯ menu imports your own lines and exports your chapters. Chapter editing: marks, judgements, notes, arrows (right-drag or ✏ Draw), promote, main line, delete, undo. **Free board** with position setup, FEN/PGN paste and Save to chapter. See [docs/REPERTOIRE.md](docs/REPERTOIRE.md). |
+| Drill | Reviews and new lines (see **Lessons** below), **Beat the clock**, and one row each for **Practise** (lines that are not due yet: all, one colour or one opening, and your **trouble spots** one position at a time), **Play the computer** (the ladder and practice games), **Puzzles** and **Visualization**. |
+| My Games | Syncs your Chess.com games, finds where each game left your repertoire (you or your opponent), and opens it in the **game review**. **Learn from my mistakes** reviews your latest games in one go and turns the biggest mistakes in each into positions to solve, repeated like the drills (`src/mistakes.js`). **Where I go wrong** ranks the positions to fix and the positions where your prep runs out. Until there are games of your own it says what you get and opens a sample review: a real club game from Lichess without names, made by `node scripts/build-sample.mjs` (`public/data/sample-game.json`). |
+| My Games > Library | **Masters** and **Club** games with search, each opening in the game review. Import any PGN collection into either list; add club games from Lichess by game link, or by username (the player's latest 20 games) where Lichess allows it. A game can be moved between the lists from its ⋯ menu. |
+| Settings (⚙) | **Everyday**: your games, backup, training, sound and theme. **Advanced**: opening explorer, game download, engine, sync between devices, repertoire files. |
 
 ## Game review
 
@@ -35,10 +35,9 @@ It works offline from `public/data/branches.json`: every position of the tables,
 Tap an opening on the Openings map: **Your lines as White** (or Black) shows the lines you have in it as text. A row is a stretch of moves without a choice, with the move you meet and your answer in bold.
 
 - Tap a row to see where it splits, with the notes of the lessons on its moves; tap it again to close it. The number says how many lines go that way, ✓ that you have learned them all. *Open all* shows everything at once.
-- An open row leads to its lesson, to the free board and to a test from there. **⇄** goes to the row that reaches the same position by other moves.
-- **Test my memory** asks for your lines without showing them, eight questions at a time: which moves can they play here and what do you answer, or how a line goes on. Say the answer, then look; there is no board unless you ask for it. What you missed comes once more at the end and first next time; what you knew comes back after 1, 3, 7, 16, 35 and 90 days. It asks about the lines you have learned, or about all of them. On the Openings page it covers everything you play as White or as Black.
+- An open row leads to its lesson and to the free board. **⇄** goes to the row that reaches the same position by other moves.
 
-`src/lineTree.js` builds the tree and picks the questions, `src/views/lines.js` shows the rows and `src/views/recall.js` asks. The answers are the setting `mapRecall`, which follows you between devices.
+`src/lineTree.js` builds the tree and `src/views/lines.js` shows the rows.
 
 ## Opening explorer
 
@@ -47,7 +46,7 @@ The **Book** button on any board shows what is played from the current position,
 | Source | Needs | Offline |
 | --- | --- | --- |
 | Masters | Nothing | Positions you've looked at are saved (30 days, then refreshed when online) |
-| Lichess | A free Lichess account and a personal API token, pasted into Settings > Opening explorer. Filter by time control and rating there. | Saved for 7 days |
+| Lichess | A free Lichess account and a personal API token, pasted into Settings > Advanced > Opening explorer. Filter by time control and rating there. | Saved for 7 days |
 | Library | Your imported games | Always |
 | My games | Your synced Chess.com games | Always |
 
@@ -88,9 +87,11 @@ A lesson teaches one line of an opening from the first move to a position you ca
 3. **The whole line from memory**, with a hint if you need one. Where your repertoire has two answers, playing the one from another line is no mistake: you are told so, and look for this line's move yourself. Stockfish explains why a wrong move is wrong, and moves you missed come back at the end.
 4. **Line learned**: who stands better, what to do next, and a real master game that followed the line, to step through.
 
+Leave in the middle, or let the phone close the app, and Today and Drill offer **Finish your line**: it goes on at the move you were at, for a week (`src/unfinished.js`). A lesson of the fundamentals course opens at the step you were on.
+
 Every position is still a drill card with its own review date (`src/srs.js`), but reviews are played as whole lines from memory (`src/course.js`). A line counts as learned once each of its positions is, so progress made in single positions counts too.
 
-A session of reviews holds about as many moves as your training day (`SIZES` in `src/plan.js`). Its last screen says how much is still due and offers **Keep reviewing**. Once nothing is due, Review goes on with the lines that are not *solid* yet, five at a time, the ones you know least first (`learnedLines` in `src/course.js`): a line is solid once each of its moves was right in three due reviews in a row. **Practise your lines** on the Drill page does the same for every line you have learned, or those of one opening. Before a move is due, a right answer leaves the review date as it was, a miss brings the move back sooner.
+A session of reviews holds about as many moves as your training day (`SIZES` in `src/plan.js`). Its last screen says how much is still due and offers **Keep reviewing**. Once nothing is due, Review goes on with the lines that are not *solid* yet, five at a time, the ones you know least first (`learnedLines` in `src/course.js`): a line is solid once each of its moves was right in three due reviews in a row. **Practise** on the Drill page does the same for every line you have learned, those of one colour or those of one opening. Before a move is due, a right answer leaves the review date as it was, a miss brings the move back sooner.
 
 The lines come from two files: `public/data/guides.pgn` and `public/data/lines.pgn` (same format, one game per line, with `[Section]`, `[Line]`, `[Group]` and `[Summary]`). After changing either, run `node scripts/build-course.mjs`. It writes `public/data/course.json` with Stockfish's verdict on every position and a game from the Lichess masters database for each line, and lists any move of yours that has no explanation. Lines whose moves did not change keep their verdicts, so a change to the texts alone takes a second. Every note on a move of yours has to say why the move is good, also after the review has left out the sentences that name coming moves (a test checks what is left). A test fails while the file is out of date. Moves that only your own chapters have become lines too, under "From your chapters".
 
@@ -151,7 +152,7 @@ The lines are in `public/data/guides.pgn`, one game per line, with `[%key Title]
 | Option | Size | Where it runs | Notes |
 | --- | --- | --- | --- |
 | Stockfish 19 lite (default) | 1.8 MB | In the app, offline, all devices | Smaller network, a bit weaker; still far stronger than any human |
-| Stockfish 19 full | 94 MB, downloaded once | In the app, offline, all devices | Full network. Settings > Engine; downloads and caches for offline |
+| Stockfish 19 full | 94 MB, downloaded once | In the app, offline, all devices | Full network. Settings > Advanced > Engine; downloads and caches for offline |
 | Native Stockfish 19 (bridge) | Your install | Desktop only | Full speed and threads. See below |
 
 ### Desktop bridge (optional)
@@ -159,7 +160,7 @@ The lines are in `public/data/guides.pgn`, one game per line, with `[%key Title]
 1. Download Stockfish 19 for your OS from https://stockfishchess.org/download/
 2. `pip install websockets`
 3. `python bridge/sf_bridge.py --engine /path/to/stockfish --threads 8 --hash 1024`
-4. In the app: Settings > Engine > *Native Stockfish 19 on this desktop* > **Test engine**.
+4. In the app: Settings > Advanced > Engine > *Native Stockfish 19 on this desktop* > **Test engine**.
 
 The bridge listens only on `127.0.0.1` and accepts only this app, so other websites cannot use your engine. If you publish the app at another address, add `--origin https://<your-username>.github.io`. If it isn't running, the app falls back to the built-in engine automatically. Chrome, Edge and Firefox allow an HTTPS page to talk to `ws://localhost`; Safari may block it, so use Chrome or Edge on desktop for the bridge.
 
@@ -185,7 +186,7 @@ Before a trip: open the app online once (to pick up updates), tap **Sync games**
 
 ## Moving data between devices
 
-Each device keeps its own local database. With a GitHub token saved in Settings > **Sync between devices** on each device, they keep each other up to date: when the app opens, every few minutes, and after you practise. Without one, Settings > **Export backup** produces one JSON file (chapters, edits, drill progress, games, settings); **Import backup** on the other device merges it and keeps whatever is newer. Chess.com games can simply be re-synced on each device.
+Each device keeps its own local database. With a GitHub token saved in Settings > Advanced > **Sync between devices** on each device, they keep each other up to date: when the app opens, every few minutes, and after you practise. Without one, Settings > **Your progress** > **Export backup** produces one JSON file (chapters, edits, drill progress, games, settings); **Import backup** on the other device merges it and keeps whatever is newer. Chess.com games can simply be re-synced on each device.
 
 ## Privacy and sharing
 
@@ -224,7 +225,7 @@ Safari draws a board with slivers along its edges, and marks beside their square
 
 ## One flow, and challenges
 
-Each finished step of the day offers the next one (`src/nextStep.js`), so a session runs from reviews to puzzles without going back to Today. The Drill page has two challenges on lines you know (`src/challenge.js`): **Perfect run** ends at the first mistake, **Beat the clock** gives a minute that grows with every finished line. Mistakes there come back sooner in reviews; the best scores are synced.
+Each finished step of the day offers the next one (`src/nextStep.js`), so a session runs from reviews to puzzles without going back to Today. The Drill page has a challenge on lines you know (`src/challenge.js`): **Beat the clock** gives a minute that grows with every finished line. Mistakes there come back sooner in reviews; the best scores are synced.
 
 ## The ladder
 
@@ -266,7 +267,7 @@ How the content is organized, and why: [docs/REPERTOIRE.md](docs/REPERTOIRE.md).
 `node scripts/audit-moves.mjs` checks every move the app teaches you to play: `engine` asks Stockfish what each one gives away against its own first choice (run it again with more nodes, such as `engine 1500000`, to look harder at the doubtful ones), `masters` counts how often masters play it, and `report` lists the moves to look at. A move is replaced when it gives away about half a pawn or more and the better move is one you can explain, unless you are winning either way or it is the move masters play. When a move of yours is replaced, the drill card starts over (`src/srs.js`), and `src/retired.js` lists the old moves for the chapters that lessons made.
 
 
-Edit in the app (Save changes), build lines on the free board and use **Save to chapter…**, start one with **New chapter**, or import a PGN into any set (Openings > Import PGN). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter. Arrows and squares are stored as `[%cal …]` / `[%csl …]` in comments, the same as Lichess and ChessBase, so they survive export and import.
+Edit in the app (Save changes), build lines on the free board and use **Save to chapter…**, start one from an opening's ⋯ menu, or import a PGN (Openings > ⋯ > Import your own lines). Chapters are matched by their `Event` name, so re-importing a chapter with the same name replaces it. This includes the bundled chapters. Any chapter can be deleted; Settings > **Reload bundled files** restores the bundled ones. `[Orientation "black"]` marks a Black chapter. Arrows and squares are stored as `[%cal …]` / `[%csl …]` in comments, the same as Lichess and ChessBase, so they survive export and import.
 
 ## Develop
 

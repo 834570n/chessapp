@@ -10,11 +10,11 @@ const keyOf = (stop) => stop.sans.join(' ');
 // "2…Nc6 3.Bc4", with the marks of the lessons.
 export const written = (stop, from = stop.from, to = stop.sans.length) => notation([...stop.sans.slice(0, from), ...annotated(stop, from, to).map((m) => m.san)], from).replaceAll('-', '\u2060-\u2060'); // castling stays on one line
 
-// What was open, for coming back from a lesson, the board or a test.
+// What was open, for coming back from a lesson, or the board.
 const kept = new Map();
 
 // place: a name for this card, to remember what is open on it.
-// go: { test(lines, from), explore(sans), learn(line) }
+// go: { explore(sans), learn(line) }
 export function linesCard({ lines, side, openings, title, place, go }) {
   const tree = buildMap(lines, side, openings);
   const { root, stops } = tree;
@@ -33,9 +33,7 @@ export function linesCard({ lines, side, openings, title, place, go }) {
   const card = h('div', { class: 'card compact ln-card' },
     h('div', { class: 'block-head' }, h('b', {}, title), h('span', { class: 'muted small' }, `${root.learned} of ${lines.length} learned`)),
     rows[0] !== root ? h('div', { class: 'ln-start muted' }, `${root.sans.length ? `After ${written(root)}` : 'From the start'}`) : '',
-    h('div', { class: 'btnrow' },
-      h('button', { class: 'btn small accent', onclick: () => leave(() => go.test(root)) }, 'Test my memory'),
-      rows.some((s) => s.kids.length) ? all : ''),
+    rows.some((s) => s.kids.length) ? h('div', { class: 'btnrow' }, all) : '',
     list);
 
   function leave(to) { was.left = true; to(); }
@@ -81,8 +79,7 @@ export function linesCard({ lines, side, openings, title, place, go }) {
       ...stop.same.slice(0, 2).map((o) => h('button', { class: 'ln-same', onclick: () => show(o) }, `⇄ Same position as in ${written(o, o.from, o.from + shownMoves(o, side))}${o.name ? ` (${o.name})` : ''}`)),
       h('div', { class: 'btnrow' },
         line ? h('button', { class: 'btn small', onclick: () => leave(() => go.learn(line)) }, isLearned(line) ? 'Review line' : 'Learn line') : '',
-        h('button', { class: 'btn small', onclick: () => leave(() => go.explore(stop.sans)) }, 'Explore'),
-        stop.kids.length ? h('button', { class: 'btn small', onclick: () => leave(() => go.test(stop)) }, 'Test from here') : ''));
+        h('button', { class: 'btn small', onclick: () => leave(() => go.explore(stop.sans)) }, 'Explore')));
   }
 
   draw();

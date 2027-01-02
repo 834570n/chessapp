@@ -1,12 +1,8 @@
-// Two ways to test the lines you know: how many moves you can play before the first mistake, and how
-// many in a minute. The rules, without the screen (views/challenge.js).
+// Beat the clock: how many moves of the lines you know you find in a minute. The rules, without the screen
+// (views/challenge.js).
 import { getSetting, setSetting } from './db.js';
 import { isLearned } from './course.js';
 
-export const MODES = {
-  run: { id: 'run', name: 'Perfect run', about: 'Lines you know, in any order. The first mistake ends it.', unit: 'moves without a mistake' },
-  race: { id: 'race', name: 'Beat the clock', about: 'A minute on the clock. Finished lines add time, mistakes cost it.', unit: 'moves in time' },
-};
 export const RACE = { start: 60, line: 4, miss: 3 }; // seconds
 
 export const playable = (lines) => [...lines.values()].flat().filter((l) => l.own.length > 2 && isLearned(l));
@@ -32,13 +28,17 @@ export function skipTo(line, before) {
   return Math.min(same, line.own.at(-2).at);
 }
 
+// 'bests' holds {race}, the best score. Older data also has `run`, from a challenge that is gone: it is kept,
+// because the achievement it earned is.
 export const loadBests = () => getSetting('bests', {});
+export const bestRace = async () => (await loadBests()).race || 0;
 // Saves a score if it is the best so far. Gives {best, isNew}: the best one before or now.
-export async function saveScore(mode, score) {
+export async function saveScore(score) {
   const bests = await loadBests();
-  const isNew = score > (bests[mode] || 0);
-  if (isNew) await setSetting('bests', { ...bests, [mode]: score });
-  return { best: Math.max(score, bests[mode] || 0), isNew };
+  const before = bests.race || 0;
+  const isNew = score > before;
+  if (isNew) await setSetting('bests', { ...bests, race: score });
+  return { best: Math.max(score, before), isNew };
 }
 export function mergeBests(a = {}, b = {}) {
   return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, Math.max(a[k] || 0, b[k] || 0)]));

@@ -90,9 +90,15 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 /* Study board layout */
 .study-title { font-weight: 600; margin: 0 0 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-@media (min-width: 900px) { .study-grid { grid-template-columns: minmax(360px, 560px) 1fr; align-items: start; } }
+/* On a computer the board grows with the window, as long as the text beside it keeps its room. */
+@media (min-width: 900px) and (min-height: 501px) {
+  :root { --board-max: max(560px, min(900px, 100dvh - 200px, 100vw - 440px)); }
+  .study-grid { grid-template-columns: minmax(360px, var(--board-max)) 1fr; align-items: start; }
+  .study-grid:has(.board-row) { --board-max: max(560px, min(900px, 100dvh - 270px, 100vw - 440px)); } /* with a row of buttons below */
+  main:has(> .study-grid, > div > .study-grid) { max-width: 1380px; }
+}
 .board-row { display: flex; gap: 6px; }
-.cg-wrap-outer { flex: 1; aspect-ratio: 1 / 1; position: relative; max-width: 560px; width: 100%; }
+.cg-wrap-outer { flex: 1; aspect-ratio: 1 / 1; position: relative; max-width: var(--board-max, 560px); width: 100%; }
 .cg-board-host { width: 100%; height: 100%; }
 /* A square is a whole number of CSS pixels, so a board is up to 7px smaller than its box. With any other size Safari cuts
    the pattern of squares short: slivers along two edges, and marks beside their square. Chessground's own size (whole
@@ -151,8 +157,8 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 /* Phones: board edge to edge, tighter chrome */
 @media (max-width: 520px) {
   main { padding-left: 8px; padding-right: 8px; }
-  :root .nav .btn { padding: 10px 0; min-width: 0; }
-  .nav .btn:not(.icon) { flex: 1.4; font-size: 13.5px; }
+  :root .nav .btn { padding: 10px 0; min-width: 0; } :root .nav .btn.icon { padding-inline: 0; }
+  :root .nav .btn:not(.icon) { flex: 0 0 auto; padding-inline: 8px; font-size: 13.5px; }
   .tree { font-size: 15px; }
   .comment { font-size: 14.5px; }
 }
@@ -236,11 +242,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .opts { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .check { display: flex; gap: 6px; align-items: center; color: var(--muted); }
 .drill-line { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
-.chapter-progress { display: block; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; padding: 8px 4px; cursor: pointer; border-radius: 6px; }
 .drill-top .streak { margin: 0 0 6px; } .drill-top h2 { margin: 0; } .drill-top .progress { margin: 14px 0 0; } .drill-top .btnrow { margin-top: 14px; } .drill-top .btn.big { flex: 1; } .drill-top .small { margin: 12px 0 0; }
-.chapter-progress:hover { background: var(--panel2); }
-.cp-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
-.cp-head .badge { margin: 0 0 0 6px; }
 .btn.icon { padding: 6px 8px; } .btn.icon svg { display: block; }
 
 /* Board side panels: tabs on phones, everything visible on wide screens */
@@ -335,11 +337,6 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 /* Rows without a box of their own (every theme but Classic): the first and last end where the card's padding starts. */
 :root:not([data-theme="classic"]) .card > .row.slim:last-child { margin-bottom: -9px; }
 :root:not([data-theme="classic"]) .card > .row.slim:first-child { margin-top: -9px; border-top-color: transparent; }
-/* Chapter lists grouped by section */
-.list-head { font-size: 13px; font-weight: 600; color: var(--accent2); margin: 14px 2px 2px; cursor: pointer; }
-.list-head:first-child { margin-top: 0; }
-.chapter-progress.d1 { padding-left: 18px; }
-.chapter-progress.d2 { padding-left: 32px; }
 
 /* ---- Masters vs club, games with this position, "also in" ---- */
 .ex-compare .ex-row { grid-template-columns: 64px 44px 52px 1fr; }
@@ -461,8 +458,9 @@ main .side-head h2 { margin: 0; font-size: 18px; color: inherit; }
 .comment.wrong { border-color: color-mix(in srgb, var(--bad) 40%, var(--panel)); background: color-mix(in srgb, var(--bad) 14%, var(--panel)); } .comment.wrong > b { color: var(--bad); }
 .term { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted var(--accent2); text-underline-offset: 3px; }
 .term-sheet { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-.term-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; width: min(100%, 320px); }
+.term-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; width: min(100%, 320px); max-height: 100%; overflow-y: auto; }
 .term-box h3 { margin: 0; } .term-box p { margin: 6px 0 12px; }
+.notation { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 14px; font-size: 14.5px; line-height: 1.35; } .notation dt { font-weight: 700; white-space: nowrap; } .notation dd { margin: 0; }
 
 /* Practice games */
 .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
@@ -658,8 +656,6 @@ main a[target] { color: var(--accent2); }
 .synced-who { flex: 1; min-width: 0; }
 .synced-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 520px) { .btnrow.even .btn { flex: 1 1 100%; justify-content: center; } .synced { flex-wrap: wrap; } .synced-who { flex-basis: 100%; } .synced .btn { flex: 1; justify-content: center; } }
-.own-bar { flex-wrap: nowrap; }
-.own-bar > .muted { flex: 1; min-width: 0; }
 .btn[data-back] { flex: none; white-space: nowrap; }
 .result { flex: none; align-self: flex-start; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; font-size: 14px; font-weight: 700; line-height: 1; color: var(--panel); background: var(--muted); }
 .result.won { background: var(--ok); } .result.lost { background: var(--bad); }

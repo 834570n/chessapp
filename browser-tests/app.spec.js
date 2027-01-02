@@ -80,7 +80,7 @@ test.describe('the Back button', () => {
   test('uses up nothing extra after moving between tabs and the buttons on screen', async ({ page }) => {
     await page.goto('about:blank');
     await open(page);
-    for (const id of ['games', 'library', 'drill']) await tab(page, id);
+    for (const id of ['games', 'study', 'drill']) await tab(page, id);
     await page.goBack();
     await expect(today(page)).toBeVisible();
     await page.getByRole('button', { name: 'My plan' }).click();
@@ -240,6 +240,7 @@ test('two devices keep each other up to date without being asked', async ({ brow
     const page = await context.newPage();
     await open(page);
     await page.locator('#gear').click();
+    await page.getByRole('button', { name: 'Advanced' }).click();
     const token = page.getByPlaceholder(/github_pat/);
     await token.fill('test');
     await token.blur();
@@ -361,6 +362,7 @@ test('progress from before there was a choice stays, also on a new device that s
   };
   const sync = async (page) => {
     await page.locator('#gear').click();
+    await page.getByRole('button', { name: 'Advanced' }).click();
     await page.getByPlaceholder(/github_pat/).fill('test');
     await page.getByPlaceholder(/github_pat/).blur();
     await page.getByRole('button', { name: 'Sync now' }).click();

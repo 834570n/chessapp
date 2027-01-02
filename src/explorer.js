@@ -167,7 +167,7 @@ export async function remoteExplorer(source, fen, opts = {}) {
     }
   }
   if (res.status === 429 && retryWait) { await pause(); res = await request(); }
-  if (res.status === 401) throw new Error('The Lichess database needs a Lichess API token (Settings > Explorer)');
+  if (res.status === 401) throw new Error('The Lichess database needs a Lichess API token (Settings > Advanced > Opening explorer)');
   if (res.status === 429) return stale(new Error('Lichess rate limit hit; wait a minute and try again'));
   if (!res.ok) return stale(new Error(`Explorer error ${res.status}`));
   const data = normalize(await res.json());

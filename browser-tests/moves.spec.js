@@ -90,29 +90,28 @@ test('a practice game takes a pre-move while the opponent thinks, and says when 
   await expect(page.locator('.practice-moves')).toContainText(/2\. Nf3 \S+ 3\. a3/);
 });
 
-test('leaving "Play through" between two moves breaks nothing', async ({ page }) => {
-  await openApp(page);
-  await expect(page.locator('.today-card')).toBeVisible();
-  await page.locator('#tabs [data-tab=drill]').click();
-  await page.locator('.also-row', { hasText: 'One opening' }).click();
-  await page.locator('select').selectOption({ index: 0 });
-  await page.getByRole('button', { name: 'Play through' }).click();
-  const p = await pointer(page, 'mouse');
-  await drag(p, 'd2', 'd4'); // seen from Black's side: ...e5
-  await expect(page.locator('.drill-info .ok')).toHaveText('✓ e5');
-  await page.getByRole('button', { name: '‹ Drill' }).click();
-  await expect(page.locator('.drill-top')).toBeVisible();
-  await page.waitForTimeout(700); // longer than the pause that was running
-});
-
-phoneTest('a perfect run as fast as you can tap', async ({ app }) => {
+phoneTest('leaving a challenge between two moves breaks nothing', async ({ app }) => {
   await app.open();
   await app.button('Start').click();
   await app.button('Start').click();
   await app.asked(); // its cards are made now
   await app.learned(FIRST_LINE);
   await app.tab('drill');
-  await app.page.locator('.mode', { hasText: 'Perfect run' }).click();
+  await app.page.locator('.mode').click();
+  await app.move(lineMoves(FIRST_LINE)[0]);
+  await app.button('‹ Back').click();
+  await expect(app.page.locator('.drill-top')).toBeVisible();
+  await app.page.waitForTimeout(700); // longer than the pause that was running
+});
+
+phoneTest('a challenge as fast as you can tap', async ({ app }) => {
+  await app.open();
+  await app.button('Start').click();
+  await app.button('Start').click();
+  await app.asked(); // its cards are made now
+  await app.learned(FIRST_LINE);
+  await app.tab('drill');
+  await app.page.locator('.mode').click();
   await expect(app.page.locator('cg-board')).toBeVisible();
   const mine = lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0);
   for (const [i, uci] of mine.entries()) {

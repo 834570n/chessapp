@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { deal, mergeBests, playable, saveScore, skipTo } from '../src/challenge.js';
+import { getSetting, setSetting } from '../src/db.js';
 
 const line = (sans, side = 'white', seen = true) => {
   const list = sans.split(' ');
@@ -30,9 +31,10 @@ describe('challenges', () => {
   });
 
   it('keep the best score, on this device and between two', async () => {
-    expect(await saveScore('run', 7)).toEqual({ best: 7, isNew: true });
-    expect(await saveScore('run', 5)).toEqual({ best: 7, isNew: false });
-    expect(await saveScore('race', 0)).toEqual({ best: 0, isNew: false });
+    await setSetting('bests', { run: 7 }); // from a challenge that is gone
+    expect(await saveScore(7)).toEqual({ best: 7, isNew: true });
+    expect(await saveScore(5)).toEqual({ best: 7, isNew: false });
+    expect(await getSetting('bests')).toEqual({ run: 7, race: 7 });
     expect(mergeBests({ run: 7 }, { run: 5, race: 9 })).toEqual({ run: 7, race: 9 });
   });
 });

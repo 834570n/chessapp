@@ -1,4 +1,5 @@
-// Settings: explorer and your level, game accounts, device sync, engine, backups.
+// Settings, on two pages. Everyday: your accounts, progress, daily goal, sound and theme. Advanced: the explorer's
+// Lichess token and levels, the engine, device sync and the bundled files.
 import { h, clear, toast, download, pickFile, fmtDate } from '../ui.js';
 import { getSetting, setSetting, exportBackup, wipeAll } from '../db.js';
 import { engine, fullEngineCached, downloadFullEngine } from '../engine.js';
@@ -34,7 +35,10 @@ function soundCard() {
     h('p', { class: 'muted small' }, 'Kept on this device. On an iPhone the silent switch turns them off too.'));
 }
 
-export function settingsView(root) {
+export function settingsView(root, params = {}) {
+  let page = params.page || 'everyday'; // what most people need; the rest is under Advanced
+  const open = (id) => { page = id; render().then(() => window.scrollTo(0, 0)); };
+
   async function render() {
     clear(root);
     const s = {
@@ -143,22 +147,37 @@ export function settingsView(root) {
       } catch (e) { syncStatus.textContent = ''; toast(e.message, 6000); syncBtn.disabled = false; }
     } }, 'Sync now');
 
-    root.append(
-      themeCard(),
-      soundCard(),
-      h('div', { class: 'card' }, h('h2', {}, 'Something wrong?'), h('p', { class: 'muted' }, 'A wrong move or text, something broken, or an idea. The page and position you were just on go along.'),
-        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: openReport }, 'Report a problem'))),
-      h('div', { class: 'card' }, h('h2', {}, 'Opening explorer'),
-        h('p', { class: 'muted' }, 'Masters works without an account. Club (Lichess players at your level) and "Masters vs club" need a free Lichess account and a personal API token. Positions you have looked at are saved for offline use.'),
-        field('Lichess API token', token, h('span', {}, 'Create one at ', h('a', { href: 'https://lichess.org/account/oauth/token/create?description=Off+Book', target: '_blank', rel: 'noopener' }, 'lichess.org/account/oauth/token'), ' (no permission boxes need ticking) and paste it here. It stays on this device and is only sent to Lichess.')),
-        field('Your Chess.com rating', ccRating, 'Sets the club level below to the Lichess ratings of players like you (Lichess ratings run roughly 300 points higher at club level).'),
-        field(`Club level: player ratings (now ${levelText(ex.ratings)})`, toggles('explorerRatings', RATING_BANDS, ex.ratings, bandLabel)),
-        field('Club level: time controls', toggles('explorerSpeeds', ['bullet', 'blitz', 'rapid', 'classical', 'correspondence'], ex.speeds))),
-      h('div', { class: 'card' }, h('h2', {}, 'Drill'),
-        field('Daily goal (reviews)', num('dailyGoal', s.goal, 1, 500), 'Shown on the Drill tab with your streak: the days you trained, where one day off a week does no harm.')),
+    const progress = h('div', { class: 'card' }, h('h2', {}, 'Your progress'),
+      gh.token ? h('p', {}, 'Your devices keep each other up to date.')
+        : h('p', {}, 'Everything is saved on this device. Keep a backup file, or bring one in to go on here where you were.'),
+      h('div', { class: 'btnrow' },
+          h('button', { class: 'btn', onclick: async () => download(`off-book-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportBackup())) }, 'Export backup'),
+          h('button', { class: 'btn', onclick: async () => {
+            const f = await pickFile('.json,application/json');
+            if (!f) return;
+            try { await importBackup(JSON.parse(f.text)); await seedIfNeeded(); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Backup imported'); render(); } catch (e) { toast(e.message); }
+          } }, 'Import backup')),
+      gh.token ? h('div', { class: 'btnrow' }, syncBtn, syncStatus) : h('p', { class: 'muted small' }, 'You can also ', h('button', { class: 'term', onclick: () => open('advanced') }, 'sync your devices'), '.'));
+    const tabs = h('div', { class: 'chips page-tabs' }, ...[['everyday', 'Everyday'], ['advanced', 'Advanced']].map(([id, label]) => h('button', { class: `chip ${page === id ? 'active' : ''}`, 'aria-pressed': String(page === id), onclick: () => open(id) }, label)));
+    root.append(tabs, ...(page === 'everyday' ? [
       h('div', { class: 'card' }, h('h2', {}, 'Your games'),
         field('Chess.com username', user),
         field('Lichess username', liUser, 'Optional. My Games syncs both; games appear together everywhere.'),
+        field('Your Chess.com rating', ccRating, 'Picks the players “Club” shows in the opening explorer. You can change them under Advanced.')),
+      progress,
+      h('div', { class: 'card' }, h('h2', {}, 'Training'),
+        field('Moves to review each day', num('dailyGoal', s.goal, 1, 500), 'Your goal on the Drill page.')),
+      soundCard(),
+      themeCard(),
+      h('div', { class: 'card' }, h('h2', {}, 'Something wrong?'), h('p', { class: 'muted' }, 'A wrong move or text, something broken, or an idea. The page and position you were just on go along.'),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: openReport }, 'Report a problem'))),
+    ] : [
+      h('div', { class: 'card' }, h('h2', {}, 'Opening explorer'),
+        h('p', { class: 'muted' }, 'Masters works without an account. Club (Lichess players at your level) and "Masters vs club" need a free Lichess account and a personal API token. Positions you have looked at are saved for offline use.'),
+        field('Lichess API token', token, h('span', {}, 'Create one at ', h('a', { href: 'https://lichess.org/account/oauth/token/create?description=Off+Book', target: '_blank', rel: 'noopener' }, 'lichess.org/account/oauth/token'), ' (no permission boxes need ticking) and paste it here. It stays on this device and is only sent to Lichess.')),
+        field(`Club level: player ratings (now ${levelText(ex.ratings)})`, toggles('explorerRatings', RATING_BANDS, ex.ratings, bandLabel)),
+        field('Club level: time controls', toggles('explorerSpeeds', ['bullet', 'blitz', 'rapid', 'classical', 'correspondence'], ex.speeds))),
+      h('div', { class: 'card' }, h('h2', {}, 'Game download'),
         field('Chess.com months to sync', num('syncMonths', s.months, 1, 120), 'Older months are only fetched once; the current month is refreshed on every sync.')),
       h('div', { class: 'card' }, h('h2', {}, 'Engine'),
         field('Engine', kind, 'Lite and full both run offline inside the app. The bridge uses native Stockfish 19 for maximum speed (desktop only; see README).'),
@@ -171,20 +190,12 @@ export function settingsView(root) {
         h('p', { class: 'muted' }, 'Keeps chapters, drill progress, games and your study settings the same on your phone and computer, through a secret gist in your GitHub account. Each sync merges both ways: the newest edit of a chapter wins, deletions carry over, and drill progress keeps the latest review. Needs a token once on each device.'),
         field('GitHub token', ghToken, h('span', {}, 'Create a fine-grained token at ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'github.com/settings/personal-access-tokens'), ' with only Account permissions › Gists: Read and write, and paste it on each device. It stays on the device. A secret gist is unlisted, not encrypted: anyone with its address can read it.')),
         h('label', { class: 'small check' }, auto, ' Sync by itself when the app opens and after you practise'),
-        h('div', { class: 'btnrow' }, syncBtn, syncStatus)),
-      h('div', { class: 'card' }, h('h2', {}, 'Backup'),
-        h('p', { class: 'muted' }, 'Export a backup file, or import one, to carry everything over by hand. Importing adds to what is on this device: newer progress here is kept. Tokens are never included.'),
-        h('div', { class: 'btnrow' },
-          h('button', { class: 'btn', onclick: async () => download(`off-book-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportBackup())) }, 'Export backup'),
-          h('button', { class: 'btn', onclick: async () => {
-            const f = await pickFile('.json,application/json');
-            if (!f) return;
-            try { await importBackup(JSON.parse(f.text)); await seedIfNeeded(); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Backup imported'); render(); } catch (e) { toast(e.message); }
-          } }, 'Import backup'))),
+        gh.token ? '' : h('div', { class: 'btnrow' }, syncBtn, syncStatus)),
       h('div', { class: 'card' }, h('h2', {}, 'Repertoire files'),
         h('p', { class: 'muted' }, 'Reload the bundled chapters of your openings, plans and starter library. Bundled chapters you edited are kept as "(my edits)" copies; your own chapters, drill progress and games are kept.'),
         h('button', { class: 'btn', onclick: async () => { await seedIfNeeded(true); await syncSrsFromChapters(); invalidateLocalExplorer(); toast('Bundled files reloaded'); } }, 'Reload bundled files'),
         h('button', { class: 'btn danger', onclick: async () => { if (confirm('Erase all data on this device?')) { await wipeAll(); location.reload(); } } }, 'Erase all data')),
+    ]),
       h('p', { class: 'muted small pad' }, `Version ${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev'}`, h('br'),
         'Off Book · offline-first · Stockfish 19 (GPL-3.0) via stockfish.js · board by chessground (GPL-3.0) · moves by chess.js · opening names: Lichess chess-openings (CC0)'),
     );

@@ -60,7 +60,7 @@ export const MILESTONES = [
   { id: 'beaten', group: 'computer', sign: 'ladder', name: 'Highest win', marks: [500, 800, 1000, 1200, 1500, 1800, 2000, 2300, 2500], value: (d) => bestBeaten(d.ladder), goal: (n) => `Beat the computer at ${n}` },
   { id: 'wins', group: 'computer', sign: 'games', name: 'Games won', marks: [1, 5, 10, 25, 50, 100, 250], value: (d) => ladderTotals(d.ladder).won, goal: (n) => (n === 1 ? 'Win a game on the ladder' : `Win ${n} games on the ladder`) },
   { id: 'stuck', sign: 'reviews', name: 'Moves that stick', marks: [10, 40, 100, 250, 500], value: (d) => d.cards.filter(isStuck).length, goal: (n) => `Know ${n} moves so well that their next review is three weeks away` },
-  { id: 'run', sign: 'line', name: 'Perfect run', marks: [10, 25, 50, 100, 200], value: (d) => d.bests.run || 0, goal: (n) => `Play ${n} moves without a mistake` },
+  { id: 'run', gone: true, sign: 'line', name: 'Perfect run', marks: [10, 25, 50, 100, 200], value: (d) => d.bests.run || 0, goal: (n) => `Play ${n} moves without a mistake` },
   { id: 'race', sign: 'race', name: 'Beat the clock', marks: [15, 30, 45, 60], value: (d) => d.bests.race || 0, goal: (n) => `Find ${n} moves in time` },
   { id: 'theory', sign: 'games', name: 'Theory in real games', marks: [1, 5, 15, 40, 100], value: (d) => d.games.filter(outlasted).length, goal: (n) => (n === 1 ? 'Know your lines longer than your opponent does in a real game' : `Know your lines longer than your opponent does in ${n} real games`) },
   { id: 'clean', sign: 'report', name: 'Clean games', marks: [1, 5, 15, 40], value: (d) => d.games.filter(clean).length, goal: (n) => (n === 1 ? 'Review a real game and find no big mistake of yours' : `Play ${n} reviewed games without a big mistake`) },
@@ -77,17 +77,17 @@ export const MILESTONES = [
 
 // Pure. Each milestone with where you are: {id, sign, name, value, reached, of, next, part, goal, fresh}.
 // `reached` counts the marks, `next` is the one to go for (null at the end), `part` how far you are
-// from the last mark to it, and `fresh` how many were reached since you last looked.
+// from the last mark to it; one that is `gone` can't be worked on any more and shows only what you earned. `fresh` how many were reached since you last looked.
 export function milestoneState(data, saved = {}) {
-  return MILESTONES.map((m) => {
+  return MILESTONES.filter((m) => !m.gone || saved[m.id]?.at.length || m.value(data) >= m.marks[0]).map((m) => {
     const value = m.value(data);
     const reached = Math.max(m.marks.filter((n) => value >= n).length, saved[m.id]?.at.length || 0);
-    const next = m.marks[reached] ?? null;
+    const next = m.gone ? null : m.marks[reached] ?? null;
     const from = reached ? m.marks[reached - 1] : m.from || 0;
     return {
-      id: m.id, group: m.group, sign: m.sign, name: m.name, value, reached, of: m.marks.length, next,
+      id: m.id, group: m.group, sign: m.sign, name: m.name, value, reached, of: m.gone ? reached : m.marks.length, next,
       part: next === null ? 1 : Math.min(1, Math.max(0, (value - from) / (next - from))),
-      goal: next === null ? m.about || 'Every step reached' : m.goal(next, data), fresh: reached - (saved[m.id]?.seen || 0),
+      goal: m.gone ? `Your best: ${big(value)} moves` : next === null ? m.about || 'Every step reached' : m.goal(next, data), fresh: reached - (saved[m.id]?.seen || 0),
     };
   });
 }

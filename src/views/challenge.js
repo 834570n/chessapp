@@ -1,5 +1,4 @@
-// Perfect run and Beat the clock (challenge.js): lines you know, one after the other, quick and
-// without explanations until something goes wrong.
+// Beat the clock (challenge.js): lines you know, one after the other, quick and without explanations.
 import { rewardNote } from './rewardNote.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
@@ -9,15 +8,12 @@ import { cardMoves, grade, logReview, noteMistake } from '../srs.js';
 import { lineSteps, loadLines, sayMove } from '../course.js';
 import { logPlan } from '../plan.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
-import { richText } from '../glossary.js';
-import { MODES, RACE, deal, loadBests, playable, saveScore, skipTo } from '../challenge.js';
+import { RACE, bestRace, deal, playable, saveScore, skipTo } from '../challenge.js';
 import { Run, celebrate, moveSound, pulse, sound } from '../feel.js';
 import '../line.css';
 
-// params: {mode: 'run' | 'race', back}
+// params: {back}
 export function challengeView(root, params, navigate) {
-  const mode = MODES[params.mode] || MODES.run;
-  const race = mode.id === 'race';
   let destroyed = false;
   let playing = false;
   let board = null;
@@ -31,15 +27,15 @@ export function challengeView(root, params, navigate) {
     board?.destroy();
     board = null;
     const known = playable((await loadLines()).lines);
-    const best = (await loadBests())[mode.id] || 0;
+    const best = await bestRace();
     if (destroyed) return;
-    const top = h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted play-title' }, mode.name));
+    const top = h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: leave }, '‹ Back'), h('div', { class: 'spacer' }), h('span', { class: 'muted play-title' }, 'Beat the clock'));
     if (!known.length) { clear(root).append(top, h('div', { class: 'empty' }, 'Learn your first line, then come back and test yourself on it.')); return; }
 
     const host = h('div', { class: 'cg-board-host' });
     const count = h('b', { class: 'count' }, '0');
     const clock = h('span', { class: 'clock' });
-    const bar = h('div', { class: 'progress line-progress' }, h('div', { style: { width: race ? '100%' : '0%' } }));
+    const bar = h('div', { class: 'progress line-progress' }, h('div', { style: { width: '100%' } }));
     const text = h('div', { class: 'line-text play-text' });
     const ask = h('div', { class: 'line-ask', 'aria-live': 'polite' });
     const controls = h('div', { class: 'btnrow play-controls' });
@@ -73,7 +69,7 @@ export function challengeView(root, params, navigate) {
       if (end && !ms) { finish(); return; }
       later(tick, 100);
     };
-    const addTime = (seconds) => { if (race && end) end += seconds * 1000; };
+    const addTime = (seconds) => { if (end) end += seconds * 1000; };
 
     const save = async (own, right, san) => {
       const card = own.card && await getSrs(own.card.key);
@@ -100,7 +96,7 @@ export function challengeView(root, params, navigate) {
         lines++;
         addTime(RACE.line);
         sound('done');
-        clear(ask).append(h('b', { class: 'ok' }, race ? `Line finished: +${RACE.line} seconds` : 'Line finished'));
+        clear(ask).append(h('b', { class: 'ok' }, `Line finished: +${RACE.line} seconds`));
         board.pause(() => nextLine(line), 600);
         return;
       }
@@ -122,7 +118,7 @@ export function challengeView(root, params, navigate) {
         const promotion = isPromotion(fen, from, to) ? await pickPromotion(side) : undefined;
         if (over || answered) return;
         if (promotion === null) { reset(); return; }
-        if (race && !end) end = performance.now() + RACE.start * 1000;
+        if (!end) end = performance.now() + RACE.start * 1000;
         const mv = new Chess(fen).move({ from, to, promotion });
         const uci = mv.from + mv.to + (mv.promotion || '');
         if (uci === step.uci) {
@@ -134,7 +130,6 @@ export function challengeView(root, params, navigate) {
             score++;
             sound('right', streak.right());
             count.textContent = score;
-            if (!race) bar.firstChild.style.width = `${best ? Math.min(100, (100 * score) / best) : 100}%`;
             save(own, true);
           }
           clear(ask).append(h('b', { class: 'ok' }, `✓ ${step.number}${step.san}`), streak.badge());
@@ -153,7 +148,6 @@ export function challengeView(root, params, navigate) {
         if (over) return;
         streak.miss();
         missed = true;
-        if (!race) { finish({ line, steps, ply, mv }); return; }
         addTime(-RACE.miss);
         clear(ask).append(h('span', { class: 'bad' }, `−${RACE.miss} seconds. `), h('b', {}, `${sayMove(step)}.`));
         board.pause(() => { if (!answered && !over) reset(); }, 350);
@@ -161,32 +155,26 @@ export function challengeView(root, params, navigate) {
       reset();
     };
 
-    // `miss`: the mistake that ended a perfect run.
-    const finish = async (miss = null) => {
+    const finish = async () => {
       over = true;
       playing = false;
       stopTimers();
       board.clearPause();
       board.lock();
-      const { best: top2, isNew } = await saveScore(mode.id, score);
+      const { best: top2, isNew } = await saveScore(score);
       if (score) await logPlan('challenges');
       if (destroyed) return;
       clock.textContent = '';
       clear(ask);
       if (isNew) { celebrate(60); sound('perfect'); } else sound('done');
-      if (miss) {
-        const step = miss.steps[miss.ply];
-        later(() => show(miss.steps, miss.line.side, miss.ply - 1, { shapes: [{ orig: step.from, dest: step.to, brush: 'green' }] }), 450);
-      }
-      const step = miss?.steps[miss.ply];
-      clear(text).append(h('div', { class: 'finish' }, h('b', { class: 'big-score' }, String(score)), h('div', {}, h('h2', {}, isNew ? 'New best!' : !score ? 'Not started' : race ? 'Time is up' : 'Good run'), h('p', { class: 'muted' }, `${mode.unit}${isNew ? '' : ` · best ${top2}`}`))),
-        miss ? h('p', {}, h('b', { class: 'bad' }, `${miss.mv.san}? `), h('b', {}, `The move is ${step.san}. `), ...richText(step.text || '')) : h('p', {}, score ? `${lines} ${lines === 1 ? 'line' : 'lines'} finished, ${streak.best} right in a row.` : race ? 'The clock starts with your first move.' : 'Play the moves you know from memory.'), score ? rewardNote() : '');
+      clear(text).append(h('div', { class: 'finish' }, h('b', { class: 'big-score' }, String(score)), h('div', {}, h('h2', {}, isNew ? 'New best!' : !score ? 'Not started' : 'Time is up'), h('p', { class: 'muted' }, `moves in time${isNew ? '' : ` · best ${top2}`}`))),
+        h('p', {}, score ? `${lines} ${lines === 1 ? 'line' : 'lines'} finished, ${streak.best} right in a row.` : 'The clock starts with your first move.'), score ? rewardNote() : '');
       text.scrollTop = 0;
       clear(controls).append(h('button', { class: 'btn accent', onclick: () => start().catch(failed) }, 'Again'), h('button', { class: 'btn', onclick: leave }, 'Done'));
     };
 
     clear(controls).append(h('button', { class: 'btn', onclick: () => { if (!over) finish(); } }, 'Stop'));
-    if (race) tick();
+    tick();
     nextLine(null);
   }
 

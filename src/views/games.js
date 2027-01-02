@@ -7,7 +7,8 @@ import { makeDueNow, seenKeys } from '../srs.js';
 import { fenKey } from '../pgn.js';
 import { engine } from '../engine.js';
 import { BATCH, mistakeList, readyMistakes, waitingForReview, reviewBatch, runningBatch } from '../mistakes.js';
-import { openReview, myReviewGame, moveNo } from '../gameReview.js';
+import { openReview, myReviewGame, moveNo, sampleReviewGame } from '../gameReview.js';
+import { gamesTabs } from './gamesTabs.js';
 
 export function gamesView(root, params, navigate) {
   let screen = null; // the open review, if any
@@ -56,17 +57,21 @@ export function gamesView(root, params, navigate) {
       card.append(h('div', { class: 'synced' }, h('div', { class: 'synced-who' }, h('b', {}, names), note),
         h('button', { class: 'btn', onclick: () => { clear(card).append(form, note); form.append(syncBtn); } }, 'Change'), syncBtn));
     } else card.append(form, note);
-    root.append(
-      card,
-      h('div', { class: 'chips' },
-        h('button', { class: `chip ${tab === 'games' ? 'active' : ''}`, onclick: () => { tab = 'games'; home(); } }, 'Games'),
-        h('button', { class: `chip ${tab === 'report' ? 'active' : ''}`, onclick: () => { tab = 'report'; home(); } }, 'Where I go wrong')),
-    );
+    root.append(gamesTabs(tab, { navigate, open: (id) => { tab = id; home(); } }), card);
     await refreshDeviations(); // your lines may have changed since the last visit
     const games = await allGames();
     const seen = await seenKeys();
     if (stale()) return;
-    if (!games.length) { root.append(h('div', { class: 'empty' }, 'No games yet. Enter your Chess.com and/or Lichess username and tap Sync games (needs a connection once).')); return; }
+    if (!games.length) {
+      card.prepend(h('h2', {}, 'Bring in your games'), h('p', {}, 'Type your username and the app fetches your latest games. No password needed.'));
+      root.append(h('div', { class: 'card sample-card' }, h('h2', {}, 'What you get'),
+        h('ul', { class: 'plan-list' },
+          h('li', {}, h('b', {}, 'A review of every game. '), 'The moments that decided it, and why.'),
+          h('li', {}, h('b', {}, 'Where you left your opening. '), 'Move by move, next to the lines you are learning.'),
+          h('li', {}, h('b', {}, 'Practice from your own mistakes. '), 'Find the better move, until it sticks.')),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: openSample }, 'See a sample review'))));
+      return;
+    }
     const mistakes = await mistakesCard(games);
     if (stale()) return;
     root.append(mistakes);
@@ -153,8 +158,17 @@ export function gamesView(root, params, navigate) {
       section('Positions where you left your repertoire', r.mine, 'me'),
       r.unlearned.length ? section('Not learned yet: moves your lines will teach you', r.unlearned, 'unlearned') : '',
       section('Positions where your prep ran out (opponent deviated)', r.theirs, 'theirs'),
-      h('p', { class: 'muted small' }, `${r.outOf.complete} game(s) followed your prep to its end; ${r.outOf.none} never entered your repertoire. Tap Study on a prep-ran-out position, find a reply with SF19, then Save line to chapter to extend your repertoire.`),
+      h('p', { class: 'muted small' }, `${r.outOf.complete} game(s) followed your prep to its end; ${r.outOf.none} never entered your repertoire. Tap Study on a prep-ran-out position, find a reply with the engine, then Save line to chapter to extend your repertoire.`),
     );
+  }
+
+  async function openSample() {
+    let game;
+    try { game = await sampleReviewGame(); } catch (e) { toast(e.message, 5000); return; }
+    if (closed) return;
+    close();
+    drawn++;
+    screen = openReview(root, game, { navigate, onBack: home, reopen: openSample });
   }
 
   async function openGame(id, fen = null) {
