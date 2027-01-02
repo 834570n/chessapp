@@ -1,9 +1,8 @@
-// "Report a problem", from any screen: what someone writes, with the page and position they were on. The app has
+// "Report a problem", in Settings: what someone writes, with the page and position they came from. The app has
 // no server yet, so a report opens as a ready-written GitHub issue that the person sends themselves, or is
 // copied. Nothing leaves the device before that, and the sheet shows everything that goes along. Issues are
 // public, so no user names, games or settings are read.
 import { h, toast } from './ui.js';
-import { APP_ICONS } from './icons.js';
 
 const ISSUES = 'https://github.com/834570n/chessapp/issues/new';
 export const KINDS = ['Wrong move or text', 'Something is broken', 'Idea'];
@@ -36,9 +35,20 @@ export function whereNow(main, page) {
   return out;
 }
 
-// Pure. What goes along with a report, one line each.
-export function details({ page, title, text, board, side }, version) {
-  return [`Page: ${page}${title ? `, ${title}` : ''}`, text ? `On screen: ${text}` : '', board ? `Position: ${board} (seen from ${side}’s side)` : '', `Version: ${version}`].filter(Boolean);
+// Reports are written in Settings, so the page someone leaves is kept until then, and the last one with a board.
+let left = null;
+let played = null;
+export function leaving(main, page) {
+  if (!page || page === 'settings') return;
+  left = whereNow(main, page);
+  if (left.board) played = left;
+}
+
+// Pure. What goes along with a report, one line each. `place` is the page someone came from, and `last` the last
+// one with a board, which may be the same.
+export function details(place, version, last = null) {
+  const lines = ({ page, title, text, board, side }, name) => [`${name}: ${page}${title ? `, ${title}` : ''}`, text ? `On screen: ${text}` : '', board ? `Position: ${board} (seen from ${side}’s side)` : ''];
+  return [...lines(place, 'Page'), ...(last && last !== place ? lines({ ...last, text: '' }, 'Last board') : []), `Version: ${version}`].filter(Boolean);
 }
 
 // Pure. {title, body} of the issue.
@@ -49,10 +59,10 @@ export function issue(kind, message, lines) {
 }
 export const issueLink = ({ title, body }) => `${ISSUES}?${new URLSearchParams({ title, body })}`;
 
-export function openReport(main, page) {
+export function openReport() {
   if (document.querySelector('.report-box')) return;
   const opener = document.activeElement;
-  const lines = details(whereNow(main, page), typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev');
+  const lines = details(left || { page: 'settings' }, typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev', played);
   let kind = KINDS[0];
   const kinds = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'What is it about?' }, ...KINDS.map((k) => h('button', {
     class: `chip ${k === kind ? 'active' : ''}`, role: 'radio', 'aria-checked': String(k === kind), onclick: (e) => {
@@ -69,7 +79,7 @@ export function openReport(main, page) {
   const sheet = h('div', { class: 'term-sheet', onclick: (e) => { if (e.target === sheet && !message.value.trim()) close(); } },
     h('div', { class: 'term-box report-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Report a problem' },
       h('h3', {}, 'Report a problem'), kinds, message,
-      h('details', { class: 'muted small' }, h('summary', {}, 'Also included: this page and position'), h('ul', {}, ...lines.map((l) => h('li', {}, l)))),
+      h('details', { class: 'muted small' }, h('summary', {}, 'Also included: the page and position you came from'), h('ul', {}, ...lines.map((l) => h('li', {}, l)))),
       h('p', { class: 'muted small' }, 'Reports are public on GitHub and need a free account there. You see yours before it is sent. No account? Copy it and send it to whoever gave you the app.'),
       h('div', { class: 'btnrow' },
         h('button', { class: 'btn accent', onclick: () => { if (written()) { window.open(issueLink(report()), '_blank', 'noopener'); close(); } } }, 'Continue on GitHub'),
@@ -84,13 +94,3 @@ export function openReport(main, page) {
   message.focus();
 }
 export const reportOpen = () => !!document.querySelector('.report-box');
-
-// The flag that opens it: one in the top bar, and one at the end of the bar of every page behind another, where
-// a phone hides the top bar. Pages are rebuilt all the time, so it is added whenever such a bar appears.
-export function reportButtons({ main, before, page }) {
-  const flag = (id) => h('button', { class: 'report-flag', ...(id ? { id } : {}), title: 'Report a problem', 'aria-label': 'Report a problem', html: APP_ICONS.flag, onclick: () => openReport(main, page()) });
-  before.before(flag('report'));
-  const add = () => { for (const b of main.querySelectorAll('.toolbar:has(> [data-back])')) if (!b.querySelector('.report-flag')) b.append(flag()); };
-  new MutationObserver(add).observe(main, { childList: true, subtree: true });
-  add();
-}
