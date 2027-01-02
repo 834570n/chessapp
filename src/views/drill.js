@@ -1,27 +1,25 @@
 // Drill tab: review what is due and learn new lines, for any opening. Both are played as whole
-// lines (line.js). Trouble spots are drilled one position at a time, and "Play through a chapter"
-// goes through every line of one chapter.
+// lines (line.js). Trouble spots are drilled one position at a time.
 import { rewardNote } from './rewardNote.js';
 import { withoutPlans } from '../spoilers.js';
 import { Chess } from 'chess.js';
 import { playBoard } from '../playBoard.js';
 import { h, clear, toast } from '../ui.js';
 import { grade, syncSrsFromChapters, cardMoves, troubleSpots, noteMistake, logReview, reviewsToday, streakDays } from '../srs.js';
-import { getChapter, allChapters, allSrs, putSrs, getSetting, setSetting } from '../db.js';
-import { parseGame, fenKey } from '../pgn.js';
+import { allSrs, putSrs, getSetting, setSetting } from '../db.js';
+import { fenKey } from '../pgn.js';
 import { DrillSession } from '../session.js';
 import { guideNotes } from '../guideDrills.js';
 import { loadGuides } from '../guides.js';
 import { engine } from '../engine.js';
 import { whyWrong } from '../why.js';
 import { isPromotion, pickPromotion } from '../promotion.js';
-import { GROUPS, SECTIONS, section, children } from '../openingMap.js';
+import { section } from '../openingMap.js';
 import { loadSectionIndex, sectionChapterIds } from '../sectionIndex.js';
 import { pathReviews, unit as unitById } from '../path.js';
 import { isLearned, learnedLines, lineProgress, loadLines, loadMoveNotes, loadToday, nextLine, noteFor, reviewLines } from '../course.js';
 import { loadSize, logPlan, planLine } from '../plan.js';
-import { loadTraining } from '../training.js';
-import { MODES, loadBests, playable } from '../challenge.js';
+import { bestRace, playable } from '../challenge.js';
 import { nextStep } from '../nextStep.js';
 import { loadLadder, nextRung } from '../ladder.js';
 import { alsoRow } from './alsoRow.js';
@@ -29,14 +27,6 @@ import { playLines } from './line.js';
 import { richText } from '../glossary.js';
 import { Run, moveSound, pulse, scoreRing, sound } from '../feel.js';
 import { unfinishedLine } from '../unfinished.js';
-
-// Sections in map order with their depth (top-level sections first, then their sub-sections).
-function mapRows() {
-  const out = [];
-  const add = (s, depth) => { out.push({ s, depth }); for (const c of children(s.id)) add(c, depth + 1); };
-  for (const g of GROUPS) for (const s of SECTIONS.filter((x) => x.group === g.id && !x.parent)) add(s, 0);
-  return out;
-}
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const AT_ONCE = 5; // lines in one go when nothing has to be reviewed
@@ -60,11 +50,11 @@ export function drillView(root, params, navigate) {
     const goal = await getSetting('dailyGoal', 20);
     const today = reviewsToday(log);
     const streak = streakDays(log);
-    const trouble = troubleSpots(cards, 8);
+    const trouble = troubleSpots(cards, 1);
     const path = await loadLines();
     const due = pathReviews(path.units, path.state);
     const started = [...path.lines].filter(([id]) => path.state[id]).flatMap(([, list]) => list);
-    const bests = await loadBests();
+    const best = await bestRace();
     const known = playable(path.lines).length;
     const halfway = await unfinishedLine(path.lines);
     const rung = nextRung(await loadLadder());
@@ -86,78 +76,57 @@ export function drillView(root, params, navigate) {
           h('button', { class: `btn big ${halfway && !due.length ? '' : 'accent'}`, onclick: () => startSession('') }, due.length ? `Review ${count(due.length, 'move')}` : weak ? `Review ${count(weak, 'line')}` : 'Learn a new line'),
           !due.length && weak && learned.length < inAll ? h('button', { class: 'btn big', onclick: () => startSession('', { learn: true }) }, 'Learn a new line') : ''),
         h('p', { class: 'muted small' }, `${learned.length} of ${inAll} lines learned. ${left} to go in the ${openings === 1 ? 'opening' : `${openings} openings`} you have started.${due.length > most ? ` Reviews come about ${most} moves at a time.` : !due.length && weak ? ` ${count(weak, 'line')} not solid yet.` : ''}`)),
-      h('div', { class: 'card' }, h('h2', {}, 'Challenges'),
-        known ? '' : h('p', { class: 'muted small' }, 'They open once you have learned your first line.'),
-        h('div', { class: 'modes' }, ...Object.values(MODES).map((m) => h('button', { class: 'mode', disabled: !known, onclick: () => navigate('challenge', { mode: m.id }) },
-          h('b', {}, m.name), h('small', {}, m.about), bests[m.id] ? h('span', { class: 'best' }, h('b', {}, String(bests[m.id])), 'best') : '')))),
+      h('div', { class: 'modes' }, h('button', { class: 'mode', disabled: !known, onclick: () => navigate('challenge') },
+        h('b', {}, 'Beat the clock'), h('small', {}, known ? 'A minute on the clock. Finished lines add time, mistakes cost it.' : 'Opens once you have learned your first line.'),
+        best ? h('span', { class: 'best' }, h('b', {}, String(best)), 'best') : '')),
       h('div', { class: 'card also-card' },
-        learned.length ? alsoRow('reviews', 'Practise your lines', 'Any line you have learned, due or not', { value: String(learned.length), go: yourLines }) : '',
-        trouble.length ? alsoRow('trouble', 'Trouble spots', 'The positions you miss most', { value: String(trouble.length), go: () => runSession(trouble, 'Trouble spots') }) : '',
-        alsoRow('ladder', 'The ladder', 'Beat the computer and it goes up 100', { value: String(rung), go: () => navigate('ladder', { back: 'drill' }) }),
-        alsoRow('award', 'Opening exams', 'Prove a whole opening from memory', { go: () => navigate('progress', { back: 'drill', tab: 'openings' }) }),
+        learned.length || trouble.length ? alsoRow('reviews', 'Practise', 'Your lines and trouble spots', { value: String(learned.length), go: practice }) : '',
+        alsoRow('ladder', 'Play the computer', 'The ladder, or a practice game', { value: String(rung), go: () => navigate('ladder', { back: 'drill' }) }),
         alsoRow('puzzles', 'Puzzles', 'Winning moves at your level', { go: () => navigate('puzzles') }),
-        alsoRow('vision', 'Visualization', 'See the board without looking', { go: () => navigate('vision') }),
-        alsoRow('games', 'Practice game', 'Your opening against the app', { go: () => navigate('play', { back: 'drill' }) }),
-        alsoRow('line', 'One opening', 'Choose what to work on', { go: choose })));
+        alsoRow('vision', 'Visualization', 'See the board without looking', { go: () => navigate('vision') })));
     window.scrollTo(0, 0);
   }
 
-  // The lines you have learned, whether or not they are due: all of them, or those of one opening.
-  async function yourLines() {
+  // What you know already, to work on by choice: all of it, one colour, the positions you miss most, or one opening.
+  async function practice() {
     const { lines } = await loadLines();
+    const trouble = troubleSpots(await allSrs(), 8);
     if (destroyed) return;
     const all = learnedLines(lines);
-    const row = (name, list, id) => {
+    const row = (name, list, which) => {
       const weak = list.filter((l) => !l.solid).length;
-      return alsoRow('line', name, `${count(list.length, 'line')} learned, ${weak ? `${weak} not solid yet` : 'all solid'}`, { go: () => practise({ id }).catch((e) => toast(e.message, 5000)) });
+      return alsoRow('line', name, `${count(list.length, 'line')} learned, ${weak ? `${weak} not solid yet` : 'all solid'}`, { go: () => practise(which).catch((e) => toast(e.message, 5000)) });
     };
+    const of = (side) => all.filter((l) => l.line.side === side);
+    const both = of('white').length && of('black').length;
+    const openings = [...lines.keys()].map((id) => [id, all.filter((l) => l.line.unit === id)]).filter(([, list]) => list.length);
     clear(root).append(
       h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: home }, '‹ Drill')),
-      h('div', { class: 'section-head' }, h('h2', {}, 'Practise your lines'), h('p', { class: 'section-idea' }, `Up to ${AT_ONCE} lines at a time, the ones you know least first. A line is solid once you got each of its moves right in three reviews in a row.`)),
-      h('div', { class: 'card also-card' }, row('All your lines', all, null),
-        ...[...lines.keys()].map((id) => [id, all.filter((l) => l.line.unit === id)]).filter(([, list]) => list.length).map(([id, list]) => row(unitById(id).name, list, id))));
+      h('div', { class: 'section-head' }, h('h2', {}, 'Practise'), h('p', { class: 'section-idea' }, `Up to ${AT_ONCE} lines at a time, the ones you know least first. A line is solid once you got each of its moves right in three reviews in a row.`)),
+      h('div', { class: 'card also-card' },
+        all.length ? row('All your lines', all, {}) : '',
+        both ? row('Your lines as White', of('white'), { side: 'white' }) : '', both ? row('Your lines as Black', of('black'), { side: 'black' }) : '',
+        trouble.length ? alsoRow('trouble', 'Trouble spots', 'The positions you miss most', { value: String(trouble.length), go: () => runSession(trouble, 'Trouble spots') }) : ''),
+      openings.length > 1 ? h('div', { class: 'card also-card' }, h('h2', {}, 'One opening'), ...openings.map(([id, list]) => row(unitById(id).name, list, { id }))) : '');
     window.scrollTo(0, 0);
   }
 
-  // Plays lines you have learned before they are due: of one opening (`id`), or with `weak` those that are not
+  // Plays lines you have learned before they are due: of one opening (`id`) or one colour (`side`), or with `weak` those that are not
   // solid yet in the openings you have not paused. `since`: when you began, so that going on brings the lines you
   // have not played yet. Returns whether there were any.
-  async function practise({ id = null, weak = false, since = Date.now() }) {
-    const items = (await toPractise({ id, weak, since })).slice(0, AT_ONCE).map(({ line }) => ({ line, kind: 'review', until: line.own.at(-1).at }));
+  async function practise({ id = null, side = null, weak = false, since = Date.now() }) {
+    const items = (await toPractise({ id, side, weak, since })).slice(0, AT_ONCE).map(({ line }) => ({ line, kind: 'review', until: line.own.at(-1).at }));
     if (destroyed || !items.length) return false;
-    openLines(items, () => morePractice({ id, weak, since }));
+    openLines(items, () => morePractice({ id, side, weak, since }));
     return true;
   }
-  async function toPractise({ id, weak, since }) {
+  async function toPractise({ id, side, weak, since }) {
     const { lines, state } = await loadLines();
-    return learnedLines(lines).filter((l) => l.last < since && (!id || l.line.unit === id) && (!weak || (!l.solid && !state[l.line.unit]?.paused)));
+    return learnedLines(lines).filter((l) => l.last < since && (!id || l.line.unit === id) && (!side || l.line.side === side) && (!weak || (!l.solid && !state[l.line.unit]?.paused)));
   }
   async function morePractice(which) {
     const left = (await toPractise(which)).length;
     return left ? { text: which.weak ? `${count(left, 'more line')} not solid yet.` : `${count(left, 'more line')} to practise.`, name: 'Keep reviewing', go: () => practise(which) } : null;
-  }
-
-  // Work on one opening, one colour or one chapter instead of what the plan offers.
-  async function choose() {
-    const [idx, training] = [await loadSectionIndex(), await loadTraining()];
-    const sectionRows = mapRows().filter(({ s }) => idx.total(s.id).cards > 0); // in map order
-    if (destroyed) return;
-    clear(root).append(
-      h('div', { class: 'toolbar' }, h('button', { class: 'btn small', 'data-back': true, onclick: home }, '‹ Drill')),
-      h('div', { class: 'section-head' }, h('h2', {}, 'One opening'), h('p', { class: 'section-idea' }, 'Tap one to review it, or to learn its next line when nothing is due.'),
-        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => startSession('color:white') }, 'All White openings'), h('button', { class: 'btn', onclick: () => startSession('color:black') }, 'All Black openings'))),
-      h('div', { class: 'card' }, ...sectionRows.map(({ s, depth }) => {
-        const t = idx.total(s.id);
-        return h('button', { class: `chapter-progress d${Math.min(depth, 2)}`, onclick: () => startSession(`section:${s.id}`) },
-          h('div', { class: 'cp-head' }, h('span', {}, s.focus && depth === 0 && !training.chosen ? '★ ' : '', s.name),
-            h('span', { class: 'muted small' }, `${t.learned}/${t.cards}`, t.due ? h('span', { class: 'badge warn' }, `${t.due} due`) : '')),
-          h('div', { class: 'progress' }, h('div', { style: { width: `${(100 * t.learned) / t.cards}%` } })));
-      })),
-      h('div', { class: 'card' },
-        h('h2', {}, 'Play through a chapter'),
-        h('p', { class: 'muted' }, 'Every line of one chapter in order, finding your side’s moves. Best for the Plans chapters.'),
-        lessonPick()));
-    window.scrollTo(0, 0);
   }
 
   function lineText(card) {
@@ -183,12 +152,6 @@ export function drillView(root, params, navigate) {
   function askOn(fen, lastUci, color, onMove, more = {}) {
     if (destroyed || !board) return;
     board.show({ fen, orientation: color, lastMove: lastUci ? [lastUci.slice(0, 2), lastUci.slice(2, 4)] : undefined, ...more }, { side: color, onMove });
-  }
-
-  function lessonPick() {
-    const sel = h('select', { class: 'select' });
-    allChapters().then((list) => list.filter((c) => c.kind !== 'game' && c.set !== 'library').forEach((c) => sel.append(h('option', { value: c.id }, `${c.set === 'plans' ? 'Plan' : c.orientation === 'white' ? 'White' : 'Black'} · ${c.name}`))));
-    return h('div', {}, sel, h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => lesson(sel.value) }, 'Play through')));
   }
 
   function boardShell(title) {
@@ -462,89 +425,11 @@ export function drillView(root, params, navigate) {
     present(session.next());
   }
 
-  // Lesson: walk every root-to-leaf line of a chapter; user plays their side.
-  async function lesson(chapterId) {
-    const [ch, inLines] = await Promise.all([getChapter(chapterId), loadMoveNotes()]);
-    if (!ch || destroyed) return;
-    const { root: tree } = parseGame(ch.pgn);
-    const mySide = ch.orientation === 'black' ? 'black' : 'white';
-    const myColor = mySide[0];
-    const lines = [];
-    const walk = (n, path) => { if (!n.children.length) { lines.push(path); return; } for (const c of n.children) walk(c, [...path, c]); };
-    walk(tree, []);
-    const { info, controls } = boardShell('Play through');
-    let li = 0, mistakes = 0;
-    let said = null; // the note on the opponent's move, shown with your answer because it can name it
-    const playLine = () => {
-      if (destroyed) return;
-      if (li >= lines.length) { clear(info).append(h('h2', {}, 'Lesson complete'), h('p', {}, `${lines.length} line(s), ${mistakes} mistake(s).`)); clear(controls).append(h('button', { class: 'btn accent', onclick: home }, 'Back')); return; }
-      const line = lines[li];
-      let k = 0;
-      said = null;
-      // Your move without a note of its own gets the explanation from the lines.
-      const noteOn = (i) => withoutPlans(line[i].comment || noteFor(inLines, mySide, (line[i - 1] || tree).fen, line[i].uci), { fen: line[i].fen, side: mySide, played: line.slice(0, i + 1).map((n) => n.san) });
-      // find where the user's job starts (first point where this line differs from previous)
-      const step = () => {
-        if (destroyed) return;
-        if (k >= line.length) { info.append(h('div', { class: 'ok' }, 'Line complete')); li++; board.lock(); board.pause(playLine, 900); return; }
-        const node = line[k];
-        const parentFen = k === 0 ? tree.fen : line[k - 1].fen;
-        const stm = parentFen.split(' ')[1];
-        const prev = k === 0 ? null : line[k - 1];
-        if (stm !== myColor) {
-          // opponent move: auto-play
-          board.show({ fen: node.fen, lastMove: [node.uci.slice(0, 2), node.uci.slice(2, 4)] }, { side: ch.orientation, wait: k + 1 < line.length });
-          said = noteOn(k) ? h('div', { class: 'comment' }, noteOn(k)) : null;
-          k++;
-          if (k >= line.length && said) info.append(said);
-          board.pause(step, 450);
-          return;
-        }
-        const color = stm === 'w' ? 'white' : 'black';
-        const ask = () => askOn(parentFen, prev && prev.uci, color, onMove, { drawable: { autoShapes: [] } });
-        const onMove = async (from, to) => {
-          const promotion = await promotionFor(parentFen, from, to);
-          if (destroyed || !board) return;
-          if (promotion === null) { ask(); return; }
-          const mv = new Chess(parentFen).move({ from, to, promotion });
-          if (mv.from + mv.to + (mv.promotion || '') === node.uci) {
-            clear(info).append(h('div', { class: 'muted' }, `Line ${li + 1} / ${lines.length}`), said || '', h('div', { class: 'ok' }, `✓ ${node.san}`), noteOn(k) ? h('div', { class: 'comment' }, noteOn(k)) : '');
-            said = null;
-            clear(controls);
-            board.show({ fen: node.fen, lastMove: [from, to], drawable: { autoShapes: [] } }, { side: color, wait: k + 1 < line.length });
-            k++;
-            board.pause(step, 350);
-          } else {
-            // A move of another line in this chapter is no mistake.
-            const other = (k === 0 ? tree : prev).children.some((n) => n.uci === mv.from + mv.to + (mv.promotion || ''));
-            if (!other) mistakes++;
-            info.append(other ? h('div', {}, `${mv.san} is in this chapter too, but this line goes another way. What else do you play here?`) : h('div', { class: 'bad' }, `✗ ${mv.san}. Try again.`));
-            info.scrollTop = info.scrollHeight;
-            clear(controls).append(h('button', { class: 'btn', onclick: () => { board.clearPause(); ask(); board.set({ drawable: { autoShapes: [{ orig: node.uci.slice(0, 2), dest: node.uci.slice(2, 4), brush: 'green' }] } }); } }, 'Hint'));
-            board.pause(ask, 500);
-          }
-        };
-        ask();
-      };
-      // fast-forward the shared prefix with the previous line
-      if (li > 0) {
-        const prevLine = lines[li - 1];
-        while (k < line.length && k < prevLine.length - 1 && prevLine[k] === line[k]) k++;
-        const at = k === 0 ? tree : line[k - 1];
-        board.show({ fen: at.fen, orientation: ch.orientation, lastMove: undefined }, { side: ch.orientation, wait: true });
-      } else board.show({ fen: tree.fen, orientation: ch.orientation, lastMove: undefined }, { side: ch.orientation, wait: true });
-      clear(controls);
-      step();
-    };
-    playLine();
-  }
-
   const orHome = (started) => started.catch((e) => toast(e.message, 5000)).then(() => { if (!playing && !destroyed) home(); });
   if (params.today) orHome(startToday());
   else if (params.line) orHome(startLine(params.line));
   else if (params.unit) orHome(startUnit(params.unit));
   else if (params.section) orHome(syncSrsFromChapters().then(() => startSession(`section:${params.section}`)));
-  else if (params.lessonChapter) lesson(params.lessonChapter);
   else home();
 
   return { busy: () => !!board || !!playing, destroy() { destroyed = true; engine.stop('drill'); playing?.destroy(); board?.destroy(); } };

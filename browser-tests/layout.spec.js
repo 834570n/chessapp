@@ -381,9 +381,9 @@ test('another move of your repertoire is no mistake in a review, and does not ge
   for (const m of mine.slice(4)) { await app.asked(/What do you play\?$/); await app.move(m); await expect(ask.locator('.ok')).toBeVisible(); }
   await button('Finish').click();
   await expect(page.locator('.finish-stats')).toContainText('9/9'); // Ng5 was no mistake
-  // The same in a perfect run, which goes on.
+  // The same against the clock.
   await app.tab('drill');
-  await page.locator('.mode', { hasText: 'Perfect run' }).click();
+  await page.locator('.mode').click();
   for (const m of mine.slice(0, 3)) { await expect(ask).toHaveText('Your move'); await app.move(m); await expect(ask.locator('.ok')).toBeVisible(); }
   await expect(ask).toHaveText('Your move');
   await other('run-other');
@@ -445,10 +445,9 @@ test('more is due than one session holds, and lines are practised before they ar
   await app.asked(/What do you play\?$/);
   await app.tab('drill');
   expect(await dueNow()).toBe(left);
-  await app.row('Practise your lines').click();
-  await expect(app.row('Against the Scandinavian')).toBeVisible();
+  await app.row('Practise').click();
   await app.check('practise-lines');
-  await app.row('Against the Scandinavian').click();
+  await app.row('All your lines').click();
   await app.asked(/What do you play\?$/);
   await expect(page.locator('.play-title')).toHaveText('Review 1 of 5');
   await app.check('practise-question');
@@ -541,7 +540,7 @@ test('the exam of an opening, its badge and the milestones', async ({ app }) => 
   await expect(page.locator('[data-unit=italian]')).toContainText('Exam tomorrow');
 });
 
-test('a perfect run and a race against the clock', async ({ app }) => {
+test('a race against the clock', async ({ app }) => {
   const { page, button } = app;
   await app.open();
   await app.tab('drill');
@@ -553,22 +552,11 @@ test('a perfect run and a race against the clock', async ({ app }) => {
   await app.asked();
   await app.learned(FIRST_LINE);
   await app.tab('drill');
-  await page.locator('.mode', { hasText: 'Perfect run' }).click();
+  await page.locator('.mode').click();
   const mine = lineMoves(FIRST_LINE).filter((_, i) => i % 2 === 0);
   const play = async (m) => { await expect(page.locator('.line-ask')).toHaveText('Your move'); await app.move(m); await expect(page.locator('.line-ask .ok')).toBeVisible(); };
   await expect(page.locator('.line-ask')).toHaveText('Your move');
   await app.check('run-start');
-  for (const m of mine.slice(0, 4)) await play(m);
-  await app.check('run-going');
-  await expect(page.locator('.line-ask')).toHaveText('Your move');
-  await app.move('h2h3');
-  await expect(page.getByRole('heading', { name: 'New best!' })).toBeVisible();
-  await expect(page.locator('.big-score')).toHaveText('4');
-  await app.check('run-over');
-  await button('Done').click();
-  await expect(page.locator('.mode .best')).toContainText('4');
-  await app.check('drill-bests');
-  await page.locator('.mode', { hasText: 'Beat the clock' }).click();
   for (const m of mine) await play(m); // to the end of the line, and into the next
   await expect(page.locator('.line-ask')).toHaveText('Your move');
   await app.move('g1h1'); // the line goes on from near its end, where you have castled
@@ -577,6 +565,9 @@ test('a perfect run and a race against the clock', async ({ app }) => {
   await button('Stop').click();
   await expect(page.locator('.big-score')).toHaveText(String(mine.length));
   await app.check('race-over');
+  await button('Done').click();
+  await expect(page.locator('.mode .best')).toContainText(String(mine.length));
+  await app.check('drill-bests');
 });
 
 test('explanations stay when the next move is played, and wait while you read', async ({ app }) => {
@@ -652,13 +643,15 @@ test('the reasons in every line fit', async ({ app, phone }) => {
   expect(cut).toEqual([]);
 });
 
-test('trouble spots, the drill page and playing through a chapter', async ({ app }) => {
+test('trouble spots and the drill page', async ({ app }) => {
   const { page, button } = app;
   await app.open();
   await app.missed(2);
   await app.tab('drill');
-  await expect(app.row('Trouble spots')).toBeVisible();
+  await expect(app.row('Practise')).toBeVisible();
   await app.check('drill-page');
+  await app.row('Practise').click();
+  await app.check('practise-few');
   await app.row('Trouble spots').click();
   await expect(button('Show answer')).toBeVisible();
   await app.check('question');
@@ -679,18 +672,25 @@ test('trouble spots, the drill page and playing through a chapter', async ({ app
     await app.move(await app.arrow());
     await button('Next').click();
   }
+  // Lines of several openings and of both colours: each can be practised on its own.
+  await app.knowOpening('scandinavian');
+  await app.knowOpening('italian');
   await app.tab('drill');
-  await app.row('One opening').click();
-  await expect(button('Play through')).toBeVisible();
-  await app.check('drill-one');
-  await button('Play through').click();
-  await expect(page.locator('cg-board')).toBeVisible();
-  await app.check('play-through');
+  await app.row('Practise').click();
+  await app.check('practise-many');
+  await app.row('Your lines as Black').click();
+  await app.asked(/What do you play\?$/);
+  await app.tab('drill');
+  await app.row('Practise').click();
+  await app.row('Against the Scandinavian').click();
+  await app.asked(/What do you play\?$/);
 });
 
 test('practice games, short and long', async ({ app }) => {
   await app.open();
   await app.tab('drill');
+  await app.row('Play the computer').click();
+  await app.check('play-the-computer');
   await app.row('Practice game').click();
   await expect(app.page.locator('.btn.big')).toBeVisible();
   await app.check('setup');
@@ -967,13 +967,7 @@ test('the opening map and chapters', async ({ app }) => {
   }
   for (let i = 0; i < 6; i++) await app.button('Forward').click();
   await app.check('chapter-move');
-  for (const set of ['White', 'Black', 'Ideas', 'Main lines']) {
-    await app.tab('study');
-    await app.page.locator('.chip', { hasText: 'My lines' }).click();
-    await app.page.locator('.chip', { hasText: new RegExp(`^${set}$`) }).click();
-    await expect(app.page.locator('.list .row').first()).toBeVisible();
-    await app.check(`list-${set}`);
-  }
+  await app.tab('study');
   await app.page.locator('.chip', { hasText: /^Map$/ }).click();
   await app.button('Free board').click();
   await expect(app.page.locator('cg-board')).toBeVisible();

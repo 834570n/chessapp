@@ -14,7 +14,7 @@ const game = (type, ply = 10, flags = []) => ({ source: 'chesscom', deviation: {
 describe('milestones', () => {
   it('start at nothing, each with a goal', () => {
     const states = milestoneState(none());
-    expect(states).toHaveLength(MILESTONES.length);
+    expect(states).toHaveLength(MILESTONES.length - 1); // not the one that is gone
     for (const s of states) { expect(s).toMatchObject({ reached: 0, fresh: 0 }); expect(s.goal).toBeTruthy(); }
   });
 
@@ -38,7 +38,7 @@ describe('milestones', () => {
     await markShown();
     expect(freshCount(await loadMilestones())).toBe(0);
     await setSetting('bests', { run: 0 });
-    expect(of(await loadMilestones(), 'run')).toMatchObject({ reached: 2, next: 50, part: 0 });
+    expect(of(await loadMilestones(), 'run')).toMatchObject({ reached: 2, of: 2, next: null, part: 1 });
     const saved = { run: { at: [1], seen: 1 } };
     expect(withReached(saved, milestoneState(none(), saved))).toBe(saved);
   });

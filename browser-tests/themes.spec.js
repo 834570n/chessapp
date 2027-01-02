@@ -103,8 +103,8 @@ for (const id of THEME_IDS) {
     await app.tab('drill');
     await expect(app.row('Puzzles')).toBeVisible();
     await look('drill-page');
-    await app.row('One opening').click();
-    await expect(button('Play through')).toBeVisible();
+    await app.row('Practise').click();
+    await expect(page.getByRole('heading', { name: 'Practise' })).toBeVisible();
     await look('drill-one');
     await app.tab('drill');
 
@@ -224,10 +224,9 @@ for (const id of THEME_IDS) {
     await expect(page.locator('.row').first()).toBeVisible();
     await look('library');
     await app.tab('drill');
-    await app.row('The ladder').click();
+    await app.row('Play the computer').click();
     await expect(page.locator('.rungs')).toBeVisible();
     await look('ladder');
-    await app.tab('drill');
     await app.row('Practice game').click();
     await expect(page.locator('.btn.big')).toBeVisible();
     await look('game-setup');
