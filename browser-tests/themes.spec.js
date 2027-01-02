@@ -235,6 +235,13 @@ for (const id of THEME_IDS) {
     await page.locator('.btn.big').click();
     await expect(page.locator('cg-board')).toBeVisible();
     await look('game');
+    await app.put('settings', [['practiceGame', { ladder: 800, next: 800, side: 'white', sans: ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qa5'], blind: false, peeks: 0 }]]);
+    await app.tab('today');
+    await app.row('Finish your game').click();
+    await button('Analyze').click();
+    await app.move('b2b4');
+    await expect(page.locator('.practice-moves .mv.try')).toBeVisible();
+    await look('game-analysis');
   });
 }
 
