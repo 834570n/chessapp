@@ -5,6 +5,26 @@ import { contrast } from './contrast.js';
 import { THEME_IDS } from '../src/themes/ids.js';
 import { SQUARES, trackPieces, turned } from '../src/vision.js';
 
+// A new player sees the first screen in the theme of the device, and is asked about a starred opening in it.
+test('the first screen and a star’s question in every theme', async ({ app }) => {
+  test.setTimeout(150000);
+  const { page, button } = app;
+  const look = async (name) => { expect.soft(await page.evaluate(contrast), name).toEqual([]); await app.check(name); };
+  const all = async (name) => {
+    for (const id of THEME_IDS) { await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, id); await look(`${name} ${id}`); }
+  };
+  await page.goto('./');
+  await expect(button('Start with these 3')).toBeVisible({ timeout: 20000 });
+  await all('start');
+  await page.locator('[data-pick=e5]').click();
+  await button('Start with these 2').click();
+  await expect(page.locator('.today-card')).toBeVisible({ timeout: 20000 });
+  await app.tab('study');
+  await page.locator('.map-row', { hasText: 'Scotch Game' }).locator('.star').click();
+  await expect(button('Add to my plan')).toBeVisible();
+  await all('star-asks');
+});
+
 for (const id of THEME_IDS) {
   test(`theme ${id}`, async ({ app, phone }) => {
     test.setTimeout(150000);
@@ -170,6 +190,11 @@ for (const id of THEME_IDS) {
     await app.tab('study');
     await expect(page.locator('.map-row').first()).toBeVisible();
     await look('map');
+    await button('Edit').click();
+    await expect(page.locator('.fav-row').first()).toBeVisible();
+    await look('favorites');
+    await button('‹ Done').click();
+    await expect(page.locator('.map-row').first()).toBeVisible();
     await button('More actions').click();
     await look('menu', { end: false });
     await page.keyboard.press('Escape');
