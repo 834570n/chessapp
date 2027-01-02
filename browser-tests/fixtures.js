@@ -11,6 +11,7 @@ import { gameNodes } from '../src/chesscom.js';
 import { fenKey } from '../src/pgn.js';
 import { reviewGame } from '../src/review.js';
 import { stageLines } from '../src/plan.js';
+import { PATH } from '../src/path.js';
 import { PLANS } from '../src/plans.js';
 
 export { expect };
@@ -55,15 +56,15 @@ const linePositions = (name) => {
 // Every position of yours in an opening's lines, by where the pieces stand: the moves that are right there.
 const placement = (fen) => { const at = []; fen.split(' ')[0].split('/').forEach((row, r) => { let x = 0; for (const c of row) { if (/\d/.test(c)) x += Number(c); else at.push(`${'abcdefgh'[x++]}${8 - r}${c}`); } }); return at.sort().join(' '); };
 const openingMoves = (unit) => {
-  const keys = new Set(); const answers = new Map();
+  const keys = new Set(); const answers = new Map(); const { side } = PATH.find((u) => u.id === unit);
   for (const l of COURSE.lines.filter((x) => x.unit === unit)) {
     const game = new Chess();
     for (const san of l.moves.split(' ')) {
-      const mine = game.turn() === 'w'; const fen = game.fen(); const m = game.move(san.replace(/\?+$/, ''));
+      const mine = game.turn() === side[0]; const fen = game.fen(); const m = game.move(san.replace(/\?+$/, ''));
       if (mine) { keys.add(fenKey(fen)); answers.set(placement(fen), m.from + m.to); }
     }
   }
-  return { keys: [...keys], answers };
+  return { keys: [...keys], answers, side };
 };
 // The line a new player learns first, by the order of the plan.
 export const FIRST_LINE = stageLines(new Map([['italian', COURSE.lines.filter((l) => l.unit === 'italian').map((l) => ({ ...l, own: [{}] }))]]), PLANS['italian-kid'].stages)[0].lines[0].name;
@@ -156,7 +157,7 @@ export const test = base.extend({
       },
       // Changes the drill cards: all that were learned are due now, the first `n` were missed often,
       // or those of the positions `keys` are learned. Tells the app, as another tab would.
-      cards: (change, n = 0, keys = []) => page.evaluate(([kind, count, known]) => new Promise((resolve, reject) => {
+      cards: (change, n = 0, keys = [], side = 'white') => page.evaluate(([kind, count, known, color]) => new Promise((resolve, reject) => {
         const req = indexedDB.open('chess-study');
         req.onsuccess = () => {
           const tx = req.result.transaction('srs', 'readwrite');
@@ -164,17 +165,17 @@ export const test = base.extend({
           store.getAll().onsuccess = (e) => {
             const cards = e.target.result;
             if (kind === 'due') for (const c of cards.filter((x) => x.seen)) store.put({ ...c, due: Date.now() - 1000 });
-            else if (kind === 'learned') for (const c of cards.filter((x) => x.color === 'white' && known.includes(x.key))) store.put({ ...c, seen: true, reps: 1, interval: 3, due: Date.now() + 2e8 });
+            else if (kind === 'learned') for (const c of cards.filter((x) => x.color === color && known.includes(x.key))) store.put({ ...c, seen: true, reps: 1, interval: 3, due: Date.now() + 2e8 });
             else for (const c of cards.sort((a, b) => a.ply - b.ply).filter((x) => x.color === 'white').slice(0, count)) store.put({ ...c, seen: true, lapses: 4, reps: 1, interval: 1, due: Date.now() + 864e5, mistakes: [{ san: 'h3', at: Date.now() }] });
           };
           tx.oncomplete = () => { req.result.close(); const tabs = new BroadcastChannel('off-book-cards'); tabs.postMessage('written'); tabs.close(); setTimeout(resolve); };
           tx.onerror = () => reject(tx.error);
         };
-      }), [change, n, keys]),
+      }), [change, n, keys, side]),
       // `name` is a line you play as White.
       learned: (name) => app.cards('learned', 0, linePositions(name)),
-      // All of an opening you play as White, and a move of it for the position on the board.
-      knowOpening: (unit) => app.cards('learned', 0, openingMoves(unit).keys),
+      // All of an opening, and a move of it for the position on the board.
+      knowOpening: (unit) => app.cards('learned', 0, openingMoves(unit).keys, openingMoves(unit).side),
       knownMove: async (unit) => openingMoves(unit).answers.get((await page.evaluate(() => [...document.querySelectorAll('cg-board piece:not(.ghost):not(.fading)')].map((p) => { const [c, r] = p.cgPiece.split(' '); const l = r === 'knight' ? 'n' : r[0]; return p.cgKey + (c === 'white' ? l.toUpperCase() : l); }))).sort().join(' ')),
       missed: (count) => app.cards('missed', count),
       // Waits until the lesson asks for the next move of yours.
