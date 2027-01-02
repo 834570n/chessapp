@@ -46,7 +46,9 @@ export function audit() {
         const scrollsX = /auto|scroll/.test(s.overflowX);
         const outY = r.bottom <= c.top + 3 || r.top >= c.bottom - 3;
         const cutY = !outY && (r.top < c.top - 3 || r.bottom > c.bottom + 3);
-        if (cutY || (outY && !scrollsY)) found.add(`cut off: "${short(node.data)}" in ${name(p)}`);
+        // Earlier explanations of a lesson scroll away by design.
+        const past = p.classList.contains('feed') && (el.closest('.past') || document.querySelector('.line-newest'));
+        if (!past && (cutY || (outY && !scrollsY))) found.add(`cut off: "${short(node.data)}" in ${name(p)}`);
         if (outY || r.left >= c.right || r.right <= c.left) shown = false;
         // Scrolled out of view here: what lies further out doesn't matter.
         if (outY && scrollsY) break;
@@ -138,7 +140,14 @@ export function audit() {
       return n + Math.min(inner, c.getBoundingClientRect().height);
     }, 0) + 8 * (side.children.length - 1);
     const spare = side.getBoundingClientRect().height - used;
-    for (const s of scrollers) found.add(spare > 30 ? `${name(s)} scrolls although ${Math.round(spare)}px are empty` : `NOTE ${name(s)} scrolls (${s.scrollHeight - s.clientHeight}px hidden)`);
+    for (const s of scrollers) {
+      // Earlier explanations scroll away by design; the one for the move at hand has to be in view, whole.
+      if (s.classList.contains('feed')) {
+        const note = [...s.querySelectorAll('.line-note')].filter((n) => n.childElementCount).at(-1).getBoundingClientRect(); const box = s.getBoundingClientRect();
+        if (document.querySelector('.line-newest') || (note.top >= box.top - 1 && note.bottom <= box.bottom + 1)) continue;
+      }
+      found.add(spare > 30 ? `${name(s)} scrolls although ${Math.round(spare)}px are empty` : `NOTE ${name(s)} scrolls (${s.scrollHeight - s.clientHeight}px hidden)`);
+    }
   }
   return [...found];
 }

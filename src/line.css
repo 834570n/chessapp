@@ -9,6 +9,20 @@
 .line-text p, .line-text h2 { margin: 0; }
 .line-text.tight { gap: 4px; }
 .line-text.tight > p { font-size: .88em; line-height: 1.3; }
+/* The explanations of the moves played so far, newest at the bottom (noteFeed.js). */
+.line-note { display: flex; flex-direction: column; gap: 6px; }
+.line-note.tight { gap: 4px; }
+.line-note.tight > p { font-size: .88em; line-height: 1.3; }
+.line-note:empty { display: none; }
+.line-note:not(.past) .mine > b:first-child { display: none; }
+.line-note.past { padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+.line-text.feed { overflow-y: auto; overscroll-behavior: contain; }
+.line-text.feed.above { mask-image: linear-gradient(transparent, #000 20px); }
+.line-askrow { display: flex; align-items: center; gap: 8px; }
+.line-askrow:has(> .line-ask:empty) { display: none; }
+.line-askrow .line-ask { flex: 1; min-width: 0; }
+.line-newest { flex: none; }
+@media (min-width: 900px) and (min-height: 501px) { .line-text.feed { max-height: min(46vh, 400px); } }
 .line-text .theirs { color: var(--muted); }
 .line-text .slip { color: var(--text); padding-left: 10px; border-left: 3px solid var(--warn); }
 .line-kicker { font-size: 13px; font-weight: 600; color: var(--accent2); }

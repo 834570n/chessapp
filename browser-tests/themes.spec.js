@@ -69,6 +69,9 @@ for (const id of THEME_IDS) {
     await app.move(lineMoves(FIRST_LINE)[0]);
     await app.asked(/f3/);
     await look('line-learn');
+    await app.move(lineMoves(FIRST_LINE)[2]);
+    await app.asked(/c4/);
+    await look('line-notes');
     await app.tab('today');
     // The end of a line: all of it known, played from memory with one mistake.
     const known = 'Fried Liver: the king steps back, 7...Ke8'; // your lines fork at its fourth move
@@ -91,6 +94,7 @@ for (const id of THEME_IDS) {
       await expect(page.locator('.line-ask .ok')).toBeVisible();
       if (i === 1) { await look('line-right'); await button('Go on').click(); }
     }
+    await button('Go on').click();
     await app.asked(/What do you play\?$/);
     await app.move(all[1]);
     await expect(page.locator('.line-game')).toBeVisible();
