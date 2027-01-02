@@ -81,6 +81,10 @@ const ITALIAN_KID = [
   },
 ];
 
+// Lines someone brought along (importLines.js) come before those of any plan: it is what they came to learn.
+export const IMPORT_GROUP = 'Lines you brought in';
+export const IMPORTED = { id: 'own', name: 'Your own lines', about: 'The lines you brought in, opening by opening.', optional: true, steps: PATH.map((u) => ({ unit: u.id, imported: true })) };
+
 // Ready-made plans. Their ids are saved with players' progress, so they never change.
 export const PLANS = {
   'italian-kid': { name: 'The whole course', about: 'The Italian as White, 1...e5 and the King’s Indian as Black, and an answer to everything else.', stages: ITALIAN_KID },

@@ -1,6 +1,7 @@
 // The learning path: which openings to learn and in what order. An opening is started, paused or
 // still to come. Started openings give new lines to learn (src/course.js); reviews go on unless an
 // opening is paused.
+import { isImported } from './importLines.js';
 import { ancestors, section } from './openingMap.js';
 import { getSetting, setSetting, allChapters, allSrs } from './db.js';
 import { loadSectionIndex } from './sectionIndex.js';
@@ -178,15 +179,18 @@ export function pathReviews(units, state, { now = Date.now(), side = null } = {}
 
 // ---- With the database ------------------------------------------------------------------
 
+// {units, imports, state}: the openings, the chapters someone brought along, and which openings are started.
 export async function loadPath() {
   const chapters = await allChapters();
   const { chapterSectionOf: sectionOf } = await loadSectionIndex();
   const units = buildUnits({ chapters, cards: await allSrs(), sectionOf });
   let state = await getSetting('openingPath', null);
   const chosen = (await getSetting('training', null))?.openings; // src/training.js
-  if (!state && chosen && !chosen.length) return { units, state: {} }; // nothing chosen yet
-  if (!state) { state = defaultPath(units, chosen?.[0]); await setSetting('openingPath', state, { stamp: false }); }
-  return { units, state };
+  const imports = chapters.filter(isImported);
+  const first = chosen?.[0] || [...units.values()].find((e) => imports.some((c) => e.chapterIds.includes(c.id)))?.unit.id;
+  if (!state && chosen && !first) return { units, imports, state: {} }; // nothing chosen yet
+  if (!state) { state = defaultPath(units, chosen ? first : undefined); await setSetting('openingPath', state, { stamp: false }); }
+  return { units, imports, state };
 }
 
 // Start, pause or resume an opening, or note that you worked on it (`at`).

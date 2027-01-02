@@ -7,7 +7,7 @@ import { grade, syncSrsFromChapters } from '../src/srs.js';
 import { PATH, loadPath, updatePath } from '../src/path.js';
 import { isLearned, loadLines, prepareLine } from '../src/course.js';
 import { planLine, stageLines } from '../src/plan.js';
-import { PLANS, planFor } from '../src/plans.js';
+import { IMPORTED, PLANS, planFor } from '../src/plans.js';
 import { addOpenings, loadFocus, loadTraining, mergeTraining, needsChoice, startTraining, takeWholeCourse } from '../src/training.js';
 import { importBackup, mergeData, syncPayload } from '../src/sync.js';
 
@@ -66,7 +66,7 @@ describe('someone who has been learning already', () => {
     delete after.settings.training;
     expect(after).toEqual(was);
     const { lines, training } = await loadLines();
-    expect(training.stages).toBe(PLANS['italian-kid'].stages);
+    expect(training.stages).toEqual([IMPORTED, ...PLANS['italian-kid'].stages]); // their own plan; nothing was brought along
     expect(stageLines(lines, training.stages).map((s) => s.stage.id)).toEqual(['basics', 'italian', 'traps', 'black', 'white', 'common', 'punish', 'deeper']);
     expect(await loadFocus()).toEqual(['friedliver', 'evans', 'dubov', 'kid']);
     expect(await needsChoice()).toBe(false);

@@ -7,7 +7,8 @@
 // Without the setting it is the whole course, which is what everyone had before there was a choice.
 import { allChapters, allSrs, getSetting, setSetting } from './db.js';
 import { PATH, unit } from './path.js';
-import { PLANS, planFor } from './plans.js';
+import { isImported } from './importLines.js';
+import { IMPORTED, PLANS, planFor } from './plans.js';
 import { seedIfNeeded } from './repertoire.js';
 import { syncSrsFromChapters } from './srs.js';
 
@@ -20,8 +21,8 @@ const inOrder = (ids) => PATH.map((u) => u.id).filter((id) => ids.includes(id));
 // Pure. {chosen, openings, stages}: whether the openings were picked one by one, which they are, and the stages
 // in which their lines are learned.
 export function resolveTraining(t) {
-  if (isChosen(t)) return { chosen: true, openings: t.openings.filter(unit), stages: planFor(t.openings) };
-  return { chosen: false, openings: PATH.map((u) => u.id), stages: (PLANS[t?.plan] || PLANS[WHOLE]).stages };
+  if (isChosen(t)) return { chosen: true, openings: t.openings.filter(unit), stages: [IMPORTED, ...planFor(t.openings)] };
+  return { chosen: false, openings: PATH.map((u) => u.id), stages: [IMPORTED, ...(PLANS[t?.plan] || PLANS[WHOLE]).stages] };
 }
 export const loadTraining = async () => resolveTraining(await getSetting('training', null));
 
@@ -42,7 +43,8 @@ export async function startTraining() {
   await setSetting('training', known ? { plan: WHOLE } : { plan: 'chosen', openings: [] }, { stamp: false });
 }
 
-export const needsChoice = async () => { const t = await getSetting('training', null); return isChosen(t) && !t.openings.length; };
+// Whoever brought lines of their own can start with those alone.
+export const needsChoice = async () => { const t = await getSetting('training', null); return isChosen(t) && !t.openings.length && !(await allChapters()).some(isImported); };
 
 // Installs what the choice now covers. If that fails, the next start of the app tries again.
 async function choose(training) {

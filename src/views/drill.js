@@ -72,7 +72,7 @@ export function drillView(root, params, navigate) {
     if (destroyed) return;
 
     const left = started.filter((l) => !isLearned(l)).length;
-    const inAll = [...path.lines].flatMap(([id, list]) => (path.training.openings.includes(id) ? list : list.filter(isLearned))).length;
+    const inAll = [...path.lines].flatMap(([id, list]) => (path.training.openings.includes(id) ? list : list.filter((l) => l.imported || isLearned(l)))).length;
     const openings = Object.keys(path.state).length;
     root.append(
       h('div', { class: 'card drill-top' },
