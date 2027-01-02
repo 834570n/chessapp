@@ -47,6 +47,8 @@ export function startView(root, params, navigate) {
       group('As Black', 'Your answers to 1.e4, 1.d4 and the rest.', 'black'),
       h('div', { class: 'card' }, tally, h('div', { class: 'btnrow' }, go)),
       h('div', { class: 'card' }, h('h2', {}, PLANS[WHOLE].name), h('p', {}, `${PLANS[WHOLE].about} In stages, the most useful lines first.`), h('div', { class: 'btnrow' }, whole)),
+      h('div', { class: 'card' }, h('h2', {}, 'Have your own lines?'), h('p', {}, 'Learn those instead, from a Lichess study, a PGN file or pasted moves. Our openings can join later.'),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => navigate('import', { first: true, back: 'today' }) }, 'Bring my lines'))),
       h('div', { class: 'card' }, h('h2', {}, 'Used Off Book before?'), h('p', {}, 'Bring your progress over with a backup file or device sync.'),
         h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => navigate('settings') }, 'Bring my progress'))));
     window.scrollTo(0, 0);

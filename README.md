@@ -189,6 +189,19 @@ The app has no accounts and no server of its own. Everyone who opens the link ge
 
 The published page carries a Content-Security-Policy, set in `vite.config.js`: the browser refuses code that is not part of the app, and connections to any address not on the list. When the app needs a new outside service, add it there.
 
+## Bring your own lines
+
+On the first screen, in My plan, and in the ⋯ menu of the White and Black chapters. Paste moves or a link to a
+Lichess study (`lichess.org/study/…`, all of it or one chapter), or choose a PGN file (`src/views/import.js`, `src/importLines.js`).
+
+- What was found is shown first: pick the chapters and the side you play. Empty chapters and other kinds of chess are left
+  out, whole games are not picked unless you do, and it says where a move is not legal or differs from what you play now.
+- Each becomes a chapter with an id that starts with `x-`, so it never replaces one of the app's or one you wrote.
+  Importing the same study again updates it.
+- Every line is a lesson, with the file's comments and arrows. They form the plan's first stage, "Your own lines", and a new
+  player can start with them alone. Your own variations marked `?` or `??` are left out: a card takes every move in a chapter as right.
+- Lichess is asked without your token, so a private study has to be made public or exported as PGN.
+
 ## Report a problem
 
 The flag in the top bar, and in the bar of every page behind another, opens a short form (`src/report.js`). What someone writes goes together with the page, the text and position on screen and the app's version, all of it shown first. There is no server yet, so the report opens as a ready-written GitHub issue that the person sends, or is copied. Issues are public: names, games and settings are never included. Once the app has accounts, only `issueLink` has to change.

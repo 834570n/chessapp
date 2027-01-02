@@ -10,6 +10,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { h, clear, toast } from './ui.js';
 import { seedIfNeeded } from './repertoire.js';
 import { syncSrsFromChapters } from './srs.js';
+import { importView } from './views/import.js';
 import { needsChoice, startTraining } from './training.js';
 import { startView } from './views/start.js';
 import { todayView } from './views/today.js';
@@ -52,6 +53,7 @@ const TABS = [
   { id: 'progress', view: progressView, hidden: true, under: 'today' },
   { id: 'exam', view: examView, hidden: true, under: 'today' },
   { id: 'start', view: startView, hidden: true, under: 'today' },
+  { id: 'import', view: importView, hidden: true, under: 'study' },
   { id: 'mistakes', view: mistakesView, hidden: true, under: 'games' },
 ];
 
@@ -71,7 +73,7 @@ reportButtons({ main, before: gear, page: () => currentTab });
 let choosing = false; // a new player who has not picked an opening yet: everything but Settings waits for that
 export function navigate(tabId, params = {}) {
   if (tabId === 'start') choosing = !params.chosen;
-  if (choosing && tabId !== 'settings') tabId = 'start'; else if (tabId === 'start') tabId = 'today';
+  if (choosing && !['settings', 'import'].includes(tabId)) tabId = 'start'; else if (tabId === 'start') tabId = 'today';
   const tab = TABS.find((t) => t.id === tabId) || TABS[0];
   if (current && current.canLeave && !current.canLeave()) return;
   if (current && current.destroy) current.destroy();

@@ -27,6 +27,32 @@ test('a new player’s first choice, and their plan', async ({ app }) => {
   await app.check('openings-chosen');
 });
 
+test('a new player brings their own lines, and learns those', async ({ app }) => {
+  const { page } = app;
+  await page.goto('./');
+  await app.button('Bring my lines').click({ timeout: 20000 });
+  await app.check('import');
+  await page.getByLabel('Moves or study link').fill('https://lichess.org/study/8rTFQ9UE');
+  await app.button('Continue').click(); // no outside services in these checks
+  await expect(page.getByRole('alert')).toHaveText(/Could not reach Lichess/);
+  await app.check('import-problem');
+  await page.getByLabel('Moves or study link').fill('[Event "My Scotch: with quite a long name for one chapter"]\n[Orientation "white"]\n\n1. e4 e5 2. Nf3 Nc6 3. d4 exd4 (3... d6 4. d5) 4. Nxd4 Ke6 *\n\n[Event "Caro-Kann"]\n\n1. e4 c6 2. d4 d5 *');
+  await app.button('Continue').click();
+  await expect(page.getByRole('checkbox')).toHaveCount(2);
+  await app.check('import-found');
+  await page.getByRole('checkbox', { name: /Caro-Kann/ }).click();
+  await app.button('Learn these 2 lines').click();
+  await expect(page.locator('.today-card')).toBeVisible();
+  await app.check('import-today');
+  await app.row('My plan').click();
+  await expect(page.locator('.plan-stage.now')).toContainText('Your own lines');
+  await app.check('import-plan');
+  await app.tab('today');
+  await page.locator('[data-step=line]').click();
+  await expect(page.locator('.line-screen')).toContainText('My Scotch');
+  await app.check('import-lesson');
+});
+
 test('reporting a problem, from Today and from a lesson', async ({ app }) => {
   const { page } = app;
   await app.open();

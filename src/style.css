@@ -654,3 +654,12 @@ main a[target] { color: var(--accent2); }
   .report-box textarea { height: 64px; }
   .report-box .chips, .report-box details { margin: 6px 0; } .report-box p { margin: 4px 0 8px; }
 }
+
+/* Bring your own lines */
+.import-problem { color: var(--bad); margin: 8px 0; }
+.import-problem:empty { display: none; }
+.import-item + .import-item { margin-top: 12px; }
+.import-item .chips { margin: 8px 0 0; }
+.import-item .row-title { overflow-wrap: anywhere; }
+:root:not([data-theme="classic"]) .import-item:first-child .row.slim { margin-top: -9px; border-top-color: transparent; }
+.import-go { margin-top: 0; }

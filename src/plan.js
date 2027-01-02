@@ -27,7 +27,7 @@ export function stageLines(lines, stages) {
     for (const step of stage.steps) {
       let room = step.most || Infinity;
       for (const l of lines.get(step.unit) || []) {
-        if (!room || taken.has(l) || (step.guide && l.guide !== step.guide && l.section !== step.guide) || (step.traps === false && isTrap(l)) || (step.groups && !step.groups.includes(l.group))) continue;
+        if (!room || taken.has(l) || (step.imported && !l.imported) || (step.guide && l.guide !== step.guide && l.section !== step.guide) || (step.traps === false && isTrap(l)) || (step.groups && !step.groups.includes(l.group))) continue;
         taken.add(l);
         room--;
         own.push(l);
