@@ -7,16 +7,19 @@
 import { Chess } from 'chess.js';
 import { allChapters, allSrs, getChapter, getSetting, putChapter } from './db.js';
 import { START_FEN, mergeLine, parseGame, toPgn, treeFromMoves } from './pgn.js';
-import { chapterKind } from './repertoire.js';
+import { chapterKind, textHash } from './repertoire.js';
 import { RECOVERED, cardMoves, dayKey, syncSrsFromChapters } from './srs.js';
-import { positionId, unpackShapes } from './lineFormat.js';
+import { packShapes, positionId, unpackShapes } from './lineFormat.js';
 import { PATH, loadPath, pathReviews } from './path.js';
 import { GUIDES } from './guides.js';
 import { loadSize, planLine } from './plan.js';
+import { IMPORT_GROUP } from './plans.js';
+import { shortName, treeLines } from './importLines.js';
 import { loadTraining } from './training.js';
 import { visionDaily } from './vision.js';
 
 export const OWN_GROUP = 'From your chapters';
+export { IMPORT_GROUP };
 
 let loaded = null;
 export function loadCourse() {
@@ -29,15 +32,22 @@ export function loadCourse() {
 // Pure. Why each of your moves in the lines is played: Map("white <position id><move>" -> text). A move that
 // several lines share has the same text in all of them.
 export function moveNotes(course) {
+  return new Map([...moveNoteIndex(course)].map(([key, note]) => [key, note[0]]));
+}
+// The same with the drawings: Map(… -> [text, shapes]). Kept, as it is asked for with every list of lines.
+const noteIndex = new WeakMap();
+function moveNoteIndex(course) {
+  if (noteIndex.has(course)) return noteIndex.get(course);
   const out = new Map();
   for (const l of course.lines) {
     const side = sideOf(l.unit);
     const first = side === 'white' ? 0 : 1;
     l.keys.forEach((key, i) => {
-      const text = course.notes[l.notes[first + 2 * i]]?.[0];
-      if (text && !out.has(`${side} ${key}`)) out.set(`${side} ${key}`, text);
+      const note = course.notes[l.notes[first + 2 * i]];
+      if (note?.[0] && !out.has(`${side} ${key}`)) out.set(`${side} ${key}`, note);
     });
   }
+  noteIndex.set(course, out);
   return out;
 }
 export const loadMoveNotes = () => loadCourse().then(moveNotes).catch(() => new Map());
@@ -51,7 +61,8 @@ const sideOf = (unitId) => PATH.find((u) => u.id === unitId).side;
 // position and the move. `units` is what loadPath gives.
 // Where your chapters play another move than the line, the line stops there: two answers to one
 // position would both count as right.
-export function buildLines({ course, units, cards }) {
+// `imports` are the chapters someone brought along (importLines.js): their lines come first in their opening.
+export function buildLines({ course, units, cards, imports = [] }) {
   const byPosition = new Map(cards.map((c) => [`${c.color} ${positionId(c.fen)}`, c]));
   const taught = new Set();
   const out = new Map([...units.keys()].map((id) => [id, []]));
@@ -75,6 +86,9 @@ export function buildLines({ course, units, cards }) {
       notes: l.notes.slice(0, length).map((n) => (n < 0 ? null : course.notes[n])), cp: l.cp.slice(0, length), game: l.game,
     });
   }
+  const brought = new Map([...out.keys()].map((id) => [id, []]));
+  for (const ch of imports) importedLines(ch, { units, byPosition, taught, out, brought, course });
+  for (const [id, list] of brought) out.set(id, [...list, ...out.get(id)]);
   // What is left: positions of yours that no line above plays, each followed to its end.
   const left = new Map();
   for (const c of cards) if (!cardMoves(c).some((m) => taught.has(`${c.color} ${positionId(c.fen)}${m.uci}`))) left.set(c.key, c);
@@ -87,6 +101,33 @@ export function buildLines({ course, units, cards }) {
     }
   }
   return out;
+}
+
+// Every line of a chapter someone brought along, as it is in there. One that the course teaches move for move is
+// the course's own, with its explanations. Other moves that the course knows borrow its words.
+function importedLines(ch, { units, byPosition, taught, out, brought, course }) {
+  const unitId = [...units].find(([, e]) => e.chapterIds.includes(ch.id))?.[0];
+  if (!unitId) return;
+  const side = ch.orientation === 'black' ? 'black' : 'white';
+  const words = moveNoteIndex(course);
+  const { headers, root } = parseGame(ch.pgn);
+  const title = shortName(ch.name, headers.StudyName);
+  for (const { moves, name } of treeLines(root, side)) {
+    const own = moves.flatMap((n, at) => {
+      if (n.parent.fen.split(' ')[1] !== side[0]) return [];
+      const id = positionId(n.parent.fen);
+      return [{ at, key: id + n.uci, card: byPosition.get(`${side} ${id}`) || null }];
+    });
+    for (const o of own) taught.add(`${side} ${o.key}`);
+    const sans = moves.map((n) => n.san);
+    const same = [...out.get(unitId), ...brought.get(unitId)].find((l) => l.sans.join(' ') === sans.join(' '));
+    if (same) { same.imported = true; continue; }
+    brought.get(unitId).push({
+      id: `${ch.id}:${textHash(moves.map((n) => n.uci).join(' '))}`, unit: unitId, side, guide: null, section: null, name: name ? `${title}: ${name}` : title, group: IMPORT_GROUP, imported: true,
+      summary: 'A line you brought in.', start: root.fen, sans, marks: moves.map((n) => (n.nags.includes(4) ? '??' : n.nags.includes(2) ? '?' : '')), own,
+      notes: moves.map((n) => (n.comment || n.shapes.length ? [n.comment, packShapes(n.shapes.filter((s) => s.brush))] : words.get(`${side} ${positionId(n.parent.fen)}${n.uci}`) || null)), cp: [], game: null,
+    });
+  }
 }
 
 // The line that leads to one of your own positions and the move you play there.
@@ -221,7 +262,7 @@ export function sayMove(step) {
 // `training` says which are yours, and in which order they are learned.
 export async function loadLines() {
   const [path, course, training] = await Promise.all([loadPath(), loadCourse(), loadTraining()]);
-  return { ...path, training, lines: buildLines({ course, units: path.units, cards: await allSrs() }) };
+  return { ...path, training, lines: buildLines({ course, units: path.units, imports: path.imports, cards: await allSrs() }) };
 }
 
 // Today's work: lines due for review, about `limit` positions at most, and the next line of the

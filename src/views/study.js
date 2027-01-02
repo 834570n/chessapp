@@ -507,7 +507,8 @@ export function studyView(root, params, navigate) {
         h('button', { class: 'btn small', onclick: () => newChapterForm(list) }, 'New chapter'),
         menu([
           { label: `Find gaps in all ${colour} chapters`, hidden: state.set !== 'white' && state.set !== 'black', onclick: () => { if (!running.disabled) runGapsAll(state.set, gapsEl, running); } },
-          { label: 'Import PGN…', onclick: importChapters },
+          { label: 'Import your own lines…', hidden: !['white', 'black'].includes(state.set), onclick: () => navigate('import', { back: 'study', backTo: { set: state.set } }) },
+          { label: 'Import PGN…', hidden: ['white', 'black'].includes(state.set), onclick: importChapters },
           { label: `Export ${SETS.find((s) => s.id === state.set).label} chapters as PGN`, onclick: exportSet },
         ])),
       gapsEl,

@@ -82,8 +82,8 @@ export function todayView(root, params, navigate) {
         done: reviewed ? `${count(reviewed, 'move')} played from memory` : 'nothing is due today',
       },
       line: {
-        short: 'New line', name: 'Learn a new line', go: () => (line && !due ? today() : line ? learn(line, {}, { onward: true }) : showOpening(training.openings[0])),
-        text: line ? `${unitById(line.unit).name}: ${line.name}` : '', done: `${count(did.lines || 0, 'line')} learned`,
+        short: 'New line', name: 'Learn a new line', go: () => (line && !due ? today() : line ? learn(line, {}, { onward: true }) : training.openings.length ? showOpening(training.openings[0]) : showPlan()),
+        text: line ? (line.imported ? line.name : `${unitById(line.unit).name}: ${line.name}`) : '', done: `${count(did.lines || 0, 'line')} learned`,
       },
       lesson: { short: 'Lesson', name: lesson?.name || 'Fundamentals', go: () => openLesson(lesson), text: lesson ? `Fundamentals, lesson ${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}.` : '', done: 'finished' },
       puzzles: { short: 'Puzzles', name: `Solve ${size.puzzles} puzzles`, go: puzzles, text: solved ? `${solved} of ${size.puzzles} done.` : `At your level, ${puzzleState.rating}.`, done: `${count(solved, 'puzzle')} done` },
@@ -199,6 +199,7 @@ export function todayView(root, params, navigate) {
   function planRow({ lines, training }) {
     const stages = stageLines(lines, training.stages);
     const now = currentStage(stages);
+    if (!now) return alsoRow('plan', 'My plan', 'Pick an opening to learn', { go: showPlan });
     return alsoRow('plan', 'My plan', `Stage ${stages.indexOf(now) + 1}: ${now.stage.name}`, { value: `${now.done} of ${now.lines.length}`, go: showPlan });
   }
 
@@ -251,6 +252,8 @@ export function todayView(root, params, navigate) {
       more.length ? h('div', { class: 'card more-openings' }, h('h2', {}, 'More openings'),
         h('p', { class: 'muted small' }, 'Not in your plan. Open one to add it.'),
         ...bySide(more)) : '',
+      h('div', { class: 'card' }, h('h2', {}, 'Your own lines'), h('p', {}, 'Learn lines from a Lichess study, a PGN file or pasted moves. They come before the rest of your plan.'),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: () => navigate('import', { back: 'today', backTo: { plan: true } }) }, 'Bring my lines'))),
       progressCard(progressOf(games), puzzleState),
       h('div', { class: 'card' }, h('h2', {}, 'Opening fundamentals'),
         h('p', {}, 'Eight short lessons on how to play any opening, also when you don’t know the moves.'), bar(n, LESSONS.length),
