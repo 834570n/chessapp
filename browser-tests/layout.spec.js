@@ -100,16 +100,17 @@ test('a new player brings their own lines, and learns those', async ({ app }) =>
   await app.check('import-lesson');
 });
 
-test('reporting a problem, from Today and from a lesson', async ({ app }) => {
+test('reporting a problem from Settings, with the lesson you came from', async ({ app }) => {
   const { page } = app;
   await app.open();
-  await page.locator('#report').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await app.check('report');
-  await app.button('Cancel').click();
   await app.button('Start').click();
   await expect(page.locator('.line-kicker')).toBeVisible();
-  await page.locator('.toolbar .report-flag').click();
+  await page.locator('[data-back]').click(); // Settings is not in reach from a lesson on a phone
+  await expect(page.locator('.today-card')).toBeVisible();
+  await page.locator('#gear').click();
+  await app.button('Report a problem').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await app.check('report');
   await page.getByLabel('What happened?').fill('This explanation is about another move.');
   await page.locator('.report-box summary').click();
   await expect(page.locator('.report-box li', { hasText: /Position: \S+\// })).toBeVisible();
@@ -119,7 +120,7 @@ test('reporting a problem, from Today and from a lesson', async ({ app }) => {
   const url = new URL(await page.evaluate(() => window.opened));
   expect(url.hostname + url.pathname).toBe('github.com/834570n/chessapp/issues/new');
   expect(url.searchParams.get('title')).toBe('Wrong move or text: This explanation is about another move.');
-  expect(url.searchParams.get('body')).toMatch(/- Page: drill, [^]*New line · you play White [^]*- Position: /);
+  expect(url.searchParams.get('body')).toMatch(/- Page: today[^]*- Last board: drill[^]*- Position: /);
   await expect(page.locator('.report-box')).toHaveCount(0);
 });
 

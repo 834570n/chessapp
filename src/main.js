@@ -5,7 +5,7 @@ import './style.css';
 import { applyTheme } from './themes/index.js';
 import { smoothPages, wakeSound } from './feel.js';
 import { APP_ICONS } from './icons.js';
-import { reportButtons, reportOpen } from './report.js';
+import { leaving, reportOpen } from './report.js';
 import { registerSW } from 'virtual:pwa-register';
 import { h, clear, toast } from './ui.js';
 import { seedIfNeeded } from './repertoire.js';
@@ -69,13 +69,14 @@ steadyRotation();
 
 let current = null;
 let currentTab = null;
-reportButtons({ main, before: gear, page: () => currentTab });
+main.addEventListener('click', (e) => { if (e.target.closest?.('[data-back]')) leaving(main, currentTab); }, true); // for a report (report.js)
 let choosing = false; // a new player who has not picked an opening yet: everything but Settings waits for that
 export function navigate(tabId, params = {}) {
   if (tabId === 'start') choosing = !params.chosen;
   if (choosing && !['settings', 'import'].includes(tabId)) tabId = 'start'; else if (tabId === 'start') tabId = 'today';
   const tab = TABS.find((t) => t.id === tabId) || TABS[0];
   if (current && current.canLeave && !current.canLeave()) return;
+  leaving(main, currentTab);
   if (current && current.destroy) current.destroy();
   for (const b of [...nav.children, gear]) b.classList.toggle('active', b.dataset.tab === (tab.under || tab.id));
   clear(main);

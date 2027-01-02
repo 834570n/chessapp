@@ -8,6 +8,7 @@ import { invalidateLocalExplorer } from '../explorer.js';
 import { DEFAULT_RATINGS, RATING_BANDS, bandLabel, bandsForChessCom, levelText } from '../explorerPanel.js';
 import { THEMES, currentTheme, chooseTheme, pieceImage } from '../themes/index.js';
 import { syncNow, importBackup } from '../sync.js';
+import { openReport } from '../report.js';
 import { setSound, sound, soundOn } from '../feel.js';
 
 // A small picture of a theme, made with its real colours, lettering and pieces.
@@ -145,6 +146,8 @@ export function settingsView(root) {
     root.append(
       themeCard(),
       soundCard(),
+      h('div', { class: 'card' }, h('h2', {}, 'Something wrong?'), h('p', { class: 'muted' }, 'A wrong move or text, something broken, or an idea. The page and position you were just on go along.'),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', onclick: openReport }, 'Report a problem'))),
       h('div', { class: 'card' }, h('h2', {}, 'Opening explorer'),
         h('p', { class: 'muted' }, 'Masters works without an account. Club (Lichess players at your level) and "Masters vs club" need a free Lichess account and a personal API token. Positions you have looked at are saved for offline use.'),
         field('Lichess API token', token, h('span', {}, 'Create one at ', h('a', { href: 'https://lichess.org/account/oauth/token/create?description=Off+Book', target: '_blank', rel: 'noopener' }, 'lichess.org/account/oauth/token'), ' (no permission boxes need ticking) and paste it here. It stays on this device and is only sent to Lichess.')),

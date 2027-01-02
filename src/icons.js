@@ -23,7 +23,6 @@ export const APP_ICONS = {
   drill: ico('<path class="a" d="M13.8 2.5L4.5 13.6h6.3L9.6 21.5l9.9-11.7h-6.6z"/>'),
   games: ico('<path class="a" d="M9.6 11h4.8c.2 3 1.2 4.7 3.1 6.5H6.5C8.4 15.7 9.4 14 9.6 11z"/><circle class="a" cx="12" cy="6.7" r="3.9"/><path class="b l" d="M5 21h14"/>'),
   library: ico('<rect class="a" x="3" y="4" width="5" height="16.5" rx="1.2"/><rect class="b" x="9.5" y="7" width="4" height="13.5" rx="1.2"/><rect class="a" x="15.2" y="4.5" width="4.6" height="16" rx="1.2" transform="rotate(-10 17.5 20)"/>'),
-  flag: ico('<path class="b l" d="M5.5 21V4"/><path class="a" d="M5.5 4.5h12.8l-3 4.3 3 4.2H5.5z"/>'),
   settings: ico('<path class="b l" d="M3 8h18M3 16h18"/><circle class="a" cx="15.5" cy="8" r="3"/><circle class="a" cx="8.5" cy="16" r="3"/>'),
   // The book from the app icon, with the pawn cut out of its cover. Themes colour the cover (.mane) and
   // the outline (.knight); the names are from the first mark, a knight, and every theme uses them.

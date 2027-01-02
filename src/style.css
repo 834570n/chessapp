@@ -666,10 +666,6 @@ main a[target] { color: var(--accent2); }
 :is([data-theme="pixel"], [data-theme="poster"], [data-theme="handheld"]) .result { border-radius: 0; }
 
 /* Report a problem */
-.report-flag { background: none; border: 0; color: var(--muted); cursor: pointer; line-height: 0; flex: none; min-width: 40px; min-height: 36px; padding: 4px 6px; }
-.toolbar .report-flag { margin: -6px -6px -6px auto; align-self: center; } /* never makes the bar taller */
-.toolbar .report-flag .ico { width: 21px; height: 21px; }
-.report-flag .a { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .report-box { width: min(100%, 440px); max-height: 100%; overflow-y: auto; }
 .report-box .chips { margin: 10px 0; }
 .report-box textarea { resize: none; }

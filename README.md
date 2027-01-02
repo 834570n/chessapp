@@ -208,7 +208,7 @@ Lichess study (`lichess.org/study/…`, all of it or one chapter), or choose a P
 
 ## Report a problem
 
-The flag in the top bar, and in the bar of every page behind another, opens a short form (`src/report.js`). What someone writes goes together with the page, the text and position on screen and the app's version, all of it shown first. There is no server yet, so the report opens as a ready-written GitHub issue that the person sends, or is copied. Issues are public: names, games and settings are never included. Once the app has accounts, only `issueLink` has to change.
+"Report a problem" in Settings opens a short form (`src/report.js`). What someone writes goes together with the page they came from, its text and position, the last board they saw and the app's version, all of it shown first. There is no server yet, so the report opens as a ready-written GitHub issue that the person sends, or is copied. Issues are public: names, games and settings are never included. Once the app has accounts, only `issueLink` has to change.
 
 ## Sounds and feedback
 
